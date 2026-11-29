@@ -23,6 +23,7 @@ import {
 import type { Buffer, LineLevel } from './buffer';
 import type { ComposerFields, ComposerMedia } from './draft';
 import { applyLayoutAction, applyWindowsAction } from './layoutSync';
+import type { MatrixAccountState } from './matrixSync';
 import { DEFAULT_SETTINGS, type Settings } from './settings';
 import { dropSignedOut } from './signedOut';
 import { INITIAL_SYNC, type SyncStatus } from './syncStatus';
@@ -78,6 +79,8 @@ export type AppState = {
   readonly startMenu: boolean;
   /** Whether the language list is open (WFE-310). */
   readonly languageMenu: boolean;
+  /** The Matrix rooms and invites `/sync` delivered, by account key (./matrixSync). */
+  readonly matrix: ReadonlyMap<string, MatrixAccountState>;
 };
 
 /** One thing that can happen to the application as a whole. */
@@ -126,6 +129,7 @@ export function initialAppState(settings: Settings = DEFAULT_SETTINGS): AppState
     accountPick: null,
     startMenu: false,
     languageMenu: false,
+    matrix: new Map<string, MatrixAccountState>(),
   };
 }
 
@@ -139,7 +143,7 @@ export function coreReducer(state: AppState, action: CoreAction): AppState {
     case 'print':
       return withPrintedAlert(state, action);
     case 'clear':
-      return applyClear(state, action.windowId);
+      return replacing(state, 'buffers', clearedBuffers(state.buffers, action.windowId));
     case 'accounts':
       return withoutLonelyPick(
         dropSignedOut(state, withAccounts(state, action.accounts, action.activeKey)),
@@ -149,7 +153,7 @@ export function coreReducer(state: AppState, action: CoreAction): AppState {
     case 'profile':
       return replacing(state, 'profiles', putProfile(state.profiles, action.profile));
     case 'mode':
-      return applyMode(state, action.mode);
+      return replacing(state, 'mode', action.mode);
     case 'settings':
       return replacing(state, 'settings', mergedSettings(state.settings, action.settings));
   }
@@ -171,14 +175,4 @@ function applyLayout(state: AppState, action: LayoutAction): AppState {
   return windows === state.windows && layout === state.layout
     ? state
     : { ...state, windows, layout };
-}
-
-/** Everything a window shows, wiped from its scrollback; `/clear` and Ctrl+L. */
-function applyClear(state: AppState, windowId: string): AppState {
-  return replacing(state, 'buffers', clearedBuffers(state.buffers, windowId));
-}
-
-/** The mode the keyboard is in. */
-function applyMode(state: AppState, mode: InputModeState): AppState {
-  return state.mode === mode ? state : { ...state, mode };
 }

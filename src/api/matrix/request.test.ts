@@ -7,7 +7,7 @@ import { HttpResponse, http } from 'msw';
 import * as v from 'valibot';
 import { describe, expect, it } from 'vitest';
 
-import { type MatrixSession, matrixRequest } from './request';
+import { type BoundMatrixSession, type MatrixSession, matrixRequest } from './request';
 import { server } from '../../test/server';
 
 const BASE = 'https://matrix.example';
@@ -124,5 +124,24 @@ describe(matrixRequest, () => {
     });
 
     expect(result).toStrictEqual({ ok: false, error: { kind: 'aborted' } });
+  });
+});
+
+describe('matrixRequest through a bound session', () => {
+  it('lets the session send the call, with the call as it was asked', async () => {
+    server.use(http.get(`${BASE}/_matrix/client/v3/thing`, () => HttpResponse.json({ n: 7 })));
+    const paths: string[] = [];
+    const bound: BoundMatrixSession = {
+      baseUrl: BASE,
+      request: async (call) => {
+        paths.push(call.path);
+        return await matrixRequest(SESSION, call);
+      },
+    };
+
+    const result = await matrixRequest(bound, { method: 'GET', path: '/v3/thing', schema });
+
+    expect(result).toStrictEqual({ ok: true, value: { n: 7 } });
+    expect(paths).toStrictEqual(['/v3/thing']);
   });
 });

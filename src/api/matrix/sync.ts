@@ -3,7 +3,7 @@
  * the long poll. The response is parsed by `SyncResponseSchema`, which keeps
  * every event's raw object and drops a malformed room instead of failing.
  */
-import { type MatrixSession, matrixRequest } from './request';
+import { type MatrixCaller, matrixRequest } from './request';
 import type { Result } from '../../lib/result';
 import type { ApiError } from '../errors';
 import { type SyncResponse, SyncResponseSchema } from '../schemas/matrix/sync';
@@ -27,7 +27,7 @@ export type SyncOptions = {
  * and yields the `aborted` error.
  */
 export async function syncOnce(
-  session: MatrixSession,
+  session: MatrixCaller,
   options: SyncOptions,
   signal?: AbortSignal,
 ): Promise<Result<SyncResponse, ApiError>> {

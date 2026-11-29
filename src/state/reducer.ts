@@ -22,6 +22,7 @@ import { type ComposerAction, composerReducer, withLiveComposers } from './compo
 import { type ComposerMediaAction, composerMediaReducer } from './composerMedia';
 import { type RestoreAction, restoreReducer } from './deskRestore';
 import { type LanguageMenuAction, languageMenuReducer } from './languageMenu';
+import { type MatrixSyncedAction, matrixReducer } from './matrixSync';
 import { type PlaceAction, placeReducer } from './placeAction';
 import { type SignInAction, signInReducer } from './signIn';
 import { type StartMenuAction, startMenuReducer } from './startMenu';
@@ -38,6 +39,7 @@ export type AppAction =
   | AccountPickAction
   | StartMenuAction
   | LanguageMenuAction
+  | MatrixSyncedAction
   | PlaceAction
   | BufferAction
   | ComposerAction
@@ -73,7 +75,8 @@ type SmallAction =
   | AlertAction
   | AccountPickAction
   | StartMenuAction
-  | LanguageMenuAction;
+  | LanguageMenuAction
+  | MatrixSyncedAction;
 
 /** The action types of {@link SmallAction}, every one of them by name. */
 const SMALL_ACTION_TYPES: Record<SmallAction['type'], true> = {
@@ -87,6 +90,7 @@ const SMALL_ACTION_TYPES: Record<SmallAction['type'], true> = {
   closeAccountPick: true,
   startMenu: true,
   languageMenu: true,
+  matrixSynced: true,
 };
 
 /** Whether this action is one of the small slices' (sign-in, sync, alerts, account picker). */
@@ -139,6 +143,8 @@ function smallReducer(state: AppState, action: SmallAction): AppState {
       return syncReducer(state, action);
     case 'dismissAlert':
       return withAlertDismissed(state);
+    case 'matrixSynced':
+      return matrixReducer(state, action);
   }
 }
 

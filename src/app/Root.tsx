@@ -38,6 +38,7 @@ import { useDropAndPaste } from './useDropAndPaste';
 import { useHashRoute } from './useHashRoute';
 import { useLineRestoreApi } from './useLineRestoreApi';
 import { useLineRunnerApi } from './useLineRunnerApi';
+import { useMatrixSyncs } from './useMatrixSyncs';
 import { usePostActionsApi } from './usePostActionsApi';
 import { useRouteOverlays } from './useRouteOverlays';
 import { useSettingsPersistence } from './useSettingsPersistence';
@@ -88,6 +89,7 @@ function useLoadFailures(): void {
 function useBackgroundWork(state: AppState, ready: boolean): void {
   useStateMirrors(state, ready);
   useStreams();
+  useMatrixSyncs();
 }
 
 /** The shell regions, filled from the app state above it. */
