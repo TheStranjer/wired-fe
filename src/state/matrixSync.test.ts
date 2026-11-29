@@ -223,8 +223,14 @@ describe('matrixSynced', () => {
     expect([...state.matrix.keys()]).toStrictEqual([ACCOUNT, 'https://other.example#2']);
   });
 
-  it('is the same state when the response names no room', () => {
-    const state = initialAppState();
+  it('makes the account an entry on a first response that names no room', () => {
+    const state = run(synced({}));
+
+    expect(state.matrix.get(ACCOUNT)?.rooms.size).toBe(0);
+  });
+
+  it('is the same state when a later response names no room', () => {
+    const state = run(synced({ join: { [ROOM]: {} } }));
 
     expect(appReducer(state, synced({}, { account_data: { events: [] } }))).toBe(state);
   });

@@ -11,8 +11,17 @@ import { describe, expect, it } from 'vitest';
 
 import { RoomWindow } from './RoomWindow';
 import type { AppState } from '../../state/appState';
+import { fromSnapshot, toSnapshot } from '../../state/deskSnapshot';
+import { appReducer } from '../../state/reducer';
 import { AppStateProvider, useAppState } from '../../state/StateContext';
-import { ROOM_WINDOW, roomDesk, roomSync, stateEvent, textEvent } from '../../test/roomWindow';
+import {
+  ACCOUNT,
+  ROOM_WINDOW,
+  roomDesk,
+  roomSync,
+  stateEvent,
+  textEvent,
+} from '../../test/roomWindow';
 
 /** The title of the room window, as the app state holds it. */
 function Title(): JSX.Element {
@@ -37,6 +46,26 @@ describe(RoomWindow, () => {
     show(roomDesk(roomSync({ state: [NAME], timeline: [textEvent('$1', 'hello')] })));
 
     expect(screen.getByRole('log', { name: 'the wired' })).toHaveTextContent('hello');
+    expect(screen.getByRole('heading')).toHaveTextContent('the wired');
+  });
+
+  it('retitles a restored window saved under an old room name from the synced name', () => {
+    const synced = roomDesk(roomSync({ state: [NAME] }));
+    const old = appReducer(synced, {
+      type: 'windows',
+      action: { type: 'retitle', id: ROOM_WINDOW, title: 'the old name' },
+    });
+    const restored = appReducer(synced, {
+      type: 'restore',
+      ...fromSnapshot(toSnapshot(old, 1), [ACCOUNT]),
+    });
+
+    expect(restored.windows.windows.find((win) => win.id === ROOM_WINDOW)?.title).toBe(
+      'the old name',
+    );
+
+    show(restored);
+
     expect(screen.getByRole('heading')).toHaveTextContent('the wired');
   });
 

@@ -65,8 +65,14 @@ describe('matrixSynced presence', () => {
     expect(account?.presence.get('@bob:x')?.state).toBe('online');
   });
 
-  it('leaves the state alone for a response with neither rooms nor presence', () => {
-    const before = initialAppState();
+  it('makes the account an entry on a first response with neither rooms nor presence', () => {
+    const state = appReducer(initialAppState(), synced(ACCOUNT, []));
+
+    expect(state.matrix.get(ACCOUNT)?.rooms.size).toBe(0);
+  });
+
+  it('leaves the state alone for a later response with neither rooms nor presence', () => {
+    const before = appReducer(initialAppState(), synced(ACCOUNT, []));
 
     expect(appReducer(before, synced(ACCOUNT, []))).toBe(before);
   });
