@@ -938,7 +938,9 @@
       "left": "You are no longer in this room",
       "loading": "Loading room…",
       "loading_older": "Loading earlier messages…",
+      "new_since": "New since you were here",
       "retry": "Retry",
+      "seen_by": "seen by {count}",
       "typing_many": "several people are typing…",
       "typing_one": "{name} is typing…",
       "typing_two": "{first} and {second} are typing…"
@@ -1093,6 +1095,7 @@
     "setting_effects": "The CRT/glitch effects (they never flash)",
     "setting_expand_media": "Media behind a content warning starts open",
     "setting_images": "Show attachments inline instead of [IMG …] lines",
+    "setting_matrix_private_receipts": "Send Matrix read receipts privately, so others can't see what you read",
     "setting_matrix_send_typing": "Tell Matrix rooms when you are typing",
     "setting_matrix_share_activity": "Tell Matrix servers when you are online or away",
     "setting_open_in": "Where new windows open: {here}, {vsplit}, {split}, {float} or {hidden}",

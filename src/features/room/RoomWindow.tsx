@@ -9,19 +9,24 @@
  * the log, `/more` and the gap marker load older events and fill gaps
  * (WFE-370, ./useRoomHistory). A restored window whose room `/sync` has
  * answered without (the account left it) says so and offers to join again
- * (./LeftLine, WFE-382).
+ * (./LeftLine, WFE-382). The room is marked read while the window is on
+ * screen, focused and scrolled to the newest line (./useReadMarkers, WFE-377),
+ * and the log shows where the reader left off and who has seen their last
+ * message.
  */
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import type { JSX } from 'react';
 
 import { RoomActions } from './RoomActions';
-import { roomItems } from './roomItems';
+import { roomContent } from './roomContent';
 import { RoomLines, type RoomLinesProps } from './RoomLines';
 import { roomMarks } from './roomMarks';
 import { typerNames } from './roomTyping';
 import styles from './RoomWindow.module.css';
 import { TypingLine } from './TypingLine';
+import { useLeftOff } from './useLeftOff';
+import { useReadMarkers } from './useReadMarkers';
 import { useRoomHistory } from './useRoomHistory';
 import { useRoomTitle } from './useRoomTitle';
 import type { AppState } from '../../state/appState';
@@ -50,25 +55,33 @@ function RoomLog({ win }: { readonly win: WindowState }): JSX.Element {
   const me = matrixUserId(state, accountKey);
   const left = leftRoom(state, win);
   const name = room === null ? null : roomName(room.state, me);
-  const items = useMemo(() => (room === null ? null : roomItems(room, me)), [room, me]);
+  const content = useMemo(() => roomContent(room, me), [room, me]);
+  const leftOff = useLeftOff(content.fullyRead, content.items !== null);
   const history = useRoomHistory(win, room);
   const marks = roomMarks(room);
+  const [atBottom, setAtBottom] = useState(true);
   useRoomTitle(win, name);
+  useReadMarkers(win, room, atBottom);
   return (
     <MatrixMediaProvider session={matrixMediaSession(state, accountKey)}>
       <div className={styles['room']}>
         <RoomActions win={win} />
         <div className={styles['log']}>
-          <Scrollback label={name ?? win.title} onReachTop={history.reachTop}>
+          <Scrollback
+            label={name ?? win.title}
+            onBottomChange={setAtBottom}
+            onReachTop={history.reachTop}
+          >
             <RoomLines
+              key={marks.oldest}
+              {...content}
               accountKey={accountKey}
               beginning={marks.beginning}
               clockFormat={state.settings.clockFormat}
               density={win.display.density ?? 'lines'}
               focus={roomFocus(state, win)}
+              fullyRead={leftOff}
               gap={marks.gap}
-              items={items}
-              key={marks.oldest}
               left={left}
               onLoad={history.load}
               printed={bufferFor(state, win.id).lines}

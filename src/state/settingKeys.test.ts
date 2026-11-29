@@ -20,6 +20,7 @@ describe('the setting metadata /set reads', () => {
       'effects',
       'expandMedia',
       'images',
+      'matrixPrivateReceipts',
       'matrixSendTyping',
       'matrixShareActivity',
       'openIn',
@@ -66,7 +67,7 @@ describe('the setting metadata /set reads', () => {
     }
   });
 
-  it('gives the five boolean knobs no values and a description', () => {
+  it('gives the six boolean knobs no values and a description', () => {
     const booleans = SETTING_KEYS.filter((meta) => meta.kind === 'boolean');
     const keys = booleans.map((meta) => meta.key);
 
@@ -75,6 +76,7 @@ describe('the setting metadata /set reads', () => {
       'effects',
       'expandMedia',
       'images',
+      'matrixPrivateReceipts',
       'matrixSendTyping',
       'matrixShareActivity',
     ]);

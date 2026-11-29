@@ -1,11 +1,14 @@
 /**
- * The lines inside a room window's log (WFE-367, WFE-370, WFE-382): the
+ * The lines inside a room window's log (WFE-367, WFE-370, WFE-377, WFE-382): the
  * scrollback notice at the top, the gap marker when events were skipped, then
  * the timeline's lines through the shared views in the window's density, then
  * whatever the client printed into the window (a refusal to send, say)
  * through the shared line view. A room `/sync` has not delivered yet shows
  * one "loading" line instead, and one the account has left the "no longer in
- * this room" line with its Join button.
+ * this room" line with its Join button. Read state adds two marks: a "new
+ * since you were here" divider under the line the room's `m.fully_read` marker
+ * was on when the window showed the room, and "seen by N" under the reader's
+ * own last message.
  */
 
 import type { JSX } from 'react';
@@ -14,6 +17,9 @@ import { FocusedLine } from './FocusedLine';
 import { GapNotice, NoticeLine, TopNotice, type NoticeProps } from './HistoryNotices';
 import { LeftLine } from './LeftLine';
 import { isStateLine, type RoomItem } from './roomItems';
+import styles from './RoomWindow.module.css';
+import type { SeenBy } from './seenBy';
+import { SeenByMark } from './SeenByMark';
 import { useT } from '../../i18n/I18nProvider';
 import type { ClockFormat } from '../../lib/time';
 import type { Buffer } from '../../state/buffer';
@@ -32,6 +38,10 @@ export type RoomLinesProps = NoticeProps & {
   readonly gap: boolean;
   /** Whether the timeline starts at the first event of the room. */
   readonly beginning: boolean;
+  /** The event the divider goes under: where the reader left off (./useLeftOff); null for none. */
+  readonly fullyRead: string | null;
+  /** The reader's last message with who has seen it; null when nobody has. */
+  readonly seen: SeenBy | null;
   readonly density: Density;
   /** What the client printed into the window. */
   readonly printed: Buffer['lines'];
@@ -40,6 +50,12 @@ export type RoomLinesProps = NoticeProps & {
   /** The room's id and name when the account has left it (WFE-382); null otherwise. */
   readonly left: { readonly roomId: string; readonly name: string } | null;
 };
+
+/** The rule that says what follows is new since the reader was last here. */
+function NewDivider(): JSX.Element {
+  const t = useT();
+  return <div className={styles['divider']}>{t('features.room.new_since')}</div>;
+}
 
 /** The one line a room shows until `/sync` has delivered it. */
 function LoadingLine(props: { readonly clockFormat: ClockFormat }): JSX.Element {
@@ -68,9 +84,58 @@ function ItemView(
   );
 }
 
+/** One line of the timeline with the divider and "seen by" that go under it. */
+function TimelineLine(
+  props: Pick<
+    RoomLinesProps,
+    'accountKey' | 'density' | 'clockFormat' | 'fullyRead' | 'seen' | 'focus'
+  > & { readonly item: RoomItem; readonly last: boolean },
+): JSX.Element {
+  const { item, last, seen, fullyRead, focus } = props;
+  const line = (
+    <ItemView
+      accountKey={props.accountKey}
+      clockFormat={props.clockFormat}
+      density={props.density}
+      item={item}
+    />
+  );
+  return (
+    <>
+      {item.eventId === focus ? <FocusedLine>{line}</FocusedLine> : line}
+      {item.eventId === fullyRead && !last ? <NewDivider /> : null}
+      {item.eventId === seen?.eventId ? <SeenByMark names={seen.names} /> : null}
+    </>
+  );
+}
+
+/** The timeline's lines with the divider and "seen by" among them. */
+function TimelineLines(
+  props: RoomLinesProps & { readonly items: readonly RoomItem[] },
+): JSX.Element {
+  const { items, accountKey, density, clockFormat, fullyRead, seen, focus } = props;
+  return (
+    <>
+      {items.map((item, index) => (
+        <TimelineLine
+          accountKey={accountKey}
+          clockFormat={clockFormat}
+          density={density}
+          focus={focus}
+          fullyRead={fullyRead}
+          item={item}
+          key={item.eventId}
+          last={index === items.length - 1}
+          seen={seen}
+        />
+      ))}
+    </>
+  );
+}
+
 /** The log's lines. */
 export function RoomLines(props: RoomLinesProps): JSX.Element {
-  const { windowId, accountKey, items, gap, density, clockFormat, printed, left, focus } = props;
+  const { windowId, accountKey, items, gap, clockFormat, printed, left } = props;
   return (
     <>
       {items === null && left === null ? <LoadingLine clockFormat={clockFormat} /> : null}
@@ -84,26 +149,7 @@ export function RoomLines(props: RoomLinesProps): JSX.Element {
       )}
       <TopNotice {...props} />
       {gap ? <GapNotice {...props} /> : null}
-      {items?.map((item) =>
-        item.eventId === focus ? (
-          <FocusedLine key={item.eventId}>
-            <ItemView
-              accountKey={accountKey}
-              clockFormat={clockFormat}
-              density={density}
-              item={item}
-            />
-          </FocusedLine>
-        ) : (
-          <ItemView
-            accountKey={accountKey}
-            clockFormat={clockFormat}
-            density={density}
-            item={item}
-            key={item.eventId}
-          />
-        ),
-      )}
+      {items === null ? null : <TimelineLines {...props} items={items} />}
       {printed.map((line) => (
         <LineView key={line.key} line={line} windowId={windowId} />
       ))}
