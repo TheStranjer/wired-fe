@@ -24,6 +24,7 @@ import { CommandTray } from './CommandTray';
 import { deskSource } from './deskSource';
 import { DesktopView } from './DesktopView';
 import { KINDS } from './loadedKinds';
+import { MatrixLinkHost } from './MatrixLinkHost';
 import { MediaReviewHost } from './MediaReviewHost';
 import { appRegistry } from './registry';
 import { Shell } from './Shell';
@@ -114,31 +115,33 @@ export function Root(): JSX.Element {
 
   return (
     <MediaReviewHost>
-      <PostActionsProvider actions={postActions.actions}>
-        <LineRunnerProvider runner={lineRunner.runner}>
-          <Shell
-            header={<AppHeader />}
-            scrollback={<DesktopView />}
-            scrollbackLabel={t('app.desktop_label', { number: state.layout.active + 1 })}
-            start={<StartMenu />}
-            statusLine={<StatusBar attachments={attachments} pendingKeys={pendingKeys.prefix} />}
-            tray={<CommandTray attachments={attachments} />}
-            input={
-              <CommandLine
-                attachments={attachments}
-                pendingKeys={pendingKeys}
-                registerRunner={postActions.register}
-                registerLineRunner={lineRunner.register}
-                registerRestorer={restorer.register}
-              />
-            }
-          />
-          {overlays.elements}
-          {modals}
-          {drop}
-          {attachments.input}
-        </LineRunnerProvider>
-      </PostActionsProvider>
+      <MatrixLinkHost>
+        <PostActionsProvider actions={postActions.actions}>
+          <LineRunnerProvider runner={lineRunner.runner}>
+            <Shell
+              header={<AppHeader />}
+              scrollback={<DesktopView />}
+              scrollbackLabel={t('app.desktop_label', { number: state.layout.active + 1 })}
+              start={<StartMenu />}
+              statusLine={<StatusBar attachments={attachments} pendingKeys={pendingKeys.prefix} />}
+              tray={<CommandTray attachments={attachments} />}
+              input={
+                <CommandLine
+                  attachments={attachments}
+                  pendingKeys={pendingKeys}
+                  registerRunner={postActions.register}
+                  registerLineRunner={lineRunner.register}
+                  registerRestorer={restorer.register}
+                />
+              }
+            />
+            {overlays.elements}
+            {modals}
+            {drop}
+            {attachments.input}
+          </LineRunnerProvider>
+        </PostActionsProvider>
+      </MatrixLinkHost>
     </MediaReviewHost>
   );
 }
