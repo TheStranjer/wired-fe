@@ -157,6 +157,16 @@ The lines of a room window carry short labels (`[a3]`) from the window's label b
 - **Edit**: `/edit a3 text` on the account's own message sends an event with `m.new_content`, `m.relates_to: { rel_type: 'm.replace', event_id }` and a `body` of `* text` (no local echo; the line changes when `/sync` brings the edit). Another user's message is refused locally. With no text the command line is filled with `/edit a3 `.
 - **Delete**: `/delete a3 [reason]` redacts (`PUT .../redact/{eventId}/{txnId}`): the account's own message always, another user's only at the room's `redact` level (50 by default). A redaction in `/sync` strips the target's content and keeps the redaction as `unsigned.redacted_because`; the line reads "[message deleted]", with the reason when the redaction gave one.
 
+### 2.14 Reactions
+
+WiredFE shows and sends Matrix reactions (WFE-386, client-server API `event_annotations`).
+
+- **Counting.** `reactionsByEvent` (`src/state/matrixReactions.ts`) counts the `m.reaction` events of a room's timeline (`m.relates_to: { rel_type: "m.annotation", event_id, key }`) per target event and key: the count, the user ids, and the reader's own reaction event id. The server's bundled aggregations are not used. A user counts once per key, so a second reaction of the same key is ignored; a redacted reaction (the sync applies `m.room.redaction` to the timeline, `applyRedaction`) no longer counts. A reaction event is not a line: `roomItems` puts the counts on the `reactions` of the message line it points at.
+- **Labels.** The messages of a room window carry the short labels of 2.13 (`[a3]`), so `/react a3 👍` can name one.
+- **Chips.** `MatrixReactions` (`src/views`) draws a chip under the line, the fedi `ReactionChip` inside a toggle button (`aria-pressed` for the reader's own). A click sends `m.reaction`, or redacts the reader's own reaction event (`toggleReaction`, `src/api/matrix/reactions.ts`; `reactInRoom`, `src/features/room`). The `☺` button opens the emoji picker and runs `/react <label> <emoji>` through the line runner.
+- **Commands.** In a room window `/react <label> <emoji>` sends the reaction (nothing is sent when the reader already has it) and `/unreact <label> <emoji>` redacts it (`src/commands/matrixReaction.ts`). Elsewhere both stay the fedi commands.
+- **Encrypted rooms** are refused, as sending text is, until the encrypted path exists. A failure prints one line into the window.
+
 ## 3. Layers
 
 Matrix adds two layers to the list in `AGENTS.md`, both enforced by `eslint-plugin-boundaries` like the others (`tooling/eslint/layers.js`):

@@ -76,3 +76,38 @@ describe(roomItems, () => {
     expect(items).toStrictEqual([]);
   });
 });
+
+/** The `m.reaction` event `id` of {@link sender} putting 👍 on `$1`. */
+function reactionEvent(id: string, sender: string): Record<string, unknown> {
+  const relation = { rel_type: 'm.annotation', event_id: '$1', key: '👍' };
+  return { ...wireEvent(id, 'm.reaction', { 'm.relates_to': relation }), sender };
+}
+
+describe('reactions in roomItems', () => {
+  it('dresses the message with its counted reactions and makes no line of their own', () => {
+    const items = roomItems(
+      roomAfter(
+        textEvent('$1', 'hello'),
+        reactionEvent('$r1', ME),
+        reactionEvent('$r2', '@bob:wired.example'),
+        reactionEvent('$r3', '@bob:wired.example'),
+      ),
+      ME,
+    );
+
+    expect(items).toMatchObject([
+      { eventId: '$1', reactions: [{ key: '👍', count: 2, ownEventId: '$r1' }] },
+    ]);
+  });
+
+  it('drops a reaction that a later redaction removed', () => {
+    const redaction = wireEvent('$x', 'm.room.redaction', { redacts: '$r1' });
+    const items = roomItems(
+      roomAfter(textEvent('$1', 'hello'), reactionEvent('$r1', ME), redaction),
+      ME,
+    );
+
+    expect(items).toHaveLength(1);
+    expect(items[0]).not.toHaveProperty('reactions');
+  });
+});
