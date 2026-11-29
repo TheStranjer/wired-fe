@@ -848,6 +848,13 @@
       "waiting_approval": "Account created. It is awaiting approval by a moderator.",
       "waiting_confirmation": "Account created. Check your email to confirm your address, then log in."
     },
+    "room": {
+      "encrypted": "🔒 encrypted",
+      "encrypted_topic": "🔒 {topic}",
+      "gap": "Earlier messages are not loaded",
+      "loading": "Loading room…",
+      "sending_unavailable": "Sending is not available yet"
+    },
     "route": {
       "follow_hint": "Type /follow to follow @{acct}",
       "no_account": "Not signed in to {host}. Type /connect to log in there.",
@@ -1195,6 +1202,12 @@
     "excerpt": {
       "attachments": "({count, plural, one {# attachment} other {# attachments}})",
       "no_text": "(no text)"
+    },
+    "matrix_line": {
+      "edited": "(edited)",
+      "failed": "[not sent]",
+      "redacted": "[message deleted]",
+      "unsupported": "[unsupported message]"
     },
     "matrix_media": {
       "avatar_alt": "Avatar of {name}",

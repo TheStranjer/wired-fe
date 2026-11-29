@@ -48,9 +48,14 @@ function withoutAnonPanes(
  * The snapshot of {@link state} taken at {@link now} (ms since the epoch).
  * Signed-out windows (./anonAccount) and the panes showing them are not part
  * of the desk: they are left out, so they reach neither storage nor the sync.
+ * Room windows (WFE-367) are left out the same way until they are persisted.
  */
 export function toSnapshot(state: DeskState, now: number): DeskSnapshot {
-  const anonIds = new Set(state.windows.windows.filter(isAnonWindow).map((win) => win.id));
+  const anonIds = new Set(
+    state.windows.windows
+      .filter((win) => isAnonWindow(win) || win.ref.kind === 'room')
+      .map((win) => win.id),
+  );
   return {
     version: DESK_VERSION,
     updatedAt: now,

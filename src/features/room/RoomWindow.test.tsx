@@ -1,0 +1,113 @@
+/**
+ * Tests for the room window (WFE-367): a log region named after the room, its
+ * timeline as lines in IRC density with the per-window `density` override,
+ * the window retitled to the room's display name, the loading line of a room
+ * not yet synced, the gap marker, and the empty log of a window that is not
+ * open.
+ */
+import { render, screen } from '@testing-library/react';
+import type { JSX } from 'react';
+import { describe, expect, it } from 'vitest';
+
+import { RoomWindow } from './RoomWindow';
+import type { AppState } from '../../state/appState';
+import { AppStateProvider, useAppState } from '../../state/StateContext';
+import { ROOM_WINDOW, roomDesk, roomSync, stateEvent, textEvent } from '../../test/roomWindow';
+
+/** The title of the room window, as the app state holds it. */
+function Title(): JSX.Element {
+  const win = useAppState().windows.windows.find((candidate) => candidate.id === ROOM_WINDOW);
+  return <h1>{win?.title}</h1>;
+}
+
+/** The room window of {@link state} beside its title. */
+function show(state: AppState, windowId = ROOM_WINDOW): void {
+  render(
+    <AppStateProvider initial={state}>
+      <Title />
+      <RoomWindow windowId={windowId} />
+    </AppStateProvider>,
+  );
+}
+
+const NAME = stateEvent('$n', 'm.room.name', { name: 'the wired' });
+
+describe(RoomWindow, () => {
+  it('names the log after the room and retitles the window to the room name', () => {
+    show(roomDesk(roomSync({ state: [NAME], timeline: [textEvent('$1', 'hello')] })));
+
+    expect(screen.getByRole('log', { name: 'the wired' })).toHaveTextContent('hello');
+    expect(screen.getByRole('heading')).toHaveTextContent('the wired');
+  });
+
+  it('shows the timeline as IRC lines, oldest first, with state lines muted between', () => {
+    show(
+      roomDesk(
+        roomSync({
+          timeline: [
+            textEvent('$1', 'first'),
+            stateEvent('$t', 'm.room.topic', { topic: 'serial' }),
+            textEvent('$2', 'second'),
+          ],
+        }),
+      ),
+    );
+
+    const log = screen.getByRole('log');
+
+    expect(log).toHaveTextContent(/first.*set the topic.*second/s);
+    expect(screen.queryByRole('article')).toBeNull();
+  });
+
+  it('shows each line as a card when the window overrides its density', () => {
+    const desk = roomDesk(roomSync({ timeline: [textEvent('$1', 'hello')] }));
+    const carded = {
+      ...desk,
+      windows: {
+        ...desk.windows,
+        windows: desk.windows.windows.map((win) =>
+          win.id === ROOM_WINDOW ? { ...win, display: { density: 'cards' as const } } : win,
+        ),
+      },
+    };
+
+    show(carded);
+
+    expect(screen.getByRole('article')).toHaveTextContent('hello');
+  });
+
+  it('shows a loading line, and the room id as its name, until the room is synced', () => {
+    show(roomDesk());
+
+    expect(screen.getByRole('log', { name: '!room:wired.example' })).toHaveTextContent(
+      'Loading room…',
+    );
+    expect(screen.getByRole('heading')).toHaveTextContent('!room:wired.example');
+  });
+
+  it('marks skipped events with an inert ellipsis', () => {
+    show(
+      roomDesk(
+        roomSync({ timeline: [textEvent('$1', 'old')] }),
+        roomSync({ timeline: [textEvent('$2', 'new')], limited: true }),
+      ),
+    );
+
+    expect(screen.getByText('…')).toBeInTheDocument();
+    expect(screen.getByText('Earlier messages are not loaded')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /earlier/i })).toBeNull();
+  });
+
+  it('shows no gap marker when no events were skipped', () => {
+    show(roomDesk(roomSync({ timeline: [textEvent('$1', 'a')] })));
+
+    expect(screen.queryByText('…')).toBeNull();
+    expect(screen.queryByText('Loading room…')).toBeNull();
+  });
+
+  it('shows an empty log for a window that is not open', () => {
+    show(roomDesk(), 'room:gone');
+
+    expect(screen.getByRole('log', { name: 'room:gone' })).toBeEmptyDOMElement();
+  });
+});
