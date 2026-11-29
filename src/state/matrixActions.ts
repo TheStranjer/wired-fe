@@ -10,6 +10,7 @@
 import type { AppState } from './appState';
 import { type BufferAction, bufferReducer } from './bufferActions';
 import type { MatrixEchoAction } from './matrixEcho';
+import type { MatrixPagedAction } from './matrixPaging';
 import { type MatrixSyncedAction, matrixReducer } from './matrixSync';
 import { notificationsWindowOf } from './notificationsWindow';
 import { liveFeedActions } from './streamFeeds';
@@ -22,14 +23,19 @@ export type MatrixMentionsAction = {
   readonly notifications: readonly Notification[];
 };
 
-/** An action of the Matrix sync loop, or of a message the user sends (a local echo, WFE-371). */
-export type MatrixAction = MatrixSyncedAction | MatrixEchoAction | MatrixMentionsAction;
+/**
+ * An action of the Matrix sync loop, of a message the user sends (a local
+ * echo, WFE-371), or of a page of room history (WFE-370).
+ */
+export type MatrixAction =
+  MatrixSyncedAction | MatrixEchoAction | MatrixMentionsAction | MatrixPagedAction;
 
 /** The action types of {@link MatrixAction}. */
 const MATRIX_ACTION_TYPES: ReadonlySet<string> = new Set([
   'matrixSynced',
   'matrixEcho',
   'matrixMentions',
+  'matrixPaged',
 ]);
 
 /** Whether {@link action} is one of the Matrix actions. */
@@ -61,7 +67,7 @@ function deliveries(state: AppState, action: MatrixMentionsAction): readonly Buf
 
 /** The state with a Matrix action applied; the same state when it changes nothing. */
 export function matrixActionReducer(state: AppState, action: MatrixAction): AppState {
-  if (action.type === 'matrixSynced' || action.type === 'matrixEcho') {
+  if (action.type !== 'matrixMentions') {
     return matrixReducer(state, action);
   }
   return deliveries(state, action).reduce((next, step) => bufferReducer(next, step), state);

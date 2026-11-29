@@ -6,7 +6,7 @@ import * as v from 'valibot';
 
 import { type ClientEvent, ClientEventSchema } from './event';
 import { filterParam, joinPath } from './path';
-import { type MatrixSession, matrixRequest } from './request';
+import { type MatrixCaller, matrixRequest } from './request';
 import type { Result } from '../../lib/result';
 import type { ApiError } from '../errors';
 
@@ -51,7 +51,7 @@ export type MessagesOptions = {
 
 /** Fetches one page of {@link MessagesOptions.roomId}'s timeline. */
 export async function getRoomMessages(
-  session: MatrixSession,
+  session: MatrixCaller,
   options: MessagesOptions,
   signal?: AbortSignal,
 ): Promise<Result<MessagesPage, ApiError>> {

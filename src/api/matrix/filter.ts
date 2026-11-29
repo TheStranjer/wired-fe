@@ -20,10 +20,13 @@ export type MatrixUserSession = MatrixCaller & {
 /** A filter definition (`Filter` in `filter.yaml`), as the JSON object the homeserver stores. */
 export type MatrixFilter = Readonly<Record<string, unknown>>;
 
+/** The `RoomEventFilter` of the timeline: lazy loading of members. `/sync` and `/messages` both send it. */
+export const WIRED_TIMELINE_FILTER: MatrixFilter = { lazy_load_members: true };
+
 /** The filter every WiredFE sync loop uploads: a short timeline, lazy members, no left rooms. */
 export const WIRED_SYNC_FILTER: MatrixFilter = {
   room: {
-    timeline: { limit: 30, lazy_load_members: true },
+    timeline: { limit: 30, ...WIRED_TIMELINE_FILTER },
     state: { lazy_load_members: true },
     include_leave: false,
   },
