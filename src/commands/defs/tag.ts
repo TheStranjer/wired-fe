@@ -1,7 +1,7 @@
 /**
- * `/tag <name>` (aliases `/join` and `/t`; decision 6, AGENTS.md "Windows, like
- * IRC buffers"): join a hashtag — open that tag's timeline as its own window,
- * the way IRC's `/join #channel` opens a channel buffer. A leading `#` is
+ * `/tag <name>` (alias `/t`; decision 6, AGENTS.md "Windows, like
+ * IRC buffers"): open a hashtag's timeline as its own window, the way IRC's
+ * channel buffer opens. `/join` is the Matrix room command (WFE-372). A leading `#` is
  * optional, so `/tag lain` and `/tag #lain` are the same window; the name must
  * otherwise be letters, digits and underscores, and it is lowercased, which is
  * what makes opening a tag twice find the window that already shows it — the
@@ -42,10 +42,10 @@ function handle(args: string, context: CommandContext): CommandOutcome {
   return OK;
 }
 
-/** The `/tag` (aliases `/join`, `/t`) definition. */
+/** The `/tag` (alias `/t`) definition. */
 export const command: CommandDefinition = {
   name: 'tag',
-  aliases: ['join', 't'],
+  aliases: ['t'],
   get usage(): string {
     return t('commands.defs.tag.usage');
   },

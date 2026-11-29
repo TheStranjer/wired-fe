@@ -8,7 +8,8 @@
  * (its keys and their values), `/desktop` and `/mvd` arguments, `/focus` and
  * `/swap` directions, and the view names after `/vsplit` and `/split` are
  * offered ahead of everything else, as are the subcommands, feed names and
- * sources after `/feed`; the listed instances after `/connect` (WFE-307). The post labels of the active window (WFE-301) come
+ * sources after `/feed`; the listed instances after `/connect` (WFE-307); the
+ * aliases of the joined Matrix rooms after `/join` and `/part` (WFE-372). The post labels of the active window (WFE-301) come
  * before all of them, so the argument of a command that takes a post prefers
  * a label, and a `[` word completes to one anywhere on the line. The languages
  * after `/lang` complete too (WFE-310). Command rows carry their detail, with
@@ -30,6 +31,7 @@ import { displayProvider } from '../commands/displayWords';
 import { feedProvider } from '../commands/feedWords';
 import { languageProvider } from '../commands/languageWords';
 import { postTargetWords } from '../commands/postTargets';
+import { roomAliasProvider } from '../commands/roomAliasWords';
 import { viewProvider } from '../commands/viewProvider';
 import { buildConfig } from '../config/config';
 import { useLocale } from '../i18n/I18nProvider';
@@ -79,6 +81,7 @@ export function useCompletionProviders(searched: HandleSearch): readonly Provide
         viewProvider(),
         connectProvider(buildConfig.instances),
         feedProvider(state),
+        roomAliasProvider(state),
         commandProvider(registry, keymap),
         ...seen,
       ]

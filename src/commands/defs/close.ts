@@ -17,10 +17,9 @@ function cannotCloseStatus(): CommandOutcome {
   return { ok: false, message: t('commands.defs.close.cannot_close_status') };
 }
 
-/** The `/close` (alias `/part`) definition. */
+/** The `/close` definition; `/part` is the Matrix room command (WFE-372). */
 export const command: CommandDefinition = {
   name: 'close',
-  aliases: ['part'],
   usage: '/close',
   get summary(): string {
     return t('commands.defs.close.summary');

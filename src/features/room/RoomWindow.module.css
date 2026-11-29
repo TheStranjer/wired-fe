@@ -17,10 +17,10 @@
   border-width: 0;
 }
 
-/* The room's column: the log above, the typing line under it. */
+/* The room's column: the action bar, the log, the typing line under it. */
 .room {
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   height: 100%;
 }
 
@@ -33,4 +33,24 @@
   min-height: 1.5em;
   padding: 0 var(--space);
   color: var(--color-dim);
+}
+
+/* The action bar over the log. */
+.actions {
+  display: flex;
+  gap: var(--space);
+  padding: 0 var(--space);
+}
+
+.action {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--color-accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+.action:focus-visible {
+  outline: 1px solid var(--color-dim);
 }

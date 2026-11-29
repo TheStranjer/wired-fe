@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { err, ok } from './result';
+import { err, errorOr, ok } from './result';
 import type { Err, Ok, Result } from './result';
 
 /** Narrows a Result through its `ok` tag, the way every caller must. */
@@ -34,5 +34,12 @@ describe('Result', () => {
 
     expect(unwrap(good)).toBe('value:1');
     expect(unwrap(bad)).toBe('error:boom');
+  });
+});
+
+describe(errorOr, () => {
+  it('gives the error of a failure and the fallback for a success', () => {
+    expect(errorOr(err('boom'), 'none')).toBe('boom');
+    expect(errorOr(ok(1), 'none')).toBe('none');
   });
 });

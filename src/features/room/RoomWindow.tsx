@@ -4,12 +4,14 @@
  * window overrides `density` (decision 15). The window's title follows the
  * room's display name (./useRoomTitle), and its topic line, with the lock mark
  * of an encrypted room, is ./windowKind's. Media loads as the window's account.
- * Nothing can be sent from here yet.
+ * Over the log sits the action bar (./RoomActions). Nothing can be sent from
+ * here yet.
  */
 
 import { useMemo } from 'react';
 import type { JSX } from 'react';
 
+import { RoomActions } from './RoomActions';
 import { roomItems } from './roomItems';
 import { RoomLines } from './RoomLines';
 import { typerNames } from './roomTyping';
@@ -36,6 +38,7 @@ function RoomLog({ win }: { readonly win: WindowState }): JSX.Element {
   return (
     <MatrixMediaProvider session={matrixMediaSession(state, accountKey)}>
       <div className={styles['room']}>
+        <RoomActions win={win} />
         <div className={styles['log']}>
           <Scrollback label={name ?? win.title}>
             <RoomLines
