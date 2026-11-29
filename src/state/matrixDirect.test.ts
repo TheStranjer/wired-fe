@@ -8,7 +8,7 @@ import * as v from 'valibot';
 import { describe, expect, it } from 'vitest';
 
 import { initialAppState } from './appState';
-import { directRoomsAfter } from './matrixDirect';
+import { directRoomsAfter, directRoomsWith, withDirectRoom } from './matrixDirect';
 import type { MatrixSyncedAction } from './matrixSync';
 import { appReducer } from './reducer';
 import { SyncResponseSchema } from '../api/schemas/matrix/sync';
@@ -69,5 +69,37 @@ describe(directRoomsAfter, () => {
     const after = directAfter(synced([direct({ '@bob:x': 'nope', '@eve:x': ['!c:x', 7] })]));
 
     expect(after).toStrictEqual(['!c:x']);
+  });
+});
+
+describe(directRoomsWith, () => {
+  it('lists the room ids of one user, skipping anything that is not a string', () => {
+    const content = { '@bob:x': ['!a:x', 3, '!b:x'], '@carol:x': ['!c:x'] };
+
+    expect(directRoomsWith(content, '@bob:x')).toStrictEqual(['!a:x', '!b:x']);
+  });
+
+  it('lists nothing for a user it does not know or one whose rooms are not a list', () => {
+    expect(directRoomsWith({ '@bob:x': 'nope' }, '@bob:x')).toStrictEqual([]);
+    expect(directRoomsWith({}, '@bob:x')).toStrictEqual([]);
+  });
+});
+
+describe(withDirectRoom, () => {
+  it('adds a room to the user and keeps every other entry', () => {
+    const content = { '@bob:x': ['!a:x'], '@carol:x': ['!c:x'] };
+
+    expect(withDirectRoom(content, '@bob:x', '!new:x')).toStrictEqual({
+      '@bob:x': ['!a:x', '!new:x'],
+      '@carol:x': ['!c:x'],
+    });
+    expect(content['@bob:x']).toStrictEqual(['!a:x']);
+  });
+
+  it('starts a list for a user with none', () => {
+    expect(withDirectRoom({ '@carol:x': ['!c:x'] }, '@bob:x', '!new:x')).toStrictEqual({
+      '@carol:x': ['!c:x'],
+      '@bob:x': ['!new:x'],
+    });
   });
 });

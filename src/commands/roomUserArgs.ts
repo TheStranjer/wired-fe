@@ -5,10 +5,8 @@
  */
 
 import { t } from '../i18n/translate';
+import { parseMatrixUserId } from '../lib/matrixUserId';
 import { type Result, err, ok } from '../lib/result';
-
-/** A Matrix user id: `@`, a localpart without `:` or `@`, `:`, a server name. */
-const USER_ID = /^@[^\s:@]+:\S+$/u;
 
 /** The user a command names, and the reason it was given. */
 export type UserArgs = { readonly userId: string; readonly reason?: string };
@@ -25,7 +23,7 @@ export function parseUserArgs(args: string, spec: UserArgsSpec): Result<UserArgs
   if (word === '' || (reason !== '' && !spec.reason)) {
     return err(t('commands.usage', { usage: spec.usage() }));
   }
-  if (!USER_ID.test(word)) {
+  if (parseMatrixUserId(word) === null) {
     return err(t('commands.room.bad_user', { word }));
   }
   return ok(reason === '' ? { userId: word } : { userId: word, reason });
