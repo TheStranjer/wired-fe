@@ -42,6 +42,7 @@ const CAPABILITIES: Capabilities = {
   pollLimits: DEFAULT_POLL_LIMITS,
   features: new Set<FeatureFlag>(['emojiReactions']),
   anonymousReads: NO_ANONYMOUS_READS,
+  matrix: null,
 };
 
 /** An account as it is stored, with a token no selector is asked to hide. */

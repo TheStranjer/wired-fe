@@ -56,6 +56,7 @@ function capsWith(...flags: readonly FeatureFlag[]): Capabilities {
     pollLimits: DEFAULT_POLL_LIMITS,
     features: new Set<FeatureFlag>(flags),
     anonymousReads: NO_ANONYMOUS_READS,
+    matrix: null,
   };
 }
 

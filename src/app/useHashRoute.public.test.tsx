@@ -166,6 +166,7 @@ describe('the hash router with nobody signed in', () => {
       http.get(`${HERE}/ni`, answer({ version: '2.1', software: { name: 'wired' } })),
       http.get(`${HERE}/api/v1/instance`, answer({ title: 'The Wired', version: '2.7.2' })),
       http.get(`${HERE}/api/v2/instance`, answer({ error: 'Record not found' }, 404)),
+      http.get(`${HERE}/.well-known/matrix/client`, answer({ error: 'Not found' }, 404)),
     );
     visit('/#/notice/5');
 

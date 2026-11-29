@@ -33,6 +33,7 @@ const CAPABILITIES: Capabilities = {
   pollLimits: DEFAULT_POLL_LIMITS,
   features: new Set(),
   anonymousReads: NO_ANONYMOUS_READS,
+  matrix: null,
 };
 
 /** Answers `POST <origin>/api/v1/apps` with one client. */

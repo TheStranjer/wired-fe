@@ -33,19 +33,24 @@ export const PLEROMA: Instance = { route: routePleroma, handle: `lain@${HOST}` }
 /** The path decision 5 probes and Wired and Pleroma answer 404: the absent v2 document. */
 const V2_PROBE = '/api/v2/instance';
 
+/** The path decision 5 probes for Matrix and every fake instance answers 404: no homeserver. */
+const MATRIX_PROBE = '/.well-known/matrix/client';
+
 /** The text that says a logged-out shell is ready for `/connect`. */
 const NOT_CONNECTED = 'Not connected. Type /connect to log in.';
 
 /**
  * Console errors and page exceptions, collected as ./boot.spec does, except the
- * one 404 the flow can produce: connect probes `/api/v2/instance` and Wired and
- * Pleroma have no v2 document (decision 5 treats the 404 as its absence), which
- * the browser logs as a failed resource load.
+ * two 404s the flow can produce: connect probes `/api/v2/instance` and Wired and
+ * Pleroma have no v2 document, and probes `/.well-known/matrix/client`, which
+ * no fake instance serves (decision 5 treats both 404s as absence); the browser
+ * logs each as a failed resource load.
  */
 export function watchErrors(page: Page): string[] {
   const errors: string[] = [];
   page.on('console', (message) => {
-    if (message.type() === 'error' && !message.location().url.endsWith(V2_PROBE)) {
+    const url = message.location().url;
+    if (message.type() === 'error' && !url.endsWith(V2_PROBE) && !url.endsWith(MATRIX_PROBE)) {
       errors.push(message.text());
     }
   });

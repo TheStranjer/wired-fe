@@ -1,9 +1,9 @@
 /**
  * Startup opening a home window and a notifications window for every restored
  * account of a reader who already has feeds (a first run opens the stream feed
- * instead, startup.stream.test): the asks come after the accounts are in the state, each account's
- * notifications right after its home, every window titled the way its command
- * titles it — plain `home` and `notifs` for the active account,
+ * instead, startup.stream.test): the asks come after the accounts are in the
+ * state, each account's notifications right after its home, every window titled
+ * as its command's — plain `home` and `notifs` for the active account,
  * `home/<username>` and `notifs/<username>` for the others — and the active
  * account's pair opened last, because opening a window is what makes it the one
  * the reader is looking at. A build with no accounts opens nothing, and none of
@@ -81,6 +81,7 @@ function lounge(origin: string): InstanceProfile {
       pollLimits: DEFAULT_POLL_LIMITS,
       features: new Set(),
       anonymousReads: NO_ANONYMOUS_READS,
+      matrix: null,
     },
   };
 }

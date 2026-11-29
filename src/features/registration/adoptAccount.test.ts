@@ -38,6 +38,7 @@ const PROFILE: InstanceProfile = {
     pollLimits: DEFAULT_POLL_LIMITS,
     features: new Set(),
     anonymousReads: NO_ANONYMOUS_READS,
+    matrix: null,
   },
 };
 

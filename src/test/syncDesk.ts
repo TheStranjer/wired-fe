@@ -40,6 +40,7 @@ function detected(backend: Detected['backend'], settingsStore: boolean): Detecte
     },
     features: new Set(settingsStore ? (['settingsStore'] as const) : []),
     anonymousReads: NO_ANONYMOUS_READS,
+    matrix: null,
   };
 }
 

@@ -28,6 +28,7 @@ const PROFILE: InstanceProfile = {
     pollLimits: DEFAULT_POLL_LIMITS,
     features: new Set(['editing', 'quotePosting']),
     anonymousReads: NO_ANONYMOUS_READS,
+    matrix: null,
   },
 };
 

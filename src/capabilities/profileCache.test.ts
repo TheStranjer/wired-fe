@@ -33,6 +33,7 @@ const CAPABILITIES: Capabilities = {
   pollLimits: DEFAULT_POLL_LIMITS,
   features: new Set(['quotePosting', 'markdown']),
   anonymousReads: NO_ANONYMOUS_READS,
+  matrix: null,
 };
 
 const PROFILE: InstanceProfile = { origin: ORIGIN, title: 'The Wired', capabilities: CAPABILITIES };

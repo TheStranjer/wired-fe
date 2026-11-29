@@ -33,6 +33,7 @@ const SESSION: readonly AppAction[] = [
         pollLimits: DEFAULT_POLL_LIMITS,
         features: new Set(),
         anonymousReads: NO_ANONYMOUS_READS,
+        matrix: null,
       },
     },
   },

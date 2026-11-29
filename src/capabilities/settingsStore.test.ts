@@ -34,6 +34,7 @@ function serveInstance(software: string): void {
     http.get(`${ORIGIN}/nodeinfo/2.1`, () => HttpResponse.json(nodeInfo)),
     http.get(`${ORIGIN}/api/v1/instance`, () => HttpResponse.json(instance)),
     http.get(`${ORIGIN}/api/v2/instance`, () => HttpResponse.json(instance)),
+    http.get(`${ORIGIN}/.well-known/matrix/client`, () => new HttpResponse(null, { status: 404 })),
   );
 }
 
@@ -64,6 +65,7 @@ function capabilitiesWith(features: readonly FeatureFlag[]): Capabilities {
     pollLimits: DEFAULT_POLL_LIMITS,
     features: new Set(features),
     anonymousReads: NO_ANONYMOUS_READS,
+    matrix: null,
   };
 }
 

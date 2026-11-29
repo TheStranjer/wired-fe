@@ -44,6 +44,7 @@ function capsWith(limits: Capabilities['pollLimits']): Capabilities {
     pollLimits: limits,
     features: new Set<FeatureFlag>(['emojiReactions']),
     anonymousReads: NO_ANONYMOUS_READS,
+    matrix: null,
   };
 }
 

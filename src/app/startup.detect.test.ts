@@ -73,6 +73,7 @@ function profileOf(origin: string, title: string): InstanceProfile {
       pollLimits: DEFAULT_POLL_LIMITS,
       features: new Set(),
       anonymousReads: NO_ANONYMOUS_READS,
+      matrix: null,
     },
   };
 }
@@ -218,6 +219,7 @@ describe(runStartup, () => {
       http.get(`${ORIGIN_A}/.well-known/nodeinfo`, failing),
       http.get(`${ORIGIN_A}/api/v1/instance`, failing),
       http.get(`${ORIGIN_A}/api/v2/instance`, failing),
+      http.get(`${ORIGIN_A}/.well-known/matrix/client`, failing),
     );
 
     const dispatch = await start({ accounts: [ACCOUNT_A] });

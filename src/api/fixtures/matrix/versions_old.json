@@ -1,0 +1,6 @@
+{
+  "versions": ["r0.0.1", "v1.1"],
+  "unstable_features": {
+    "org.example.my_feature": true
+  }
+}

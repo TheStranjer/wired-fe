@@ -76,6 +76,7 @@ const detect: Detect = async () =>
         pollLimits: DEFAULT_POLL_LIMITS,
         features: new Set(),
         anonymousReads: NO_ANONYMOUS_READS,
+        matrix: null,
       },
     }),
   );
