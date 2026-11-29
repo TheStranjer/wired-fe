@@ -17,6 +17,7 @@ import type { SyncStore } from '../accounts/syncPrefs';
 import type { Capabilities, Requirement } from '../capabilities/capabilities';
 import type { WiredConfig } from '../config/schema';
 import type { DeviceClass } from '../lib/deviceClass';
+import type { VerifyCalls } from '../lib/verifyStart';
 import type { AppState } from '../state/appState';
 import type { Draft } from '../state/draft';
 import type { Carried } from '../state/mediaReview';
@@ -42,16 +43,16 @@ export type Registry = {
   readonly commands: readonly CommandDefinition[];
   /** Every name and every alias, mapped to the definition it belongs to. */
   readonly byName: ReadonlyMap<string, CommandDefinition>;
-  /** Names of commands the active backend cannot do (WFE-172), so typing one says why. */
+  /** Commands the active backend cannot do (WFE-172), so typing one says why. */
   readonly hidden?: ReadonlyMap<string, CommandDefinition>;
 };
 
 /**
  * Everything a command may do: talk to the user, read the commands (only those
- * the active backend can do, WFE-172), change windows and app state, post
- * through the active window, rewrite the command line, open the composer,
- * attach media (WFE-126), read key bindings (WFE-130), navigate, and reach the
- * stores and the build configuration. The app builds one per run.
+ * the active backend can do, WFE-172), change windows and app state, post,
+ * rewrite the command line, attach media (WFE-126), read key bindings
+ * (WFE-130), navigate, and reach the stores and the build configuration. The
+ * app builds one per run.
  */
 export type CommandContext = {
   /** Print a client message into the active window; no level means `info`. */
@@ -74,13 +75,13 @@ export type CommandContext = {
   readonly post: (draft: Draft) => Promise<PostAnswer>;
   /** Replaces the command-line text (used by prefill hotkeys and /edit). */
   readonly setInput: (text: string) => void;
-  /** What the command line holds right now, so `/compose` can take a half-typed post into a composer window. */
+  /** What the command line holds now, so `/compose` can take a half-typed post. */
   readonly line: string;
   /**
    * The media waiting for the next post (WFE-126): {@link pick} opens the
    * app's file dialog asking for alt text to give whatever is chosen,
-   * {@link clear} drops everything pending, and {@link pending} is the ids of the ready ones, what a
-   * post without its own media ids carries.
+   * {@link clear} drops everything pending, and {@link pending} is the ids of
+   * the ready ones, what a post without its own media ids carries.
    */
   readonly attachments: {
     readonly pick: (description: string) => void;
@@ -104,13 +105,15 @@ export type CommandContext = {
   };
   /** Sets an account's Matrix presence for `/away` and `/back` (WFE-378): null when set, else why not. */
   readonly setMatrixPresence: PresenceSetter;
+  /** The calls of `/verify` (WFE-400). */
+  readonly verify: VerifyCalls;
   /** Goes to a view by URL, e.g. a hash route (decision 4). */
   readonly navigate: (url: string) => void;
   /** Where the page is right now, for building and comparing URLs. */
   readonly page: { readonly origin: string; readonly pathname: string };
   /** The class of the device running the app (decision 17). */
   readonly deviceClass: DeviceClass;
-  /** Asks the desk sync for something: a pull from the primary, or a pull then a push (decision 17). */
+  /** Asks the desk sync for a pull, or a pull then a push (decision 17). */
   readonly requestSync: (request: SyncRequest) => void;
   /** The build-time configuration of this bundle (decision 3). */
   readonly config: WiredConfig;

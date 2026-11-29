@@ -599,6 +599,11 @@
         "no_pane": "There is no pane to close on this desktop",
         "summary": "Close the focused pane; its window stays open (unlike /close)"
       },
+      "verify": {
+        "summary": "Verify one of your devices, all of them, or another Matrix user",
+        "usage": "/verify [device | @user:server]",
+        "usage_error": "Usage: {usage}"
+      },
       "vis": {
         "report": "New posts are {visibility} by default",
         "summary": "Show or set the default audience, or post one line with an audience",
@@ -933,7 +938,8 @@
       "no_shared_rooms": "No rooms in common",
       "presence": "Presence: {state, select, online {online} unavailable {away} other {offline}}",
       "presence_unknown": "Presence: unknown",
-      "shared_rooms": "Rooms you share"
+      "shared_rooms": "Rooms you share",
+      "verify": "Verify"
     },
     "registration": {
       "agreement": "I agree to the rules and terms of this instance",
@@ -1193,7 +1199,10 @@
     "state_topic_removed": "{by} removed the topic",
     "state_topic_set": "{by} set the topic to \"{topic}\"",
     "sync_changes_failed": "Encryption data ({section}) from the sync of @{handle} could not be used: {reason}",
-    "track_failed": "The devices of the members of the encrypted rooms of @{handle} could not be tracked: {reason}"
+    "track_failed": "The devices of the members of the encrypted rooms of @{handle} could not be tracked: {reason}",
+    "verify_failed": "The verification could not start: that device or user is not known yet",
+    "verify_starting": "Encryption is still starting",
+    "verify_unavailable": "Encryption is not running for this account"
   },
   "state": {
     "dropped_empty_desktops": "{count, plural, one {# empty desktop} other {# empty desktops}}",

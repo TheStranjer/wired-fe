@@ -32,6 +32,7 @@ import { blocksTyping, parseSequence } from '../keys/chord';
 import { buildKeymap } from '../keys/keymap';
 import { NO_POST_MESSAGE } from '../lib/refusal';
 import { setMatrixPresence } from '../matrix/presenceSetter';
+import { startVerify, verifyRefusal } from '../matrix/verifyStarter';
 import { printAction } from '../state/appState';
 import type { Draft } from '../state/draft';
 import { useRefreshDeps } from '../state/RefreshContext';
@@ -138,6 +139,7 @@ export function useCommandContext(
     keys: { parseChord: parseSequence, blocksTyping, keymap },
     setMatrixPresence: async (accountKey, update) =>
       await setMatrixPresence(refresh, accountKey, update),
+    verify: { refusal: verifyRefusal, start: startVerify },
     navigate: (url: string) => {
       window.location.assign(url);
     },
