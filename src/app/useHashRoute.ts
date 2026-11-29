@@ -2,8 +2,9 @@
  * Hash routing (decision 4): once startup has restored the accounts and
  * detected their instances, and on every `hashchange` after that, the route
  * the address bar spells (src/lib/route) opens its window for the active
- * account (src/features/route). A route qualified with an instance
- * (`#/<host>/notice/<id>`) opens for the active account when it is on that
+ * account (src/features/route). A Matrix route (`#/!room:server`, WFE-375)
+ * opens for the active account when it has Matrix, else the first that does
+ * (./matrixHash). A route qualified with an instance (`#/<host>/notice/<id>`) opens for the active account when it is on that
  * origin, else for the first signed-in account on it. With no account to open
  * it (nobody signed in, or none on the named instance) a public link may still
  * open read-only for the visitor (./publicRoute, WFE-340): the build and the
@@ -19,6 +20,7 @@
 
 import { useEffect, useRef } from 'react';
 
+import { openMatrixHash } from './matrixHash';
 import {
   type PublicConfig,
   type PublicDeps,
@@ -31,8 +33,9 @@ import { useAnonFallback } from './useAnonFallback';
 import { buildConfig } from '../config/config';
 import { openRoute } from '../features/route/openRoute';
 import { routeAccount } from '../features/route/routeAccount';
-import { type Route, parseRoute } from '../lib/route';
+import { type Route, isMatrixRoute, parseRoute } from '../lib/route';
 import { printAction } from '../state/appState';
+import { useRefreshDeps } from '../state/RefreshContext';
 import { activeAccount } from '../state/selectors';
 import { type Dispatch, useAppDispatch, useAppState } from '../state/StateContext';
 import { STATUS_WINDOW_ID } from '../windows/model';
@@ -80,6 +83,7 @@ export function useHashRoute(ready: boolean, config: PublicConfig = buildConfig)
   const account = activeAccount(state);
   const { accounts, profiles } = state;
   const profilesRef = useRef(profiles);
+  const refresh = useRefreshDeps();
   useAnonFallback(config);
 
   useEffect(() => {
@@ -92,6 +96,12 @@ export function useHashRoute(ready: boolean, config: PublicConfig = buildConfig)
     const run = (): void => {
       const route = parseRoute(location.hash);
       if (route === null) {
+        return;
+      }
+      if (isMatrixRoute(route)) {
+        if (openMatrixHash(route, { active: account, accounts, refresh })) {
+          clearHash();
+        }
         return;
       }
       const opener = routeAccount(route, account, accounts);
@@ -107,5 +117,5 @@ export function useHashRoute(ready: boolean, config: PublicConfig = buildConfig)
     return () => {
       window.removeEventListener('hashchange', run);
     };
-  }, [ready, account, accounts, dispatch, config]);
+  }, [ready, account, accounts, dispatch, config, refresh]);
 }

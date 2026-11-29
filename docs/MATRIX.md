@@ -53,7 +53,7 @@ Encryption uses `@matrix-org/matrix-sdk-crypto-wasm`. Nothing else in the app im
 Matrix routes are hash routes (decision 4), parsed by `src/lib/route.ts` and opened by `src/app/useHashRoute.ts` like the fedi ones:
 
 - `#/#alias:server` opens a room by its alias.
-- `#/!room:server` opens a room by its id.
+- `#/!room:server` (or `#/!room`, a room version 12 id) opens a room by its id.
 - `#/!room:server/$event` opens a room at one event.
 - `#/@user:server` opens a Matrix user's profile.
 
