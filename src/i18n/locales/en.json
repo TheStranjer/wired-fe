@@ -333,6 +333,13 @@
         "summary": "Invite a user to the Matrix room of this window",
         "usage": "/invite @user:server"
       },
+      "join": {
+        "forbidden": "Could not join {room}: the server refused ({message})",
+        "not_found": "Could not join {room}: no such room or alias ({message})",
+        "summary": "Join a Matrix room and open its window",
+        "unknown": "Could not join {room}: the server could not do it ({message})",
+        "usage": "/join '<#alias:server|!roomid:server>' [via server…] [--in '<placement>']"
+      },
       "kick": {
         "done": "Kicked {user}",
         "summary": "Kick a user out of the Matrix room of this window",
@@ -400,6 +407,12 @@
         "summary": "Open a post or URL in a new browser tab",
         "usage": "/open [label | url]"
       },
+      "part": {
+        "done": "Left {room}",
+        "not_joined": "You are not in {room}",
+        "summary": "Leave the Matrix room of this window and close it, or the room you name",
+        "usage": "/part [reason] in a room window, else /part '<#alias|!id>' [reason]"
+      },
       "people": {
         "nothing_to_list": "A people window has no people of its own",
         "summary": "Show or hide who is in this window"
@@ -461,6 +474,10 @@
         "summary": "Resize the focused pane by percentage points, or set its share",
         "usage": "/resize width|height +N|-N|N",
         "usage_error": "Usage: {usage}"
+      },
+      "rooms": {
+        "summary": "Open the list of your Matrix rooms and invites",
+        "usage": "/rooms [--in '<placement>']"
       },
       "search": {
         "summary": "Search accounts, posts and tags",
@@ -682,8 +699,10 @@
     },
     "reaction_done": "{emoji} {kind, select, react {reacted} other {unreacted}} to {label}",
     "room": {
+      "bad_room": "{word} is not a Matrix room alias or id (like #room:server or !id:server)",
       "bad_user": "{word} is not a Matrix user id (like @user:server)",
       "forbidden": "The server refused /{command}: {message}",
+      "no_homeserver": "This account has no Matrix homeserver",
       "not_a_room": "This works only in a Matrix room window",
       "outranked": "You can't /{command} {user}: their power level ({theirs}) is not below yours ({have})",
       "power_denied": "You can't /{command} in this room: it needs power level {needed} and you have {have}",
@@ -906,9 +925,12 @@
       "waiting_confirmation": "Account created. Check your email to confirm your address, then log in."
     },
     "room": {
+      "actions": "Room actions",
       "encrypted": "🔒 encrypted",
       "encrypted_topic": "🔒 {topic}",
       "gap": "Earlier messages are not loaded",
+      "leave": "[ leave ]",
+      "leave_label": "Leave this room",
       "loading": "Loading room…",
       "typing_many": "several people are typing…",
       "typing_one": "{name} is typing…",

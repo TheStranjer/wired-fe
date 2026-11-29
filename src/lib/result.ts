@@ -24,3 +24,8 @@ export function ok<T>(value: T): Ok<T> {
 export function err<E>(error: E): Err<E> {
   return { ok: false, error };
 }
+
+/** The error of {@link result}, or {@link fallback} when it succeeded. */
+export function errorOr<T, E>(result: Result<T, E>, fallback: E): E {
+  return result.ok ? fallback : result.error;
+}

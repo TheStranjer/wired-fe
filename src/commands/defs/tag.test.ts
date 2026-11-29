@@ -1,5 +1,5 @@
 /**
- * Tests for /tag (aliases /join and /t): with an account signed in a valid
+ * Tests for /tag (alias /t): with an account signed in a valid
  * hashtag — with or without its `#`, in any case — asks the window list for
  * that account's hashtag window, targeted and titled with the lowercased
  * name, and reports success; the window the action opens is the active one,
@@ -146,8 +146,8 @@ describe('/tag', () => {
     expect(dispatchWindows).not.toHaveBeenCalled();
   });
 
-  it('is joined by /join and /t and shows its name in usage', () => {
-    expect(command.aliases).toStrictEqual(['join', 't']);
+  it('is reached by /t and shows its name in usage', () => {
+    expect(command.aliases).toStrictEqual(['t']);
     expect(command.usage).toBe('/tag <name>');
   });
 });
