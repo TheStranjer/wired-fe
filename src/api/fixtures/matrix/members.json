@@ -1,0 +1,19 @@
+{
+  "chunk": [
+    {
+      "type": "m.room.member",
+      "state_key": "@alice:example.org",
+      "event_id": "$143273582443MembEr:example.org",
+      "room_id": "!636q39766251:example.com",
+      "sender": "@alice:example.org",
+      "origin_server_ts": 1432735824653,
+      "content": {
+        "membership": "join",
+        "avatar_url": "mxc://example.org/SEsfnsuifSDFSSEF",
+        "displayname": "Alice Margatroid",
+        "reason": "Looking for support"
+      },
+      "unsigned": { "age": 1234 }
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "joined": {
+    "@bar:example.com": {
+      "display_name": "Bar",
+      "avatar_url": "mxc://riot.ovh/printErCATzZijQsSDWorRaK"
+    },
+    "@baz:example.com": {}
+  }
+}
