@@ -9,6 +9,7 @@
  * and never enter app state.
  */
 import { NO_DIRECT_ROOMS, directRoomsAfter, sendsDirect } from './matrixDirect';
+import { type MatrixEchoAction, withEchoChange } from './matrixEcho';
 import { applyPresenceEvents, type MatrixPresenceMap } from './matrixPresence';
 import { applyStateEvents, createMatrixRoom, type MatrixRoomState } from './matrixRoom';
 import { type MatrixRoom, applyJoinedRoom, emptyRoom } from './matrixSyncRoom';
@@ -102,8 +103,28 @@ function touchesAccount(response: SyncResponse): boolean {
   );
 }
 
-/** The state with a `matrixSynced` action applied; the same state when the response names no room, presence or `m.direct`. */
-export function matrixReducer<S extends MatrixSlice>(state: S, action: MatrixSyncedAction): S {
+/** The state with an echo added to, or failed in, one room; the same state when the room is not known. */
+function echoed<S extends MatrixSlice>(state: S, action: MatrixEchoAction): S {
+  const account = state.matrix.get(action.accountKey);
+  const room = account?.rooms.get(action.roomId);
+  if (account === undefined || room === undefined) {
+    return state;
+  }
+  const rooms = new Map(account.rooms).set(action.roomId, withEchoChange(room, action.change));
+  return { ...state, matrix: new Map(state.matrix).set(action.accountKey, { ...account, rooms }) };
+}
+
+/**
+ * The state with a `matrixSynced` or `matrixEcho` action applied; the same
+ * state when a response names no room, presence or `m.direct`.
+ */
+export function matrixReducer<S extends MatrixSlice>(
+  state: S,
+  action: MatrixSyncedAction | MatrixEchoAction,
+): S {
+  if (action.type === 'matrixEcho') {
+    return echoed(state, action);
+  }
   if (!touchesAccount(action.response)) {
     return state;
   }

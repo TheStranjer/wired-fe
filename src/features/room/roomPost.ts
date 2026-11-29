@@ -1,21 +1,26 @@
 /**
- * What saying something in a room window means for now (WFE-367): nothing is
- * sent yet. The hook point is the one every postable kind has (`onPost`); it
- * prints one info line into the window saying so, and posts nothing.
+ * What saying something in a room window means (WFE-371): plain text goes into
+ * the room as an `m.text` message, with a local echo (src/matrix/send); a
+ * draft made by `/me` goes as an `m.emote`. The hook point is the one every
+ * postable kind has (`onPost`); it resolves to the error to show, or null.
  */
 
 import { t } from '../../i18n/translate';
-import { printAction } from '../../state/appState';
+import { sendText } from '../../matrix/send';
 import type { Draft } from '../../state/draft';
 import type { PostContext } from '../../state/windowKind';
 import type { WindowState } from '../../windows/model';
 
-/** Prints "sending is not available yet" into {@link win}; resolves to null, as a post that went through does. */
+/** Sends {@link draft} into the room {@link win} shows, as the window's account. */
 export async function postToRoom(
-  _draft: Draft,
+  draft: Draft,
   win: WindowState,
   context: PostContext,
 ): Promise<string | null> {
-  context.dispatch(printAction(win.id, 'info', t('features.room.sending_unavailable')));
-  return await Promise.resolve(null);
+  const { accountKey, target } = win.ref;
+  if (accountKey === null || target === null) {
+    return t('state.no_post_here');
+  }
+  const msgtype = draft.emote === true ? 'm.emote' : 'm.text';
+  return await sendText(context, { accountKey, roomId: target, text: draft.text, msgtype });
 }

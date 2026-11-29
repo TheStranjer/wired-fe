@@ -1,8 +1,8 @@
 /**
  * The lines inside a room window's log (WFE-367): the gap marker when events
  * were skipped, then the timeline's lines through the shared views in the
- * window's density, then whatever the client printed into the window (the
- * "sending is not available yet" line) through the shared line view. A room
+ * window's density, then whatever the client printed into the window (a refusal to send, say)
+ * through the shared line view. A room
  * `/sync` has not delivered yet shows one "loading" line instead.
  */
 

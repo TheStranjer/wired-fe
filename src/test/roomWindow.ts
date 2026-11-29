@@ -92,7 +92,7 @@ export function roomSync(parts: Partial<RoomSync>): RoomSync {
 }
 
 /** The action that delivers {@link sync}, a response to the account's request. */
-function synced(sync: RoomSync): AppAction {
+export function synced(sync: RoomSync): AppAction {
   const room = {
     state: { events: sync.state },
     timeline: { events: sync.timeline, limited: sync.limited, prev_batch: 'p1' },
