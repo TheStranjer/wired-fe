@@ -4,10 +4,12 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import { redactEvent, sendEvent } from './send';
-import { MATRIX_SESSION, answerMatrix } from '../../test/matrixCalls';
+import { redactEvent, sendEvent, sendEventRaw } from './send';
+import { MATRIX_SESSION, answerMatrix, recordCalls } from '../../test/matrixCalls';
 import eventId from '../fixtures/matrix/event_id.json';
 import redaction from '../fixtures/matrix/redaction.json';
+
+const BASE = 'https://matrix.example';
 
 describe(sendEvent, () => {
   it('puts the content under the type and transaction id', async () => {
@@ -59,6 +61,30 @@ describe(sendEvent, () => {
     });
 
     expect(result).toMatchObject({ ok: false, error: { kind: 'matrix', status: 403 } });
+  });
+});
+
+describe(sendEventRaw, () => {
+  it('puts the body text unchanged and returns the raw answer', async () => {
+    const seen = recordCalls(BASE, () => new Response('{ "event_id" : "$e" }', { status: 200 }));
+    const body = '{ "algorithm":"m.megolm.v1.aes-sha2",  "ciphertext" : "x" }';
+
+    const result = await sendEventRaw(
+      { baseUrl: BASE, token: 'tok' },
+      { roomId: '!r:example.com', type: 'm.room.encrypted', txnId: 'txn/1', body },
+    );
+
+    expect(result).toStrictEqual({
+      ok: true,
+      value: { status: 200, body: '{ "event_id" : "$e" }' },
+    });
+    expect(seen).toMatchObject([
+      {
+        method: 'PUT',
+        path: '/_matrix/client/v3/rooms/!r%3Aexample.com/send/m.room.encrypted/txn%2F1',
+        body,
+      },
+    ]);
   });
 });
 
