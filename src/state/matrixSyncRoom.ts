@@ -6,6 +6,12 @@
  */
 import { type MatrixMembers, applyMemberEvents, emptyMembers } from './matrixMembers';
 import {
+  type MatrixReceipts,
+  NO_RECEIPTS,
+  applyReceiptEvents,
+  fullyReadAfter,
+} from './matrixReceipts';
+import {
   type MatrixRoomState,
   applyStateEvents,
   createMatrixRoom,
@@ -27,6 +33,10 @@ export type MatrixRoom = {
   readonly highlightCount: number;
   /** The user ids typing now: the latest `m.typing` of `ephemeral.events` (WFE-376). */
   readonly typing: readonly string[];
+  /** The event the user's `m.fully_read` marker is on; null until the server says (WFE-377). */
+  readonly fullyRead: string | null;
+  /** The event each other user has read up to (`m.receipt`, WFE-377). */
+  readonly receipts: MatrixReceipts;
 };
 
 /** A room nothing is known of yet. */
@@ -38,6 +48,8 @@ export function emptyRoom(roomId: string): MatrixRoom {
     notificationCount: 0,
     highlightCount: 0,
     typing: [],
+    fullyRead: null,
+    receipts: NO_RECEIPTS,
   };
 }
 
@@ -71,13 +83,15 @@ function withCounts(room: MatrixRoom, counts: JoinedRoom['unread_notifications']
   };
 }
 
-/** {@link room} with one `rooms.join` entry applied: state, members, timeline, summary, unread counts. */
+/** {@link room} with one `rooms.join` entry applied: state, members, timeline, summary, unread counts, read state. */
 export function applyJoinedRoom(room: MatrixRoom, joined: JoinedRoom): MatrixRoom {
   const events = stateEventsOf(joined);
   const { timeline } = joined;
   return withCounts(
     {
       ...room,
+      fullyRead: fullyReadAfter(room.fullyRead, joined.account_data.events),
+      receipts: applyReceiptEvents(room.receipts, joined.ephemeral.events),
       state: withSummaryOf(applyStateEvents(room.state, events), joined.summary),
       members: applyMemberEvents(room.members, events),
       timeline: appendSync(room.timeline, {

@@ -10,7 +10,8 @@
 import type { AppState } from './appState';
 import { type BufferAction, bufferReducer } from './bufferActions';
 import type { MatrixEchoAction } from './matrixEcho';
-import { type MatrixSyncedAction, matrixReducer } from './matrixSync';
+import { matrixReducer, type MatrixSyncedAction } from './matrixSync';
+import { matrixSyncReducer } from './matrixUnread';
 import { notificationsWindowOf } from './notificationsWindow';
 import { liveFeedActions } from './streamFeeds';
 import type { Notification } from '../api/schemas/notification';
@@ -61,8 +62,11 @@ function deliveries(state: AppState, action: MatrixMentionsAction): readonly Buf
 
 /** The state with a Matrix action applied; the same state when it changes nothing. */
 export function matrixActionReducer(state: AppState, action: MatrixAction): AppState {
-  if (action.type === 'matrixSynced' || action.type === 'matrixEcho') {
+  if (action.type === 'matrixEcho') {
     return matrixReducer(state, action);
+  }
+  if (action.type === 'matrixSynced') {
+    return matrixSyncReducer(state, action);
   }
   return deliveries(state, action).reduce((next, step) => bufferReducer(next, step), state);
 }

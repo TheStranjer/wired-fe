@@ -1,8 +1,66 @@
 /* The gap marker of a room's log: a dim ellipsis, inert until scrollback
-   exists. The words are for assistive technology only. */
+   exists. The words are for assistive technology only. The "new" divider
+   is a dim rule with its label, drawn under the line the reader left off at.
+   "Seen by N" sits dim under the reader's own last message; its names show on
+   hover and keyboard focus. */
 
 .gap {
   color: var(--color-dim);
+}
+
+.divider {
+  display: flex;
+  gap: var(--space);
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  color: var(--color-accent);
+}
+
+.divider::before,
+.divider::after {
+  flex: 1;
+  height: 0;
+  border-top: var(--border-width) solid var(--color-border-idle);
+  content: '';
+}
+
+.seen {
+  display: flex;
+  gap: var(--space);
+  padding-left: var(--space);
+  color: var(--color-dim);
+}
+
+.seenButton {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.seenNames {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+.seen:hover .seenNames,
+.seen:focus-within .seenNames {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 0;
+  overflow: visible;
+  clip-path: none;
 }
 
 .visuallyHidden {

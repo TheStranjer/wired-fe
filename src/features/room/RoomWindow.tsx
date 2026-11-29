@@ -5,18 +5,22 @@
  * room's display name (./useRoomTitle), and its topic line, with the lock mark
  * of an encrypted room, is ./windowKind's. Media loads as the window's account.
  * Over the log sits the action bar (./RoomActions). What is typed at the
- * command line is sent into the room (./roomPost).
+ * command line is sent into the room (./roomPost). The room is marked read
+ * while the window is on screen, focused and scrolled to the newest line
+ * (./useReadMarkers, WFE-377), and the log shows where the reader left off and
+ * who has seen their last message.
  */
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import type { JSX } from 'react';
 
 import { RoomActions } from './RoomActions';
-import { roomItems } from './roomItems';
+import { roomContent } from './roomContent';
 import { RoomLines } from './RoomLines';
 import { typerNames } from './roomTyping';
 import styles from './RoomWindow.module.css';
 import { TypingLine } from './TypingLine';
+import { useReadMarkers } from './useReadMarkers';
 import { useRoomTitle } from './useRoomTitle';
 import { roomName } from '../../state/matrixRoomName';
 import { matrixMediaSession, matrixUserId, roomOf } from '../../state/roomWindow';
@@ -33,20 +37,21 @@ function RoomLog({ win }: { readonly win: WindowState }): JSX.Element {
   const room = roomOf(state, win);
   const me = matrixUserId(state, accountKey);
   const name = room === null ? null : roomName(room.state, me);
-  const items = useMemo(() => (room === null ? null : roomItems(room, me)), [room, me]);
+  const content = useMemo(() => roomContent(room, me), [room, me]);
+  const [atBottom, setAtBottom] = useState(true);
   useRoomTitle(win, name);
+  useReadMarkers(win, room, atBottom);
   return (
     <MatrixMediaProvider session={matrixMediaSession(state, accountKey)}>
       <div className={styles['room']}>
         <RoomActions win={win} />
         <div className={styles['log']}>
-          <Scrollback label={name ?? win.title}>
+          <Scrollback label={name ?? win.title} onBottomChange={setAtBottom}>
             <RoomLines
+              {...content}
               accountKey={accountKey}
               clockFormat={state.settings.clockFormat}
               density={win.display.density ?? 'lines'}
-              gap={(room?.timeline.gapBefore ?? null) !== null}
-              items={items}
               printed={bufferFor(state, win.id).lines}
               windowId={win.id}
             />

@@ -116,6 +116,25 @@ describe(Scrollback, () => {
     expect(element.scrollTop).toBe(500);
   });
 
+  it('tells whether the view is at the bottom each time the user scrolls', () => {
+    const onBottomChange = vi.fn();
+    render(
+      <Scrollback label="home timeline" onBottomChange={onBottomChange}>
+        one
+      </Scrollback>,
+    );
+    const element = screen.getByRole('log', { name: 'home timeline' });
+
+    expect(onBottomChange).not.toHaveBeenCalled();
+
+    fakeGeometry(element, metrics(0, 100, 500));
+    fireEvent.scroll(element);
+    fakeGeometry(element, metrics(400, 100, 500));
+    fireEvent.scroll(element);
+
+    expect(onBottomChange.mock.calls).toStrictEqual([[false], [true]]);
+  });
+
   it('asks for older lines when the user scrolls to the very top', () => {
     const onReachTop = vi.fn();
     render(

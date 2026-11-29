@@ -11,6 +11,7 @@ import { MATRIX_PROFILE } from './matrixSession';
 import { type StoredAccount, accountKey } from '../accounts/accountStore';
 import { SyncResponseSchema } from '../api/schemas/matrix/sync';
 import { type AppState, initialAppState } from '../state/appState';
+import type { MatrixRoom } from '../state/matrixSyncRoom';
 import { type AppAction, appReducer } from '../state/reducer';
 import { openRoom } from '../state/roomWindow';
 import { windowId } from '../windows/model';
@@ -83,7 +84,12 @@ export type RoomSync = {
   readonly state: readonly Record<string, unknown>[];
   readonly timeline: readonly Record<string, unknown>[];
   readonly limited: boolean;
-  readonly ephemeral: readonly Record<string, unknown>[];
+  /** Its `unread_notifications`, when the response carries them. */
+  readonly counts?: { readonly notification: number; readonly highlight: number };
+  /** Its `ephemeral` events, e.g. read receipts. */
+  readonly ephemeral?: readonly Record<string, unknown>[];
+  /** Its `account_data` events, e.g. `m.fully_read`. */
+  readonly accountData?: readonly Record<string, unknown>[];
 };
 
 /** A `/sync` of {@link ROOM_ID} that says only {@link parts}. */
@@ -91,12 +97,32 @@ export function roomSync(parts: Partial<RoomSync>): RoomSync {
   return { state: [], timeline: [], limited: false, ephemeral: [], ...parts };
 }
 
+/** An `m.receipt` event: {@link users} (Matrix user ids) have read {@link eventId}. */
+export function receiptEvent(eventId: string, users: readonly string[]): Record<string, unknown> {
+  const read = Object.fromEntries(users.map((user) => [user, { ts: 1 }]));
+  return { type: 'm.receipt', content: { [eventId]: { 'm.read': read } } };
+}
+
+/** An `m.fully_read` account data event on {@link eventId}. */
+export function fullyReadEvent(eventId: string): Record<string, unknown> {
+  return { type: 'm.fully_read', content: { event_id: eventId } };
+}
+
 /** The action that delivers {@link sync}, a response to the account's request. */
-export function synced(sync: RoomSync): AppAction {
+export function roomSynced(sync: RoomSync): AppAction {
   const room = {
     state: { events: sync.state },
     timeline: { events: sync.timeline, limited: sync.limited, prev_batch: 'p1' },
-    ephemeral: { events: sync.ephemeral },
+    ephemeral: { events: sync.ephemeral ?? [] },
+    account_data: { events: sync.accountData ?? [] },
+    ...(sync.counts === undefined
+      ? {}
+      : {
+          unread_notifications: {
+            notification_count: sync.counts.notification,
+            highlight_count: sync.counts.highlight,
+          },
+        }),
   };
   const response = v.parse(SyncResponseSchema, {
     next_batch: 's1',
@@ -113,6 +139,15 @@ export function roomDesk(...syncs: readonly RoomSync[]): AppState {
     activeKey: ACCOUNT.key,
   });
   const profiled = appReducer(signedIn, { type: 'profile', profile: MATRIX_PROFILE });
-  const delivered = syncs.map(synced).reduce(appReducer, profiled);
+  const delivered = syncs.map(roomSynced).reduce(appReducer, profiled);
   return appReducer(delivered, openRoom(ACCOUNT.key, ROOM_ID, 'here'));
+}
+
+/** The room {@link ROOM_ID} as {@link state} holds it; throws when `/sync` has not delivered it. */
+export function syncedRoom(state: AppState): MatrixRoom {
+  const room = state.matrix.get(ACCOUNT.key)?.rooms.get(ROOM_ID);
+  if (room === undefined) {
+    throw new Error('the room was not synced');
+  }
+  return room;
 }
