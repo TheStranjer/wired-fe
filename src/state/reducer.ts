@@ -8,9 +8,8 @@
  * ./composerMedia. Which reducer owns which action is spelled out type by type:
  * the tables below have to name every member of {@link BufferAction},
  * {@link ComposerAction} and {@link ComposerMediaAction} for this file to
- * compile, and
- * anything they do not name goes to `coreReducer`, whose own switch is
- * exhaustive — so a new action cannot quietly find no home.
+ * compile, and anything they do not name goes to `coreReducer`, whose own
+ * switch is exhaustive — so a new action cannot quietly find no home.
  */
 
 import { type AccountPickAction, accountPickReducer } from './accountPick';
@@ -95,6 +94,7 @@ const SMALL_ACTION_TYPES: Record<SmallAction['type'], true> = {
   matrixEcho: true,
   matrixPaged: true,
   matrixFocused: true,
+  matrixLabels: true,
 };
 
 /** Whether this action is one of the small slices' (sign-in, sync, alerts, account picker). */

@@ -14,6 +14,7 @@
  * window (WFE-340).
  */
 
+import { LABEL_WORD, isMatrixLabel } from './matrixTarget';
 import type { CommandContext } from './types';
 import { splitFirstWord } from './words';
 import { findAccountByHandle } from '../api/endpoints/accountRead';
@@ -27,9 +28,6 @@ import { isAnonKey } from '../state/anonAccount';
 import { type LineStatus, lineStatusForLabel, selectedLineStatus } from '../state/bufferSelection';
 import { activeBuffer, sessionFor, windowAccountKey } from '../state/selectors';
 import { activeWindow } from '../windows/model';
-
-/** A first argument word that could be a post label: letters, then digits. */
-const LABEL_WORD = /^[a-z]+[0-9]$/iu;
 
 /** What every target carries: the acting window's account and its session. */
 type Acting = {
@@ -99,10 +97,20 @@ function actingForLine(context: CommandContext, fallback: Acting, lineKey: strin
   return session === null ? fallback : { accountKey: lineKey, session };
 }
 
-/** The post the active window gave {@link word} as its label, or the refusal naming it. */
+/**
+ * The post the active window gave {@link word} as its label, or the refusal
+ * naming it: a label of a Matrix message is not a post, and says so (WFE-385).
+ */
 function labelledPost(context: CommandContext, word: string): Result<LineStatus, string> {
   const found = lineStatusForLabel(activeBuffer(context.state), word);
-  return found === null ? err(t('commands.no_post_here', { label: word })) : ok(found);
+  if (found !== null) {
+    return ok(found);
+  }
+  return err(
+    isMatrixLabel(context, word)
+      ? t('commands.matrix.unsupported', { label: word })
+      : t('commands.no_post_here', { label: word }),
+  );
 }
 
 /** The post the active window's selection stands on, or the refusal to run without one. */

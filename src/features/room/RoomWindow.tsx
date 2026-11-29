@@ -4,12 +4,13 @@
  * window overrides `density` (decision 15). The window's title follows the
  * room's display name (./useRoomTitle), and its topic line, with the lock mark
  * of an encrypted room, is ./windowKind's. Media loads as the window's account.
- * Over the log sits the action bar (./RoomActions). What is typed at the
- * command line is sent into the room (./roomPost). Scrolling to the top of
- * the log, `/more` and the gap marker load older events and fill gaps
- * (WFE-370, ./useRoomHistory). A restored window whose room `/sync` has
- * answered without (the account left it) says so and offers to join again
- * (./LeftLine, WFE-382).
+ * Over the log sits the action bar (./RoomActions). Its messages carry short
+ * labels (./useRoomLabels) and a reply links to the message it answers. What
+ * is typed at the command line is sent into the room (./roomPost). Scrolling
+ * to the top of the log, `/more` and the gap marker load older events and
+ * fill gaps (WFE-370, ./useRoomHistory). A restored window whose room `/sync`
+ * has answered without (the account left it) says so and offers to join
+ * again (./LeftLine, WFE-382).
  */
 
 import { useMemo } from 'react';
@@ -23,6 +24,7 @@ import { typerNames } from './roomTyping';
 import styles from './RoomWindow.module.css';
 import { TypingLine } from './TypingLine';
 import { useRoomHistory } from './useRoomHistory';
+import { useRoomLabels } from './useRoomLabels';
 import { useRoomTitle } from './useRoomTitle';
 import type { AppState } from '../../state/appState';
 import { roomName } from '../../state/matrixRoomName';
@@ -54,6 +56,7 @@ function RoomLog({ win }: { readonly win: WindowState }): JSX.Element {
   const history = useRoomHistory(win, room);
   const marks = roomMarks(room);
   useRoomTitle(win, name);
+  useRoomLabels(win.id, items);
   return (
     <MatrixMediaProvider session={matrixMediaSession(state, accountKey)}>
       <div className={styles['room']}>
@@ -71,6 +74,7 @@ function RoomLog({ win }: { readonly win: WindowState }): JSX.Element {
               key={marks.oldest}
               left={left}
               onLoad={history.load}
+              labels={bufferFor(state, win.id).labels}
               printed={bufferFor(state, win.id).lines}
               status={history.status}
               windowId={win.id}

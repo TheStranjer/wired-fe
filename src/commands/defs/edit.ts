@@ -27,6 +27,7 @@ import { composerWindowFor } from '../../state/composerWindow';
 import type { Placement } from '../../state/placement';
 import { windowId } from '../../windows/model';
 import { editFields } from '../editFields';
+import { matrixEdit } from '../matrixMessage';
 import { openReplyWindow, splitPlacement } from '../openWindowRun';
 import { OK, fail } from '../outcome';
 import { wantsComposer } from '../ownStream';
@@ -115,6 +116,6 @@ export const command: CommandDefinition = {
     return t('commands.defs.edit.summary');
   },
   requires: 'editing',
-  run: async (args, context) => await handle(args, context),
+  run: async (args, context) => (await matrixEdit(args, context)) ?? (await handle(args, context)),
   bindings: [{ mode: 'navigation', chord: 'e', args: '{label}', prefill: true }],
 };

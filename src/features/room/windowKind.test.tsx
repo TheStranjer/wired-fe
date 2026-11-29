@@ -73,6 +73,18 @@ describe('the room window kind', () => {
     expect(seen[0]?.body).toStrictEqual({ msgtype: 'm.emote', body: 'waves' });
   });
 
+  it('sends a draft with a relation as a reply', async () => {
+    const desk = sendDesk(roomSync({}));
+    const seen = answerSends(Response.json({ event_id: '$1' }));
+    const relation = { kind: 'reply', eventId: '$a', userId: '@bob:wired.example' } as const;
+
+    await windowKind.onPost?.({ text: 'hi', relation }, roomWindowOf(desk.state()), desk.context());
+
+    expect(seen[0]?.body).toMatchObject({
+      'm.relates_to': { 'm.in_reply_to': { event_id: '$a' } },
+    });
+  });
+
   it('answers with the refusal of an encrypted room', async () => {
     const desk = sendDesk(
       roomSync({

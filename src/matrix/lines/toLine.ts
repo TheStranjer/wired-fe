@@ -10,6 +10,12 @@ import type { MatrixMembers } from '../../state/matrixMembers';
 import { displayNameFor } from '../../state/matrixMembersNames';
 import type { TimelineEntry } from '../../state/matrixTimelineTypes';
 
+/** The reason the redaction of {@link entry} gave, or null when it gave none. */
+function redactionReason(entry: TimelineEntry): string | null {
+  const reason = entry.event.unsigned?.redacted_because?.content['reason'];
+  return entry.redacted && typeof reason === 'string' && reason !== '' ? reason : null;
+}
+
 /**
  * The line for `entry`, or null when the entry is not a line of its own: an
  * event other than `m.room.message`, or an `m.replace` edit (apply those with
@@ -32,6 +38,7 @@ export function toLine(
   const { text, unsafeHtml } = entry.redacted
     ? { text: '', unsafeHtml: null }
     : dressed(variant, name, messageText(event.content, replyTo !== null));
+  const reason = redactionReason(entry);
   return {
     eventId: event.event_id,
     variant,
@@ -45,6 +52,7 @@ export function toLine(
     text,
     unsafeHtml,
     replyTo,
+    ...(reason === null ? {} : { redactedReason: reason }),
     ...(media === null ? {} : { media }),
   };
 }

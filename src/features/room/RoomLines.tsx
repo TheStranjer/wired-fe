@@ -13,7 +13,7 @@ import type { JSX } from 'react';
 import { FocusedLine } from './FocusedLine';
 import { GapNotice, NoticeLine, TopNotice, type NoticeProps } from './HistoryNotices';
 import { LeftLine } from './LeftLine';
-import { isStateLine, type RoomItem } from './roomItems';
+import { isStateLine, replyOf, type RoomItem } from './roomItems';
 import { useT } from '../../i18n/I18nProvider';
 import type { ClockFormat } from '../../lib/time';
 import type { Buffer } from '../../state/buffer';
@@ -21,6 +21,7 @@ import type { Density } from '../../state/settings';
 import { LineView } from '../../views/LineView';
 import { MatrixLineView } from '../../views/MatrixLineView';
 import { MatrixStateLineView } from '../../views/MatrixStateLineView';
+import { labelForId, type LabelBook } from '../../windows/labels';
 
 /** What {@link RoomLines} draws. */
 export type RoomLinesProps = NoticeProps & {
@@ -39,7 +40,14 @@ export type RoomLinesProps = NoticeProps & {
   readonly focus: string | null;
   /** The room's id and name when the account has left it (WFE-382); null otherwise. */
   readonly left: { readonly roomId: string; readonly name: string } | null;
+  /** The window's label book: the short label of each message (WFE-385). */
+  readonly labels: LabelBook;
 };
+
+/** The id the line of event {@link eventId} has in window {@link windowId}'s page, for a reply to jump to. */
+function lineDomId(windowId: string, eventId: string): string {
+  return `${windowId}:${eventId}`;
+}
 
 /** The one line a room shows until `/sync` has delivered it. */
 function LoadingLine(props: { readonly clockFormat: ClockFormat }): JSX.Element {
@@ -49,13 +57,21 @@ function LoadingLine(props: { readonly clockFormat: ClockFormat }): JSX.Element 
   );
 }
 
+/** What {@link ItemView} needs besides the line: the window's settings and the lines a reply may answer. */
+type ItemViewProps = Pick<
+  RoomLinesProps,
+  'windowId' | 'accountKey' | 'density' | 'clockFormat' | 'labels'
+> & {
+  readonly item: RoomItem;
+  readonly items: readonly RoomItem[];
+};
+
 /** One timeline line: a state line or a message, in the window's density. */
-function ItemView(
-  props: Pick<RoomLinesProps, 'accountKey' | 'density' | 'clockFormat'> & {
-    readonly item: RoomItem;
-  },
-): JSX.Element {
-  const { item, accountKey, density, clockFormat } = props;
+function ItemView(props: ItemViewProps): JSX.Element {
+  const { item, items, windowId, accountKey, density, clockFormat, labels } = props;
+  const jump = (eventId: string): void => {
+    document.getElementById(lineDomId(windowId, eventId))?.scrollIntoView({ block: 'center' });
+  };
   return isStateLine(item) ? (
     <MatrixStateLineView clockFormat={clockFormat} line={item} />
   ) : (
@@ -63,14 +79,18 @@ function ItemView(
       accountKey={accountKey}
       clockFormat={clockFormat}
       density={density}
+      label={labelForId(labels, item.eventId) ?? null}
       line={item}
+      onJump={jump}
+      reply={replyOf(item, items)}
     />
   );
 }
 
 /** The log's lines. */
 export function RoomLines(props: RoomLinesProps): JSX.Element {
-  const { windowId, accountKey, items, gap, density, clockFormat, printed, left, focus } = props;
+  const { windowId, accountKey, items, gap, density, clockFormat, printed, left, focus, labels } =
+    props;
   return (
     <>
       {items === null && left === null ? <LoadingLine clockFormat={clockFormat} /> : null}
@@ -84,26 +104,24 @@ export function RoomLines(props: RoomLinesProps): JSX.Element {
       )}
       <TopNotice {...props} />
       {gap ? <GapNotice {...props} /> : null}
-      {items?.map((item) =>
-        item.eventId === focus ? (
-          <FocusedLine key={item.eventId}>
-            <ItemView
-              accountKey={accountKey}
-              clockFormat={clockFormat}
-              density={density}
-              item={item}
-            />
-          </FocusedLine>
-        ) : (
+      {items?.map((item) => {
+        const view = (
           <ItemView
             accountKey={accountKey}
             clockFormat={clockFormat}
             density={density}
             item={item}
-            key={item.eventId}
+            items={items}
+            labels={labels}
+            windowId={windowId}
           />
-        ),
-      )}
+        );
+        return (
+          <div id={lineDomId(windowId, item.eventId)} key={item.eventId}>
+            {item.eventId === focus ? <FocusedLine>{view}</FocusedLine> : view}
+          </div>
+        );
+      })}
       {printed.map((line) => (
         <LineView key={line.key} line={line} windowId={windowId} />
       ))}

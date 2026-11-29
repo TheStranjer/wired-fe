@@ -4,6 +4,7 @@
  * All de-duplicate by `event_id`.
  */
 import { confirmLocalEcho } from './matrixTimelineEcho';
+import { applyRedaction } from './matrixTimelineEdit';
 import {
   capTimeline,
   MAX_TIMELINE_EVENTS,
@@ -19,20 +20,23 @@ export type SyncTimeline = {
   readonly prevBatch: string | null | undefined;
 };
 
+/** The timeline with `event` after its newest event; a redaction also strips the event it removes. */
+function push(timeline: MatrixTimeline, event: TimelineEvent): MatrixTimeline {
+  const added = {
+    ...timeline,
+    events: [...timeline.events, event.event_id],
+    byId: new Map(timeline.byId).set(event.event_id, sentEntry(event)),
+  };
+  return event.type === 'm.room.redaction' ? applyRedaction(added, event) : added;
+}
+
 /** The timeline with `event` after its newest event, unless it is already there. */
 function append(timeline: MatrixTimeline, event: TimelineEvent): MatrixTimeline {
   if (timeline.byId.has(event.event_id)) {
     return timeline;
   }
   const confirmed = confirmLocalEcho(timeline, event);
-  if (confirmed !== timeline) {
-    return confirmed;
-  }
-  return {
-    ...timeline,
-    events: [...timeline.events, event.event_id],
-    byId: new Map(timeline.byId).set(event.event_id, sentEntry(event)),
-  };
+  return confirmed === timeline ? push(timeline, event) : confirmed;
 }
 
 /**

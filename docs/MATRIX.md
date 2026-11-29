@@ -149,6 +149,14 @@ Plain text typed while a room window is focused goes through the window's `onPos
 - Text that holds Markdown (`src/lib/matrixMarkdown.ts`: code, links to `http`, `https` and `mailto`, bold, italic, line breaks) also carries `format: org.matrix.custom.html` and a `formatted_body`; everything else in it is escaped. Plain text is sent without HTML.
 - A room with `m.room.encryption` is refused with "encryption isn't ready": nothing goes in plaintext until the encrypted send path exists.
 
+### 2.13 Replies, edits and redactions
+
+The lines of a room window carry short labels (`[a3]`) from the window's label book, filled by `useRoomLabels` (`src/features/room`, action `labelIds`) with the ids of the sent messages in the order they are first shown. `/reply`, `/edit` and `/delete` take a label as for a fedi post (WFE-385); in a room window `src/commands/matrixTarget.ts` resolves it to `{ kind: 'matrix', accountKey, roomId, eventId }` and `src/commands/matrixMessage.ts` acts. Any other post command refuses a message label in one line.
+
+- **Reply**: `/reply a3 text` sends `m.relates_to: { 'm.in_reply_to': { event_id } }` and `m.mentions.user_ids: [original sender]`, with no fallback body. The line shows "↳ replying to name: excerpt", a button that scrolls to the answered message; when that message is not on the page it reads "↳ replying to a message". With no text the command line is filled with `/reply a3 `.
+- **Edit**: `/edit a3 text` on the account's own message sends an event with `m.new_content`, `m.relates_to: { rel_type: 'm.replace', event_id }` and a `body` of `* text` (no local echo; the line changes when `/sync` brings the edit). Another user's message is refused locally. With no text the command line is filled with `/edit a3 `.
+- **Delete**: `/delete a3 [reason]` redacts (`PUT .../redact/{eventId}/{txnId}`): the account's own message always, another user's only at the room's `redact` level (50 by default). A redaction in `/sync` strips the target's content and keeps the redaction as `unsigned.redacted_because`; the line reads "[message deleted]", with the reason when the redaction gave one.
+
 ## 3. Layers
 
 Matrix adds two layers to the list in `AGENTS.md`, both enforced by `eslint-plugin-boundaries` like the others (`tooling/eslint/layers.js`):

@@ -2,10 +2,12 @@
  * Tests for one Matrix room line (decision 15): the IRC form with its nick and
  * clock, the card form, an emote without a nick, and the words that mark a
  * notice, an unsent or failed echo, an edit, a deleted message and an
- * unsupported one; a media line carries its media.
+ * unsupported one (a deleted one with its reason when it has one); a media line
+ * carries its media; a line shows its label, and a reply the message it
+ * answers, which a click jumps to (WFE-385).
  */
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 
 import { MatrixLineView, type MatrixLineViewProps } from './MatrixLineView';
 import type { MatrixLine } from '../matrix/lines/types';
@@ -33,7 +35,10 @@ function view(line: Partial<MatrixLine>, extras: Partial<MatrixLineViewProps> = 
       accountKey={null}
       clockFormat="24h"
       density="lines"
+      label={null}
       line={{ ...LINE, ...line }}
+      onJump={vi.fn()}
+      reply={null}
       {...extras}
     />,
   );
@@ -116,5 +121,54 @@ describe(MatrixLineView, () => {
     });
 
     expect(screen.getByRole('button', { name: 'Download notes.txt' })).toBeInTheDocument();
+  });
+
+  it('says in words why a message was deleted, when the redaction gave a reason', () => {
+    view({ redacted: true, text: '', redactedReason: 'spam' });
+
+    expect(screen.getByText('[message deleted: spam]')).toBeInTheDocument();
+  });
+
+  it('shows the label of a line in both densities', () => {
+    view({}, { label: 'a3' });
+
+    expect(screen.getByText('[a3]')).toBeInTheDocument();
+  });
+
+  it('shows the label in a card head', () => {
+    view({}, { label: 'b4', density: 'cards' });
+
+    expect(screen.getByText('[b4]')).toBeInTheDocument();
+  });
+
+  it('opens a reply with the message it answers, which a click jumps to', () => {
+    const onJump = vi.fn();
+    view(
+      {},
+      { reply: { eventId: '$0', quoted: { name: 'Lain', excerpt: 'hello wired' } }, onJump },
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: '↳ replying to Lain: hello wired' }));
+
+    expect(onJump).toHaveBeenCalledExactlyOnceWith('$0');
+  });
+
+  it('opens a reply in a card with the message it answers', () => {
+    view(
+      {},
+      {
+        density: 'cards',
+        reply: { eventId: '$0', quoted: { name: 'Lain', excerpt: 'hello wired' } },
+      },
+    );
+
+    expect(screen.getByRole('button', { name: /^↳ replying to Lain/u })).toBeInTheDocument();
+  });
+
+  it('says a reply answers a message when the window no longer holds it', () => {
+    view({}, { reply: { eventId: '$0', quoted: null } });
+
+    expect(screen.getByText('↳ replying to a message')).toBeInTheDocument();
+    expect(screen.queryByRole('button')).toBeNull();
   });
 });
