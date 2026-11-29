@@ -40,6 +40,7 @@ export const PEOPLE_TITLES: Record<WindowKind, MessageKey | null> = {
   room: null,
   rooms: null,
   roomMembers: null,
+  verification: null,
 };
 
 /** The account's full handle as the window's account grounds it; alone if none. */

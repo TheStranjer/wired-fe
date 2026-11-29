@@ -24,7 +24,8 @@ export type WindowKind =
   | 'media'
   | 'room'
   | 'rooms'
-  | 'roomMembers';
+  | 'roomMembers'
+  | 'verification';
 
 /** What a window shows. */
 export type WindowRef = {

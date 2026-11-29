@@ -162,4 +162,8 @@ describe(loadWindowKinds, () => {
   it('includes the rooms kind the room list opens a window with', () => {
     expect([...loaded().keys()]).toContain('rooms');
   });
+
+  it('includes the verification kind an incoming verification request opens a window with', () => {
+    expect([...loaded().keys()]).toContain('verification');
+  });
 });

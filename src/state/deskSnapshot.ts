@@ -44,8 +44,8 @@ function withoutAnonPanes(
   );
 }
 
-/** The kinds left out of the saved desk: a room's member list is rebuilt from the room (WFE-379). */
-const UNSAVED_KINDS: readonly WindowKind[] = ['roomMembers'];
+/** The kinds left out of the saved desk: a room's member list is rebuilt from the room (WFE-379), and a verification's session lives in memory only (WFE-399). */
+const UNSAVED_KINDS: readonly WindowKind[] = ['roomMembers', 'verification'];
 
 /**
  * The snapshot of {@link state} taken at {@link now} (ms since the epoch).
@@ -53,7 +53,9 @@ const UNSAVED_KINDS: readonly WindowKind[] = ['roomMembers'];
  * of the desk: they are left out, so they reach neither storage nor the sync.
  * Room and room-list windows (WFE-382) are saved like the rest: their id,
  * title (a room's name at save time), ref and display overrides. A room's
- * members window (WFE-379) is left out the same way a signed-out one is.
+ * members window (WFE-379) is left out the same way a signed-out one is, and
+ * so is a device verification window (WFE-399): the session it shows lives in
+ * memory only, so a restored one would show nothing.
  */
 export function toSnapshot(state: DeskState, now: number): DeskSnapshot {
   const anonIds = new Set(

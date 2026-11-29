@@ -55,6 +55,7 @@ const NEEDS: Record<WindowKind, Needs> = {
   room: NOTHING,
   rooms: NOTHING,
   roomMembers: NOTHING,
+  verification: NOTHING,
 };
 
 /** The sources that take no argument, each with the stream that carries it. */
