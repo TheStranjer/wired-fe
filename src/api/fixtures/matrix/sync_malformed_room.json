@@ -1,0 +1,61 @@
+{
+  "next_batch": "s7_7_7",
+  "rooms": {
+    "join": {
+      "!good1:example.org": {
+        "timeline": {
+          "events": [
+            {
+              "type": "m.room.message",
+              "event_id": "$one:example.org",
+              "sender": "@alice:example.org",
+              "origin_server_ts": 1432735824653,
+              "content": { "body": "first", "msgtype": "m.text" }
+            }
+          ]
+        }
+      },
+      "!bad:example.org": {
+        "timeline": {
+          "events": [
+            {
+              "type": "m.room.message",
+              "sender": "@alice:example.org",
+              "origin_server_ts": 1432735824653,
+              "content": { "body": "no event id", "msgtype": "m.text" }
+            }
+          ]
+        }
+      },
+      "!good2:example.org": {
+        "unread_notifications": { "notification_count": 1 }
+      },
+      "!notanobject:example.org": "oops"
+    },
+    "invite": {
+      "!badinvite:example.org": {
+        "invite_state": {
+          "events": [{ "type": "m.room.name", "sender": "@alice:example.org", "content": {} }]
+        }
+      },
+      "!goodinvite:example.org": {
+        "invite_state": {
+          "events": [
+            {
+              "type": "m.room.name",
+              "sender": "@alice:example.org",
+              "state_key": "",
+              "content": { "name": "Fine" }
+            }
+          ]
+        }
+      }
+    },
+    "leave": {
+      "!badleave:example.org": { "timeline": {} }
+    },
+    "knock": {
+      "!badknock:example.org": { "knock_state": { "events": [5] } }
+    }
+  }
+}
