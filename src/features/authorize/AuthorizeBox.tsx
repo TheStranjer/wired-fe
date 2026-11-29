@@ -11,11 +11,10 @@ import type { JSX } from 'react';
 
 import styles from './AuthorizeBox.module.css';
 import { CodeView } from './CodeView';
-import { describeScope } from './scopeWords';
+import { Summary } from './Summary';
 import { type AuthorizeSetup, type Phase, useAuthorize } from './useAuthorize';
 import type { AuthorizeInfo } from '../../api/endpoints/authorize';
 import { useT } from '../../i18n/I18nProvider';
-import { webUrl } from '../../lib/webUrl';
 
 /** What the box shows and the one callback it drives. */
 export type AuthorizeBoxProps = AuthorizeSetup & {
@@ -40,29 +39,6 @@ function TextButton(props: {
     >
       {props.label}
     </button>
-  );
-}
-
-/** Who is asking and for what. */
-function Summary(props: { readonly info: AuthorizeInfo; readonly handle: string }): JSX.Element {
-  const { info } = props;
-  const t = useT();
-  const website = info.app.website === null ? null : webUrl(info.app.website);
-  return (
-    <>
-      <h2 className={styles['title']}>{t('features.authorize.title', { name: info.app.name })}</h2>
-      {website === null ? null : (
-        <p className={styles['line']}>{t('features.authorize.website', { website })}</p>
-      )}
-      <p className={styles['line']}>
-        {t('features.authorize.as_handle', { handle: props.handle })}
-      </p>
-      <ul className={styles['scopes']}>
-        {info.scopes.map((scope) => (
-          <li key={scope}>{describeScope(scope)}</li>
-        ))}
-      </ul>
-    </>
   );
 }
 

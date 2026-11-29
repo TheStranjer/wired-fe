@@ -6,6 +6,7 @@
  * Pure.
  */
 
+import { describeMatrixScope } from './matrixScope';
 import type { MessageKey } from '../../i18n/messages';
 import { t } from '../../i18n/translate';
 
@@ -30,6 +31,10 @@ const NARROW: Readonly<Record<string, MessageKey | undefined>> = {
 
 /** A scope as one line of plain words, with the scope itself in brackets. */
 export function describeScope(scope: string): string {
+  const matrix = describeMatrixScope(scope);
+  if (matrix !== null) {
+    return matrix;
+  }
   const [, admin, verb = '', noun] = SCOPE.exec(scope) ?? [];
   const key = noun === undefined ? WHOLE[verb] : NARROW[verb];
   if (key === undefined) {

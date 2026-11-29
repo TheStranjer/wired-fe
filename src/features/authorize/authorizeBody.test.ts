@@ -9,7 +9,7 @@ import { authorizeBody } from './authorizeBody';
 import type { AuthorizeInfo } from '../../api/endpoints/authorize';
 
 const INFO: AuthorizeInfo = {
-  app: { name: 'Cool App', website: null },
+  app: { name: 'Cool App', website: null, clientName: null, clientUri: null, logoUri: null },
   scopes: ['read', 'follow'],
   redirectUri: 'https://cool.example/cb',
   state: 'from-info',
