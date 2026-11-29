@@ -52,6 +52,8 @@ export type Settings = {
   readonly keyOverrides: readonly KeyOverride[];
   /** The language of WiredFE's own text (WFE-310, `/lang`, decision 19); null follows the instance and the browser. */
   readonly language: Locale | null;
+  /** Whether Matrix read receipts go out as `m.read.private`, which other users never see (WFE-377); off sends the public `m.read`. */
+  readonly matrixPrivateReceipts: boolean;
   /** Whether a focused room window tells its room when the reader is typing (WFE-376); off sends no typing notifications. */
   readonly matrixSendTyping: boolean;
   /** Whether Matrix accounts tell their homeserver when the reader is active (WFE-378); off syncs as `offline`. */
@@ -82,6 +84,7 @@ export const DEFAULT_SETTINGS: Settings = {
   images: true,
   keyOverrides: [],
   language: null,
+  matrixPrivateReceipts: false,
   matrixSendTyping: true,
   matrixShareActivity: true,
   openIn: 'here',
@@ -129,6 +132,7 @@ export const SettingsSchema: v.GenericSchema<unknown, Settings> = v.object({
   images: v.optional(v.boolean(), DEFAULT_SETTINGS.images),
   keyOverrides: v.optional(v.array(KeyOverrideSchema), DEFAULT_SETTINGS.keyOverrides),
   language: v.pipe(v.optional(v.nullable(v.string()), null), v.transform(knownLanguage)),
+  matrixPrivateReceipts: v.optional(v.boolean(), DEFAULT_SETTINGS.matrixPrivateReceipts),
   matrixSendTyping: v.optional(v.boolean(), DEFAULT_SETTINGS.matrixSendTyping),
   matrixShareActivity: v.optional(v.boolean(), DEFAULT_SETTINGS.matrixShareActivity),
   openIn: v.optional(v.picklist(PLACEMENTS), DEFAULT_SETTINGS.openIn),
