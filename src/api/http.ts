@@ -11,6 +11,7 @@ import type { ApiError } from './errors';
 import { rejectionError } from './failure';
 import { type ApiResponse, toApiResponse } from './response';
 import { type QueryValue, buildUrl } from './url';
+import { activeLocale } from '../i18n/activeLocale';
 import { type Result, err, ok } from '../lib/result';
 
 export type { ApiResponse, QueryValue };
@@ -31,7 +32,7 @@ export type RequestOptions<T> = {
   readonly json?: unknown;
   /** A multipart request body; mutually exclusive with {@link RequestOptions.json}. */
   readonly form?: FormData;
-  /** Extra request headers, e.g. `Idempotency-Key`; the built-in headers win a clash. */
+  /** Extra request headers, e.g. `Idempotency-Key`; the built-in headers (`Accept`, `Accept-Language`, `Authorization`, `Content-Type`) win a clash. */
   readonly headers?: Readonly<Record<string, string>>;
   /** A signal that cancels the request, yielding the `aborted` error. */
   readonly signal?: AbortSignal | undefined;
@@ -41,13 +42,16 @@ export type RequestOptions<T> = {
 
 /**
  * The headers a request carries: the caller's {@link RequestOptions.headers}
- * first, then the built-in ones — JSON acceptance, bearer auth, JSON content
- * type — which overwrite a clash with an extra header of the same name.
+ * first, then the built-in ones — JSON acceptance, the active interface
+ * language as `Accept-Language` (read on every call, as it changes at run
+ * time), bearer auth, JSON content type — which overwrite a clash with an
+ * extra header of the same name.
  */
 function requestHeaders<T>(options: RequestOptions<T>): Record<string, string> {
   const headers: Record<string, string> = {
     ...(options.headers ?? {}),
     Accept: 'application/json',
+    'Accept-Language': activeLocale(),
   };
   if (options.token !== undefined) {
     headers['Authorization'] = `Bearer ${options.token}`;
