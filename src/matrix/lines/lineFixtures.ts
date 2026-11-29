@@ -30,3 +30,22 @@ export function messageEvent(
 export function sent(event: TimelineEvent): TimelineEntry {
   return { id: event.event_id, event, state: 'sent', txnId: null, failure: null, redacted: false };
 }
+
+/** Who a state event is about and who sent it; the key defaults to empty and the sender to `ME`. */
+type StateActors = { readonly stateKey?: string; readonly sender?: string };
+
+/** A state event of `type`, sent by `actors.sender`, as the timeline lists it. */
+export function stateEvent(
+  type: string,
+  content: Readonly<Record<string, unknown>>,
+  actors: StateActors = {},
+): TimelineEvent {
+  return {
+    event_id: '$state',
+    type,
+    sender: actors.sender ?? ME,
+    origin_server_ts: 42,
+    content,
+    state_key: actors.stateKey ?? '',
+  };
+}
