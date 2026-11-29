@@ -6,7 +6,7 @@ import * as v from 'valibot';
 
 import { type ClientEvent, ClientEventSchema } from './event';
 import { filterParam, joinPath } from './path';
-import { type MatrixSession, matrixRequest } from './request';
+import { type MatrixCaller, matrixRequest } from './request';
 import type { Result } from '../../lib/result';
 import type { ApiError } from '../errors';
 
@@ -52,7 +52,7 @@ export type ContextOptions = {
 
 /** Fetches the events around {@link ContextOptions.eventId}. */
 export async function getEventContext(
-  session: MatrixSession,
+  session: MatrixCaller,
   options: ContextOptions,
   signal?: AbortSignal,
 ): Promise<Result<EventContext, ApiError>> {

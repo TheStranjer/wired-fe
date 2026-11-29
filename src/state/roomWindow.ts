@@ -37,6 +37,15 @@ export function roomOf(state: AppState, win: WindowState): MatrixRoom | null {
   return state.matrix.get(accountKey)?.rooms.get(target) ?? null;
 }
 
+/** The id of the event a hash route pointed room window {@link win} at (WFE-375), or null for none. */
+export function roomFocus(state: AppState, win: WindowState): string | null {
+  const { accountKey, target } = win.ref;
+  if (win.ref.kind !== 'room' || accountKey === null || target === null) {
+    return null;
+  }
+  return state.matrix.get(accountKey)?.focus.get(target) ?? null;
+}
+
 /** The Matrix user id of account {@link accountKey}, or the empty string when it has no Matrix identity. */
 export function matrixUserId(state: AppState, accountKey: string | null): string {
   return accountByKey(state, accountKey)?.matrix?.userId ?? '';

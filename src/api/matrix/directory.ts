@@ -5,7 +5,7 @@
 import * as v from 'valibot';
 
 import { joinPath } from './path';
-import { type MatrixSession, matrixRequest } from './request';
+import { type MatrixCaller, matrixRequest } from './request';
 import type { Result } from '../../lib/result';
 import type { ApiError } from '../errors';
 
@@ -23,7 +23,7 @@ const AliasSchema: v.GenericSchema<unknown, ResolvedAlias> = v.pipe(
 
 /** Resolves an alias (`#room:example.org`); an unknown one is the `M_NOT_FOUND` error. */
 export async function resolveAlias(
-  session: MatrixSession,
+  session: MatrixCaller,
   alias: string,
   signal?: AbortSignal,
 ): Promise<Result<ResolvedAlias, ApiError>> {

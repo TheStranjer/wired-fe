@@ -14,7 +14,7 @@ import { roomItems } from './roomItems';
 import { RoomLines } from './RoomLines';
 import { useRoomTitle } from './useRoomTitle';
 import { roomName } from '../../state/matrixRoomName';
-import { matrixMediaSession, matrixUserId, roomOf } from '../../state/roomWindow';
+import { matrixMediaSession, matrixUserId, roomFocus, roomOf } from '../../state/roomWindow';
 import { bufferFor } from '../../state/selectors';
 import { useAppState } from '../../state/StateContext';
 import { Scrollback } from '../../ui/Scrollback';
@@ -37,6 +37,7 @@ function RoomLog({ win }: { readonly win: WindowState }): JSX.Element {
           accountKey={accountKey}
           clockFormat={state.settings.clockFormat}
           density={win.display.density ?? 'lines'}
+          focus={roomFocus(state, win)}
           gap={(room?.timeline.gapBefore ?? null) !== null}
           items={items}
           printed={bufferFor(state, win.id).lines}
