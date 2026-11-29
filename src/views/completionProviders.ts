@@ -6,7 +6,9 @@
  * from every account any buffer carried — post authors, boosters, mentions,
  * notification accounts — plus the signed-in accounts, and below them the
  * accounts the instance's search found for the typed word
- * (./useHandleSearch); a handle is described by its display name. Tags come
+ * (./useHandleSearch); a handle is described by its display name. In a Matrix
+ * room window the room's members complete too, as `@user:server` (WFE-373,
+ * ./roomMemberWords). Tags come
  * from the tags of the statuses in buffers; emoji from the custom emoji list
  * of ./useCustomEmojis, each shown with its image. The engine's own seam,
  * Provider, lives in src/commands/complete; the layering
@@ -24,6 +26,7 @@ import {
   once,
   plainNote,
 } from './completionKit';
+import { roomMemberWords } from './roomMemberWords';
 import { HANDLE_PREFIX, type NamedWord, TAG_PREFIX, seenHandles, seenTags } from './seenWords';
 import type { CustomEmoji } from '../api/schemas/customEmoji';
 import type { AppState } from '../state/appState';
@@ -63,7 +66,8 @@ export const NO_SEARCH: HandleSearch = new Map();
 
 /**
  * The provider for handles: a word starting with `@` completes to `@acct` of
- * every account any buffer showed and every signed-in account (case-insensitive
+ * every account any buffer showed, every signed-in account and the members of
+ * the focused Matrix room (case-insensitive
  * prefix match, deduplicated, sorted), then to the accounts {@link searched}
  * found for that word, below them and without repeating one. Each is
  * described by its display name, as the server wrote it: `:shortcode:` text
@@ -73,7 +77,7 @@ export function handleProvider(
   state: AppState,
   searched: HandleSearch = NO_SEARCH,
 ): CompletionProvider {
-  const seen = once(() => seenHandles(state));
+  const seen = once(() => [...seenHandles(state), ...roomMemberWords(state)]);
   const names = once(() => namesOf([...seen(), ...[...searched.values()].flat()]));
   return {
     accepts: acceptsWord(HANDLE_PREFIX, 0),

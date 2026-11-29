@@ -176,6 +176,11 @@
         "summary": "Mark yourself online on Matrix again",
         "usage": "/back"
       },
+      "ban": {
+        "done": "Banned {user}",
+        "summary": "Ban a user from the Matrix room of this window",
+        "usage": "/ban @user:server [reason]"
+      },
       "bind": {
         "blocks_typing": "{chord} would block typing in insert mode",
         "must_start_with_slash": "The command line must start with /",
@@ -322,6 +327,16 @@
       "home": {
         "summary": "Open your home timeline",
         "usage": "/home [text] [--in '<placement>']"
+      },
+      "invite": {
+        "done": "Invited {user}",
+        "summary": "Invite a user to the Matrix room of this window",
+        "usage": "/invite @user:server"
+      },
+      "kick": {
+        "done": "Kicked {user}",
+        "summary": "Kick a user out of the Matrix room of this window",
+        "usage": "/kick @user:server [reason]"
       },
       "lang": {
         "auto_hint": "Follow the instance default, then the browser",
@@ -503,6 +518,16 @@
         "summary": "Open a post's thread window",
         "usage": "/thread [label]"
       },
+      "topic": {
+        "done": "Topic set",
+        "summary": "Show or set the topic of the Matrix room of this window",
+        "usage": "/topic [text]"
+      },
+      "unban": {
+        "done": "Unbanned {user}",
+        "summary": "Lift a user's ban from the Matrix room of this window",
+        "usage": "/unban @user:server"
+      },
       "unbind": {
         "not_a_key": "Not a key: {chord}",
         "summary": "Unbind a key",
@@ -646,6 +671,16 @@
     "pin_own_only": "You can only pin your own posts",
     "placement_takes": "{key} takes {words}",
     "reaction_done": "{emoji} {kind, select, react {reacted} other {unreacted}} to {label}",
+    "room": {
+      "bad_user": "{word} is not a Matrix user id (like @user:server)",
+      "forbidden": "The server refused /{command}: {message}",
+      "not_a_room": "This works only in a Matrix room window",
+      "outranked": "You can't /{command} {user}: their power level ({theirs}) is not below yours ({have})",
+      "power_denied": "You can't /{command} in this room: it needs power level {needed} and you have {have}",
+      "topic_is": "Topic: {topic}",
+      "topic_none": "This room has no topic",
+      "unavailable": "This room is not available yet"
+    },
     "select_post_first": "Select a post first (j/k) or give a label",
     "sign_in_to_act": "Sign in to do that: this window is read-only. Type /connect to log in.",
     "status_bookmarked": "bookmarked",
