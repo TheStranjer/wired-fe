@@ -63,3 +63,28 @@ describe('/set matrixShareActivity', () => {
     expect(context.dispatch).not.toHaveBeenCalled();
   });
 });
+
+describe('/set matrixSendTyping', () => {
+  it('prints the knob’s one line, on by default', async () => {
+    const { context, print } = contextWith();
+
+    await command.run('matrixSendTyping', context);
+
+    expect(print).toHaveBeenCalledWith(
+      '  matrixSendTyping = on  — Tell Matrix rooms when you are typing',
+    );
+  });
+
+  it('turns off, dispatching the patch and printing it back', async () => {
+    const { context, print } = contextWith();
+
+    const outcome = await command.run('matrixSendTyping off', context);
+
+    expect(outcome).toStrictEqual({ ok: true });
+    expect(context.dispatch).toHaveBeenCalledWith({
+      type: 'settings',
+      settings: { matrixSendTyping: false },
+    });
+    expect(print).toHaveBeenCalledWith('matrixSendTyping = off');
+  });
+});

@@ -12,6 +12,9 @@ import type { JSX } from 'react';
 
 import { roomItems } from './roomItems';
 import { RoomLines } from './RoomLines';
+import { typerNames } from './roomTyping';
+import styles from './RoomWindow.module.css';
+import { TypingLine } from './TypingLine';
 import { useRoomTitle } from './useRoomTitle';
 import { roomName } from '../../state/matrixRoomName';
 import { matrixMediaSession, matrixUserId, roomOf } from '../../state/roomWindow';
@@ -32,17 +35,22 @@ function RoomLog({ win }: { readonly win: WindowState }): JSX.Element {
   useRoomTitle(win, name);
   return (
     <MatrixMediaProvider session={matrixMediaSession(state, accountKey)}>
-      <Scrollback label={name ?? win.title}>
-        <RoomLines
-          accountKey={accountKey}
-          clockFormat={state.settings.clockFormat}
-          density={win.display.density ?? 'lines'}
-          gap={(room?.timeline.gapBefore ?? null) !== null}
-          items={items}
-          printed={bufferFor(state, win.id).lines}
-          windowId={win.id}
-        />
-      </Scrollback>
+      <div className={styles['room']}>
+        <div className={styles['log']}>
+          <Scrollback label={name ?? win.title}>
+            <RoomLines
+              accountKey={accountKey}
+              clockFormat={state.settings.clockFormat}
+              density={win.display.density ?? 'lines'}
+              gap={(room?.timeline.gapBefore ?? null) !== null}
+              items={items}
+              printed={bufferFor(state, win.id).lines}
+              windowId={win.id}
+            />
+          </Scrollback>
+        </div>
+        <TypingLine names={typerNames(room, me)} />
+      </div>
     </MatrixMediaProvider>
   );
 }

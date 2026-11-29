@@ -107,7 +107,7 @@ describe.each(MOVES)('/%s', (verb, definition, done) => {
   });
 
   it('is refused for an account without a homeserver or a Matrix identity', async () => {
-    const desk = roomDesk({ state: [CREATED_BY_ME], timeline: [], limited: false });
+    const desk = roomDesk({ state: [CREATED_BY_ME], timeline: [], limited: false, ephemeral: [] });
     const noServer = { ...desk, profiles: new Map() };
     const noIdentity = {
       ...desk,

@@ -58,7 +58,8 @@ function listed(context: CommandContext, meta: SettingKey): string {
 }
 
 /** The listed keys whose value is a word, and the ones whose value is a switch. */
-type BooleanKey = 'avatars' | 'effects' | 'expandMedia' | 'images' | 'matrixShareActivity';
+type BooleanKey =
+  'avatars' | 'effects' | 'expandMedia' | 'images' | 'matrixSendTyping' | 'matrixShareActivity';
 
 /** The listed keys whose value is one of a few words. */
 type EnumKey = 'clockFormat' | 'defaultVisibility' | 'density' | 'theme';
@@ -74,6 +75,8 @@ function booleanPatch(key: BooleanKey, value: boolean): Partial<Settings> {
       return { expandMedia: value };
     case 'images':
       return { images: value };
+    case 'matrixSendTyping':
+      return { matrixSendTyping: value };
     case 'matrixShareActivity':
       return { matrixShareActivity: value };
   }

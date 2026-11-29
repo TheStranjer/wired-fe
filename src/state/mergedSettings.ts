@@ -22,6 +22,13 @@ function samePlacement(a: Settings, b: Settings): boolean {
   return a.openIn === b.openIn && a.openInByKind === b.openInByKind && a.replyIn === b.replyIn;
 }
 
+/** Whether the knobs that say what Matrix accounts tell their homeservers are the same in both. */
+function sameMatrix(a: Settings, b: Settings): boolean {
+  return (
+    a.matrixSendTyping === b.matrixSendTyping && a.matrixShareActivity === b.matrixShareActivity
+  );
+}
+
 /** Whether the knobs that change what is stored or shown are the same in both. */
 function sameBehaviour(a: Settings, b: Settings): boolean {
   return (
@@ -31,9 +38,9 @@ function sameBehaviour(a: Settings, b: Settings): boolean {
     a.feeds === b.feeds &&
     a.keyOverrides === b.keyOverrides &&
     a.language === b.language &&
-    a.matrixShareActivity === b.matrixShareActivity &&
     a.postAs === b.postAs &&
     a.streamMade === b.streamMade &&
+    sameMatrix(a, b) &&
     samePlacement(a, b)
   );
 }

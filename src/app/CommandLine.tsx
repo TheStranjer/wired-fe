@@ -19,16 +19,18 @@ import type { JSX, KeyboardEvent } from 'react';
 import { useCommandCompletion } from './useCommandCompletion';
 import { useCommandContext } from './useCommandContext';
 import { useCommandHistory } from './useCommandHistory';
+import { useFocusInsert } from './useFocusInsert';
 import { textHandler, useHotkeys } from './useHotkeys';
 import type { LineRestorer } from './useLineRestoreApi';
 import { useRegisterLineRunner } from './useLineRunnerApi';
 import { useLineWriter } from './useLineWriter';
 import { usePostActionRunner } from './usePostActionRunner';
 import type { PostActionRunner } from './usePostActionsApi';
+import { useTypingNotifier } from './useTypingNotifier';
 import { dispatchInput } from '../commands/dispatch';
 import type { CommandContext } from '../commands/types';
 import type { PendingKeys } from '../keys/useGlobalKeys';
-import { useAppDispatch, useAppState } from '../state/StateContext';
+import { useAppState } from '../state/StateContext';
 import { AttachButton } from '../ui/AttachButton';
 import { InputLine } from '../ui/InputLine';
 import type { LineRunner } from '../views/LineRunnerContext';
@@ -61,8 +63,9 @@ function PickButton(props: { readonly attachments: CommandLineProps['attachments
 /** The command line and its hotkey, history and completion wiring. */
 export function CommandLine(props: CommandLineProps): JSX.Element {
   const state = useAppState();
-  const dispatch = useAppDispatch();
+  const handleInputFocus = useFocusInsert();
   const [value, setValue] = useState('');
+  useTypingNotifier(value);
   const writer = useLineWriter({ value, setValue }, props.registerRestorer);
   const context = useCommandContext(writer.setInput, props.attachments, value);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -81,11 +84,6 @@ export function CommandLine(props: CommandLineProps): JSX.Element {
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>): void {
     completion.onKeyDown(event);
     history.onKeyDown(event);
-  }
-  function handleInputFocus(): void {
-    if (state.mode === 'navigation') {
-      dispatch({ type: 'mode', mode: 'insert' });
-    }
   }
   return (
     <InputLine

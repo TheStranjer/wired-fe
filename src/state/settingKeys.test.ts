@@ -20,6 +20,7 @@ describe('the setting metadata /set reads', () => {
       'effects',
       'expandMedia',
       'images',
+      'matrixSendTyping',
       'matrixShareActivity',
       'openIn',
       'replyIn',
@@ -74,6 +75,7 @@ describe('the setting metadata /set reads', () => {
       'effects',
       'expandMedia',
       'images',
+      'matrixSendTyping',
       'matrixShareActivity',
     ]);
 
