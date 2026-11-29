@@ -14,6 +14,7 @@
   "api": {
     "http_error": "HTTP {status}: {message}",
     "invalid_json": "Invalid JSON",
+    "invalid_mxc": "Not a valid mxc:// address: {uri}",
     "matrix_error": "Matrix error {errcode}: {message}",
     "matrix_room_dropped": "Matrix sync: skipped {section} room {room}: {reason}",
     "media_timeout": "Media processing timed out",
@@ -1178,6 +1179,18 @@
     "excerpt": {
       "attachments": "({count, plural, one {# attachment} other {# attachments}})",
       "no_text": "(no text)"
+    },
+    "matrix_media": {
+      "avatar_alt": "Avatar of {name}",
+      "download": "[ download ]",
+      "download_label": "Download {name}",
+      "failed": "[media unavailable]",
+      "file_info": "{name} ({size})",
+      "image_alt_none": "image",
+      "loading": "[loading…]",
+      "open_full": "Open {name} at full size",
+      "play": "[ ▶ play ]",
+      "play_label": "Play {name}"
     },
     "media": {
       "attach": "Attach media",

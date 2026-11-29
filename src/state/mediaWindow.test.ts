@@ -6,6 +6,8 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  matrixMediaOpen,
+  matrixMediaTarget,
   mediaOpen,
   mediaSibling,
   mediaStep,
@@ -97,5 +99,36 @@ describe(mediaStep, () => {
       mediaOpen({ statusId: '109', accountKey: 'k', n: 2, total: 3, label: 'c1' }),
       { type: 'close', id: win.id },
     ]);
+  });
+});
+
+describe('Matrix media windows', () => {
+  it('reads an mxc address as the target of a Matrix window', () => {
+    expect(matrixMediaTarget('mxc://hs.example/abc')).toBe('mxc://hs.example/abc');
+  });
+
+  it.each([null, '', 'p:1', 'mxc://hs.example', 'https://hs.example/abc'])(
+    'reads %j as no Matrix target',
+    (target) => {
+      expect(matrixMediaTarget(target)).toBeNull();
+    },
+  );
+
+  it('does not take a Matrix target for a post attachment', () => {
+    expect(parseMediaTarget('mxc://hs.example:8448/abc')).toBeNull();
+  });
+
+  it('opens the window of an address, titled by the file name', () => {
+    expect(matrixMediaOpen('k', { url: 'mxc://hs.example/abc', name: 'cat.png' })).toStrictEqual({
+      type: 'open',
+      ref: { kind: 'media', accountKey: 'k', target: 'mxc://hs.example/abc' },
+      title: 'media cat.png',
+    });
+  });
+
+  it('titles the window by the address when the file has no name', () => {
+    expect(matrixMediaOpen(null, { url: 'mxc://hs.example/abc', name: '' }).title).toBe(
+      'media mxc://hs.example/abc',
+    );
   });
 });

@@ -1,0 +1,20 @@
+/* A Matrix image and its stand-in: a still picture that never outgrows its
+   line, and dim text while it loads or when it cannot be had. */
+
+.image {
+  display: inline-block;
+  max-width: 100%;
+  height: auto;
+  vertical-align: bottom;
+  object-fit: cover;
+}
+
+.placeholder {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--color-dim);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}

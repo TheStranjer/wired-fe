@@ -86,7 +86,7 @@ Commands live in the registry with `requires: ['matrix']`: `/rooms`, `/room <ali
 Matrix HTML (`org.matrix.custom.html`) is as hostile as fedi HTML and renders only through the one sanitizing component (decision 10). That component takes an allowlist; Matrix uses its own, the one the spec lists for `formatted_body`: `font`, `del`, `h1`-`h6`, `blockquote`, `p`, `a`, `ul`, `ol`, `sup`, `sub`, `li`, `b`, `i`, `u`, `strong`, `em`, `s`, `code`, `hr`, `br`, `div`, `table`, `thead`, `tbody`, `tr`, `th`, `td`, `caption`, `pre`, `span`, `details`, `summary`, with the spec's attributes only.
 
 - Links keep `http`, `https`, `ftp`, `mailto` and `magnet` and nothing else, and always open with `rel="noopener noreferrer"` (a `matrix.to` link is turned into a route, section 2.4).
-- `img` is not allowed; images come from `m.image` events, never from inline HTML.
+- An `img` keeps only an `mxc://` source, which the sanitizer moves to a `data-mxc` placeholder; the line view loads it through the authenticated media endpoints (section 2.9). No other image source survives.
 - `data-mx-bg-color` and `data-mx-color` are checked against a colour pattern and mapped onto theme tokens, so no colour or font name reaches the DOM outside `src/theme/tokens.css`.
 - `mx-reply` fallbacks are stripped; the reply is drawn from `m.in_reply_to`.
 - A message with no `formatted_body` is plain text, never HTML.
@@ -100,6 +100,15 @@ Sync is the spec `/v3/sync`, a long poll. One loop per account runs in `src/matr
 - The loop stops when the account signs out, when the tab loses the crypto lock for good, and when the page unloads.
 - To-device events and one-time key counts are handed to `src/crypto` before the room events of the same response are applied, so a room key and the message that needs it arrive in the right order.
 - The response is parsed by `SyncResponseSchema` (`src/api/schemas/matrix/sync.ts`, WFE-353). Every event keeps the object it came from as `raw`, which is what `src/crypto` gets. A section the spec marks optional reads as empty; `state_after`, the summary's counts and the unread counts stay absent when absent, because absence means "unchanged". A room that fails its schema is left out of `rooms`, and `dropped_rooms` holds a ready client message for each, which the sync loop prints into the status window.
+
+### 2.9 Media
+
+Matrix media is `mxc://<server>/<mediaId>`, fetched from the account's own homeserver at `GET /_matrix/client/v1/media/download/{server}/{mediaId}` or `/thumbnail/...?width=&height=&method=` with the bearer token (`fetchMedia`, `src/api/matrix/media.ts`; `parseMxc`, `src/lib/mxc.ts`, checks the server name and media id charset first). A plain `<img src>` cannot send the header, so the bytes become a blob and are shown through an object URL, and the CSP's `blob:` sources in `img-src` and `media-src` allow it.
+
+- One in-memory LRU of object URLs (`src/views/matrixMediaCache.ts`, 64 files) is keyed by homeserver, address and size. A file shown twice is fetched once; an evicted URL is revoked as soon as no view holds it, and a URL still in view is revoked when its last view goes. A failed fetch is not cached.
+- The views load through the session of the surrounding `MatrixMediaProvider` (`src/views/MatrixMediaContext.tsx`), which the shell mounts around windows with the account's session (no session source exists yet, so nothing mounts it today); without one media shows `[media unavailable]`, as it does for a failed fetch.
+- `m.image` is a 320×240 `scale` thumbnail whose click opens the `media` window of the address at full size, placed by the click (decision 13). `m.video` and `m.audio` show the sender's poster and a play button, fetch the file only on the click, and show the browser's own player: nothing autoplays. `m.file` shows its name and size with a download button (blob plus a `download` link). Sensitive media sits behind the same cover as a post's attachments and is not fetched until opened (decision 15).
+- Avatars use `MatrixAvatar`: a 32×32 `crop` thumbnail in lists, 96×96 in a room header.
 
 ## 3. Layers
 

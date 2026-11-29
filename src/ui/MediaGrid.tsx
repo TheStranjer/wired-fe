@@ -59,7 +59,7 @@ function Descriptions(props: {
 }
 
 /** The solid block that stands in for hidden media. */
-function Cover(props: { readonly onShow: () => void }): JSX.Element {
+export function Cover(props: { readonly onShow: () => void }): JSX.Element {
   const t = useT();
   return (
     <button className={styles['cover']} onClick={props.onShow} type="button">
