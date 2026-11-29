@@ -46,7 +46,7 @@ export type WithToken = <T>(call: SessionCall<T>) => Promise<Result<T, ApiError>
 const IN_FLIGHT = new Map<string, Promise<ApiSession | null>>();
 
 /** The account as it is now: the store's record when there is one, else the state's. */
-function accountOf(deps: RefreshDeps, key: string): StoredAccount | null {
+export function accountOf(deps: RefreshDeps, key: string): StoredAccount | null {
   return deps.refresher?.accounts.get(key) ?? accountByKey(deps.getState(), key);
 }
 

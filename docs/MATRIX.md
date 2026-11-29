@@ -35,6 +35,8 @@ The Matrix access token is the same token the fedi API uses; there is no second 
 
 An account that signed in before the scopes existed has `matrix: null`. `/matrix enable` (`requires: 'matrix'`) runs the login again for the active account with the extra scopes; the account comes back with its Matrix identity.
 
+**The session** (`src/matrix/session.ts`). Each signed-in account with a Matrix identity has a `MatrixSession { accountKey, userId, deviceId, baseUrl, request }`; `request` is `matrixRequest` bound to the account and run inside `withFreshToken`. `matrixSessionFor(deps, accountKey)` returns it, or `null` when the account has no identity, is not signed in, or its instance no longer has the `matrix` capability; `useMatrixSession(accountKey)` is the hook over it. A call answered `M_UNKNOWN_TOKEN` (a 401) trades the refresh token once and retries once; when the trade fails the account is marked expired exactly as a fedi 401 does. The session is derived from the account store and the detected capabilities each time, never cached, so signing out drops it: `matrixSessionFor` answers `null`, and a session object kept past the sign-out answers every call with the not-logged-in error.
+
 ### 2.3 End-to-end encryption
 
 Encryption uses `@matrix-org/matrix-sdk-crypto-wasm`. Nothing else in the app imports it, and only `src/crypto` may.
@@ -110,7 +112,7 @@ Sync is the spec `/v3/sync`, a long poll. One loop per account runs in `src/matr
 Matrix media is `mxc://<server>/<mediaId>`, fetched from the account's own homeserver at `GET /_matrix/client/v1/media/download/{server}/{mediaId}` or `/thumbnail/...?width=&height=&method=` with the bearer token (`fetchMedia`, `src/api/matrix/media.ts`; `parseMxc`, `src/lib/mxc.ts`, checks the server name and media id charset first). A plain `<img src>` cannot send the header, so the bytes become a blob and are shown through an object URL, and the CSP's `blob:` sources in `img-src` and `media-src` allow it.
 
 - One in-memory LRU of object URLs (`src/views/matrixMediaCache.ts`, 64 files) is keyed by homeserver, address and size. A file shown twice is fetched once; an evicted URL is revoked as soon as no view holds it, and a URL still in view is revoked when its last view goes. A failed fetch is not cached.
-- The views load through the session of the surrounding `MatrixMediaProvider` (`src/views/MatrixMediaContext.tsx`), which the shell mounts around windows with the account's session (no session source exists yet, so nothing mounts it today); without one media shows `[media unavailable]`, as it does for a failed fetch.
+- The views load through the session of the surrounding `MatrixMediaProvider` (`src/views/MatrixMediaContext.tsx`), which the shell mounts around windows with the account's session (`useMatrixSession` supplies the session; nothing mounts it yet); without one media shows `[media unavailable]`, as it does for a failed fetch.
 - `m.image` is a 320×240 `scale` thumbnail whose click opens the `media` window of the address at full size, placed by the click (decision 13). `m.video` and `m.audio` show the sender's poster and a play button, fetch the file only on the click, and show the browser's own player: nothing autoplays. `m.file` shows its name and size with a download button (blob plus a `download` link). Sensitive media sits behind the same cover as a post's attachments and is not fetched until opened (decision 15).
 - Avatars use `MatrixAvatar`: a 32×32 `crop` thumbnail in lists, 96×96 in a room header.
 
