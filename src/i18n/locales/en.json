@@ -379,6 +379,10 @@
         "usage": "/media [label] [n]",
         "usage_error": "Usage: /media [label] [n]"
       },
+      "members": {
+        "not_in_room": "Open a Matrix room first: /members lists the members of the room in the focused window",
+        "summary": "List the members of the room in the focused window"
+      },
       "more": {
         "no_older": "No older posts",
         "summary": "Load the next page of older posts"
@@ -617,7 +621,7 @@
       },
       "whois": {
         "summary": "Open an account's profile window",
-        "usage": "/whois [label | @user@host]"
+        "usage": "/whois [label | @user@host | @user:server]"
       },
       "win": {
         "cannot_move": "Can't move this window there",
@@ -916,7 +920,18 @@
       "window_closed": "window closed"
     },
     "profile": {
-      "log_label": "profile"
+      "actions": "Actions",
+      "ban": "Ban",
+      "invite": "Invite",
+      "kick": "Kick",
+      "loading": "Loading profile…",
+      "log_label": "profile",
+      "message": "Message",
+      "no_session": "Not connected to this account's Matrix server",
+      "no_shared_rooms": "No rooms in common",
+      "presence": "Presence: {state, select, online {online} unavailable {away} other {offline}}",
+      "presence_unknown": "Presence: unknown",
+      "shared_rooms": "Rooms you share"
     },
     "registration": {
       "agreement": "I agree to the rules and terms of this instance",
@@ -947,10 +962,21 @@
       "left": "You are no longer in this room",
       "loading": "Loading room…",
       "loading_older": "Loading earlier messages…",
+      "members": "{count, plural, one {# member} other {# members}}",
       "retry": "Retry",
       "typing_many": "several people are typing…",
       "typing_one": "{name} is typing…",
       "typing_two": "{first} and {second} are typing…"
+    },
+    "room_members": {
+      "admins": "Admins",
+      "failed": "Could not load every member: {reason}",
+      "invited": "Invited",
+      "loading": "Loading all members…",
+      "members": "Members",
+      "moderators": "Moderators",
+      "no_room": "This room is not available",
+      "no_session": "Not connected to this account's Matrix server"
     },
     "rooms": {
       "accept": "[ accept ]",

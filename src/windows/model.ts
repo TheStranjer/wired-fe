@@ -23,7 +23,8 @@ export type WindowKind =
   | 'people'
   | 'media'
   | 'room'
-  | 'rooms';
+  | 'rooms'
+  | 'roomMembers';
 
 /** What a window shows. */
 export type WindowRef = {

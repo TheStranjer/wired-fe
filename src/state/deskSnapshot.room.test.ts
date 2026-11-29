@@ -13,8 +13,9 @@ import { fromSnapshot, toSnapshot } from './deskSnapshot';
 import { appReducer } from './reducer';
 import { openRoomsList, roomsWindowOpen } from './roomsWindow';
 import type { StoredAccount } from '../accounts/accountStore';
+import { MEMBERS_WINDOW, membersDesk } from '../test/roomMembersDesk';
 import { ACCOUNT, ROOM_ID, ROOM_WINDOW, roomDesk } from '../test/roomWindow';
-import { shownPanes } from '../windows/desktopPanes';
+import { type Desktop, shownPanes } from '../windows/desktopPanes';
 import { windowId } from '../windows/model';
 
 /** The account without any Matrix field, as one stored before Matrix existed. */
@@ -44,11 +45,14 @@ function saved(): ReturnType<typeof toSnapshot> {
   return v.parse(DeskSnapshotSchema, JSON.parse(JSON.stringify(toSnapshot(desk(), 1000))));
 }
 
+/** The ids of the windows the desktops of {@link layout} show. */
+function paneIds(layout: { readonly desktops: readonly Desktop[] }): readonly string[] {
+  return layout.desktops.flatMap((desktop) => shownPanes(desktop).map((pane) => pane.windowId));
+}
+
 /** The ids of the windows the restored desk's desktops show. */
 function shownIds(accounts: readonly StoredAccount[]): readonly string[] {
-  return fromSnapshot(saved(), accounts).layout.desktops.flatMap((desktop) =>
-    shownPanes(desktop).map((pane) => pane.windowId),
-  );
+  return paneIds(fromSnapshot(saved(), accounts).layout);
 }
 
 describe('the desk snapshot of Matrix windows', () => {
@@ -61,6 +65,14 @@ describe('the desk snapshot of Matrix windows', () => {
         [ROOMS_WINDOW, 'rooms'],
       ]),
     );
+  });
+
+  it('leaves out the members window of a room too', () => {
+    const snapshot = toSnapshot(membersDesk(), 1000);
+
+    expect(snapshot.windows.map((win) => win.id)).not.toContain(MEMBERS_WINDOW);
+    expect(paneIds(snapshot.layout)).not.toContain(MEMBERS_WINDOW);
+    expect(v.safeParse(DeskSnapshotSchema, snapshot).success).toBe(true);
   });
 
   it('still parses as a saved desk', () => {
