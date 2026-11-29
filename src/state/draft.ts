@@ -11,6 +11,12 @@
 import type { NewStatus } from '../api/endpoints/statusWrite';
 import type { Status, Visibility } from '../api/schemas/status';
 
+/** A file a Matrix room post uploads when it is sent, with the alt text the reader typed for it (empty means none). */
+export type AttachedFile = {
+  readonly file: File;
+  readonly description: string;
+};
+
 /** One post in progress: the text plus everything optional about sending it. */
 export type Draft = {
   /** The post text, as typed. */
@@ -21,6 +27,8 @@ export type Draft = {
   readonly visibility?: Visibility;
   /** Ids of already-uploaded media attachments, in order. */
   readonly mediaIds?: readonly string[];
+  /** Files a Matrix room post uploads as it sends them, one event each, before the text (WFE-388). */
+  readonly files?: readonly AttachedFile[];
   /** The poll to attach, in the shape {@link NewStatus} sends. */
   readonly poll?: NonNullable<NewStatus['poll']>;
   /** The status this answers; a reply in a thread sets it. */
@@ -111,6 +119,8 @@ export type ComposerMedia = {
   readonly description: string;
   /** The alt text the file went up with, which the instance already holds; absent when none was sent along. */
   readonly sent?: string;
+  /** The file itself, for a line that is not uploaded yet because its post goes to a Matrix room, which uploads at send time (WFE-388). */
+  readonly file?: File;
   /** Why the upload failed; empty while it did not. */
   readonly error: string;
 };
