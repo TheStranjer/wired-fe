@@ -670,6 +670,10 @@
     "own_posts_only": "You can only {verb, select, delete {delete} other {edit}} your own posts",
     "pin_own_only": "You can only pin your own posts",
     "placement_takes": "{key} takes {words}",
+    "query": {
+      "matrix_unavailable": "Your Matrix account is not ready yet",
+      "matrix_unknown_user": "No Matrix user {user}"
+    },
     "reaction_done": "{emoji} {kind, select, react {reacted} other {unreacted}} to {label}",
     "room": {
       "bad_user": "{word} is not a Matrix user id (like @user:server)",

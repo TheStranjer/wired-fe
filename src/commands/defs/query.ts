@@ -10,13 +10,16 @@
  * by the active account, titled `dm/<handle>`, and plain text typed into it
  * posts direct to that handle (src/features/dm). Without an account there is
  * nobody to be in a conversation with, so after the handle is checked the
- * command says what to type instead.
+ * command says what to type instead. A Matrix user id (`@user:server`) on an
+ * account whose instance has Matrix opens or creates the encrypted Matrix
+ * direct-message room instead (WFE-374, ./matrixQuery).
  */
 
 import { t } from '../../i18n/translate';
 import { activeAccount } from '../../state/selectors';
+import { tryMatrixQuery } from '../matrixQuery';
 import { placedRun } from '../openWindowRun';
-import { NOT_LOGGED_IN, OK, fail, syncRun } from '../outcome';
+import { NOT_LOGGED_IN, OK, fail } from '../outcome';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
 
 /** The command's grammar: /help shows it, a bare argument echoes it. */
@@ -38,8 +41,8 @@ function normalizeHandle(args: string): string | null {
   return HANDLE.test(word) ? word.toLowerCase() : null;
 }
 
-/** Normalize the handle, then ask the window list for the active account's DM window. */
-function handle(args: string, context: CommandContext): CommandOutcome {
+/** The fediverse path: normalize the handle, then ask the window list for the active account's DM window. */
+function openDm(args: string, context: CommandContext): CommandOutcome {
   const target = normalizeHandle(args);
   if (target === null) {
     return fail(t('commands.defs.query.usage_error', { usage: usage() }));
@@ -56,6 +59,13 @@ function handle(args: string, context: CommandContext): CommandOutcome {
   return OK;
 }
 
+/** A Matrix user id on an account with Matrix opens a Matrix DM room; anything else is the fediverse path. */
+async function handle(args: string, context: CommandContext): Promise<CommandOutcome> {
+  const account = activeAccount(context.state);
+  const matrix = account === null ? null : await tryMatrixQuery(args.trim(), account.key, context);
+  return matrix ?? openDm(args, context);
+}
+
 /** The `/query` (alias `/q`) definition. */
 export const command: CommandDefinition = {
   name: 'query',
@@ -66,5 +76,5 @@ export const command: CommandDefinition = {
   get summary(): string {
     return t('commands.defs.query.summary');
   },
-  run: placedRun(syncRun(handle)),
+  run: placedRun(handle),
 };

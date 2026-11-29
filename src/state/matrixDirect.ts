@@ -43,3 +43,26 @@ export function directRoomsAfter(
   const latest = events.findLast(isDirectEvent);
   return latest === undefined ? before : roomIdsOf(latest.content);
 }
+
+/** The room ids `m.direct` {@link content} lists for {@link userId}: strings only, in order. */
+export function directRoomsWith(
+  content: Readonly<Record<string, unknown>>,
+  userId: string,
+): readonly string[] {
+  const rooms = content[userId];
+  return Array.isArray(rooms)
+    ? rooms.filter((room): room is string => typeof room === 'string')
+    : [];
+}
+
+/**
+ * `m.direct` {@link content} with {@link roomId} added to {@link userId}'s
+ * rooms: every other user, and every room already listed, stays as it was.
+ */
+export function withDirectRoom(
+  content: Readonly<Record<string, unknown>>,
+  userId: string,
+  roomId: string,
+): Readonly<Record<string, unknown>> {
+  return { ...content, [userId]: [...directRoomsWith(content, userId), roomId] };
+}

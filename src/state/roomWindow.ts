@@ -15,7 +15,7 @@ import type { MatrixSession } from '../api/matrix/request';
 import type { WindowState } from '../windows/model';
 
 /** The transition that opens (or activates) the window of room {@link roomId}, titled by the id until its name is known. */
-function roomOpen(accountKey: string, roomId: string): OpenAction {
+export function roomOpen(accountKey: string, roomId: string): OpenAction {
   return { type: 'open', ref: { kind: 'room', accountKey, target: roomId }, title: roomId };
 }
 
