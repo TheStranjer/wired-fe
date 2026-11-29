@@ -4,13 +4,15 @@
  * line's own media (src/state/uploadLine), with `uploading …` printed before
  * it and `attached <name> (n/max)` or the reason it failed after. The cap is
  * the active account's instance's (decision 5), and files past it are refused
- * with a warning before anything is uploaded for them.
+ * with a warning before anything is uploaded for them. In a Matrix room's
+ * window the files are only held (src/state/heldFiles): the post uploads them.
  */
 
 import type { PrintLevel } from '../commands/types';
 import { t } from '../i18n/translate';
 import { type AppState, printAction } from '../state/appState';
 import { COMMAND_LINE_MEDIA, composerMediaOf, heldCount, maxMedia } from '../state/composerMedia';
+import { heldFile } from '../state/heldFiles';
 import type { Dispatch } from '../state/StateContext';
 import { uploadLine } from '../state/uploadLine';
 
@@ -20,6 +22,8 @@ export type UploadSession = {
   readonly dispatch: Dispatch;
   /** The alt text the picker was asked for; empty means none. */
   readonly description: string;
+  /** The focused window is a Matrix room: the files are held for its post, which uploads them (WFE-388). */
+  readonly hold?: true;
 };
 
 /** One client message into the active window, the way commands print. */
@@ -36,6 +40,11 @@ async function uploadOne(
   print: ReturnType<typeof printer>,
 ): Promise<boolean> {
   const { state, dispatch, description } = session;
+  if (session.hold === true) {
+    const item = heldFile(crypto.randomUUID(), file, description);
+    dispatch({ type: 'composerMediaAdd', windowId: COMMAND_LINE_MEDIA, item });
+    return true;
+  }
   print(t('app.attach_uploading', { file: file.name }), 'info');
   const env = {
     state,

@@ -86,7 +86,7 @@ export function answerSends(...answers: readonly Response[]): SeenSend[] {
 }
 
 /** The transaction id a seen send used: the last segment of its path. */
-export function txnOf(call: SeenSend | undefined): string {
+export function txnOf(call: Pick<SeenSend, 'path'> | undefined): string {
   return call?.path.split('/').at(-1) ?? '';
 }
 

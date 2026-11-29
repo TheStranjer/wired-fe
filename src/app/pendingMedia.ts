@@ -6,6 +6,8 @@
  * it stops the post silently, keeping the media — and just before the post,
  * every one the reader described in the tray or the modal since it went up
  * gets its alt text from the account that owns it (src/state/describeMedia).
+ * Files held for a Matrix room (src/state/heldFiles) move from the ids into the
+ * draft's `files`, with the alt text as the reader left it.
  * The first refusal stops the post and comes back as the line to print, so the
  * media stay for the retry.
  */
@@ -13,6 +15,7 @@
 import { COMMAND_LINE_MEDIA, composerMediaOf } from '../state/composerMedia';
 import { describeMedia } from '../state/describeMedia';
 import { type Draft, withPendingMedia as carryIds } from '../state/draft';
+import { withHeldFiles } from '../state/heldFiles';
 import { type Carried, type ReviewMedia, reviewed } from '../state/mediaReview';
 import type { PostContext } from '../state/windowKind';
 
@@ -46,6 +49,6 @@ export async function withPendingMedia(
   }
   const refused = await describeMedia(context, state.activeAccountKey, media);
   return refused === null
-    ? { kind: 'carried', draft: carried }
+    ? { kind: 'carried', draft: withHeldFiles(carried, media) }
     : { kind: 'refused', error: refused };
 }
