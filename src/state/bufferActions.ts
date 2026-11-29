@@ -15,6 +15,8 @@ import { putBuffer } from './appReducer';
 import type { AppState } from './appState';
 import type { Buffer, BufferLoad } from './buffer';
 import { deleteStatus, editStatus } from './bufferFeed';
+import { labelEvents } from './bufferLabels';
+import { applyLoad } from './bufferLoad';
 import { addNotificationsAs } from './bufferNotifications';
 import { addStatusesAs, type Where } from './bufferPosts';
 import { selectEdge, selectKey, selectRelative, toggleRevealed } from './bufferSelection';
@@ -53,13 +55,11 @@ export type BufferAction =
       readonly olderCursor?: PageCursor | null;
       readonly exhausted?: boolean;
     }
-  | { readonly type: 'requestOlder'; readonly windowId: string };
+  | { readonly type: 'requestOlder'; readonly windowId: string }
+  | { readonly type: 'labelEvents'; readonly windowId: string; readonly ids: readonly string[] };
 
 /** A fetched page arriving in one window. */
 type PageAction = Extract<BufferAction, { readonly where: Where }>;
-
-/** The load action, named so its optional paging fields travel as one. */
-type LoadAction = Extract<BufferAction, { readonly type: 'load' }>;
 
 /** A status every window that shows it has to hear about. */
 type BroadcastAction = Extract<BufferAction, { readonly type: 'statusUpdated' | 'statusDeleted' }>;
@@ -114,6 +114,8 @@ function applyInWindow(state: AppState, action: WindowAction): AppState {
       return applyToBuffer(state, action, (buffer) => applyLoad(buffer, action));
     case 'requestOlder':
       return applyToBuffer(state, action, askForOlder);
+    case 'labelEvents':
+      return applyToBuffer(state, action, (buffer) => labelEvents(buffer, action.ids));
   }
 }
 
@@ -163,24 +165,6 @@ function applyToBuffer(
   return next === buffer
     ? state
     : { ...state, buffers: putBuffer(state.buffers, action.windowId, next) };
-}
-
-/** The window's load state, and the paging fields that came with it. */
-function applyLoad(buffer: Buffer, action: LoadAction): Buffer {
-  const next: Buffer = {
-    ...buffer,
-    ...(action.olderCursor === undefined ? {} : { olderCursor: action.olderCursor }),
-    ...(action.exhausted === undefined ? {} : { exhausted: action.exhausted }),
-    load: action.load,
-  };
-  return sameLoad(buffer, next) ? buffer : next;
-}
-
-/** Whether the three fields {@link applyLoad} owns already agree. */
-function sameLoad(one: Buffer, two: Buffer): boolean {
-  return (
-    one.load === two.load && one.olderCursor === two.olderCursor && one.exhausted === two.exhausted
-  );
 }
 
 /** One more ask for older history, unless the end is reached. */

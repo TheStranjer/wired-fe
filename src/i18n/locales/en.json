@@ -698,6 +698,7 @@
       "matrix_unknown_user": "No Matrix user {user}"
     },
     "reaction_done": "{emoji} {kind, select, react {reacted} other {unreacted}} to {label}",
+    "reaction_matrix_none": "You have not reacted {emoji} to {label}",
     "room": {
       "bad_room": "{word} is not a Matrix room alias or id (like #room:server or !id:server)",
       "bad_user": "{word} is not a Matrix user id (like @user:server)",
@@ -1321,6 +1322,7 @@
     "matrix_line": {
       "edited": "(edited)",
       "failed": "[not sent]",
+      "reactions": "Reactions",
       "redacted": "[message deleted]",
       "unsupported": "[unsupported message]"
     },
