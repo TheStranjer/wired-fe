@@ -10,12 +10,16 @@
  * then runs the same line.
  * The instance answers with the status as it was; the id is what every
  * scrollback is told to drop, boost lines and all, and the window prints the
- * label of the line that showed it.
+ * label of the line that showed it. In a Matrix room window the label names a
+ * message, which is redacted (`/delete a3 [reason]`): the account's own always,
+ * another user's when the room's `redact` level allows it (./matrixMessage,
+ * WFE-385).
  */
 
 import { deleteStatus } from '../../api/endpoints/statusWrite';
 import { describeApiError } from '../../api/errors';
 import { t } from '../../i18n/translate';
+import { matrixDelete } from '../matrixMessage';
 import { OK, fail } from '../outcome';
 import { resolveOwnStatusTarget } from '../ownTarget';
 import { printedLabel } from '../statusLabel';
@@ -50,6 +54,7 @@ export const command: CommandDefinition = {
   get summary(): string {
     return t('commands.defs.delete.summary');
   },
-  run: async (args, context) => await handle(args, context),
+  run: async (args, context) =>
+    (await matrixDelete(args, context)) ?? (await handle(args, context)),
   bindings: [{ mode: 'navigation', chord: 'Shift+d', args: '{label}', prefill: true }],
 };

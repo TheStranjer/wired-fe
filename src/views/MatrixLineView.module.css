@@ -39,3 +39,22 @@
 .body {
   white-space: pre-wrap;
 }
+
+/* The line above a reply: the message it answers, a button that jumps to it. */
+.replyLine {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--color-dim);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.replyLine:hover {
+  color: var(--color-accent);
+}
+
+.replyLine:focus-visible {
+  outline: 1px solid var(--color-accent);
+}

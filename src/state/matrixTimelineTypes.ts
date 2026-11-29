@@ -60,9 +60,10 @@ export function localEchoId(txnId: string): string {
   return `local:${txnId}`;
 }
 
-/** An entry for an event the server has. */
+/** An entry for an event the server has; one it already redacted (`unsigned.redacted_because`) is redacted. */
 export function sentEntry(event: TimelineEvent): TimelineEntry {
-  return { id: event.event_id, event, state: 'sent', txnId: null, failure: null, redacted: false };
+  const redacted = event.unsigned?.redacted_because !== undefined;
+  return { id: event.event_id, event, state: 'sent', txnId: null, failure: null, redacted };
 }
 
 /** `timeline` with `entry` swapped in under its id. */

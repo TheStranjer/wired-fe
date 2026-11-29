@@ -10,10 +10,24 @@ function redactionTarget(redaction: TimelineEvent): string | undefined {
   return typeof target === 'string' ? target : undefined;
 }
 
-/** What a redaction leaves of an event: who, what kind and when, but no content. */
-function stripped(event: TimelineEvent): TimelineEvent {
+/** What a redaction leaves of an event: who, what kind and when, and the redaction that did it, but no content. */
+function stripped(event: TimelineEvent, redaction: TimelineEvent): TimelineEvent {
   const { event_id, type, sender, origin_server_ts, state_key } = event;
-  const kept = { event_id, type, sender, origin_server_ts, content: {} };
+  const because = {
+    event_id: redaction.event_id,
+    type: redaction.type,
+    sender: redaction.sender,
+    origin_server_ts: redaction.origin_server_ts,
+    content: redaction.content,
+  };
+  const kept = {
+    event_id,
+    type,
+    sender,
+    origin_server_ts,
+    content: {},
+    unsigned: { redacted_because: because },
+  };
   return state_key === undefined ? kept : { ...kept, state_key };
 }
 
@@ -26,7 +40,11 @@ export function applyRedaction(
   if (entry === undefined) {
     return timeline;
   }
-  return withEntry(timeline, { ...entry, event: stripped(entry.event), redacted: true });
+  return withEntry(timeline, {
+    ...entry,
+    event: stripped(entry.event, redactionEvent),
+    redacted: true,
+  });
 }
 
 /** Swaps the encrypted event `eventId` for its decrypted form, keeping its place and state; a redacted event stays redacted. */

@@ -4,14 +4,17 @@
  * head (nick and clock) over the body. The nick is the shared ../ui/Nick, the
  * reader's own accent-coloured; an emote has none, its text already reads
  * `* name body`. The body is ./MatrixLineText (sanitized HTML or plain text),
- * a media message adds ./MatrixLineMedia, and a redacted, edited, unsent or
- * unsupported line says so in words.
+ * a media message adds ./MatrixLineMedia, and a redacted (with the reason, when
+ * the redaction gave one), edited, unsent or unsupported line says so in words.
+ * A line carries its short label (`[a3]`, WFE-385) that commands name it by, and
+ * a reply opens with the line of the message it answers (./MatrixReplyLine).
  */
 import type { JSX } from 'react';
 
 import { MatrixLineMedia } from './MatrixLineMedia';
 import { MatrixLineText } from './MatrixLineText';
 import styles from './MatrixLineView.module.css';
+import { type MatrixReply, MatrixReplyLine } from './MatrixReplyLine';
 import { useT } from '../i18n/I18nProvider';
 import type { ClockFormat } from '../lib/time';
 import type { MatrixLine } from '../matrix/lines/types';
@@ -28,6 +31,12 @@ export type MatrixLineViewProps = {
   readonly density: Density;
   /** How the clock is rendered. */
   readonly clockFormat: ClockFormat;
+  /** The short label commands name the line by; null while it has none (an unsent echo). */
+  readonly label: string | null;
+  /** The message this line answers; null when it is no reply. */
+  readonly reply: MatrixReply | null;
+  /** Called with an event id when the reader clicks the reply line. */
+  readonly onJump: (eventId: string) => void;
 };
 
 /** The class that tones the body: an unsent line reads dim or in error, a notice dim, an emote accent. */
@@ -68,7 +77,14 @@ function Body(props: Pick<MatrixLineViewProps, 'line' | 'accountKey'>): JSX.Elem
   const { line, accountKey } = props;
   const t = useT();
   if (line.redacted) {
-    return <span className={styles['marker']}>{t('views.matrix_line.redacted')}</span>;
+    const reason = line.redactedReason;
+    return (
+      <span className={styles['marker']}>
+        {reason === undefined
+          ? t('views.matrix_line.redacted')
+          : t('views.matrix_line.redacted_reason', { reason })}
+      </span>
+    );
   }
   return (
     <span className={toneOf(line)}>
@@ -90,17 +106,25 @@ function Sender(props: { readonly line: MatrixLine }): JSX.Element | null {
   return <Nick fullHandle={line.sender.userId} handle={line.sender.name} self={line.isOwn} />;
 }
 
+/** The short label of a line, dim, as `[a3]`; nothing for a line without one. */
+function Label(props: { readonly label: string | null }): JSX.Element | null {
+  return props.label === null ? null : <span className={styles['marker']}>[{props.label}] </span>;
+}
+
 /** One line of a Matrix room, in the density asked for. */
 export function MatrixLineView(props: MatrixLineViewProps): JSX.Element {
-  const { line, accountKey, density, clockFormat } = props;
+  const { line, accountKey, density, clockFormat, label, reply, onJump } = props;
   const date = new Date(line.ts);
+  const answered = reply === null ? null : <MatrixReplyLine onJump={onJump} reply={reply} />;
   if (density === 'cards') {
     return (
       <article className={styles['card']}>
         <div className={styles['head']}>
+          <Label label={label} />
           <Sender line={line} />
           <Timestamp date={date} format={clockFormat} />
         </div>
+        {answered}
         <div className={styles['body']}>
           <Body accountKey={accountKey} line={line} />
         </div>
@@ -109,6 +133,8 @@ export function MatrixLineView(props: MatrixLineViewProps): JSX.Element {
   }
   return (
     <div className={styles['line']}>
+      {answered === null ? null : <div>{answered}</div>}
+      <Label label={label} />
       <Timestamp date={date} format={clockFormat} /> <Sender line={line} />{' '}
       <Body accountKey={accountKey} line={line} />
     </div>

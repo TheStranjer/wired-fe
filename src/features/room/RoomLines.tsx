@@ -10,7 +10,7 @@
 import type { JSX } from 'react';
 
 import { GapNotice, NoticeLine, TopNotice, type NoticeProps } from './HistoryNotices';
-import { isStateLine, type RoomItem } from './roomItems';
+import { isStateLine, replyOf, type RoomItem } from './roomItems';
 import { useT } from '../../i18n/I18nProvider';
 import type { ClockFormat } from '../../lib/time';
 import type { Buffer } from '../../state/buffer';
@@ -18,6 +18,7 @@ import type { Density } from '../../state/settings';
 import { LineView } from '../../views/LineView';
 import { MatrixLineView } from '../../views/MatrixLineView';
 import { MatrixStateLineView } from '../../views/MatrixStateLineView';
+import { labelForId, type LabelBook } from '../../windows/labels';
 
 /** What {@link RoomLines} draws. */
 export type RoomLinesProps = NoticeProps & {
@@ -32,7 +33,14 @@ export type RoomLinesProps = NoticeProps & {
   readonly density: Density;
   /** What the client printed into the window. */
   readonly printed: Buffer['lines'];
+  /** The window's label book: the short label of each message (WFE-385). */
+  readonly labels: LabelBook;
 };
+
+/** The id the line of event {@link eventId} has in window {@link windowId}'s page, for a reply to jump to. */
+function lineDomId(windowId: string, eventId: string): string {
+  return `${windowId}:${eventId}`;
+}
 
 /** The one line a room shows until `/sync` has delivered it. */
 function LoadingLine(props: { readonly clockFormat: ClockFormat }): JSX.Element {
@@ -44,7 +52,10 @@ function LoadingLine(props: { readonly clockFormat: ClockFormat }): JSX.Element 
 
 /** The log's lines. */
 export function RoomLines(props: RoomLinesProps): JSX.Element {
-  const { windowId, accountKey, items, gap, density, clockFormat, printed } = props;
+  const { windowId, accountKey, items, gap, density, clockFormat, printed, labels } = props;
+  const jump = (eventId: string): void => {
+    document.getElementById(lineDomId(windowId, eventId))?.scrollIntoView({ block: 'center' });
+  };
   return (
     <>
       {items === null ? <LoadingLine clockFormat={clockFormat} /> : null}
@@ -54,13 +65,17 @@ export function RoomLines(props: RoomLinesProps): JSX.Element {
         isStateLine(item) ? (
           <MatrixStateLineView clockFormat={clockFormat} key={item.eventId} line={item} />
         ) : (
-          <MatrixLineView
-            accountKey={accountKey}
-            clockFormat={clockFormat}
-            density={density}
-            key={item.eventId}
-            line={item}
-          />
+          <div id={lineDomId(windowId, item.eventId)} key={item.eventId}>
+            <MatrixLineView
+              accountKey={accountKey}
+              clockFormat={clockFormat}
+              density={density}
+              label={labelForId(labels, item.eventId) ?? null}
+              line={item}
+              onJump={jump}
+              reply={replyOf(item, items)}
+            />
+          </div>
         ),
       )}
       {printed.map((line) => (
