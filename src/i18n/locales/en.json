@@ -897,6 +897,9 @@
     "would_block_typing": "/{command}: {chord} would block typing in insert mode"
   },
   "matrix": {
+    "crypto_failed": "Encryption could not start for @{handle}",
+    "crypto_locked": "Encryption is active in another tab",
+    "crypto_open": "Encryption is on for @{handle}",
     "member_avatar": "{name} changed their avatar",
     "member_banned": "{name} was banned by {by}",
     "member_banned_reason": "{name} was banned by {by}: {reason}",

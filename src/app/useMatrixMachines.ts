@@ -1,0 +1,54 @@
+/**
+ * Starts an Olm machine for every signed-in Matrix account (WFE-364, decision
+ * 20), once the session is {@link ready}, and stops the machine of an account
+ * that signs out or loses Matrix. Each machine reports itself once in the
+ * status window: when it opens, or when another tab holds its store. Leaving
+ * the page closes them all. The machines themselves are owned by
+ * ../matrix/crypto/machineOwner.
+ */
+
+import { useEffect, useRef } from 'react';
+
+import { machineIdentities } from '../matrix/crypto/machineIdentities';
+import { machineLine } from '../matrix/crypto/machineLine';
+import { startMachine, startedKeys, stopMachine } from '../matrix/crypto/machineOwner';
+import { type AppState, printAction } from '../state/appState';
+import { useAppDispatch, useAppState } from '../state/StateContext';
+import { STATUS_WINDOW_ID } from '../windows/model';
+
+/** Keeps one open machine per Matrix account of the app state, while {@link ready}. */
+export function useMatrixMachines(ready: boolean): void {
+  const state = useAppState();
+  const dispatch = useAppDispatch();
+  const stateRef = useRef<AppState>(state);
+  useEffect(() => {
+    stateRef.current = state;
+  }, [state]);
+  // Only a change of who has a machine matters, not every change of the state.
+  const wanted = JSON.stringify(machineIdentities(state));
+
+  useEffect(() => {
+    if (!ready) {
+      return;
+    }
+    const identities = machineIdentities(stateRef.current);
+    const keys = new Set(identities.map((identity) => identity.accountKey));
+    for (const key of startedKeys().filter((started) => !keys.has(started))) {
+      void stopMachine(key);
+    }
+    for (const { handle, ...identity } of identities) {
+      startMachine(identity, (machine) => {
+        const line = machineLine(machine, handle);
+        dispatch(printAction(STATUS_WINDOW_ID, line.level, line.text));
+      });
+    }
+  }, [ready, wanted, dispatch]);
+  useEffect(
+    () => () => {
+      for (const key of startedKeys()) {
+        void stopMachine(key);
+      }
+    },
+    [],
+  );
+}
