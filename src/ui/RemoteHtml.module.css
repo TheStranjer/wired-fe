@@ -26,3 +26,20 @@
   height: 1.2em;
   vertical-align: middle;
 }
+
+/* Matrix profile: images are placeholders (their media loads elsewhere) and a
+   spoiler stays blurred and unselectable until its first click. */
+.matrix img[data-mxc] {
+  max-width: 100%;
+  border: var(--border-width) dashed var(--color-dim);
+}
+
+.matrix [data-mx-spoiler]:not([data-revealed]) {
+  cursor: pointer;
+  filter: blur(0.35em);
+  user-select: none;
+}
+
+.matrix [data-mx-spoiler]:focus-visible {
+  outline: var(--border-width-focus) solid var(--color-border-focus);
+}
