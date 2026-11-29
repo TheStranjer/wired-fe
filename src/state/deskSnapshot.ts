@@ -48,14 +48,11 @@ function withoutAnonPanes(
  * The snapshot of {@link state} taken at {@link now} (ms since the epoch).
  * Signed-out windows (./anonAccount) and the panes showing them are not part
  * of the desk: they are left out, so they reach neither storage nor the sync.
- * Room windows (WFE-367) are left out the same way until they are persisted.
+ * Room and room-list windows (WFE-382) are saved like the rest: their id,
+ * title (a room's name at save time), ref and display overrides.
  */
 export function toSnapshot(state: DeskState, now: number): DeskSnapshot {
-  const anonIds = new Set(
-    state.windows.windows
-      .filter((win) => isAnonWindow(win) || win.ref.kind === 'room')
-      .map((win) => win.id),
-  );
+  const anonIds = new Set(state.windows.windows.filter(isAnonWindow).map((win) => win.id));
   return {
     version: DESK_VERSION,
     updatedAt: now,
@@ -80,16 +77,32 @@ function cleanDisplay(saved: DeskSnapshot['windows'][number]['display']): Displa
   };
 }
 
-/** The saved windows that can be opened again: not the status window, once each, only for signed-in accounts. */
+/** The kinds of window that show an account's Matrix rooms. */
+const MATRIX_KINDS: ReadonlySet<string> = new Set(['room', 'rooms']);
+
+/** Whether {@link win} can be opened again by {@link signedIn}: a Matrix window needs an account that has Matrix. */
+function hasItsAccount(
+  win: DeskSnapshot['windows'][number],
+  signedIn: ReadonlyMap<string, StoredAccount>,
+): boolean {
+  const { accountKey, kind } = win.ref;
+  if (accountKey === null) {
+    return true;
+  }
+  const account = signedIn.get(accountKey);
+  return account !== undefined && (!MATRIX_KINDS.has(kind) || (account.matrix ?? null) !== null);
+}
+
+/** The saved windows that can be opened again: not the status window, once each, only for signed-in accounts (with Matrix, for a room window). */
 function keptWindows(
   saved: DeskSnapshot['windows'],
   accounts: readonly StoredAccount[],
 ): readonly WindowState[] {
-  const signedIn = new Set(accounts.map((account) => account.key));
+  const signedIn = new Map(accounts.map((account) => [account.key, account]));
   return saved
     .filter((win, i) => saved.findIndex((other) => other.id === win.id) === i)
     .filter((win) => win.id !== STATUS_WINDOW_ID && win.ref.kind !== 'status')
-    .filter((win) => win.ref.accountKey === null || signedIn.has(win.ref.accountKey))
+    .filter((win) => hasItsAccount(win, signedIn))
     .map((win) => ({
       id: win.id,
       ref: win.ref,
