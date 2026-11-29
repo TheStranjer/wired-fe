@@ -1,0 +1,95 @@
+/**
+ * The shape of one Matrix room's timeline (pure state, no I/O) and the few
+ * helpers every transition shares: the empty timeline, the 1,000-event cap and
+ * the id an unsent local echo goes by. The transitions live in
+ * `matrixTimeline.ts`, `matrixTimelineEcho.ts` and `matrixTimelineEdit.ts`.
+ */
+import type { ClientEvent } from '../api/matrix/event';
+import type { RawEvent } from '../api/schemas/matrix/syncEvents';
+
+/** The most events one room's timeline keeps; the oldest go first. */
+export const MAX_TIMELINE_EVENTS = 1000;
+
+/** An event of a room, as `/sync` and `/messages` list it; `raw` is there when it came from `/sync`. */
+export type TimelineEvent = Omit<ClientEvent, 'room_id'> & { readonly raw?: RawEvent };
+
+/** Where an entry stands: the server has it, it is on its way, or sending it failed. */
+type EntryState = 'sent' | 'pending' | 'failed';
+
+/** One event of the timeline with what the client knows about it. */
+export type TimelineEntry = {
+  /** The key in `byId`: the event's `event_id`, or {@link localEchoId} for an echo. */
+  readonly id: string;
+  readonly event: TimelineEvent;
+  readonly state: EntryState;
+  /** The transaction id of an echo, until the server's copy replaces it; null otherwise. */
+  readonly txnId: string | null;
+  /** Why sending failed; null unless `state` is `failed`. */
+  readonly failure: string | null;
+  /** The event was redacted: its content is gone. */
+  readonly redacted: boolean;
+};
+
+/** One room's timeline. */
+export type MatrixTimeline = {
+  /** Entry ids, oldest first. */
+  readonly events: readonly string[];
+  readonly byId: ReadonlyMap<string, TimelineEntry>;
+  /** Transaction id to the id of the echo that has not been confirmed. */
+  readonly pendingByTxn: ReadonlyMap<string, string>;
+  /** Events were skipped before the newest run: the token to page the gap with, or null. */
+  readonly gapBefore: string | null;
+  /** The token to page back before the oldest event with, or null when there is nothing older. */
+  readonly backToken: string | null;
+};
+
+/** A timeline with no events. */
+export const EMPTY_TIMELINE: MatrixTimeline = {
+  events: [],
+  byId: new Map(),
+  pendingByTxn: new Map(),
+  gapBefore: null,
+  backToken: null,
+};
+
+/** The id an echo goes by in `byId` until the server's event id is known. */
+export function localEchoId(txnId: string): string {
+  return `local:${txnId}`;
+}
+
+/** An entry for an event the server has. */
+export function sentEntry(event: TimelineEvent): TimelineEntry {
+  return { id: event.event_id, event, state: 'sent', txnId: null, failure: null, redacted: false };
+}
+
+/** `timeline` with `entry` swapped in under its id. */
+export function withEntry(timeline: MatrixTimeline, entry: TimelineEntry): MatrixTimeline {
+  return { ...timeline, byId: new Map(timeline.byId).set(entry.id, entry) };
+}
+
+/**
+ * `timeline` cut to {@link MAX_TIMELINE_EVENTS}: the oldest entries go, and
+ * `token` (when there is one) becomes the `backToken` that pages them back.
+ */
+export function capTimeline(timeline: MatrixTimeline, token: string | null): MatrixTimeline {
+  const extra = timeline.events.length - MAX_TIMELINE_EVENTS;
+  if (extra <= 0) {
+    return timeline;
+  }
+  const byId = new Map(timeline.byId);
+  const pendingByTxn = new Map(timeline.pendingByTxn);
+  for (const id of timeline.events.slice(0, extra)) {
+    const txnId = byId.get(id)?.txnId;
+    if (typeof txnId === 'string') {
+      pendingByTxn.delete(txnId);
+    }
+    byId.delete(id);
+  }
+  return {
+    ...timeline,
+    events: timeline.events.slice(extra),
+    byId,
+    pendingByTxn,
+    backToken: token ?? timeline.backToken,
+  };
+}

@@ -1,0 +1,84 @@
+/** Tests for local echo: add, confirm by transaction id, fail and retry. */
+import { describe, expect, it } from 'vitest';
+
+import { appendSync } from './matrixTimeline';
+import { addLocalEcho, confirmLocalEcho, failLocalEcho } from './matrixTimelineEcho';
+import { message, messages } from './matrixTimelineFixtures';
+import { EMPTY_TIMELINE, MAX_TIMELINE_EVENTS } from './matrixTimelineTypes';
+
+const DRAFT = message('$x');
+const NOT_LIMITED = { limited: false, prevBatch: undefined } as const;
+
+describe('local echo', () => {
+  it('shows the event at once as pending', () => {
+    const base = appendSync(EMPTY_TIMELINE, { ...NOT_LIMITED, events: messages('$a') });
+    const next = addLocalEcho(base, 't1', DRAFT);
+
+    expect(next.events).toStrictEqual(['$a', 'local:t1']);
+    expect(next.pendingByTxn.get('t1')).toBe('local:t1');
+    expect(next.byId.get('local:t1')).toMatchObject({
+      state: 'pending',
+      txnId: 't1',
+      failure: null,
+    });
+  });
+
+  it('replaces the echo with the server copy, in its place', () => {
+    const echoed = addLocalEcho(EMPTY_TIMELINE, 't1', DRAFT);
+    const next = appendSync(echoed, {
+      ...NOT_LIMITED,
+      events: [message('$real', 't1'), message('$b')],
+    });
+
+    expect(next.events).toStrictEqual(['$real', '$b']);
+    expect(next.byId.has('local:t1')).toBe(false);
+    expect(next.byId.get('$real')).toMatchObject({ state: 'sent', txnId: null });
+    expect(next.pendingByTxn.size).toBe(0);
+  });
+
+  it('confirms an echo directly, and leaves other events alone', () => {
+    const echoed = addLocalEcho(EMPTY_TIMELINE, 't1', DRAFT);
+
+    expect(confirmLocalEcho(echoed, message('$a'))).toBe(echoed);
+    expect(confirmLocalEcho(echoed, message('$a', 'other'))).toBe(echoed);
+    expect(confirmLocalEcho(echoed, message('$a', 't1')).events).toStrictEqual(['$a']);
+  });
+
+  it('drops the echo when the timeline holds the server copy already', () => {
+    const held = appendSync(EMPTY_TIMELINE, { ...NOT_LIMITED, events: messages('$a') });
+    const echoed = addLocalEcho(held, 't1', DRAFT);
+    const next = confirmLocalEcho(echoed, message('$a', 't1'));
+
+    expect(next.events).toStrictEqual(['$a']);
+    expect(next.byId.size).toBe(1);
+  });
+
+  it('keeps a failed echo visible with its reason, and confirms it later', () => {
+    const echoed = addLocalEcho(EMPTY_TIMELINE, 't1', DRAFT);
+    const failed = failLocalEcho(echoed, 't1', 'offline');
+
+    expect(failed.events).toStrictEqual(['local:t1']);
+    expect(failed.byId.get('local:t1')).toMatchObject({ state: 'failed', failure: 'offline' });
+    expect(failLocalEcho(failed, 'nobody', 'x')).toBe(failed);
+    expect(confirmLocalEcho(failed, message('$real', 't1')).events).toStrictEqual(['$real']);
+  });
+
+  it('makes a retried echo pending again where it was', () => {
+    const echoed = addLocalEcho(EMPTY_TIMELINE, 't1', DRAFT);
+    const failed = failLocalEcho(echoed, 't1', 'offline');
+    const later = appendSync(failed, { ...NOT_LIMITED, events: messages('$b') });
+    const retried = addLocalEcho(later, 't1', DRAFT);
+
+    expect(retried.events).toStrictEqual(['local:t1', '$b']);
+    expect(retried.byId.get('local:t1')).toMatchObject({ state: 'pending', failure: null });
+  });
+
+  it('forgets the pending txn of an echo the cap drops', () => {
+    const base = addLocalEcho(EMPTY_TIMELINE, 't1', DRAFT);
+    const ids = Array.from({ length: MAX_TIMELINE_EVENTS }, (_, i) => `$e${String(i)}`);
+    const next = appendSync(base, { ...NOT_LIMITED, events: messages(...ids) });
+
+    expect(next.pendingByTxn.size).toBe(0);
+    expect(next.byId.has('local:t1')).toBe(false);
+  });
+});
