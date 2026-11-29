@@ -11,6 +11,12 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { MatrixLineView, type MatrixLineViewProps } from './MatrixLineView';
 import type { MatrixLine } from '../matrix/lines/types';
+import { AppStateProvider } from '../state/StateContext';
+
+/** A click on a reaction chip that nothing here looks at. */
+function noop(): void {
+  return undefined;
+}
 
 /** A plain text line from Bob. */
 const LINE: MatrixLine = {
@@ -31,16 +37,19 @@ const LINE: MatrixLine = {
 /** The view of {@link line}, in IRC density unless {@link extras} say otherwise. */
 function view(line: Partial<MatrixLine>, extras: Partial<MatrixLineViewProps> = {}): void {
   render(
-    <MatrixLineView
-      accountKey={null}
-      clockFormat="24h"
-      density="lines"
-      label={null}
-      line={{ ...LINE, ...line }}
-      onJump={vi.fn()}
-      reply={null}
-      {...extras}
-    />,
+    <AppStateProvider>
+      <MatrixLineView
+        accountKey={null}
+        clockFormat="24h"
+        density="lines"
+        label={null}
+        line={{ ...LINE, ...line }}
+        onJump={vi.fn()}
+        onReact={noop}
+        reply={null}
+        {...extras}
+      />
+    </AppStateProvider>,
   );
 }
 

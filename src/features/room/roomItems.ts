@@ -11,6 +11,7 @@ import type { MatrixStateLine } from '../../matrix/lines/stateTypes';
 import { toLine } from '../../matrix/lines/toLine';
 import { toStateLine } from '../../matrix/lines/toStateLine';
 import type { MatrixLine } from '../../matrix/lines/types';
+import { type MatrixReaction, reactionsByEvent } from '../../state/matrixReactions';
 import type { MatrixRoom } from '../../state/matrixSyncRoom';
 import type { TimelineEntry, TimelineEvent } from '../../state/matrixTimelineTypes';
 import type { MatrixReply } from '../../views/MatrixReplyLine';
@@ -45,15 +46,25 @@ function messageLines(
   return new Map(edits.reduce(applyEdit, lines).map((line) => [line.eventId, line]));
 }
 
-/** The lines of {@link room}'s timeline for the user {@link me}, oldest first. */
+/** {@link line} with the reactions counted for it, when there are any. */
+function withReactions(
+  line: MatrixLine,
+  reactions: ReadonlyMap<string, readonly MatrixReaction[]>,
+): MatrixLine {
+  const found = reactions.get(line.eventId);
+  return found === undefined ? line : { ...line, reactions: found };
+}
+
+/** The lines of {@link room}'s timeline for the user {@link me}, oldest first; a reaction is no line, it dresses the message it is on. */
 export function roomItems(room: MatrixRoom, me: string): readonly RoomItem[] {
   const entries = entriesOf(room);
   const messages = messageLines(entries, room, me);
+  const reactions = reactionsByEvent(room.timeline, me);
   return entries.flatMap((entry): readonly RoomItem[] => {
     const { event } = entry;
     const message = messages.get(event.event_id);
     if (message !== undefined) {
-      return [message];
+      return [withReactions(message, reactions)];
     }
     const state = toStateLine(event, event.unsigned?.prev_content, room.members);
     return state === null ? [] : [state];

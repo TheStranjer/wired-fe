@@ -3,6 +3,7 @@
  * line, with what the view needs to dress it. Pure data; nothing here renders
  * (decision 15).
  */
+import type { MatrixReaction } from '../../state/matrixReactions';
 
 /**
  * How a line reads: `text` is `m.text`, `notice` is `m.notice`, `emote` is
@@ -73,4 +74,6 @@ export type MatrixLine = {
   readonly replyTo: string | null;
   /** The file of an image, video, audio or file line; absent on every other line. */
   readonly media?: MatrixMedia;
+  /** The reactions on the message (WFE-386), counted from the timeline; absent when it has none. */
+  readonly reactions?: readonly MatrixReaction[];
 };

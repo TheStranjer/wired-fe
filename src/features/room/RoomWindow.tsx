@@ -6,12 +6,13 @@
  * of an encrypted room, is ./windowKind's. Media loads as the window's account.
  * Over the log sit the action bar (./RoomActions) and the room's member count
  * (./MemberCount), which opens its members window (WFE-379). Its messages carry
- * short labels (./useRoomLabels) and a reply links to the message it answers.
- * What is typed at the command line is sent into the room (./roomPost).
- * Scrolling to the top of the log, `/more` and the gap marker load older
- * events and fill gaps (WFE-370, ./useRoomHistory). A restored window whose
- * room `/sync` has answered without (the account left it) says so and offers
- * to join again (./LeftLine, WFE-382).
+ * short labels (./useRoomLabels), a reply links to the message it answers and
+ * its reactions are chips under it (./useRoomReact, WFE-386). What is typed at
+ * the command line is sent into the room (./roomPost). Scrolling to the top of
+ * the log, `/more` and the gap marker load older events and fill gaps
+ * (WFE-370, ./useRoomHistory). A restored window whose room `/sync` has
+ * answered without (the account left it) says so and offers to join again
+ * (./LeftLine, WFE-382).
  */
 
 import { useMemo } from 'react';
@@ -27,6 +28,7 @@ import styles from './RoomWindow.module.css';
 import { TypingLine } from './TypingLine';
 import { useRoomHistory } from './useRoomHistory';
 import { useRoomLabels } from './useRoomLabels';
+import { useRoomReact } from './useRoomReact';
 import { useRoomTitle } from './useRoomTitle';
 import type { AppState } from '../../state/appState';
 import { roomName } from '../../state/matrixRoomName';
@@ -59,6 +61,8 @@ function RoomLog({ win }: { readonly win: WindowState }): JSX.Element {
   const items = useMemo(() => (room === null ? null : roomItems(room, me)), [room, me]);
   const history = useRoomHistory(win, room);
   const marks = roomMarks(room);
+  const buffer = bufferFor(state, win.id);
+  const onReact = useRoomReact(win);
   useRoomTitle(win, name);
   useRoomLabels(win.id, items);
   return (
@@ -77,10 +81,11 @@ function RoomLog({ win }: { readonly win: WindowState }): JSX.Element {
               gap={marks.gap}
               items={items}
               key={marks.oldest}
+              labels={buffer.labels}
               left={left}
               onLoad={history.load}
-              labels={bufferFor(state, win.id).labels}
-              printed={bufferFor(state, win.id).lines}
+              onReact={onReact}
+              printed={buffer.lines}
               status={history.status}
               windowId={win.id}
             />
