@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 
 import { DeskSnapshotSchema } from './deskSchema';
 import { toSnapshot } from './deskSnapshot';
+import { MEMBERS_WINDOW, membersDesk } from '../test/roomMembersDesk';
 import { ROOM_WINDOW, roomDesk } from '../test/roomWindow';
 import { shownPanes } from '../windows/desktopPanes';
 
@@ -24,6 +25,16 @@ describe('the desk snapshot of a room window', () => {
 
     expect(snapshot.windows.map((win) => win.id)).not.toContain(ROOM_WINDOW);
     expect(shown).not.toContain(ROOM_WINDOW);
+  });
+
+  it('leaves out the members window of a room too', () => {
+    const snapshot = toSnapshot(membersDesk(), 1000);
+
+    const shown = snapshot.layout.desktops.flatMap(shownIds);
+
+    expect(snapshot.windows.map((win) => win.id)).not.toContain(MEMBERS_WINDOW);
+    expect(shown).not.toContain(MEMBERS_WINDOW);
+    expect(v.safeParse(DeskSnapshotSchema, snapshot).success).toBe(true);
   });
 
   it('still parses as a saved desk', () => {
