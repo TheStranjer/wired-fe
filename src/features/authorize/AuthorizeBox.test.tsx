@@ -3,17 +3,14 @@
  * app's name, its website as plain text (http(s) only) and every permission
  * in words; Authorize posts the approval under the bearer token and navigates
  * to the returned address, Deny posts a denial the same way; an out-of-band
- * answer shows its code with a copy button; a returned address that is not
- * http(s) is refused; and a 400, a 403 for an untrusted app or a network
- * failure print their message and offer to close.
+ * answer shows its code with a copy button; and the box can be cancelled while
+ * it loads. Failures are in ./AuthorizeBox.failures.test.
  */
 import { fireEvent, render, screen } from '@testing-library/react';
-import { HttpResponse, http } from 'msw';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { AuthorizeBox } from './AuthorizeBox';
 import { INFO, ORIGIN, QUERY, mockAuthorize } from '../../test/authorizeServer';
-import { server } from '../../test/server';
 
 const SESSION = { origin: ORIGIN, token: 'user-token' };
 
@@ -110,6 +107,24 @@ describe('the authorization box', () => {
     );
   });
 
+  it('approves a native app and goes to its custom-scheme address', async () => {
+    mockAuthorize({
+      decision: {
+        body: { redirect_uri: 'oauth2redirect://social.ree.chudsky/?code=abc&state=xyz' },
+      },
+    });
+    const navigate = vi.fn();
+    await open(vi.fn(), navigate);
+
+    choose('[ authorize ]');
+
+    await screen.findByRole('status');
+
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(
+      'oauth2redirect://social.ree.chudsky/?code=abc&state=xyz',
+    );
+  });
+
   it('shows an out-of-band code and copies it', async () => {
     mockAuthorize({ decision: { body: { code: 'oob-code-1' } } });
     const writeText = vi.fn().mockResolvedValue(undefined);
@@ -154,79 +169,6 @@ describe('the authorization box', () => {
 
     expect(navigate).not.toHaveBeenCalled();
     expect(onClose).toHaveBeenCalledExactlyOnceWith();
-  });
-
-  it.each(['javascript:alert(1)', 'data:text/html,hi', 'myapp://cb'])(
-    'refuses the returned address %j',
-    async (uri) => {
-      mockAuthorize({ decision: { body: { redirect_uri: uri } } });
-      const navigate = vi.fn();
-      await open(vi.fn(), navigate);
-
-      choose('[ authorize ]');
-
-      const failure = await screen.findByRole('alert');
-
-      expect(failure).toHaveTextContent(/not safe to follow/u);
-      expect(navigate).not.toHaveBeenCalled();
-    },
-  );
-
-  it('explains that the instance has not trusted WiredFE on a 403', async () => {
-    mockAuthorize({ decision: { status: 403, body: { error: 'unauthorized_client' } } });
-    const onClose = vi.fn();
-    await open(onClose);
-
-    choose('[ authorize ]');
-
-    const failure = await screen.findByRole('alert');
-
-    expect(failure).toHaveTextContent(/not marked WiredFE as a trusted app/u);
-
-    choose('[ close ]');
-
-    expect(onClose).toHaveBeenCalledExactlyOnceWith();
-  });
-
-  it('prints a refused request and offers to close', async () => {
-    mockAuthorize({ info: { status: 400, body: { error: 'invalid_request' } } });
-    const onClose = vi.fn();
-    render(
-      <AuthorizeBox
-        handle="lain@wired.example"
-        navigate={vi.fn()}
-        onClose={onClose}
-        query={QUERY}
-        session={SESSION}
-      />,
-    );
-
-    const failure = await screen.findByRole('alert');
-
-    expect(failure).toHaveTextContent(
-      'The instance refused this authorization request: invalid_request',
-    );
-
-    choose('[ close ]');
-
-    expect(onClose).toHaveBeenCalledExactlyOnceWith();
-  });
-
-  it('prints a network failure', async () => {
-    server.use(http.get(`${ORIGIN}/oauth/authorize`, () => HttpResponse.error()));
-    render(
-      <AuthorizeBox
-        handle="lain@wired.example"
-        navigate={vi.fn()}
-        onClose={vi.fn()}
-        query={QUERY}
-        session={SESSION}
-      />,
-    );
-
-    const failure = await screen.findByRole('alert');
-
-    expect(failure).toHaveTextContent(/Network error/u);
   });
 
   it('can be cancelled while the request loads', () => {
