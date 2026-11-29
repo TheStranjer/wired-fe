@@ -6,7 +6,7 @@ import * as v from 'valibot';
 
 import { type ClientEvent, ClientEventSchema } from './event';
 import { joinPath } from './path';
-import { type MatrixSession, matrixRequest } from './request';
+import { type MatrixCaller, matrixRequest } from './request';
 import type { Result } from '../../lib/result';
 import type { ApiError } from '../errors';
 
@@ -32,7 +32,7 @@ const MembersSchema: v.GenericSchema<unknown, readonly ClientEvent[]> = v.pipe(
 
 /** Fetches the `m.room.member` events of a room. */
 export async function getRoomMembers(
-  session: MatrixSession,
+  session: MatrixCaller,
   options: MembersOptions,
   signal?: AbortSignal,
 ): Promise<Result<readonly ClientEvent[], ApiError>> {
@@ -78,7 +78,7 @@ const JoinedMembersSchema: v.GenericSchema<
 
 /** Fetches the joined members of a room with their room profiles, by user id. */
 export async function getJoinedMembers(
-  session: MatrixSession,
+  session: MatrixCaller,
   roomId: string,
   signal?: AbortSignal,
 ): Promise<Result<Readonly<Record<string, JoinedMember>>, ApiError>> {

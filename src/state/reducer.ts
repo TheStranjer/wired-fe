@@ -12,7 +12,7 @@
  * switch is exhaustive — so a new action cannot quietly find no home.
  */
 
-import { type AccountPickAction, accountPickReducer } from './accountPick';
+import type { AccountPickAction } from './accountPick';
 import { type AlertAction, withAlertDismissed } from './alerts';
 import { type AnonRefusalAction, anonRefusalReducer } from './anonRefusal';
 import { type AppState, type CoreAction, coreReducer } from './appState';
@@ -20,11 +20,12 @@ import { bufferReducer, type BufferAction } from './bufferActions';
 import { type ComposerAction, composerReducer, withLiveComposers } from './composerActions';
 import { type ComposerMediaAction, composerMediaReducer } from './composerMedia';
 import { type RestoreAction, restoreReducer } from './deskRestore';
-import { type LanguageMenuAction, languageMenuReducer } from './languageMenu';
+import type { LanguageMenuAction } from './languageMenu';
 import { type MatrixAction, isMatrixAction, matrixActionReducer } from './matrixActions';
+import { isMenuAction, menuReducer } from './menuReducer';
 import { type PlaceAction, placeReducer } from './placeAction';
 import { type SignInAction, signInReducer } from './signIn';
-import { type StartMenuAction, startMenuReducer } from './startMenu';
+import type { StartMenuAction } from './startMenu';
 import { type SyncAction, syncReducer } from './syncStatus';
 
 /** One thing that can happen to the application as a whole. */
@@ -95,40 +96,12 @@ const SMALL_ACTION_TYPES: Record<SmallAction['type'], true> = {
   matrixPaged: true,
   matrixFocused: true,
   matrixLabels: true,
+  matrixMembers: true,
 };
 
 /** Whether this action is one of the small slices' (sign-in, sync, alerts, account picker). */
 function isSmallAction(action: AppAction): action is SmallAction {
   return Object.hasOwn(SMALL_ACTION_TYPES, action.type);
-}
-
-/** The account picker, start menu and language list actions. */
-type MenuAction = AccountPickAction | StartMenuAction | LanguageMenuAction;
-
-/** The action types of {@link MenuAction}. */
-const MENU_ACTION_TYPES: ReadonlySet<string> = new Set([
-  'openAccountPick',
-  'closeAccountPick',
-  'startMenu',
-  'languageMenu',
-]);
-
-/** Whether this small action is one of the menus'. */
-function isMenuAction(action: SmallAction): action is MenuAction {
-  return MENU_ACTION_TYPES.has(action.type);
-}
-
-/** The transition of one account picker, start menu or language list action. */
-function menuReducer(state: AppState, action: MenuAction): AppState {
-  switch (action.type) {
-    case 'openAccountPick':
-    case 'closeAccountPick':
-      return accountPickReducer(state, action);
-    case 'startMenu':
-      return startMenuReducer(state, action);
-    case 'languageMenu':
-      return languageMenuReducer(state, action);
-  }
 }
 
 /** The transition of one {@link SmallAction}. */
