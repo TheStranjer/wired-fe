@@ -111,6 +111,8 @@ Network calls stay in `src/api/matrix/`: the well-known fetch, `/v3/sync`, sendi
 
 Every call goes through `matrixRequest(session, request)` in `src/api/matrix/request.ts`, which sends to `<baseUrl>/_matrix/client<path>` with the bearer token and returns the schema-validated body or an `ApiError`. A Matrix error response (`{errcode, error}`) is the `matrix` variant of `ApiError`, carrying its HTTP status and a typed `MatrixError` (`limit-exceeded` with `retryAfterMs`, `unknown-token` with `softLogout`, `forbidden`, `not-found`, `unknown`, or `other` keeping its `errcode`). A 401 `matrix` error triggers `withFreshToken` like a fedi 401; the caller builds the `MatrixSession` from the token that function hands it. `newTxnId()` makes transaction ids, and `src/api/matrix/event.ts` holds the shared event schemas.
 
+The encryption endpoints (`keys.ts`, `toDevice.ts`, `crossSigning.ts`, `keyBackup.ts`, `devices.ts`) go through `matrixRawRequest` in `raw.ts` instead: the crypto machine's request bodies are JSON text and it wants the raw response text, so the body is sent unchanged and a 2xx returns `{ status, body }` with no schema. Non-2xx answers are `ApiError`s as above. The calls that can demand user-interactive auth (`uploadDeviceSigning`, `deleteDevice`) go through `matrixRawUiaRequest` in `uia.ts`, where a 401 with `flows` is the typed `uiaRequired` outcome and a 2xx is `done`.
+
 Pure room and timeline models live in `src/state/`: a room's members, state map, timeline ordering and gaps, unread and highlight counts, and the reducer that applies a sync response. They have no React, no I/O and no Matrix wire format beyond the parsed types.
 
 Imports go downward only:

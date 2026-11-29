@@ -29,12 +29,14 @@ export type MatrixSession = {
 };
 
 /** One Matrix call; see {@link matrixRequest}. */
-type MatrixRequest<T> = {
+export type MatrixRequest<T> = {
   readonly method: 'GET' | 'POST' | 'PUT' | 'DELETE';
   /** The path after `/_matrix/client`, starting with the version, e.g. `/v3/account/whoami`. */
   readonly path: string;
   /** A JSON request body. */
   readonly body?: unknown;
+  /** A request body that is already JSON text, sent unchanged; wins over {@link MatrixRequest.body}. */
+  readonly rawBody?: string;
   /** Query parameters; `undefined` values are skipped. */
   readonly query?: Readonly<Record<string, string | number | boolean | undefined>>;
   /** A signal that cancels the request, yielding the `aborted` error. */
@@ -48,8 +50,18 @@ function headers<T>(session: MatrixSession, request: MatrixRequest<T>): Record<s
   return {
     Accept: 'application/json',
     ...(session.token === null ? {} : { Authorization: `Bearer ${session.token}` }),
-    ...(request.body === undefined ? {} : { 'Content-Type': 'application/json' }),
+    ...(request.body === undefined && request.rawBody === undefined
+      ? {}
+      : { 'Content-Type': 'application/json' }),
   };
+}
+
+/** The `body` part of the fetch init: the raw text as is, else the JSON of `body`, else nothing. */
+function bodyInit<T>(request: MatrixRequest<T>): { body?: string } {
+  if (request.rawBody !== undefined) {
+    return { body: request.rawBody };
+  }
+  return request.body === undefined ? {} : { body: JSON.stringify(request.body) };
 }
 
 /** The fetch init of {@link request}, leaving out the parts it does not set. */
@@ -57,13 +69,13 @@ function init<T>(session: MatrixSession, request: MatrixRequest<T>): RequestInit
   return {
     method: request.method,
     headers: headers(session, request),
-    ...(request.body === undefined ? {} : { body: JSON.stringify(request.body) }),
+    ...bodyInit(request),
     ...(request.signal === undefined ? {} : { signal: request.signal }),
   };
 }
 
 /** Sends the request; a rejection of `fetch()` becomes `aborted` or `network`. */
-async function send<T>(
+export async function send<T>(
   session: MatrixSession,
   request: MatrixRequest<T>,
 ): Promise<Result<Response, ApiError>> {
@@ -89,7 +101,7 @@ async function finish<T>(
  * The failure of a non-2xx response: the `matrix` error when its body is a
  * standard error response, else the plain HTTP mapping of the same response.
  */
-async function failure<T>(
+export async function failure<T>(
   response: Response,
   schema: v.GenericSchema<unknown, T>,
 ): Promise<Result<T, ApiError>> {
