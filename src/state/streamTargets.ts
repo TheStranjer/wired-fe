@@ -155,6 +155,7 @@ const TAKES_UPDATE: Record<WindowKind, TakesUpdate> = {
   room: TAKES_NOTHING,
   rooms: TAKES_NOTHING,
   roomMembers: TAKES_NOTHING,
+  verification: TAKES_NOTHING,
 };
 
 /**
