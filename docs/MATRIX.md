@@ -85,7 +85,7 @@ Two window kinds exist (decision 13):
 
 Both take `--in <placement>`, have their own entry in `KIND_DEFAULTS`, are saved with the desk (decision 17) and restored when their account is signed in. Buffers, timelines and unread counts are never saved; a restored `room` window fills from sync again.
 
-Commands live in the registry with `requires: ['matrix']`: `/rooms`, `/room <alias|id>`, `/join`, `/leave`, `/invite`, `/react`, `/redact`, `/verify` and the like. `/as @me@other.example <text>` acts as another account for one command, and a Matrix command acts as the account of the window it runs in.
+Commands live in the registry with `requires: ['matrix']`: `/rooms`, `/room <alias|id>`, `/join`, `/leave`, `/invite`, `/react`, `/redact`, `/verify` and the like. `/as @me@other.example <text>` acts as another account for one command, and a Matrix command acts as the account of the window it runs in. Room moderation (WFE-373): `/invite @user:server`, `/kick @user:server [reason]`, `/ban @user:server [reason]`, `/unban @user:server` and `/topic [text]` act on the focused room window and are refused elsewhere with one line. Each checks the power levels locally first (`moderationRefusal`, `sendRefusal` in `src/state/matrixRoomPower.ts`) and sends nothing when they say no; the server still decides, and an `M_FORBIDDEN` prints one line. `@` completion offers the room's members.
 
 ### 2.7 HTML
 

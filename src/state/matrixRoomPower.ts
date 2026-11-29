@@ -76,3 +76,54 @@ function requiredLevel(room: MatrixRoomState, kind: SendKind): number {
 export function canSend(room: MatrixRoomState, userId: string, kind: SendKind): boolean {
   return powerLevel(room, userId) >= requiredLevel(room, kind);
 }
+
+/** An action that names another user (spec: `m.room.power_levels` keys `invite`, `kick`, `ban`). */
+export type ModerationAction = 'invite' | 'kick' | 'ban' | 'unban';
+
+/** The level a user lacks to act, or the user they cannot act on. */
+export type Refusal =
+  | { readonly reason: 'level'; readonly needed: number; readonly have: number }
+  | { readonly reason: 'outranked'; readonly theirs: number; readonly have: number };
+
+/** The `power_levels` keys that gate each action: lifting a ban needs the kick level too. */
+const ACTION_KEYS: Readonly<Record<ModerationAction, readonly ('invite' | 'kick' | 'ban')[]>> = {
+  invite: ['invite'],
+  kick: ['kick'],
+  ban: ['ban'],
+  unban: ['ban', 'kick'],
+};
+
+/** The level the spec gives a key when `power_levels` leaves it out. */
+const DEFAULT_ACTION_LEVEL = { invite: 0, kick: 50, ban: 50 } as const;
+
+/** The level the room asks for {@link key}; 0 when the room has no power-levels event, as for sending. */
+function actionLevel(room: MatrixRoomState, key: keyof typeof DEFAULT_ACTION_LEVEL): number {
+  const levels = stateContent(room, 'm.room.power_levels');
+  return levels === undefined ? 0 : (readLevel(levels[key]) ?? DEFAULT_ACTION_LEVEL[key]);
+}
+
+/**
+ * Why {@link userId} may not do {@link move} in {@link room}, or null when the
+ * levels allow it: the user's level must reach the one the action asks for
+ * and, for everything but an invite, stay above the target's.
+ */
+export function moderationRefusal(
+  room: MatrixRoomState,
+  userId: string,
+  move: { readonly action: ModerationAction; readonly target: string },
+): Refusal | null {
+  const have = powerLevel(room, userId);
+  const needed = Math.max(...ACTION_KEYS[move.action].map((key) => actionLevel(room, key)));
+  if (have < needed) {
+    return { reason: 'level', needed, have };
+  }
+  const theirs = powerLevel(room, move.target);
+  return move.action !== 'invite' && theirs >= have ? { reason: 'outranked', theirs, have } : null;
+}
+
+/** Why {@link userId} may not send an event of {@link kind} in {@link room}, or null when they may. */
+export function sendRefusal(room: MatrixRoomState, userId: string, kind: SendKind): Refusal | null {
+  return canSend(room, userId, kind)
+    ? null
+    : { reason: 'level', needed: requiredLevel(room, kind), have: powerLevel(room, userId) };
+}
