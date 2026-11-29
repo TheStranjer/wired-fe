@@ -107,9 +107,7 @@ describe(openMatrixRoute, () => {
     );
 
     expect(target.getState().windows.activeId).toBe(ROOM_WINDOW);
-    expect(lines).toStrictEqual([
-      `You have not joined ${ROOM}. Joining a room is not available yet.`,
-    ]);
+    expect(lines).toStrictEqual([`You have not joined ${ROOM}. Type /join ${ROOM} to join it.`]);
     expect(target.getState().matrix.get(target.session.accountKey)?.focus.size ?? 0).toBe(0);
   });
 

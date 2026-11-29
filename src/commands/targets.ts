@@ -29,7 +29,7 @@ import { activeBuffer, sessionFor, windowAccountKey } from '../state/selectors';
 import { activeWindow } from '../windows/model';
 
 /** A first argument word that could be a post label: letters, then digits. */
-const LABEL_WORD = /^[a-z]+[0-9]$/iu;
+export const LABEL_WORD = /^[a-z]+[0-9]$/iu;
 
 /** What every target carries: the acting window's account and its session. */
 type Acting = {

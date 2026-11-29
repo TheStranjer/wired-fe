@@ -21,6 +21,7 @@
 import { useEffect, useRef } from 'react';
 import type { JSX, RefObject } from 'react';
 
+import { useMatrixLinkOpener } from './MatrixLinkContext';
 import { usePostActions, type PostActions } from './PostActionsContext';
 import {
   cardName,
@@ -108,7 +109,11 @@ export function PostLine(props: PostLineTarget): JSX.Element {
   const state = useAppState();
   const buffer = bufferFor(state, windowId);
   const view = postView(status, viewerFor(state, windowId), (id) => labelForStatus(buffer, id));
-  const shared = sharedPostProps({ state, go: useAppDispatch() }, props, view);
+  const shared = sharedPostProps(
+    { state, go: useAppDispatch(), matrix: useMatrixLinkOpener() },
+    props,
+    view,
+  );
   const actions = usePostActions();
   const rowRef = useRowRef(shared.selected);
   const picker = usePostPicker(windowAccountKey(state, windowId), shared.label, actions.run);
