@@ -8,9 +8,8 @@
  * ./composerMedia. Which reducer owns which action is spelled out type by type:
  * the tables below have to name every member of {@link BufferAction},
  * {@link ComposerAction} and {@link ComposerMediaAction} for this file to
- * compile, and
- * anything they do not name goes to `coreReducer`, whose own switch is
- * exhaustive — so a new action cannot quietly find no home.
+ * compile, and anything they do not name goes to `coreReducer`, whose own
+ * switch is exhaustive — so a new action cannot quietly find no home.
  */
 
 import { type AccountPickAction, accountPickReducer } from './accountPick';
@@ -59,6 +58,7 @@ const BUFFER_ACTION_TYPES: Record<BufferAction['type'], true> = {
   toggleReveal: true,
   load: true,
   requestOlder: true,
+  labelEvents: true,
 };
 
 /** The action types the composer reducer owns, every one of them by name. */

@@ -20,7 +20,9 @@ import type { Buffer } from '../../state/buffer';
 import type { Density } from '../../state/settings';
 import { LineView } from '../../views/LineView';
 import { MatrixLineView } from '../../views/MatrixLineView';
+import type { ClickedReaction } from '../../views/MatrixReactions';
 import { MatrixStateLineView } from '../../views/MatrixStateLineView';
+import { type LabelBook, labelForId } from '../../windows/labels';
 
 /** What {@link RoomLines} draws. */
 export type RoomLinesProps = NoticeProps & {
@@ -39,6 +41,10 @@ export type RoomLinesProps = NoticeProps & {
   readonly focus: string | null;
   /** The room's id and name when the account has left it (WFE-382); null otherwise. */
   readonly left: { readonly roomId: string; readonly name: string } | null;
+  /** The window's label book: the `[a3]` of each message. */
+  readonly labels: LabelBook;
+  /** Called with the reaction chip clicked. */
+  readonly onReact: (clicked: ClickedReaction) => void;
 };
 
 /** The one line a room shows until `/sync` has delivered it. */
@@ -51,11 +57,12 @@ function LoadingLine(props: { readonly clockFormat: ClockFormat }): JSX.Element 
 
 /** One timeline line: a state line or a message, in the window's density. */
 function ItemView(
-  props: Pick<RoomLinesProps, 'accountKey' | 'density' | 'clockFormat'> & {
+  props: Pick<RoomLinesProps, 'accountKey' | 'density' | 'clockFormat' | 'onReact'> & {
     readonly item: RoomItem;
+    readonly label: string | undefined;
   },
 ): JSX.Element {
-  const { item, accountKey, density, clockFormat } = props;
+  const { item, accountKey, density, clockFormat, label, onReact } = props;
   return isStateLine(item) ? (
     <MatrixStateLineView clockFormat={clockFormat} line={item} />
   ) : (
@@ -63,7 +70,9 @@ function ItemView(
       accountKey={accountKey}
       clockFormat={clockFormat}
       density={density}
+      label={label}
       line={item}
+      onReact={onReact}
     />
   );
 }
@@ -71,6 +80,7 @@ function ItemView(
 /** The log's lines. */
 export function RoomLines(props: RoomLinesProps): JSX.Element {
   const { windowId, accountKey, items, gap, density, clockFormat, printed, left, focus } = props;
+  const { labels, onReact } = props;
   return (
     <>
       {items === null && left === null ? <LoadingLine clockFormat={clockFormat} /> : null}
@@ -92,6 +102,8 @@ export function RoomLines(props: RoomLinesProps): JSX.Element {
               clockFormat={clockFormat}
               density={density}
               item={item}
+              label={labelForId(labels, item.eventId)}
+              onReact={onReact}
             />
           </FocusedLine>
         ) : (
@@ -101,6 +113,8 @@ export function RoomLines(props: RoomLinesProps): JSX.Element {
             density={density}
             item={item}
             key={item.eventId}
+            label={labelForId(labels, item.eventId)}
+            onReact={onReact}
           />
         ),
       )}

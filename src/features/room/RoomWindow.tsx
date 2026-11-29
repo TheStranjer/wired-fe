@@ -23,6 +23,8 @@ import { typerNames } from './roomTyping';
 import styles from './RoomWindow.module.css';
 import { TypingLine } from './TypingLine';
 import { useRoomHistory } from './useRoomHistory';
+import { useRoomLabels } from './useRoomLabels';
+import { useRoomReact } from './useRoomReact';
 import { useRoomTitle } from './useRoomTitle';
 import type { AppState } from '../../state/appState';
 import { roomName } from '../../state/matrixRoomName';
@@ -53,7 +55,10 @@ function RoomLog({ win }: { readonly win: WindowState }): JSX.Element {
   const items = useMemo(() => (room === null ? null : roomItems(room, me)), [room, me]);
   const history = useRoomHistory(win, room);
   const marks = roomMarks(room);
+  const buffer = bufferFor(state, win.id);
+  const onReact = useRoomReact(win);
   useRoomTitle(win, name);
+  useRoomLabels(win.id, items);
   return (
     <MatrixMediaProvider session={matrixMediaSession(state, accountKey)}>
       <div className={styles['room']}>
@@ -69,9 +74,11 @@ function RoomLog({ win }: { readonly win: WindowState }): JSX.Element {
               gap={marks.gap}
               items={items}
               key={marks.oldest}
+              labels={buffer.labels}
               left={left}
               onLoad={history.load}
-              printed={bufferFor(state, win.id).lines}
+              onReact={onReact}
+              printed={buffer.lines}
               status={history.status}
               windowId={win.id}
             />

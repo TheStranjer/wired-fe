@@ -4,6 +4,7 @@
  * All de-duplicate by `event_id`.
  */
 import { confirmLocalEcho } from './matrixTimelineEcho';
+import { applyRedaction } from './matrixTimelineEdit';
 import {
   capTimeline,
   MAX_TIMELINE_EVENTS,
@@ -19,11 +20,8 @@ export type SyncTimeline = {
   readonly prevBatch: string | null | undefined;
 };
 
-/** The timeline with `event` after its newest event, unless it is already there. */
-function append(timeline: MatrixTimeline, event: TimelineEvent): MatrixTimeline {
-  if (timeline.byId.has(event.event_id)) {
-    return timeline;
-  }
+/** The timeline with `event` after its newest event, or in its echo's place. */
+function place(timeline: MatrixTimeline, event: TimelineEvent): MatrixTimeline {
   const confirmed = confirmLocalEcho(timeline, event);
   if (confirmed !== timeline) {
     return confirmed;
@@ -33,6 +31,19 @@ function append(timeline: MatrixTimeline, event: TimelineEvent): MatrixTimeline 
     events: [...timeline.events, event.event_id],
     byId: new Map(timeline.byId).set(event.event_id, sentEntry(event)),
   };
+}
+
+/**
+ * The timeline with `event` after its newest event, unless it is already
+ * there. A redaction also strips the event it removes (a reaction taken back
+ * stops counting).
+ */
+function append(timeline: MatrixTimeline, event: TimelineEvent): MatrixTimeline {
+  if (timeline.byId.has(event.event_id)) {
+    return timeline;
+  }
+  const placed = place(timeline, event);
+  return event.type === 'm.room.redaction' ? applyRedaction(placed, event) : placed;
 }
 
 /**
