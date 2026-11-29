@@ -158,4 +158,8 @@ describe(loadWindowKinds, () => {
   it('includes the media kind /media opens a window with', () => {
     expect([...loaded().keys()]).toContain('media');
   });
+
+  it('includes the rooms kind the room list opens a window with', () => {
+    expect([...loaded().keys()]).toContain('rooms');
+  });
 });

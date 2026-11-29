@@ -3,7 +3,7 @@
  * `joining.yaml`): join a room by id or alias.
  */
 import { joinPath } from './path';
-import { type MatrixSession, matrixRequest } from './request';
+import { type MatrixCaller, matrixRequest } from './request';
 import { RoomIdSchema } from './shared';
 import type { Result } from '../../lib/result';
 import type { ApiError } from '../errors';
@@ -27,7 +27,7 @@ function joinTarget(options: JoinOptions): string {
 
 /** Joins the room and returns its id (the one an alias resolved to). */
 export async function joinRoom(
-  session: MatrixSession,
+  session: MatrixCaller,
   options: JoinOptions,
   signal?: AbortSignal,
 ): Promise<Result<string, ApiError>> {

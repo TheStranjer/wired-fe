@@ -81,7 +81,7 @@ The event id is the line's identity. An unknown event type becomes one dim line 
 Two window kinds exist (decision 13):
 
 - `room`: one room, `{ kind: 'room', accountKey, target: <room id> }`. It shows the room's timeline, a header with name, topic and member count, and takes plain text like any window: text typed on the command line while it is focused is sent to the room. `//text` sends a literal leading slash.
-- `rooms`: the room list, `{ kind: 'rooms', accountKey, target: null }`. It lists the account's joined and invited rooms with unread counts, and a row opens its `room` window by `placementFromClick` (decision 13).
+- `rooms`: the room list, `{ kind: 'rooms', accountKey, target: null }`. It lists the account's joined and invited rooms with unread counts, and a row opens its `room` window by `placementFromClick` (decision 13). It has three groups (WFE-368): **Invites** (the room name, the inviter, and Accept, which joins, and Decline, which leaves), **Direct messages** (the rooms in `m.direct`, which the `matrix` slice keeps per account as `direct`) and **Rooms** (the rest). A joined row shows the room name, the unread count (`notification_count`) and a `!` when `highlight_count` is above 0; rows sort by the newest event, then by name. `openRoomsList(accountKey, placement)` (`src/state/roomsWindow.ts`) is the app action that opens it, in a split to the right by default.
 
 Both take `--in <placement>`, have their own entry in `KIND_DEFAULTS`, are saved with the desk (decision 17) and restored when their account is signed in. Buffers, timelines and unread counts are never saved; a restored `room` window fills from sync again.
 

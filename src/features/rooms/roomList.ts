@@ -1,0 +1,106 @@
+/**
+ * What the rooms window lists (WFE-368): one account's invites, direct
+ * messages and other rooms, from the `matrix` slice. Each joined room is a row
+ * with its name, unread count and highlight mark; the lists are sorted by the
+ * newest event, then by name. Pure, so it is tested without a DOM.
+ */
+
+import { stateEvent } from '../../state/matrixRoom';
+import { isDirect } from '../../state/matrixRoomInfo';
+import { roomName } from '../../state/matrixRoomName';
+import type { MatrixAccountState, MatrixInvite } from '../../state/matrixSync';
+import type { MatrixRoom } from '../../state/matrixSyncRoom';
+
+/** One joined room as the list shows it. */
+export type RoomRow = {
+  readonly roomId: string;
+  readonly name: string;
+  /** `notification_count`: what is unread. */
+  readonly unread: number;
+  /** Whether something unread mentions the user (`highlight_count` above 0). */
+  readonly highlight: boolean;
+  /** When the newest event of the room happened (`origin_server_ts`); 0 for a room with none. */
+  readonly activity: number;
+};
+
+/** One invite as the list shows it. */
+export type InviteRow = {
+  readonly roomId: string;
+  readonly name: string;
+  /** Who invited the user (a Matrix user id); empty when the invite does not say. */
+  readonly inviter: string;
+};
+
+/** The three groups of the list. */
+export type RoomGroups = {
+  readonly invites: readonly InviteRow[];
+  readonly direct: readonly RoomRow[];
+  readonly rooms: readonly RoomRow[];
+};
+
+/** The `origin_server_ts` of the room's newest timeline entry; 0 when it has none. */
+function activityOf(room: MatrixRoom): number {
+  const newest = room.timeline.events.at(-1);
+  const entry = newest === undefined ? undefined : room.timeline.byId.get(newest);
+  return entry?.event.origin_server_ts ?? 0;
+}
+
+/** The row of a joined room, named for {@link me}. */
+function rowOf(room: MatrixRoom, me: string): RoomRow {
+  return {
+    roomId: room.state.roomId,
+    name: roomName(room.state, me),
+    unread: room.notificationCount,
+    highlight: room.highlightCount > 0,
+    activity: activityOf(room),
+  };
+}
+
+/** Most recent activity first, then by name. */
+function byActivityThenName(a: RoomRow, b: RoomRow): number {
+  const newer = b.activity - a.activity;
+  return newer === 0 ? a.name.localeCompare(b.name) : newer;
+}
+
+/** The row of an invite: its name and who sent it (the sender of the user's own member event). */
+function inviteOf(invite: MatrixInvite, me: string): InviteRow {
+  return {
+    roomId: invite.state.roomId,
+    name: roomName(invite.state, me),
+    inviter: stateEvent(invite.state, 'm.room.member', me)?.sender ?? '',
+  };
+}
+
+/** The sorted rows of {@link rooms}, named for {@link me}. */
+function sortedRows(rooms: readonly MatrixRoom[], me: string): readonly RoomRow[] {
+  return rooms.map((room) => rowOf(room, me)).sort(byActivityThenName);
+}
+
+/** An account `/sync` has said nothing about yet. */
+const NO_ACCOUNT: MatrixAccountState = {
+  rooms: new Map(),
+  invites: new Map(),
+  direct: new Set<string>(),
+  presence: new Map(),
+};
+
+/**
+ * The groups of {@link account} as {@link me} sees them: invites by name,
+ * direct messages (the rooms `m.direct` lists) and every other room by
+ * activity then name. No account yet has no rows.
+ */
+export function roomGroups(account: MatrixAccountState | undefined, me: string): RoomGroups {
+  const { rooms, invites, direct } = account ?? NO_ACCOUNT;
+  const joined = [...rooms.values()];
+  const isDm = (room: MatrixRoom): boolean => isDirect(room.state, direct);
+  return {
+    invites: [...invites.values()]
+      .map((invite) => inviteOf(invite, me))
+      .sort((a, b) => a.name.localeCompare(b.name)),
+    direct: sortedRows(joined.filter(isDm), me),
+    rooms: sortedRows(
+      joined.filter((room) => !isDm(room)),
+      me,
+    ),
+  };
+}

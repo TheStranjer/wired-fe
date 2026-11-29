@@ -4,14 +4,14 @@
  * kick, ban and unban. Each answers with nothing on success.
  */
 import { joinPath } from './path';
-import { type MatrixSession, matrixRequest } from './request';
+import { type MatrixCaller, type MatrixSession, matrixRequest } from './request';
 import { AckSchema } from './shared';
 import type { Result } from '../../lib/result';
 import type { ApiError } from '../errors';
 
 /** The one call all of them are: `POST /v3/rooms/{roomId}/{action}` with an optional body. */
 async function roomAction(
-  session: MatrixSession,
+  session: MatrixCaller,
   target: {
     readonly roomId: string;
     readonly action: string;
@@ -30,7 +30,7 @@ async function roomAction(
 
 /** Leaves a room, optionally saying why. */
 export async function leaveRoom(
-  session: MatrixSession,
+  session: MatrixCaller,
   room: { readonly roomId: string; readonly reason?: string },
   signal?: AbortSignal,
 ): Promise<Result<undefined, ApiError>> {
