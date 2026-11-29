@@ -8,8 +8,10 @@
  */
 
 import { accountWindowRef, accountWindowTitle } from './accountWindow';
+import type { AppState } from './appState';
 import type { OpenAction } from './placement';
 import type { StoredAccount } from '../accounts/accountStore';
+import type { WindowState } from '../windows/model';
 
 /** The label every account's notifications window is titled from. */
 const NOTIFS_LABEL = 'notifs';
@@ -28,4 +30,12 @@ export function notificationsWindowOpen(
     ref: accountWindowRef('notifications', account),
     title: accountWindowTitle(NOTIFS_LABEL, account, activeKey),
   };
+}
+
+/** The account's notifications window, when one of its windows is open. */
+export function notificationsWindowOf(state: AppState, accountKey: string): WindowState | null {
+  const found = state.windows.windows.find(
+    (win) => win.ref.kind === 'notifications' && win.ref.accountKey === accountKey,
+  );
+  return found ?? null;
 }

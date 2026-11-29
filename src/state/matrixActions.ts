@@ -1,0 +1,53 @@
+/**
+ * The two actions the Matrix sync loop dispatches (WFE-362, WFE-381) and the
+ * one reducer that answers both. `matrixSynced` carries a `/sync` response for
+ * the `matrix` slice (./matrixSync). `matrixMentions` carries the notifications
+ * that response made, built in `src/matrix` (which this layer cannot import):
+ * they join the account's notifications window and every open feed that has
+ * the account's `notifications` source, as a fedi notification does, so the
+ * unread count and highlight of those windows follow (./bufferUnread).
+ */
+import type { AppState } from './appState';
+import { type BufferAction, bufferReducer } from './bufferActions';
+import { type MatrixSyncedAction, matrixReducer } from './matrixSync';
+import { notificationsWindowOf } from './notificationsWindow';
+import { liveFeedActions } from './streamFeeds';
+import type { Notification } from '../api/schemas/notification';
+
+/** Notifications made by the messages of one `/sync` response, oldest first. */
+export type MatrixMentionsAction = {
+  readonly type: 'matrixMentions';
+  readonly accountKey: string;
+  readonly notifications: readonly Notification[];
+};
+
+/** Either action of the Matrix sync loop. */
+export type MatrixAction = MatrixSyncedAction | MatrixMentionsAction;
+
+/** What the notifications of {@link action} do: the account's own window takes them as a page, the feeds one by one. */
+function deliveries(state: AppState, action: MatrixMentionsAction): readonly BufferAction[] {
+  const shown = notificationsWindowOf(state, action.accountKey);
+  const page: BufferAction[] =
+    shown === null
+      ? []
+      : [
+          {
+            type: 'notifications',
+            windowId: shown.id,
+            notifications: action.notifications.toReversed(),
+            where: 'newer',
+          },
+        ];
+  const live = action.notifications.flatMap((notification) =>
+    liveFeedActions(state, action.accountKey, { kind: 'notification', stream: [], notification }),
+  );
+  return [...page, ...live];
+}
+
+/** The state with a Matrix action applied; the same state when it changes nothing. */
+export function matrixActionReducer(state: AppState, action: MatrixAction): AppState {
+  if (action.type === 'matrixSynced') {
+    return matrixReducer(state, action);
+  }
+  return deliveries(state, action).reduce((next, step) => bufferReducer(next, step), state);
+}

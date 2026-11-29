@@ -6,7 +6,9 @@
  * unmounts. A token refresh does not restart a loop. Each request carries the
  * reader's presence (WFE-378): `online` while the page is visible and in use,
  * `unavailable` after `/away` or five idle minutes, `offline` when
- * `matrixShareActivity` is off.
+ * `matrixShareActivity` is off. A loop reads the rooms the app state holds for
+ * its account when it looks for mentions (WFE-381), through a ref that every
+ * render brings up to date.
  */
 import { useEffect, useRef } from 'react';
 
@@ -29,6 +31,7 @@ export function useMatrixSyncs(): void {
   const runningRef = useRef(new Map<string, RunningSync>());
   const watchRef = useRef<ActivityWatch | null>(null);
   const shareRef = useRef(state.settings.matrixShareActivity);
+  const stateRef = useRef(state);
   useEffect(() => {
     const watch = watchActivity(document);
     watchRef.current = watch;
@@ -39,10 +42,12 @@ export function useMatrixSyncs(): void {
   }, []);
   useEffect(() => {
     shareRef.current = state.settings.matrixShareActivity;
+    stateRef.current = state;
     reconcileSyncs(runningRef.current, wantedSyncs(deps, state), (session) =>
       startSync(session, dispatch, {
         presence: () =>
           outgoingPresence(shareRef.current, isAway(session.accountKey), watchRef.current),
+        rooms: () => stateRef.current.matrix.get(session.accountKey)?.rooms ?? new Map(),
       }),
     );
   });

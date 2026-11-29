@@ -11,7 +11,9 @@
  * reload starts with an initial sync. When the caller supplies `presence`, each
  * request carries its answer as `set_presence` (WFE-378).
  */
+import { mentionActions } from './mentionNotifications';
 import type { MatrixSession } from './session';
+import { sleep } from './sleep';
 import { publishSync } from './syncEvents';
 import type { ApiError } from '../api/errors';
 import { filterIdFor } from '../api/matrix/filterId';
@@ -20,6 +22,7 @@ import { type SyncOptions, syncOnce } from '../api/matrix/sync';
 import type { SyncResponse } from '../api/schemas/matrix/sync';
 import type { Result } from '../lib/result';
 import { syncActions } from '../state/matrixSyncPrint';
+import type { MatrixRoom } from '../state/matrixSyncRoom';
 import type { AppAction } from '../state/reducer';
 import { createSessionStore } from '../storage/store';
 
@@ -47,6 +50,11 @@ export type SyncDeps = {
   ) => Promise<Result<string, ApiError>>;
   /** The presence to send as `set_presence` with the next request; left out, the server's default applies. */
   readonly presence?: () => PresenceState;
+  /**
+   * The account's joined rooms as the app state holds them now, which the
+   * mention step reads for names and members (WFE-381); none known when absent.
+   */
+  readonly rooms?: () => ReadonlyMap<string, MatrixRoom>;
 };
 
 /** The real calls: `/sync`, and the filter id kept in the tab's session storage. */
@@ -93,21 +101,6 @@ function isExpired(error: ApiError): boolean {
   return error.kind === 'matrix' && error.error.type === 'unknown-token';
 }
 
-/** Resolves after {@link ms}, or at once when {@link signal} aborts. */
-async function sleep(ms: number, signal: AbortSignal): Promise<void> {
-  await new Promise<void>((resolve) => {
-    const timer = setTimeout(resolve, ms);
-    signal.addEventListener(
-      'abort',
-      () => {
-        clearTimeout(timer);
-        resolve();
-      },
-      { once: true },
-    );
-  });
-}
-
 /** The options of the next request: the first one is an initial sync that does not wait. */
 function optionsFor(
   since: string | undefined,
@@ -141,10 +134,12 @@ async function request(run: Run, state: LoopState): Promise<Answer> {
   return { filterId, result: await run.deps.syncOnce(run.session, options, run.signal) };
 }
 
-/** Takes a response in: the listeners first, then the reducer. */
+/** Takes a response in: the listeners first, then the reducer, then the notifications its messages make. */
 function accept(run: Run, response: SyncResponse): void {
   publishSync(run.session.accountKey, response);
-  for (const action of syncActions(run.session.accountKey, response)) {
+  const rooms = run.deps.rooms?.() ?? new Map<string, MatrixRoom>();
+  const mentions = mentionActions(run.session, rooms, response);
+  for (const action of [...syncActions(run.session.accountKey, response), ...mentions]) {
     run.dispatch(action);
   }
 }
@@ -184,15 +179,15 @@ async function loop(run: Run): Promise<void> {
  * Starts the sync loop of {@link session}'s account, dispatching what it
  * learns to {@link dispatch}. The returned function stops the loop and aborts
  * the request in flight; calling it again does nothing. The loop also stops by
- * itself when the session expires.
+ * itself when the session expires. {@link given} replaces any of the real calls.
  */
 export function startSync(
   session: MatrixSession,
   dispatch: (action: AppAction) => void,
-  deps: Partial<SyncDeps> = {},
+  given: Partial<SyncDeps> = {},
 ): () => void {
   const controller = new AbortController();
-  void loop({ session, dispatch, deps: { ...DEFAULT_DEPS, ...deps }, signal: controller.signal });
+  void loop({ session, dispatch, deps: { ...DEFAULT_DEPS, ...given }, signal: controller.signal });
   return () => {
     controller.abort();
   };

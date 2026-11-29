@@ -9,6 +9,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useMatrixSyncs } from './useMatrixSyncs';
 import { startSync } from '../matrix/syncEngine';
+import { response } from '../matrix/syncEngineFixtures';
 import { RefresherProvider } from '../state/RefreshContext';
 import { AppStateProvider, useAppDispatch } from '../state/StateContext';
 import { matrixSetup } from '../test/matrixSession';
@@ -52,6 +53,25 @@ describe(useMatrixSyncs, () => {
 
     expect(startSync).toHaveBeenCalledTimes(1);
     expect(vi.mocked(startSync).mock.calls[0]?.[0]).toMatchObject({ accountKey: key });
+  });
+
+  it('lets the loop read the rooms the app state holds for the account, none at first', () => {
+    const { view, key } = mount();
+    const given = vi.mocked(startSync).mock.calls[0]?.[2];
+
+    expect(given?.rooms?.().size).toBe(0);
+
+    act(() => {
+      view.result.current({
+        type: 'matrixSynced',
+        accountKey: key,
+        response: response('s1', {
+          rooms: { join: { '!room:wired.example': {} } },
+        }),
+      });
+    });
+
+    expect([...(given?.rooms?.().keys() ?? [])]).toStrictEqual(['!room:wired.example']);
   });
 
   it('starts none while the instance is not known to have Matrix', () => {
