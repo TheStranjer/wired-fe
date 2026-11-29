@@ -129,6 +129,15 @@ WiredFE sends the reader's presence and shows other people's (WFE-378, client-se
 - **State.** The `presence` map of each account's `matrix` slice holds the latest `m.presence` per user id (`src/state/matrixPresence.ts`); `presenceFor` reads a user nobody sent a presence for as `offline`.
 - **Showing.** `PresenceDot` (`src/ui`) is a glyph whose shape says the state (`●` online, `◐` away, `○` offline) with the word as its accessible name; colour is a second cue only (decision 16). `MatrixMemberList` (`src/views`) shows a dot, the name from `displayNameFor` and the status message for each joined member. The `room` window's header uses `PresenceDot` for the other person of a DM.
 
+### 2.11 Typing notifications
+
+WiredFE shows who is typing in a room and tells the room when the reader types (WFE-376, client-server API `typing`).
+
+- **State.** Each joined room of the `matrix` slice holds `typing`, the user ids of the latest `m.typing` in a sync's `ephemeral.events`; it replaces the previous list, and a sync without one leaves it (`src/state/matrixTyping.ts`).
+- **Showing.** The `room` window has a muted `aria-live="polite"` line under its log: "alice is typing…", "alice and bob are typing…", "several people are typing…" from three on. Names come from `displayNameFor`; the reader is left out (`src/features/room/roomTyping.ts`, `TypingLine`).
+- **Sending** (`PUT /v3/rooms/{roomId}/typing/{userId}`, `setTyping` in `src/api/matrix/typing.ts`). While the command line holds a message and a `room` window is focused, `typing: true` (timeout 30000) goes out when typing starts and at most once every 20 s while it goes on; `typing: false` when the line is cleared or sent, when focus leaves the window, or when the shell goes (`src/matrix/typingNotifier.ts`, `src/app/useTypingNotifier.ts`). A line that starts with a single `/` is a command and never sends; `//text` is a message.
+- **`matrixSendTyping`** (a `/set` knob, default on): off sends nothing, and stops a notice already started.
+
 ## 3. Layers
 
 Matrix adds two layers to the list in `AGENTS.md`, both enforced by `eslint-plugin-boundaries` like the others (`tooling/eslint/layers.js`):

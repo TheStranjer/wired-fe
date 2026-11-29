@@ -13,6 +13,7 @@ import {
 } from './matrixRoom';
 import { appendSync } from './matrixTimeline';
 import { EMPTY_TIMELINE, type MatrixTimeline } from './matrixTimelineTypes';
+import { applyTypingEvents } from './matrixTyping';
 import type { JoinedRoom } from '../api/schemas/matrix/syncRoom';
 
 /** A room the user is in. */
@@ -24,6 +25,8 @@ export type MatrixRoom = {
   readonly notificationCount: number;
   /** `unread_notifications.highlight_count`: 0 until the server says. */
   readonly highlightCount: number;
+  /** The user ids typing now: the latest `m.typing` of `ephemeral.events` (WFE-376). */
+  readonly typing: readonly string[];
 };
 
 /** A room nothing is known of yet. */
@@ -34,6 +37,7 @@ export function emptyRoom(roomId: string): MatrixRoom {
     members: emptyMembers(),
     notificationCount: 0,
     highlightCount: 0,
+    typing: [],
   };
 }
 
@@ -81,6 +85,7 @@ export function applyJoinedRoom(room: MatrixRoom, joined: JoinedRoom): MatrixRoo
         limited: timeline.limited,
         prevBatch: timeline.prev_batch,
       }),
+      typing: applyTypingEvents(room.typing, joined.ephemeral.events),
     },
     joined.unread_notifications,
   );

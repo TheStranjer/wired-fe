@@ -900,7 +900,10 @@
       "encrypted_topic": "🔒 {topic}",
       "gap": "Earlier messages are not loaded",
       "loading": "Loading room…",
-      "sending_unavailable": "Sending is not available yet"
+      "sending_unavailable": "Sending is not available yet",
+      "typing_many": "several people are typing…",
+      "typing_one": "{name} is typing…",
+      "typing_two": "{first} and {second} are typing…"
     },
     "rooms": {
       "accept": "[ accept ]",
@@ -1045,6 +1048,7 @@
     "setting_effects": "The CRT/glitch effects (they never flash)",
     "setting_expand_media": "Media behind a content warning starts open",
     "setting_images": "Show attachments inline instead of [IMG …] lines",
+    "setting_matrix_send_typing": "Tell Matrix rooms when you are typing",
     "setting_matrix_share_activity": "Tell Matrix servers when you are online or away",
     "setting_open_in": "Where new windows open: {here}, {vsplit}, {split}, {float} or {hidden}",
     "setting_reply_in": "Where a reply composer opens: {here}, {vsplit}, {split}, {float} or {hidden}",

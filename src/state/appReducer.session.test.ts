@@ -128,6 +128,7 @@ describe(mergedSettings, () => {
       images: true,
       keyOverrides: [],
       language: null,
+      matrixSendTyping: true,
       matrixShareActivity: true,
       openIn: 'here',
       openInByKind: {},
@@ -169,6 +170,13 @@ describe(mergedSettings, () => {
       expect(mergedSettings(DEFAULT_SETTINGS, patch)).not.toBe(DEFAULT_SETTINGS);
     },
   );
+
+  it('takes a new matrixSendTyping, and keeps the very same record for the same one', () => {
+    expect(mergedSettings(DEFAULT_SETTINGS, { matrixSendTyping: false })).toMatchObject({
+      matrixSendTyping: false,
+    });
+    expect(mergedSettings(DEFAULT_SETTINGS, { matrixSendTyping: true })).toBe(DEFAULT_SETTINGS);
+  });
 
   it('takes a new matrixShareActivity, and keeps the very same record for the same one', () => {
     expect(mergedSettings(DEFAULT_SETTINGS, { matrixShareActivity: false })).toMatchObject({

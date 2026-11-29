@@ -61,6 +61,7 @@ describe('the shell persisting settings', () => {
       images: true,
       keyOverrides: [],
       language: null,
+      matrixSendTyping: true,
       matrixShareActivity: true,
       openIn: 'here',
       openInByKind: {},

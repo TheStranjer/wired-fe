@@ -67,16 +67,28 @@ export function stateEvent(
   return { ...wireEvent(id, type, content), state_key: '' };
 }
 
-/** What `/sync` says of {@link ROOM_ID}: its state events, timeline events and whether the timeline skipped some. */
+/** A member event: {@link userId} is in the room as {@link name}. */
+export function memberEvent(userId: string, name: string): Record<string, unknown> {
+  const content = { membership: 'join', displayname: name };
+  return { ...wireEvent(`$m-${userId}`, 'm.room.member', content), state_key: userId };
+}
+
+/** An ephemeral `m.typing` event: {@link userIds} are typing. */
+export function typingEvent(...userIds: readonly string[]): Record<string, unknown> {
+  return { type: 'm.typing', content: { user_ids: userIds } };
+}
+
+/** What `/sync` says of {@link ROOM_ID}: its state events, timeline events, whether the timeline skipped some, and its ephemeral events. */
 export type RoomSync = {
   readonly state: readonly Record<string, unknown>[];
   readonly timeline: readonly Record<string, unknown>[];
   readonly limited: boolean;
+  readonly ephemeral: readonly Record<string, unknown>[];
 };
 
 /** A `/sync` of {@link ROOM_ID} that says only {@link parts}. */
 export function roomSync(parts: Partial<RoomSync>): RoomSync {
-  return { state: [], timeline: [], limited: false, ...parts };
+  return { state: [], timeline: [], limited: false, ephemeral: [], ...parts };
 }
 
 /** The action that delivers {@link sync}, a response to the account's request. */
@@ -84,6 +96,7 @@ function synced(sync: RoomSync): AppAction {
   const room = {
     state: { events: sync.state },
     timeline: { events: sync.timeline, limited: sync.limited, prev_batch: 'p1' },
+    ephemeral: { events: sync.ephemeral },
   };
   const response = v.parse(SyncResponseSchema, {
     next_batch: 's1',

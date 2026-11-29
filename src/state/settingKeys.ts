@@ -84,6 +84,13 @@ export const SETTING_KEYS: readonly SettingKey[] = [
     },
   },
   {
+    key: 'matrixSendTyping',
+    kind: 'boolean',
+    get description(): string {
+      return t('state.setting_matrix_send_typing');
+    },
+  },
+  {
     key: 'matrixShareActivity',
     kind: 'boolean',
     get description(): string {
