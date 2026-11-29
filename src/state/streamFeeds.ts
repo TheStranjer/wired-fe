@@ -14,9 +14,9 @@
  */
 
 import type { AppState } from './appState';
+import type { BufferAction } from './bufferActions';
 import { type FeedItem, notificationItem, postItem } from './feedItem';
 import { type FeedSource, type FeedSourceRef, type Feeds, feedById } from './feeds';
-import type { AppAction } from './reducer';
 import { normalizeTag, streamFamilies } from './streamTargets';
 import type { Notification } from '../api/schemas/notification';
 import type { Status } from '../api/schemas/status';
@@ -102,8 +102,8 @@ export function liveFeedActions(
   state: AppState,
   accountKey: string,
   event: LiveEvent,
-): readonly AppAction[] {
-  return state.windows.windows.flatMap((win): AppAction[] => {
+): readonly BufferAction[] {
+  return state.windows.windows.flatMap((win): BufferAction[] => {
     const items = itemsFor(sourcesOf(state.settings.feeds, win), accountKey, event);
     return items.length === 0 ? [] : [{ type: 'feedLive', windowId: win.id, items }];
   });

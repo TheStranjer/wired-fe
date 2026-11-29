@@ -96,6 +96,12 @@ const SENTENCES: Record<NotificationKind, (s: Sentence) => string> = {
       actor: s.at,
       excerpt: excerpt(s.n.chat_message?.content ?? ''),
     }),
+  matrix_mention: (s) =>
+    say('views.notification.matrix_mention', {
+      actor: s.at,
+      room: s.n.matrix?.roomName ?? null,
+      excerpt: excerpt(s.n.matrix?.body ?? ''),
+    }),
   severed_relationships: () => say('views.notification.severed_relationships', {}),
   moderation_warning: () => say('views.notification.moderation_warning', {}),
   annual_report: () => say('views.notification.annual_report', {}),

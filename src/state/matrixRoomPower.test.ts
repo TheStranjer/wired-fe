@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { canSend, powerLevel } from './matrixRoomPower';
+import { canPingRoom, canSend, powerLevel } from './matrixRoomPower';
 import { CREATOR, roomWith, stateOf } from '../test/matrixRoom';
 
 const ALICE = '@alice:example.org';
@@ -124,5 +124,27 @@ describe('powerLevel in room version 12', () => {
     );
 
     expect(powerLevel(room, ALICE)).toBe(0);
+  });
+});
+
+describe(canPingRoom, () => {
+  it('asks for level 50 unless the power levels say otherwise', () => {
+    const room = roomWith(create, levels({ users: { [ALICE]: 50 } }));
+
+    expect(canPingRoom(room, ALICE)).toBe(true);
+    expect(canPingRoom(room, '@bob:example.org')).toBe(false);
+    expect(canPingRoom(roomWith(create), CREATOR)).toBe(true);
+    expect(canPingRoom(roomWith(create), ALICE)).toBe(false);
+  });
+
+  it('reads notifications.room from the power levels', () => {
+    const room = roomWith(create, levels({ notifications: { room: 0 } }));
+    const strict = roomWith(
+      create,
+      levels({ notifications: { room: 100 }, users: { [ALICE]: 50 } }),
+    );
+
+    expect(canPingRoom(room, ALICE)).toBe(true);
+    expect(canPingRoom(strict, ALICE)).toBe(false);
   });
 });
