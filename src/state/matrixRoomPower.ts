@@ -137,3 +137,13 @@ export function canPingRoom(room: MatrixRoomState, userId: string): boolean {
   const needed = levelAt(levels?.['notifications'], 'room') ?? DEFAULT_ROOM_PING_LEVEL;
   return powerLevel(room, userId) >= needed;
 }
+
+/** The level `redact` asks for when the room has no power-levels event or it leaves it out. */
+const DEFAULT_REDACT_LEVEL = 50;
+
+/** Whether {@link userId} has the room's `redact` level, which removing another user's message needs (one's own always goes). */
+export function canRedactOthers(room: MatrixRoomState, userId: string): boolean {
+  const levels = stateContent(room, 'm.room.power_levels');
+  const needed = readLevel(levels?.['redact']) ?? DEFAULT_REDACT_LEVEL;
+  return powerLevel(room, userId) >= needed;
+}

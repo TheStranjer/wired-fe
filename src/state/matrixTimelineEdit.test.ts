@@ -32,6 +32,21 @@ describe(applyRedaction, () => {
     expect(next.events).toStrictEqual(['$a', '$b']);
   });
 
+  it('keeps the redaction, with its reason, as what removed the content', () => {
+    const next = applyRedaction(held(message('$a')), {
+      ...REDACTION,
+      content: { redacts: '$a', reason: 'spam' },
+    });
+
+    expect(next.byId.get('$a')?.event.unsigned?.redacted_because).toStrictEqual({
+      event_id: '$r',
+      type: 'm.room.redaction',
+      sender: '@lain:wired.example',
+      origin_server_ts: 2,
+      content: { redacts: '$a', reason: 'spam' },
+    });
+  });
+
   it('keeps the state key of a state event', () => {
     const state = { ...message('$a'), state_key: '' };
     const next = applyRedaction(held(state), REDACTION);

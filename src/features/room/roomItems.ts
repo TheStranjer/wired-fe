@@ -13,6 +13,7 @@ import { toStateLine } from '../../matrix/lines/toStateLine';
 import type { MatrixLine } from '../../matrix/lines/types';
 import type { MatrixRoom } from '../../state/matrixSyncRoom';
 import type { TimelineEntry, TimelineEvent } from '../../state/matrixTimelineTypes';
+import type { MatrixReply } from '../../views/MatrixReplyLine';
 
 /** One line of a room window's log: a message or a state line. */
 export type RoomItem = MatrixLine | MatrixStateLine;
@@ -57,4 +58,38 @@ export function roomItems(room: MatrixRoom, me: string): readonly RoomItem[] {
     const state = toStateLine(event, event.unsigned?.prev_content, room.members);
     return state === null ? [] : [state];
   });
+}
+
+/** The most characters of a message the line that answers it quotes. */
+const EXCERPT_LENGTH = 60;
+
+/** The first words of {@link text} on one line, cut with an ellipsis when it runs long. */
+function excerptOf(text: string): string {
+  const flat = text.replace(/\s+/gu, ' ').trim();
+  return flat.length > EXCERPT_LENGTH ? `${flat.slice(0, EXCERPT_LENGTH)}…` : flat;
+}
+
+/** Whether {@link item} is a message that has a label: sent, not an echo, not a state line. */
+export function isLabelled(item: RoomItem): item is MatrixLine {
+  return !isStateLine(item) && !item.pending && !item.failed;
+}
+
+/**
+ * The message {@link line} answers, for its reply line (WFE-385): who wrote it
+ * and what it said when {@link items} still holds it (and it is not deleted),
+ * else just its id; null when {@link line} answers nothing.
+ */
+export function replyOf(line: MatrixLine, items: readonly RoomItem[]): MatrixReply | null {
+  const id = line.replyTo;
+  if (id === null) {
+    return null;
+  }
+  const answered = items.find(
+    (item): item is MatrixLine => !isStateLine(item) && item.eventId === id,
+  );
+  const quoted =
+    answered === undefined || answered.redacted
+      ? null
+      : { name: answered.sender.name, excerpt: excerptOf(answered.text) };
+  return { eventId: id, quoted };
 }

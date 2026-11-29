@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { canPingRoom, canSend, powerLevel } from './matrixRoomPower';
+import { canPingRoom, canRedactOthers, canSend, powerLevel } from './matrixRoomPower';
 import { CREATOR, roomWith, stateOf } from '../test/matrixRoom';
 
 const ALICE = '@alice:example.org';
@@ -146,5 +146,28 @@ describe(canPingRoom, () => {
 
     expect(canPingRoom(room, ALICE)).toBe(true);
     expect(canPingRoom(strict, ALICE)).toBe(false);
+  });
+});
+
+describe(canRedactOthers, () => {
+  it('lets the creator of a room with no power levels, and nobody else', () => {
+    const room = roomWith(create);
+
+    expect(canRedactOthers(room, CREATOR)).toBe(true);
+    expect(canRedactOthers(room, ALICE)).toBe(false);
+  });
+
+  it('asks for level 50 when the power levels leave redact out', () => {
+    const room = roomWith(create, levels({ users: { [ALICE]: 50 } }));
+
+    expect(canRedactOthers(room, ALICE)).toBe(true);
+    expect(canRedactOthers(room, CREATOR)).toBe(false);
+  });
+
+  it('asks for the level the room sets', () => {
+    const room = roomWith(create, levels({ redact: 10, users: { [ALICE]: 10 } }));
+
+    expect(canRedactOthers(room, ALICE)).toBe(true);
+    expect(canRedactOthers(room, CREATOR)).toBe(false);
   });
 });

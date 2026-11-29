@@ -85,6 +85,37 @@ describe(appendSync, () => {
   });
 });
 
+describe('redactions in a synced batch', () => {
+  const redaction = {
+    event_id: '$r',
+    type: 'm.room.redaction',
+    sender: '@lain:wired.example',
+    origin_server_ts: 2,
+    content: { redacts: '$a', reason: 'spam' },
+  };
+
+  it('strips the message it removes, keeping the redaction as the reason', () => {
+    const next = appendSync(EMPTY_TIMELINE, { ...NOT_LIMITED, events: [message('$a'), redaction] });
+
+    expect(next.byId.get('$a')).toMatchObject({
+      redacted: true,
+      event: { content: {}, unsigned: { redacted_because: { content: { reason: 'spam' } } } },
+    });
+    expect(next.events).toStrictEqual(['$a', '$r']);
+  });
+
+  it('holds a message the server already redacted as redacted', () => {
+    const event = {
+      ...message('$a'),
+      content: {},
+      unsigned: { redacted_because: redaction },
+    };
+    const next = appendSync(EMPTY_TIMELINE, { ...NOT_LIMITED, events: [event] });
+
+    expect(next.byId.get('$a')?.redacted).toBe(true);
+  });
+});
+
 describe(prependHistory, () => {
   const held = appendSync(EMPTY_TIMELINE, { ...NOT_LIMITED, events: messages('$c', '$d') });
 

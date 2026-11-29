@@ -57,6 +57,8 @@ export type MatrixLine = {
   readonly failed: boolean;
   /** The event was redacted; `text` is empty. */
   readonly redacted: boolean;
+  /** Why it was redacted, when the redaction gave a reason; absent on every other line. */
+  readonly redactedReason?: string;
   /** An `m.replace` event changed the text. */
   readonly edited: boolean;
   /** The plain text, reply fallback stripped. */

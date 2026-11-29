@@ -18,7 +18,9 @@
  * reply composer instead (WFE-244): a composer window bound to the post, as the
  * line's account, its text holding the mentions, its audience the post's
  * capped by the default and its content warning the post's; it opens where
- * `--in`, `openIn.composer` or `replyIn` (default `split`) say.
+ * `--in`, `openIn.composer` or `replyIn` (default `split`) say. In a Matrix room
+ * window the label names a message and the reply is an `m.in_reply_to` message
+ * that mentions its sender (./matrixMessage, WFE-385).
  */
 
 import { type NewStatus, createStatus } from '../../api/endpoints/statusWrite';
@@ -30,6 +32,7 @@ import type { Placement } from '../../state/placement';
 import { replyDraft, replyFields } from '../../state/replyDraft';
 import { accountByKey } from '../../state/selectors';
 import { windowId } from '../../windows/model';
+import { matrixReply } from '../matrixMessage';
 import { openReplyWindow, splitPlacement } from '../openWindowRun';
 import { OK, fail } from '../outcome';
 import { addToActiveWindow, wantsComposer } from '../ownStream';
@@ -105,7 +108,7 @@ export const command: CommandDefinition = {
   get summary(): string {
     return t('commands.defs.reply.summary');
   },
-  run: handle,
+  run: async (args, context) => (await matrixReply(args, context)) ?? (await handle(args, context)),
   bindings: [
     { mode: 'navigation', chord: 'r', args: '{label}', prefill: true },
     { mode: 'navigation', chord: 'Shift+r', args: '' },
