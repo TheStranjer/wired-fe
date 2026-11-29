@@ -61,6 +61,22 @@ describe('the desk snapshot schema', () => {
     expect(valid({ ...stored(), windows: [window] })).toBe(true);
   });
 
+  it.each([
+    ['room', '!room:wired.example'],
+    ['rooms', null],
+  ])('accepts a window of the %s kind and keeps it through a parse', (kind, target) => {
+    const window = {
+      id: `${kind}:k:${target ?? '-'}`,
+      title: 'the wired',
+      ref: { kind, accountKey: 'k', target },
+      display: { density: 'cards' },
+    };
+    const snapshot = { ...stored(), windows: [window] };
+
+    expect(valid(snapshot)).toBe(true);
+    expect(v.parse(DeskSnapshotSchema, snapshot).windows).toStrictEqual([window]);
+  });
+
   it('accepts a window of the media kind and keeps it through a parse', () => {
     const window = {
       id: 'media:k:109:2',
