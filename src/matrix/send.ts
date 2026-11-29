@@ -21,6 +21,7 @@ import { type Result, err, ok } from '../lib/result';
 import type { MatrixRelation } from '../state/draft';
 import { isEncrypted } from '../state/matrixRoomInfo';
 import type { MatrixRoom } from '../state/matrixSyncRoom';
+import type { TimelineEntry } from '../state/matrixTimelineTypes';
 import type { PostContext } from '../state/windowKind';
 
 /** The longest wait a rate limit makes the send take, in milliseconds. */
@@ -33,7 +34,7 @@ const DEFAULT_WAIT_MS = 1000;
 export type SendContext = Pick<PostContext, 'state' | 'dispatch' | 'now' | 'refresh'>;
 
 /** The room a message goes to. */
-type Target = { readonly accountKey: string; readonly roomId: string };
+export type Target = { readonly accountKey: string; readonly roomId: string };
 
 /**
  * The message to send: its text, whether it is a plain message or an action
@@ -45,14 +46,14 @@ type TextRequest = Target &
   };
 
 /** What one send is made of once the room is checked. */
-type Delivery = Target & {
+export type Delivery = Target & {
   readonly session: MatrixSession;
   readonly txnId: string;
   readonly content: Readonly<Record<string, unknown>>;
 };
 
 /** The session of the account and the room, or why a message cannot go there: not loaded, encrypted, or no session. */
-function checked(
+export function checked(
   context: SendContext,
   target: Target,
 ): Result<{ session: MatrixSession; room: MatrixRoom }, string> {
@@ -90,18 +91,8 @@ async function attempt(delivery: Delivery): Promise<Result<string, ApiError>> {
   return await sendEvent(session, { roomId, type: 'm.room.message', txnId, content });
 }
 
-/** Sends {@link delivery}, once more after the wait of a rate limit; a failure marks its echo failed. */
-async function deliver(context: SendContext, delivery: Delivery): Promise<string | null> {
-  let sent = await attempt(delivery);
-  const wait = limitWait(sent);
-  if (wait !== null) {
-    await pause(wait);
-    sent = await attempt(delivery);
-  }
-  if (sent.ok) {
-    return null;
-  }
-  const reason = describeApiError(sent.error);
+/** Marks the echo of {@link delivery}'s transaction failed for {@link reason}, and gives the reason back. */
+export function markFailed(context: SendContext, delivery: Delivery, reason: string): string {
   const { accountKey, roomId, txnId } = delivery;
   context.dispatch({
     type: 'matrixEcho',
@@ -112,8 +103,19 @@ async function deliver(context: SendContext, delivery: Delivery): Promise<string
   return reason;
 }
 
+/** Sends {@link delivery}, once more after the wait of a rate limit; a failure marks its echo failed. */
+export async function deliver(context: SendContext, delivery: Delivery): Promise<string | null> {
+  let sent = await attempt(delivery);
+  const wait = limitWait(sent);
+  if (wait !== null) {
+    await pause(wait);
+    sent = await attempt(delivery);
+  }
+  return sent.ok ? null : markFailed(context, delivery, describeApiError(sent.error));
+}
+
 /** Shows {@link content} as a pending echo of {@link delivery}'s transaction, from the account. */
-function echo(context: SendContext, delivery: Delivery): void {
+export function echo(context: SendContext, delivery: Delivery): void {
   const { accountKey, roomId, txnId, content, session } = delivery;
   const event = {
     type: 'm.room.message',
@@ -152,6 +154,14 @@ export async function sendText(context: SendContext, request: TextRequest): Prom
   return await deliver(context, delivery);
 }
 
+/** The echo of transaction {@link txnId} in {@link room} when sending it failed; null when there is none. */
+export function failedEntry(room: MatrixRoom, txnId: string): TimelineEntry | null {
+  const { timeline } = room;
+  const echoId = timeline.pendingByTxn.get(txnId);
+  const entry = echoId === undefined ? undefined : timeline.byId.get(echoId);
+  return entry?.state === 'failed' ? entry : null;
+}
+
 /**
  * Sends the failed message of transaction {@link txnId} again, under that same
  * transaction id, so a copy the server already took is not posted twice. The
@@ -165,10 +175,8 @@ export async function retryText(
   if (!found.ok) {
     return found.error;
   }
-  const { timeline } = found.value.room;
-  const echoId = timeline.pendingByTxn.get(target.txnId);
-  const entry = echoId === undefined ? undefined : timeline.byId.get(echoId);
-  if (entry?.state !== 'failed') {
+  const entry = failedEntry(found.value.room, target.txnId);
+  if (entry === null) {
     return t('matrix.send_retry_unknown');
   }
   const delivery = { ...target, session: found.value.session, content: entry.event.content };

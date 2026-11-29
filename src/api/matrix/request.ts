@@ -20,6 +20,9 @@ import { buildUrl } from '../url';
 /** The path every client-server call lives under, in front of the version segment. */
 const CLIENT_PREFIX = '/_matrix/client';
 
+/** The path the content repository's upload lives under (`content-repo.yaml`). */
+const MEDIA_PREFIX = '/_matrix/media';
+
 /** An account's connection to its Matrix homeserver. */
 export type MatrixSession = {
   /** The homeserver base URL (`caps.matrix.baseUrl`), without `/_matrix`. */
@@ -48,6 +51,10 @@ export type MatrixRequest<T> = {
   readonly method: 'GET' | 'POST' | 'PUT' | 'DELETE';
   /** The path after `/_matrix/client`, starting with the version, e.g. `/v3/account/whoami`. */
   readonly path: string;
+  /** Send the call to `/_matrix/media` instead of `/_matrix/client`. */
+  readonly media?: true;
+  /** A request body of raw bytes, sent as is under the blob's own content type; wins over {@link MatrixRequest.body}. */
+  readonly bytes?: Blob;
   /** A JSON request body. */
   readonly body?: unknown;
   /** A request body that is already JSON text, sent unchanged; wins over {@link MatrixRequest.body}. */
@@ -60,19 +67,31 @@ export type MatrixRequest<T> = {
   readonly schema: v.GenericSchema<unknown, T>;
 };
 
-/** The request headers: JSON acceptance, bearer auth when there is a token, JSON content type when there is a body. */
+/** The content type of the body: the bytes' own type, JSON for a JSON body, none without a body. */
+function contentType<T>(request: MatrixRequest<T>): Record<string, string> {
+  if (request.bytes !== undefined) {
+    return {
+      'Content-Type': request.bytes.type === '' ? 'application/octet-stream' : request.bytes.type,
+    };
+  }
+  const json = request.body !== undefined || request.rawBody !== undefined;
+  return json ? { 'Content-Type': 'application/json' } : {};
+}
+
+/** The request headers: JSON acceptance, bearer auth when there is a token, the body's content type. */
 function headers<T>(session: MatrixSession, request: MatrixRequest<T>): Record<string, string> {
   return {
     Accept: 'application/json',
     ...(session.token === null ? {} : { Authorization: `Bearer ${session.token}` }),
-    ...(request.body === undefined && request.rawBody === undefined
-      ? {}
-      : { 'Content-Type': 'application/json' }),
+    ...contentType(request),
   };
 }
 
-/** The `body` part of the fetch init: the raw text as is, else the JSON of `body`, else nothing. */
-function bodyInit<T>(request: MatrixRequest<T>): { body?: string } {
+/** The `body` part of the fetch init: the bytes, else the raw text as is, else the JSON of `body`, else nothing. */
+function bodyInit<T>(request: MatrixRequest<T>): { body?: string | Blob } {
+  if (request.bytes !== undefined) {
+    return { body: request.bytes };
+  }
   if (request.rawBody !== undefined) {
     return { body: request.rawBody };
   }
@@ -95,7 +114,8 @@ export async function send<T>(
   request: MatrixRequest<T>,
 ): Promise<Result<Response, ApiError>> {
   const base = session.baseUrl.replace(/\/+$/u, '');
-  const url = buildUrl(base, `${CLIENT_PREFIX}${request.path}`, request.query);
+  const prefix = request.media === true ? MEDIA_PREFIX : CLIENT_PREFIX;
+  const url = buildUrl(base, `${prefix}${request.path}`, request.query);
   try {
     return ok(await fetch(url, init(session, request)));
   } catch (error) {

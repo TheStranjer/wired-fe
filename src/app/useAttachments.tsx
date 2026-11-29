@@ -22,13 +22,9 @@ import { type MediaActions, mediaActions } from './mediaActions';
 import { showFirstDescription } from './trayFocus';
 import { uploadFiles } from './uploadFiles';
 import type { CommandContext } from '../commands/types';
-import {
-  COMMAND_LINE_MEDIA,
-  carriesMedia,
-  composerMediaOf,
-  mediaIdsOf,
-} from '../state/composerMedia';
+import { COMMAND_LINE_MEDIA, carriesMedia, composerMediaOf } from '../state/composerMedia';
 import type { ComposerMedia } from '../state/draft';
+import { holdsFiles, pendingFor } from '../state/heldFiles';
 import { useAppDispatch, useAppState } from '../state/StateContext';
 import { useComposerMedia } from '../views/useComposerMedia';
 import { activeWindow } from '../windows/model';
@@ -61,7 +57,8 @@ export function useAttachments(): Attachments {
 
   /** Upload {@link files} as this session and alt text now stand. */
   function upload(files: readonly File[]): void {
-    void uploadFiles(files, { state, dispatch, description: altRef.current });
+    const hold = holdsFiles(focused.ref.kind) ? ({ hold: true } as const) : {};
+    void uploadFiles(files, { state, dispatch, description: altRef.current, ...hold });
   }
 
   /** A focused window with a box of its own (a composer, a DM, a thread) takes the chosen files as its own media; else they wait for the next post. */
@@ -79,7 +76,7 @@ export function useAttachments(): Attachments {
       altRef.current = description.trim();
       inputRef.current?.click();
     },
-    pending: mediaIdsOf(items),
+    pending: pendingFor(items, focused.ref.kind),
     items,
     showMedia: showFirstDescription,
     add: (file: File) => {

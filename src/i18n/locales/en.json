@@ -26,7 +26,8 @@
     "rate_limited_until": "Rate limited until {time}",
     "request_cancelled": "Request cancelled",
     "request_failed": "Request failed",
-    "unexpected_response": "Unexpected response: {message}"
+    "unexpected_response": "Unexpected response: {message}",
+    "upload_too_large": "File is {size}; this server takes at most {limit}"
   },
   "app": {
     "account_none": "no account",
@@ -1039,6 +1040,7 @@
     "send_encryption_not_ready": "Encryption isn't ready, so nothing was sent to this encrypted room",
     "send_retry_unknown": "No failed message to send again",
     "send_room_unknown": "This room has not loaded yet, so nothing was sent",
+    "send_uploading": "uploading {file}…",
     "state_alias_changed": "{by} changed the main address to {alias}",
     "state_alias_removed": "{by} removed the main address",
     "state_alias_set": "{by} set the main address to {alias}",
