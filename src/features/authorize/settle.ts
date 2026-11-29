@@ -1,8 +1,8 @@
 /**
  * What the box shows once the instance has answered a decision (WFE-168): a
- * URL it may send the browser to (only http(s), see ./redirectTarget), a code
- * to show, or nothing more to do. An answer that points anywhere else is
- * refused rather than followed.
+ * URL it may send the browser to (one ./redirectTarget accepts), a code to
+ * show, or nothing more to do. An answer that points anywhere else is refused
+ * rather than followed.
  */
 
 import { redirectTarget } from './redirectTarget';
@@ -16,8 +16,8 @@ export type Settled =
   | { readonly kind: 'error'; readonly message: string };
 
 /**
- * Act on {@link decision}: navigate through {@link navigate} for an http(s)
- * redirect, and say what the box shows next. An out-of-band redirect with no
+ * Act on {@link decision}: navigate through {@link navigate} for a URL
+ * ./redirectTarget accepts, and say what the box shows next. An out-of-band redirect with no
  * code (a denial) has nowhere to go, and anything else is refused.
  */
 export function settle(decision: AuthorizeDecision, navigate: (url: string) => void): Settled {
