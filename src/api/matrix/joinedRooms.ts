@@ -4,7 +4,7 @@
  */
 import * as v from 'valibot';
 
-import { type MatrixSession, matrixRequest } from './request';
+import { type MatrixCaller, matrixRequest } from './request';
 import type { Result } from '../../lib/result';
 import type { ApiError } from '../errors';
 
@@ -16,7 +16,7 @@ const JoinedRoomsSchema: v.GenericSchema<unknown, readonly string[]> = v.pipe(
 
 /** Lists the ids of the rooms the account has joined. */
 export async function getJoinedRooms(
-  session: MatrixSession,
+  session: MatrixCaller,
   signal?: AbortSignal,
 ): Promise<Result<readonly string[], ApiError>> {
   return await matrixRequest(session, {
