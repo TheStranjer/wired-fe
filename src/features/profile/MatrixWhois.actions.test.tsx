@@ -25,31 +25,31 @@ describe('the actions of a Matrix whois', () => {
     showWhois(whoisDesk(100), bobInRoom());
     await screen.findByText('Bob Ross');
 
-    expect(actionNames()).toStrictEqual(['Message', 'Kick', 'Ban']);
+    expect(actionNames()).toStrictEqual(['Message', 'Verify', 'Kick', 'Ban']);
   });
 
   it('offers Invite instead of Kick for somebody who left', async () => {
     showWhois(whoisDesk(100, 'leave'), bobInRoom());
     await screen.findByText('Bob Ross');
 
-    expect(actionNames()).toStrictEqual(['Message', 'Invite', 'Ban']);
+    expect(actionNames()).toStrictEqual(['Message', 'Verify', 'Invite', 'Ban']);
   });
 
-  it('offers only Message without the power for the rest', async () => {
+  it('offers only Message and Verify without the power for the rest', async () => {
     showWhois(whoisDesk(0), bobInRoom());
     await screen.findByText('Bob Ross');
 
-    expect(actionNames()).toStrictEqual(['Message']);
+    expect(actionNames()).toStrictEqual(['Message', 'Verify']);
   });
 
-  it('offers only Message when the whois was not asked for from a room', async () => {
+  it('offers only Message and Verify when the whois was not asked for from a room', async () => {
     showWhois(whoisDesk(100), bobInRoom({ roomId: null }));
     await screen.findByText('Bob Ross');
 
-    expect(actionNames()).toStrictEqual(['Message']);
+    expect(actionNames()).toStrictEqual(['Message', 'Verify']);
   });
 
-  it('offers only Message when the window of that room has been closed', async () => {
+  it('offers only Message and Verify when the window of that room has been closed', async () => {
     const closed = appReducer(whoisDesk(100), {
       type: 'windows',
       action: { type: 'close', id: ROOM_WINDOW },
@@ -57,15 +57,36 @@ describe('the actions of a Matrix whois', () => {
     showWhois(closed, bobInRoom());
     await screen.findByText('Bob Ross');
 
-    expect(actionNames()).toStrictEqual(['Message']);
+    expect(actionNames()).toStrictEqual(['Message', 'Verify']);
   });
 
-  it('offers nothing against oneself', async () => {
+  it('offers only Verify against oneself', async () => {
     serveProfile({ displayname: 'Lain' });
     showWhois(whoisDesk(100), bobInRoom({ userId: ME }));
     await screen.findByText('Lain', { selector: 'p' });
 
-    expect(actionNames()).toStrictEqual([]);
+    expect(actionNames()).toStrictEqual(['Verify']);
+  });
+
+  it('runs /verify for the user on Verify', async () => {
+    const run = runnerAnswering({ ok: true });
+    showWhois(whoisDesk(100), bobInRoom(), run);
+    await screen.findByText('Bob Ross');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Verify' }));
+
+    expect(run).toHaveBeenCalledExactlyOnceWith([`/verify ${BOB}`]);
+  });
+
+  it('runs /verify for oneself on Verify of the own whois', async () => {
+    serveProfile({ displayname: 'Lain' });
+    const run = runnerAnswering({ ok: true });
+    showWhois(whoisDesk(100), bobInRoom({ userId: ME }), run);
+    await screen.findByText('Lain', { selector: 'p' });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Verify' }));
+
+    expect(run).toHaveBeenCalledExactlyOnceWith([`/verify ${ME}`]);
   });
 
   it('runs /query for Message', async () => {

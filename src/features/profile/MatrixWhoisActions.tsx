@@ -1,6 +1,7 @@
 /**
  * The actions of a Matrix whois (WFE-379, decision 6): Message, which runs
- * `/query`, and Invite, Kick and Ban, which run `/invite`, `/kick` and `/ban`
+ * `/query`, Verify, which runs `/verify` (WFE-400; for the viewer's own whois
+ * it verifies their other devices), and Invite, Kick and Ban, which run `/invite`, `/kick` and `/ban`
  * when the room that was focused when the whois opened allows them
  * (src/state/matrixWhois). The room commands act on the focused window, which
  * is this one, so each of them runs after a `/win` that focuses the room's
@@ -51,6 +52,7 @@ export function MatrixWhoisActions(props: {
     <>
       <div aria-label={t('features.profile.actions')} className={styles['actions']} role="group">
         {isMe ? null : button(t('features.profile.message'), 'query')}
+        {button(t('features.profile.verify'), 'verify')}
         {actions.map((action) => button(t(LABELS[action]), action, ...focusRoom))}
       </div>
       {refusal === null ? null : <p className={styles['error']}>{refusal}</p>}

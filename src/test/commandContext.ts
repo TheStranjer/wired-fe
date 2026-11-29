@@ -13,6 +13,7 @@ import { createSyncStore } from '../accounts/syncPrefs';
 import type { Keymap } from '../commands/bindingTypes';
 import type { CommandContext, Registry } from '../commands/types';
 import type { WiredConfig } from '../config/schema';
+import type { VerifyCalls } from '../lib/verifyStart';
 import { initialAppState } from '../state/appState';
 import { withPendingMedia } from '../state/draft';
 import { type StorageBackend, createStore } from '../storage/store';
@@ -113,6 +114,14 @@ export function fakeCommandContext(overrides: Partial<CommandContext> = {}): Com
       }),
     keys: INERT_KEYS,
     setMatrixPresence: vi.fn<CommandContext['setMatrixPresence']>().mockResolvedValue(null),
+    verify: {
+      refusal: vi.fn<VerifyCalls['refusal']>().mockReturnValue(null),
+      start: vi.fn<VerifyCalls['start']>().mockResolvedValue({
+        ok: true,
+        sessionId: 'session-1',
+        user: '@lain:wired.example',
+      }),
+    },
     navigate: vi.fn(),
     page: EXAMPLE_PAGE,
     deviceClass: 'desktop',
