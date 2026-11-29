@@ -1,0 +1,144 @@
+# Matrix
+
+Matrix client support in WiredFE. Later Matrix work cites this file for layout and conventions; it is the reference for decision 20 in `ARCHITECTURE.md`. Everything here is stated as fact. To change it, amend it in the same commit as the code.
+
+## 1. What it is
+
+WiredFE contains a Matrix client, per account. A signed-in account whose instance runs WiredBE with Matrix enabled can join Matrix rooms. A room is a window (decision 13), shown beside feeds, threads and DMs in any pane or float, and every command, hotkey and click that acts on it comes from the one registry (decision 6).
+
+Nothing is bridged between the fediverse and Matrix. A fedi post never appears in a room and a room event never appears in a feed. The two worlds share the window manager, the command line, the account list and the sign-in, and nothing else.
+
+An account without the `matrix` capability (decision 5) sees no Matrix commands, windows or routes. Mastodon and Pleroma/Akkoma accounts never have it.
+
+## 2. Behaviour
+
+### 2.1 Protocol and discovery
+
+WiredFE speaks the spec client-server API to the account's own instance. It never talks to a homeserver the account does not belong to, and it does not use sliding sync or any vendor extension.
+
+The base URL of that API comes from `/.well-known/matrix/client` on the instance origin (`m.homeserver.base_url`). The document is fetched once per session per origin, validated with a valibot schema (decision 7), and cached in memory. A missing or malformed document leaves the account without Matrix, and one info line says why. The `matrix` capability decides whether discovery runs at all.
+
+The `connect-src` of the CSP (decision 3) already allows the instance origin. A well-known base URL on another origin is allowed only when it passes the same origin check as `instances.origins`; otherwise the account has no Matrix.
+
+### 2.2 Sign-in
+
+There is one sign-in. The OAuth flow of decision 8 asks for two more scopes when the backend has the `matrix` capability:
+
+- `urn:matrix:client:api:*`
+- `urn:matrix:client:device:<deviceId>`
+
+`<deviceId>` is a fresh random id made at sign-in and stored with the account's tokens. The Matrix access token is the same token the fedi API uses; there is no second login and no second token store. Tokens are never logged and never put in a URL. A refresh through `refreshAccessToken` refreshes both uses at once.
+
+An account that signed in before the scopes existed has no device id and no Matrix; it gains Matrix by signing in again.
+
+### 2.3 End-to-end encryption
+
+Encryption uses `@matrix-org/matrix-sdk-crypto-wasm`. Nothing else in the app imports it, and only `src/crypto` may.
+
+- The wasm module loads as a lazy chunk named `wired.crypto.*` (decision 2). It is a dynamic `import()` made the first time an account's session needs it; a build, a page or an account that never opens an encrypted room never fetches it.
+- Each account has its own IndexedDB store of crypto state (Olm account, sessions, Megolm keys). `src/crypto` owns that store: no other module opens it, and it is the second place besides `src/storage` that touches browser persistence. The store's name carries the instance origin and the account id, so two accounts never share one.
+- The Web Locks API keeps one tab in charge of a store. A tab takes the lock `wired:crypto:<account key>` before it opens the store; a tab that cannot take it runs the account's Matrix session without encryption and shows rooms that need it as locked, with a line naming the tab situation. When the holder closes, a waiting tab takes over at its next sync.
+- Signing an account out deletes its store.
+- Encrypted events that cannot be decrypted are shown as a line saying so, never as blank or dropped. A key that arrives later replaces that line.
+- Device verification and key backup are commands and windows like any other; neither needs a mouse.
+
+### 2.4 Routes
+
+Matrix routes are hash routes (decision 4), parsed by `src/lib/route.ts` and opened by `src/app/useHashRoute.ts` like the fedi ones:
+
+- `#/#alias:server` opens a room by its alias.
+- `#/!room:server` opens a room by its id.
+- `#/!room:server/$event` opens a room at one event.
+- `#/@user:server` opens a Matrix user's profile.
+
+A route carries its server in the identifier, so the qualified `#/<host>/...` form of decision 4 does not apply to them. They open for the active account when it has the `matrix` capability, else for the first signed-in account that has it in store order. With none, one info line names what is missing and the hash stays in the address bar until such an account signs in.
+
+The fedi route `#/@user@host` is unchanged: a user id with a colon and no second `@` is Matrix, one with a second `@` is fedi. Hashtags stay `#/tag/x`. `parseRoute` and `formatRoute` stay exact inverses for the new forms.
+
+`matrix.to` links (`https://matrix.to/#/...`) open inside WiredFE, wherever they appear: a message body, a profile, the command line, a route typed into the address bar. The link is turned into the equivalent hash route; the browser does not leave the page. Links with a `?via=` list keep the list as hints for joining.
+
+### 2.5 Line shapes
+
+Matrix events become Wired line shapes inside `src/matrix` (decision 7). The rest of the app sees the lines it already knows: the same buffers, the same short labels (`[a3]`), the same cards and IRC rendering (decision 15), the same scrollback log region. No code outside `src/matrix` and `src/api/matrix` reads a raw Matrix event.
+
+The mapping, as a rule:
+
+- `m.room.message` with `m.text`, `m.notice` or `m.emote` becomes a post-like line; `m.image`, `m.video`, `m.audio` and `m.file` become a line with media. Media comes from the authenticated media endpoints of the account's own instance, and nothing autoplays.
+- Edits (`m.replace`), redactions, reactions (`m.annotation`) and replies (`m.in_reply_to`) change the line they point at, the way edits, deletes and favourites change lines today.
+- State events (joins, leaves, topic, name, avatar, power levels) become dim client-style lines.
+- Typing notifications and read receipts update the room window's header and its unread count; they are not lines.
+
+The event id is the line's identity. An unknown event type becomes one dim line naming its type, never an error.
+
+### 2.6 Window kinds
+
+Two window kinds exist (decision 13):
+
+- `room`: one room, `{ kind: 'room', accountKey, target: <room id> }`. It shows the room's timeline, a header with name, topic and member count, and takes plain text like any window: text typed on the command line while it is focused is sent to the room. `//text` sends a literal leading slash.
+- `rooms`: the room list, `{ kind: 'rooms', accountKey, target: null }`. It lists the account's joined and invited rooms with unread counts, and a row opens its `room` window by `placementFromClick` (decision 13).
+
+Both take `--in <placement>`, have their own entry in `KIND_DEFAULTS`, are saved with the desk (decision 17) and restored when their account is signed in. Buffers, timelines and unread counts are never saved; a restored `room` window fills from sync again.
+
+Commands live in the registry with `requires: ['matrix']`: `/rooms`, `/room <alias|id>`, `/join`, `/leave`, `/invite`, `/react`, `/redact`, `/verify` and the like. `/as @me@other.example <text>` acts as another account for one command, and a Matrix command acts as the account of the window it runs in.
+
+### 2.7 HTML
+
+Matrix HTML (`org.matrix.custom.html`) is as hostile as fedi HTML and renders only through the one sanitizing component (decision 10). That component takes an allowlist; Matrix uses its own, the one the spec lists for `formatted_body`: `font`, `del`, `h1`-`h6`, `blockquote`, `p`, `a`, `ul`, `ol`, `sup`, `sub`, `li`, `b`, `i`, `u`, `strong`, `em`, `s`, `code`, `hr`, `br`, `div`, `table`, `thead`, `tbody`, `tr`, `th`, `td`, `caption`, `pre`, `span`, `details`, `summary`, with the spec's attributes only.
+
+- Links keep `http`, `https`, `ftp`, `mailto` and `magnet` and nothing else, and always open with `rel="noopener noreferrer"` (a `matrix.to` link is turned into a route, section 2.4).
+- `img` is not allowed; images come from `m.image` events, never from inline HTML.
+- `data-mx-bg-color` and `data-mx-color` are checked against a colour pattern and mapped onto theme tokens, so no colour or font name reaches the DOM outside `src/theme/tokens.css`.
+- `mx-reply` fallbacks are stripped; the reply is drawn from `m.in_reply_to`.
+- A message with no `formatted_body` is plain text, never HTML.
+
+### 2.8 Sync
+
+Sync is the spec `/v3/sync`, a long poll. One loop per account runs in `src/matrix`: it sends `since`, `timeout` and a filter that asks only for what the open windows and the room list need, applies the response to the room models, and sends the next `since`. The `next_batch` token is kept in memory; a reload starts with an initial sync.
+
+- A network error or a 5xx waits with exponential backoff and a cap, then retries; a 401 goes through the token refresh of decision 8, then signs the account out of Matrix on a second 401.
+- A 429 waits the `retry_after_ms` the server names.
+- The loop stops when the account signs out, when the tab loses the crypto lock for good, and when the page unloads.
+- To-device events and one-time key counts are handed to `src/crypto` before the room events of the same response are applied, so a room key and the message that needs it arrive in the right order.
+
+## 3. Layers
+
+Matrix adds two layers to the list in `AGENTS.md`, both enforced by `eslint-plugin-boundaries` like the others (`tooling/eslint/layers.js`):
+
+- `src/matrix/`: the session (sign-in scopes, discovery, device id), the sync engine, the room models' reducers and glue between them, event-to-line mapping, and the crypto glue that feeds `src/crypto` and applies what it returns. It is the only layer that decides what Matrix does.
+- `src/crypto/`: the wasm wrapper. It imports `@matrix-org/matrix-sdk-crypto-wasm`, owns the per-account IndexedDB store and the Web Locks lock, and exposes a small typed interface (`encrypt`, `decrypt`, `receiveSyncChanges`, `outgoingRequests`, and so on). It knows nothing of rooms, windows or React.
+
+Network calls stay in `src/api/matrix/`: the well-known fetch, `/v3/sync`, sending, state, media, key upload and query, and every other request, each with a valibot schema parsing the response before anything else sees it. `fetch` is banned outside `src/api` (AGENTS.md), and the crypto layer's requests are sent by `src/api/matrix/` for it.
+
+Pure room and timeline models live in `src/state/`: a room's members, state map, timeline ordering and gaps, unread and highlight counts, and the reducer that applies a sync response. They have no React, no I/O and no Matrix wire format beyond the parsed types.
+
+Imports go downward only:
+
+- `src/matrix` may import `src/crypto`, `src/api`, `src/state`, `src/accounts`, `src/capabilities`, `src/storage`, `src/lib`, `src/i18n` and `src/config`.
+- `src/crypto` may import `src/lib` and `src/i18n`, and nothing else in the app.
+- Features (`src/features/room`, `src/features/rooms`) and `src/app` may import `src/matrix`; `src/api`, `src/state` and `src/ui` may not.
+- Only `src/crypto` may touch IndexedDB, and only `src/crypto` may import the wasm package. Both are ESLint rules, like the existing bans on `fetch` and `localStorage`.
+
+The window kinds' views are vertical slices in `src/features/room/` and `src/features/rooms/`; they render, and `src/matrix` and `src/state` hold the logic.
+
+## 4. Conventions
+
+- **Text.** Every user-facing string goes in `en.json` (decision 19), under the `matrix` area for `src/matrix` and under `features.room.*` and `features.rooms.*` for the views. That covers error lines, state-event lines (`{actor} joined`), the locked-room note, command summaries and usage. Nothing from a Matrix server is translated: room names, topics, display names, bodies and user ids pass through as arguments. Never edit a non-English locale file.
+- **Fixtures.** Matrix fixtures are hand-written from the spec examples under `../matrix-spec/data/api/client-server/` and live in `src/api/fixtures/matrix/`. A fixture keeps the example's shape and values, trimmed to what the test needs; it is never recorded from a live server, because a recording holds real ids and tokens. A fixture's file name mirrors the spec file it came from (`sync.json`, `well_known.json`). Tests of the schemas and of event-to-line mapping read these fixtures and assert the internal shape.
+- **Time.** Tests never wait on real time. The sync loop runs under `vi.useFakeTimers()`: the test advances the clock to trigger a retry or a backoff, and awaits the specific promise or element otherwise. No `setTimeout` sleeps.
+- **No real network or crypto store.** Tests inject the HTTP client; the wasm wrapper has a fake with the same typed interface, and `src/crypto`'s own tests replace IndexedDB and `navigator.locks` with in-memory stand-ins.
+- **Coverage.** The gate of AGENTS.md applies unchanged: every statement, function and branch arm on a changed line runs in a test, and coverage-ignore comments stay banned. Sync error paths, backoff, 401 and 429 handling and the lock-lost path are tested like the happy path.
+- **Naming.** Modules are `camelCase`, components `PascalCase`, window kinds `room` and `rooms`, the capability `matrix`, commands lowercase words. Matrix identifiers (`!room:server`, `$event`, `#alias:server`, `@user:server`) are branded string types in `src/lib`, never bare `string` outside the parsing code.
+- **Security.** A Matrix id, a body, a topic or a display name is hostile text from a server. HTML goes through the sanitizer (section 2.7), links through the web-URL check of decision 4, and nothing is ever put in `innerHTML`. Keys, tokens and decrypted content are never logged.
+- **Size.** The file, function and statement limits of AGENTS.md hold. Split along the layers above, not by squeezing code.
+
+## 5. Where decisions live
+
+`ARCHITECTURE.md` decision 20 names this file. The numbered decisions it amends or leans on:
+
+- Decision 2: the `wired.crypto.*` chunk.
+- Decision 4: the Matrix routes.
+- Decision 5: the `matrix` capability.
+- Decision 8: the sign-in scopes.
+- Decision 13: the `room` and `rooms` window kinds.
+- Decision 10: the sanitizing component and its Matrix allowlist.
+- Decision 7: event-to-line mapping.
