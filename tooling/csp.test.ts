@@ -49,10 +49,25 @@ describe(contentSecurityPolicy, () => {
   });
 
   it('allows scripts and styles only from the page origin', () => {
-    expect(policy).toContain("script-src 'self';");
+    expect(policy).toContain("script-src 'self' 'wasm-unsafe-eval';");
     expect(policy).toContain("style-src 'self';");
     expect(policy).not.toContain('unsafe-inline');
-    expect(policy).not.toContain('unsafe-eval');
+  });
+
+  it('allows WebAssembly compilation but never eval, in every mode', () => {
+    const modes = [
+      { mode: 'same-origin' },
+      { mode: 'fixed', origin: 'https://wired.example' },
+      { mode: 'list', origins: ['https://wired.example'] },
+      { mode: 'open' },
+    ] as const;
+
+    for (const instances of modes) {
+      const csp = contentSecurityPolicy(instances);
+
+      expect(csp).toContain("'wasm-unsafe-eval'");
+      expect(csp).not.toContain("'unsafe-eval'");
+    }
   });
 
   it('lets remote media load from any https origin', () => {
@@ -74,7 +89,9 @@ describe(contentSecurityPolicy, () => {
   });
 
   it('keeps the other directives regardless of mode', () => {
-    expect(contentSecurityPolicy({ mode: 'open' })).toContain("script-src 'self';");
+    expect(contentSecurityPolicy({ mode: 'open' })).toContain(
+      "script-src 'self' 'wasm-unsafe-eval';",
+    );
     expect(contentSecurityPolicy({ mode: 'open' })).toContain("object-src 'none'");
   });
 });

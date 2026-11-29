@@ -82,7 +82,9 @@ src/
   state/          pure app state: windows, line buffers, accounts, settings; reducer and React context
   commands/       the command registry, parser, completion, /help
   accounts/       multi-account store, OAuth app registration and login, token storage
+  matrix/         Matrix session, sync engine, room models, crypto glue (docs/MATRIX.md)
   capabilities/   backend detection -> one typed Capabilities object (decision 5)
+  crypto/         the Matrix end-to-end encryption wasm wrapper; imports lib only
   api/            HTTP and streaming clients, valibot schemas, backend adapters
   i18n/           message catalogs (locales/*.json), typed t(), useT(), locale resolution; imports lib and config only
   config/         typed access to build-time configuration
