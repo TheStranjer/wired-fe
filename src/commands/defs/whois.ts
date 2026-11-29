@@ -9,18 +9,26 @@
  * whois block above its posts (src/features/profile); opening the same
  * account twice activates the window that already shows it. Whatever the
  * resolver refuses — no account, no such handle, nothing selected — is what
- * the command says back.
+ * the command says back. A first word that is a Matrix user id (`@user:server`)
+ * opens the Matrix whois instead (src/commands/matrixWhoisRun).
  */
 
 import { t } from '../../i18n/translate';
+import { isMatrixUserId } from '../../state/matrixWhois';
 import { profileWindowOpen } from '../../state/profileWindow';
+import { matrixWhois } from '../matrixWhoisRun';
 import { placedRun } from '../openWindowRun';
 import { OK, fail } from '../outcome';
 import { resolveAccountTarget } from '../targets';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
+import { splitFirstWord } from '../words';
 
-/** Resolve the account, then ask the window list for its profile window. */
+/** Resolve the account, then ask the window list for its profile window; a Matrix user id goes to the Matrix whois (WFE-379). */
 async function handle(args: string, context: CommandContext): Promise<CommandOutcome> {
+  const [word] = splitFirstWord(args);
+  if (isMatrixUserId(word)) {
+    return matrixWhois(word, context);
+  }
   const target = await resolveAccountTarget(args, context, 'read');
   if (!target.ok) {
     return fail(target.error);

@@ -1,0 +1,48 @@
+/* A Matrix user's whois: the name over the user id, then the lines that say
+   what is known of them, and the actions as plain buttons. */
+
+.whois {
+  padding: 0 var(--space);
+  overflow-wrap: anywhere;
+}
+
+.name {
+  margin: 0;
+  color: var(--color-fg);
+  font-weight: bold;
+}
+
+.line {
+  margin: 0;
+  color: var(--color-dim);
+}
+
+.error {
+  margin: 0;
+  color: var(--color-error);
+}
+
+.rooms {
+  margin: 0;
+  padding: 0 0 0 var(--space);
+  list-style: none;
+}
+
+.actions {
+  display: flex;
+  gap: var(--space);
+  margin: var(--space) 0 0;
+}
+
+.action {
+  border: 1px solid var(--color-border-idle);
+  padding: 0 var(--space);
+  background: transparent;
+  color: var(--color-fg);
+  font: inherit;
+  cursor: pointer;
+}
+
+.action:focus-visible {
+  outline: 1px solid var(--color-dim);
+}

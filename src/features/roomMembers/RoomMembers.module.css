@@ -1,0 +1,57 @@
+/* The room members window: the groups as dim headings over plain lists, one
+   button per member that reads like a line of the people list. */
+
+.pane {
+  min-width: 0;
+  padding: 0 var(--space);
+}
+
+.notice {
+  margin: 0;
+  color: var(--color-dim);
+}
+
+.error {
+  margin: 0;
+  color: var(--color-error);
+}
+
+.heading {
+  margin: 0;
+  color: var(--color-dim);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  gap: var(--space);
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--color-fg);
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.row:focus-visible {
+  outline: 1px solid var(--color-dim);
+}
+
+.name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.userId {
+  color: var(--color-dim);
+}
