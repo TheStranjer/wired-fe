@@ -93,7 +93,7 @@ Matrix HTML (`org.matrix.custom.html`) is as hostile as fedi HTML and renders on
 
 ### 2.8 Sync
 
-Sync is the spec `/v3/sync`, a long poll. One loop per account runs in `src/matrix`: it sends `since`, `timeout` and a filter that asks only for what the open windows and the room list need, applies the response to the room models, and sends the next `since`. The `next_batch` token is kept in memory; a reload starts with an initial sync.
+Sync is the spec `/v3/sync`, a long poll. One loop per account runs in `src/matrix`: it sends `since`, `timeout` and a filter that asks only for what the open windows and the room list need, uploaded once per account (`WIRED_SYNC_FILTER`: 30 timeline events, lazy-loaded members, no left rooms; `filterIdFor` in `src/api/matrix` keeps the id in `sessionStorage` through a `src/storage` session store the caller passes in, and uploads again when the homeserver answers 404 for it), applies the response to the room models, and sends the next `since`. The `next_batch` token is kept in memory; a reload starts with an initial sync.
 
 - A network error or a 5xx waits with exponential backoff and a cap, then retries; a 401 goes through the token refresh of decision 8, then signs the account out of Matrix on a second 401.
 - A 429 waits the `retry_after_ms` the server names.
