@@ -152,6 +152,7 @@ const TAKES_UPDATE: Record<WindowKind, TakesUpdate> = {
   feedEditor: TAKES_NOTHING,
   people: TAKES_NOTHING,
   media: TAKES_NOTHING,
+  room: TAKES_NOTHING,
 };
 
 /**

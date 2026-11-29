@@ -1,0 +1,116 @@
+/**
+ * One Matrix room line, drawn the way a post is (decision 15): in `lines`
+ * density as an IRC line, `23:04 <nick> text`, and in `cards` density as a
+ * head (nick and clock) over the body. The nick is the shared ../ui/Nick, the
+ * reader's own accent-coloured; an emote has none, its text already reads
+ * `* name body`. The body is ./MatrixLineText (sanitized HTML or plain text),
+ * a media message adds ./MatrixLineMedia, and a redacted, edited, unsent or
+ * unsupported line says so in words.
+ */
+import type { JSX } from 'react';
+
+import { MatrixLineMedia } from './MatrixLineMedia';
+import { MatrixLineText } from './MatrixLineText';
+import styles from './MatrixLineView.module.css';
+import { useT } from '../i18n/I18nProvider';
+import type { ClockFormat } from '../lib/time';
+import type { MatrixLine } from '../matrix/lines/types';
+import type { Density } from '../state/settings';
+import { Nick } from '../ui/Nick';
+import { Timestamp } from '../ui/Timestamp';
+
+/** Props of {@link MatrixLineView}. */
+export type MatrixLineViewProps = {
+  readonly line: MatrixLine;
+  /** The account of the window the line is in; its media opens as it. */
+  readonly accountKey: string | null;
+  /** The window's resolved density. */
+  readonly density: Density;
+  /** How the clock is rendered. */
+  readonly clockFormat: ClockFormat;
+};
+
+/** The class that tones the body: an unsent line reads dim or in error, a notice dim, an emote accent. */
+function toneOf(line: MatrixLine): string | undefined {
+  if (line.failed) {
+    return styles['failed'];
+  }
+  if (line.pending) {
+    return styles['pending'];
+  }
+  if (line.variant === 'notice') {
+    return styles['notice'];
+  }
+  return line.variant === 'emote' ? styles['emote'] : undefined;
+}
+
+/** The words that follow a line's text: unsupported, edited, not sent. */
+function Markers(props: { readonly line: MatrixLine }): JSX.Element {
+  const { line } = props;
+  const t = useT();
+  return (
+    <>
+      {line.variant === 'unsupported' ? (
+        <span className={styles['marker']}> {t('views.matrix_line.unsupported')}</span>
+      ) : null}
+      {line.edited ? (
+        <span className={styles['marker']}> {t('views.matrix_line.edited')}</span>
+      ) : null}
+      {line.failed ? (
+        <span className={styles['failed']}> {t('views.matrix_line.failed')}</span>
+      ) : null}
+    </>
+  );
+}
+
+/** The text of the line, its media and its markers; a redacted line says it was deleted. */
+function Body(props: Pick<MatrixLineViewProps, 'line' | 'accountKey'>): JSX.Element {
+  const { line, accountKey } = props;
+  const t = useT();
+  if (line.redacted) {
+    return <span className={styles['marker']}>{t('views.matrix_line.redacted')}</span>;
+  }
+  return (
+    <span className={toneOf(line)}>
+      <MatrixLineText line={line} />
+      <Markers line={line} />
+      {line.media === undefined ? null : (
+        <MatrixLineMedia accountKey={accountKey} media={line.media} />
+      )}
+    </span>
+  );
+}
+
+/** The sender's nick: none on an emote, whose text already names the sender. */
+function Sender(props: { readonly line: MatrixLine }): JSX.Element | null {
+  const { line } = props;
+  if (line.variant === 'emote') {
+    return null;
+  }
+  return <Nick fullHandle={line.sender.userId} handle={line.sender.name} self={line.isOwn} />;
+}
+
+/** One line of a Matrix room, in the density asked for. */
+export function MatrixLineView(props: MatrixLineViewProps): JSX.Element {
+  const { line, accountKey, density, clockFormat } = props;
+  const date = new Date(line.ts);
+  if (density === 'cards') {
+    return (
+      <article className={styles['card']}>
+        <div className={styles['head']}>
+          <Sender line={line} />
+          <Timestamp date={date} format={clockFormat} />
+        </div>
+        <div className={styles['body']}>
+          <Body accountKey={accountKey} line={line} />
+        </div>
+      </article>
+    );
+  }
+  return (
+    <div className={styles['line']}>
+      <Timestamp date={date} format={clockFormat} /> <Sender line={line} />{' '}
+      <Body accountKey={accountKey} line={line} />
+    </div>
+  );
+}

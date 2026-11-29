@@ -1,0 +1,41 @@
+/* One Matrix room line (decision 15). In IRC density it is one wrapped line,
+   `23:04 <nick> text`; as a card it is a head (nick and clock) over the body.
+   A notice reads dim, an unsent echo reads dim, a failed one reads in the
+   error colour, and every marker is words as well as colour. */
+
+.line {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.card {
+  margin: var(--space) 0;
+  padding: var(--space);
+  border: var(--border-width) solid var(--color-border-idle);
+  overflow-wrap: anywhere;
+}
+
+.head {
+  display: flex;
+  gap: var(--space);
+  align-items: baseline;
+}
+
+.notice,
+.pending,
+.marker,
+.state {
+  color: var(--color-dim);
+}
+
+.failed {
+  color: var(--color-error);
+}
+
+.emote {
+  color: var(--color-accent);
+}
+
+.body {
+  white-space: pre-wrap;
+}
