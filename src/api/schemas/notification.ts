@@ -13,7 +13,8 @@
  * notification rather than being hidden. A report's comment and target
  * account (`report`, Mastodon's and Pleroma's spellings alike) and a chat
  * message's text (`chat_message`) are kept; other unknown keys, such as
- * Pleroma's `pleroma` block, are dropped.
+ * Pleroma's `pleroma` block, are dropped. The `matrix_mention` kind never
+ * comes off the wire: `src/matrix` builds those notifications from `/sync`.
  */
 
 import * as v from 'valibot';
@@ -40,6 +41,7 @@ export type NotificationKind =
   | 'sign_up'
   | 'report'
   | 'chat_mention'
+  | 'matrix_mention'
   | 'severed_relationships'
   | 'moderation_warning'
   | 'annual_report'
@@ -54,6 +56,19 @@ type NotificationReport = {
 /** The chat message a Pleroma chat-mention notification carries. */
 type NotificationChatMessage = {
   readonly content: string;
+};
+
+/**
+ * Where a Matrix mention happened (WFE-381): the room, its name when the
+ * mention arrived, the mentioning event and its words. WiredFE builds these
+ * from `/sync`; no backend sends them.
+ */
+export type NotificationMatrix = {
+  readonly roomId: string;
+  readonly roomName: string;
+  readonly eventId: string;
+  /** The message's plain words, as the sender wrote them. */
+  readonly body: string;
 };
 
 /** A notification on any of the three backends, normalized to Wired's shape. */
@@ -72,6 +87,8 @@ export type Notification = {
   readonly report: NotificationReport | null;
   /** The chat message (`pleroma:chat_mention`), null for every other kind. */
   readonly chat_message: NotificationChatMessage | null;
+  /** The Matrix mention (`matrix_mention`, built from `/sync`); absent for every other kind. */
+  readonly matrix?: NotificationMatrix;
 };
 
 /** The raw types WiredFE recognizes; every other string becomes `'other'`. */

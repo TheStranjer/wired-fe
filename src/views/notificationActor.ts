@@ -2,10 +2,13 @@
  * The actor of a notification as a click target, shared by the IRC line and the
  * card (decision 15; WFE-106): the `@handle` that leads a sentence, the sentence
  * with that handle taken off, and the move that opens the actor's profile window
- * from the window the notification is shown in. Pure: state in, plain values out.
+ * from the window the notification is shown in, or (a Matrix mention) the room it
+ * happened in. Pure: state in, plain values out.
  */
 import type { Account } from '../api/schemas/account';
+import type { NotificationMatrix } from '../api/schemas/notification';
 import type { ClickModifiers } from '../lib/clickModifiers';
+import { roomRoute } from '../matrix/roomRoute';
 import type { AppState } from '../state/appState';
 import { clickOpen } from '../state/placementFromClick';
 import { profileWindowOpen } from '../state/profileWindow';
@@ -29,5 +32,15 @@ export function openActor(
   return (click) => {
     const open = profileWindowOpen(account, windowAccountKey(app.state, windowId));
     app.go(clickOpen(app.state.settings, open, click));
+  };
+}
+
+/**
+ * A handler that opens the room a Matrix mention happened in, at the mentioning
+ * event, by pointing the address bar at its route (src/matrix/roomRoute).
+ */
+export function openMention(matrix: NotificationMatrix): () => void {
+  return () => {
+    window.location.hash = roomRoute(matrix.roomId, matrix.eventId);
   };
 }

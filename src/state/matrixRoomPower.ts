@@ -76,3 +76,13 @@ function requiredLevel(room: MatrixRoomState, kind: SendKind): number {
 export function canSend(room: MatrixRoomState, userId: string, kind: SendKind): boolean {
   return powerLevel(room, userId) >= requiredLevel(room, kind);
 }
+
+/** The level `notifications.room` asks for when the power-levels event leaves it out. */
+const DEFAULT_ROOM_PING_LEVEL = 50;
+
+/** Whether {@link userId} has the power to notify the whole room with an `@room` mention. */
+export function canPingRoom(room: MatrixRoomState, userId: string): boolean {
+  const levels = stateContent(room, 'm.room.power_levels');
+  const needed = levelAt(levels?.['notifications'], 'room') ?? DEFAULT_ROOM_PING_LEVEL;
+  return powerLevel(room, userId) >= needed;
+}

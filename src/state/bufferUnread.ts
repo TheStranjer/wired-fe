@@ -51,6 +51,9 @@ function windowAccountId(state: AppState, windowId: string): string | null {
   return accountByKey(state, win?.ref.accountKey ?? null)?.accountId ?? null;
 }
 
+/** The notification kinds that say the account was mentioned: a fedi mention, a Matrix one. */
+const MENTION_KINDS: ReadonlySet<string> = new Set(['mention', 'matrix_mention']);
+
 /** Whether an arriving line speaks to the window's own account. */
 function isHighlight(line: LineData, accountId: string | null): boolean {
   const status = statusOfLine(line);
@@ -58,5 +61,5 @@ function isHighlight(line: LineData, accountId: string | null): boolean {
     status !== null &&
     (status.visibility === 'direct' ||
       (accountId !== null && status.mentions.some((mention) => mention.id === accountId)));
-  return aimed || (line.kind === 'notification' && line.notification.kind === 'mention');
+  return aimed || (line.kind === 'notification' && MENTION_KINDS.has(line.notification.kind));
 }

@@ -21,6 +21,7 @@
 
 import { type AppState, printAction } from './appState';
 import type { BufferAction } from './bufferActions';
+import { notificationsWindowOf } from './notificationsWindow';
 import { statusesAction } from './pageActions';
 import type { AppAction } from './reducer';
 import { accountByKey } from './selectors';
@@ -30,7 +31,6 @@ import { fullHandle } from '../accounts/handle';
 import type { Notification } from '../api/schemas/notification';
 import type { StreamEvent } from '../api/streaming';
 import { t } from '../i18n/translate';
-import type { WindowState } from '../windows/model';
 
 /** A frame carrying a post nobody has seen yet. */
 type UpdateEvent = Extract<StreamEvent, { readonly kind: 'update' }>;
@@ -58,14 +58,6 @@ function updateActions(
   return updateTargets(state.windows.windows, accountKey, update).map((win) =>
     delivered(win.id, event),
   );
-}
-
-/** The account's notifications window, when one of its windows is open. */
-function notificationsWindow(state: AppState, accountKey: string): WindowState | null {
-  const found = state.windows.windows.find(
-    (win) => win.ref.kind === 'notifications' && win.ref.accountKey === accountKey,
-  );
-  return found ?? null;
 }
 
 /** The action that delivers {@link notification} to the top of a window. */
@@ -97,7 +89,7 @@ function notificationActions(
     return [];
   }
   const { notification } = event;
-  const shown = notificationsWindow(state, accountKey);
+  const shown = notificationsWindowOf(state, accountKey);
   const actions: AppAction[] = [];
   if (shown !== null) {
     actions.push(arriving(shown.id, notification));

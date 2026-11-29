@@ -1258,6 +1258,7 @@
       "favourite": "{actor} favourited {label} {excerpt}",
       "follow": "{actor} followed you",
       "follow_request": "{actor} wants to follow you (/accept or /reject coming later)",
+      "matrix_mention": "{actor} mentioned you in {room}: {excerpt}",
       "mention": "{actor} mentioned you {label} {excerpt}",
       "moderation_warning": "you received a moderation warning",
       "move": "{actor} moved",

@@ -24,6 +24,7 @@ export const GLYPHS: Record<NotificationKind, string> = {
   sign_up: '*',
   report: '*',
   chat_mention: '*',
+  matrix_mention: '@',
   severed_relationships: '*',
   moderation_warning: '*',
   annual_report: '*',
