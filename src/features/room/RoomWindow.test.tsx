@@ -86,7 +86,7 @@ describe(RoomWindow, () => {
     expect(screen.getByRole('heading')).toHaveTextContent('!room:wired.example');
   });
 
-  it('marks skipped events with an inert ellipsis', () => {
+  it('marks skipped events with an ellipsis button that loads them', () => {
     show(
       roomDesk(
         roomSync({ timeline: [textEvent('$1', 'old')] }),
@@ -95,8 +95,9 @@ describe(RoomWindow, () => {
     );
 
     expect(screen.getByText('…')).toBeInTheDocument();
-    expect(screen.getByText('Earlier messages are not loaded')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /earlier/i })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Load the skipped messages' })).toHaveTextContent(
+      '…',
+    );
   });
 
   it('shows no gap marker when no events were skipped', () => {

@@ -84,6 +84,8 @@ export type RoomSync = {
   readonly timeline: readonly Record<string, unknown>[];
   readonly limited: boolean;
   readonly ephemeral: readonly Record<string, unknown>[];
+  /** The `prev_batch` token of the timeline; `p1` when omitted. */
+  readonly prevBatch?: string;
 };
 
 /** A `/sync` of {@link ROOM_ID} that says only {@link parts}. */
@@ -95,7 +97,7 @@ export function roomSync(parts: Partial<RoomSync>): RoomSync {
 export function synced(sync: RoomSync): AppAction {
   const room = {
     state: { events: sync.state },
-    timeline: { events: sync.timeline, limited: sync.limited, prev_batch: 'p1' },
+    timeline: { events: sync.timeline, limited: sync.limited, prev_batch: sync.prevBatch ?? 'p1' },
     ephemeral: { events: sync.ephemeral },
   };
   const response = v.parse(SyncResponseSchema, {

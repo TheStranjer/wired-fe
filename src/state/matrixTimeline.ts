@@ -1,6 +1,7 @@
 /**
- * The two ways events reach a room's timeline: new ones from `/sync` and older
- * ones from `/messages`. Both de-duplicate by `event_id`.
+ * The ways events reach a room's timeline: new ones from `/sync`, and older
+ * ones from `/messages`, either before the oldest event held or into a gap.
+ * All de-duplicate by `event_id`.
  */
 import { confirmLocalEcho } from './matrixTimelineEcho';
 import {
@@ -44,9 +45,12 @@ function append(timeline: MatrixTimeline, event: TimelineEvent): MatrixTimeline 
 export function appendSync(timeline: MatrixTimeline, batch: SyncTimeline): MatrixTimeline {
   const token = batch.prevBatch ?? null;
   const empty = timeline.events.length === 0;
+  const skipped = batch.limited && !empty && token !== null;
+  const first = batch.events.find((event) => !timeline.byId.has(event.event_id));
   const start: MatrixTimeline = {
     ...timeline,
-    gapBefore: batch.limited && !empty && token !== null ? token : timeline.gapBefore,
+    gapBefore: skipped ? token : timeline.gapBefore,
+    gapAnchor: skipped ? (first?.event_id ?? null) : timeline.gapAnchor,
     backToken: empty && token !== null ? token : timeline.backToken,
   };
   return capTimeline(batch.events.reduce(append, start), token);
@@ -76,5 +80,47 @@ export function prependHistory(
     events: [...older.map((event) => event.event_id), ...timeline.events],
     byId,
     backToken: older.length < fresh.length ? timeline.backToken : end,
+  };
+}
+
+/** Where the events of the gap go: before its anchor, else at the end. */
+function gapIndex(timeline: MatrixTimeline): number {
+  const at = timeline.gapAnchor === null ? -1 : timeline.events.indexOf(timeline.gapAnchor);
+  return at < 0 ? timeline.events.length : at;
+}
+
+/**
+ * Adds a page of the gap (`/messages` from `gapBefore`, `dir=b`, so `chunk`
+ * runs newest first) before the first event after the gap. It stops at the
+ * first event already held: the gap is closed there. The gap stays open, with
+ * `end` as its token, only while the page was whole, had events, met nothing
+ * known and has an `end`; a page cut to fit the cap closes it too.
+ */
+export function fillGap(
+  timeline: MatrixTimeline,
+  chunk: readonly TimelineEvent[],
+  end: string | null,
+): MatrixTimeline {
+  const known = chunk.findIndex((event) => timeline.byId.has(event.event_id));
+  const fresh = known < 0 ? chunk : chunk.slice(0, known);
+  const room = Math.max(0, MAX_TIMELINE_EVENTS - timeline.events.length);
+  const older = fresh.slice(0, room).reverse();
+  const byId = new Map(timeline.byId);
+  for (const event of older) {
+    byId.set(event.event_id, sentEntry(event));
+  }
+  const at = gapIndex(timeline);
+  const oldest = older[0];
+  const open = oldest !== undefined && known < 0 && end !== null && older.length === fresh.length;
+  return {
+    ...timeline,
+    events: [
+      ...timeline.events.slice(0, at),
+      ...older.map((event) => event.event_id),
+      ...timeline.events.slice(at),
+    ],
+    byId,
+    gapBefore: open ? end : null,
+    gapAnchor: open ? oldest.event_id : null,
   };
 }

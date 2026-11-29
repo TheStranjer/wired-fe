@@ -906,10 +906,14 @@
       "waiting_confirmation": "Account created. Check your email to confirm your address, then log in."
     },
     "room": {
+      "beginning": "Beginning of the room",
       "encrypted": "🔒 encrypted",
       "encrypted_topic": "🔒 {topic}",
-      "gap": "Earlier messages are not loaded",
+      "gap": "Load the skipped messages",
+      "history_failed": "Could not load earlier messages",
       "loading": "Loading room…",
+      "loading_older": "Loading earlier messages…",
+      "retry": "Retry",
       "typing_many": "several people are typing…",
       "typing_one": "{name} is typing…",
       "typing_two": "{first} and {second} are typing…"

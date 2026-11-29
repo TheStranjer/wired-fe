@@ -10,6 +10,7 @@
  */
 import { NO_DIRECT_ROOMS, directRoomsAfter, sendsDirect } from './matrixDirect';
 import { type MatrixEchoAction, withEchoChange } from './matrixEcho';
+import { type MatrixPagedAction, applyPage } from './matrixPaging';
 import { applyPresenceEvents, type MatrixPresenceMap } from './matrixPresence';
 import { applyStateEvents, createMatrixRoom, type MatrixRoomState } from './matrixRoom';
 import { type MatrixRoom, applyJoinedRoom, emptyRoom } from './matrixSyncRoom';
@@ -103,27 +104,35 @@ function touchesAccount(response: SyncResponse): boolean {
   );
 }
 
-/** The state with an echo added to, or failed in, one room; the same state when the room is not known. */
-function echoed<S extends MatrixSlice>(state: S, action: MatrixEchoAction): S {
+/** {@link state} with {@link change} made to one room of the account; the same state when the room is not known. */
+function withRoomChange<S extends MatrixSlice>(
+  state: S,
+  action: { readonly accountKey: string; readonly roomId: string },
+  change: (room: MatrixRoom) => MatrixRoom,
+): S {
   const account = state.matrix.get(action.accountKey);
   const room = account?.rooms.get(action.roomId);
   if (account === undefined || room === undefined) {
     return state;
   }
-  const rooms = new Map(account.rooms).set(action.roomId, withEchoChange(room, action.change));
+  const rooms = new Map(account.rooms).set(action.roomId, change(room));
   return { ...state, matrix: new Map(state.matrix).set(action.accountKey, { ...account, rooms }) };
 }
 
 /**
- * The state with a `matrixSynced` or `matrixEcho` action applied; the same
- * state when a response names no room, presence or `m.direct`.
+ * The state with a `matrixSynced`, `matrixEcho` or `matrixPaged` action
+ * applied; the same state when a response names no room, presence or
+ * `m.direct`, or an echo or a page names a room that is not known.
  */
 export function matrixReducer<S extends MatrixSlice>(
   state: S,
-  action: MatrixSyncedAction | MatrixEchoAction,
+  action: MatrixSyncedAction | MatrixEchoAction | MatrixPagedAction,
 ): S {
   if (action.type === 'matrixEcho') {
-    return echoed(state, action);
+    return withRoomChange(state, action, (room) => withEchoChange(room, action.change));
+  }
+  if (action.type === 'matrixPaged') {
+    return withRoomChange(state, action, (room) => applyPage(room, action));
   }
   if (!touchesAccount(action.response)) {
     return state;

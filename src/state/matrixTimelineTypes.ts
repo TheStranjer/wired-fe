@@ -39,6 +39,8 @@ export type MatrixTimeline = {
   readonly pendingByTxn: ReadonlyMap<string, string>;
   /** Events were skipped before the newest run: the token to page the gap with, or null. */
   readonly gapBefore: string | null;
+  /** The id of the first event after the gap, where the events that fill it go; null with no gap or no event after it. */
+  readonly gapAnchor: string | null;
   /** The token to page back before the oldest event with, or null when there is nothing older. */
   readonly backToken: string | null;
 };
@@ -49,6 +51,7 @@ export const EMPTY_TIMELINE: MatrixTimeline = {
   byId: new Map(),
   pendingByTxn: new Map(),
   gapBefore: null,
+  gapAnchor: null,
   backToken: null,
 };
 

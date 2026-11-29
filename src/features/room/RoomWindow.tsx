@@ -5,6 +5,8 @@
  * room's display name (./useRoomTitle), and its topic line, with the lock mark
  * of an encrypted room, is ./windowKind's. Media loads as the window's account.
  * What is typed at the command line is sent into the room (./roomPost).
+ * Scrolling to the top of the log, `/more` and the gap marker load older
+ * events and fill gaps (WFE-370, ./useRoomHistory).
  */
 
 import { useMemo } from 'react';
@@ -12,9 +14,11 @@ import type { JSX } from 'react';
 
 import { roomItems } from './roomItems';
 import { RoomLines } from './RoomLines';
+import { roomMarks } from './roomMarks';
 import { typerNames } from './roomTyping';
 import styles from './RoomWindow.module.css';
 import { TypingLine } from './TypingLine';
+import { useRoomHistory } from './useRoomHistory';
 import { useRoomTitle } from './useRoomTitle';
 import { roomName } from '../../state/matrixRoomName';
 import { matrixMediaSession, matrixUserId, roomOf } from '../../state/roomWindow';
@@ -32,19 +36,25 @@ function RoomLog({ win }: { readonly win: WindowState }): JSX.Element {
   const me = matrixUserId(state, accountKey);
   const name = room === null ? null : roomName(room.state, me);
   const items = useMemo(() => (room === null ? null : roomItems(room, me)), [room, me]);
+  const history = useRoomHistory(win, room);
+  const marks = roomMarks(room);
   useRoomTitle(win, name);
   return (
     <MatrixMediaProvider session={matrixMediaSession(state, accountKey)}>
       <div className={styles['room']}>
         <div className={styles['log']}>
-          <Scrollback label={name ?? win.title}>
+          <Scrollback label={name ?? win.title} onReachTop={history.reachTop}>
             <RoomLines
               accountKey={accountKey}
+              beginning={marks.beginning}
               clockFormat={state.settings.clockFormat}
               density={win.display.density ?? 'lines'}
-              gap={(room?.timeline.gapBefore ?? null) !== null}
+              gap={marks.gap}
               items={items}
+              key={marks.oldest}
+              onLoad={history.load}
               printed={bufferFor(state, win.id).lines}
+              status={history.status}
               windowId={win.id}
             />
           </Scrollback>
