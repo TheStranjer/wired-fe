@@ -1,0 +1,29 @@
+{
+  "type": "m.room.message",
+  "event_id": "$143273582443PhrSn:example.org",
+  "room_id": "!jEsUZKDJdhlrceRyVU:example.org",
+  "sender": "@example:example.org",
+  "origin_server_ts": 1432735824653,
+  "content": {
+    "body": "This is an example text message",
+    "msgtype": "m.text"
+  },
+  "unsigned": {
+    "age": 1234,
+    "membership": "join",
+    "transaction_id": "wired-0001",
+    "redacted_because": {
+      "type": "m.room.redaction",
+      "sender": "@moderator:example.org",
+      "content": {
+        "reason": "spam"
+      },
+      "redacts": "$26RqwJMLw-yds1GAH_QxjHRC1Da9oasK0e5VLnck_45",
+      "event_id": "$Nhl3rsgHMjk-DjMJANawr9HHAhLg4GcoTYrSiYYGqEE",
+      "origin_server_ts": 1632491098485,
+      "unsigned": {
+        "age": 1257
+      }
+    }
+  }
+}

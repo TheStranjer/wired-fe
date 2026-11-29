@@ -131,9 +131,13 @@ async function renewOnce(
   return await started;
 }
 
-/** Whether the instance refused the token itself. */
+/** Whether the instance refused the token itself: a 401, in the fedi API's shape or Matrix's (`M_UNKNOWN_TOKEN`). */
 function isUnauthorized(result: Result<unknown, ApiError>): boolean {
-  return !result.ok && result.error.kind === 'http' && result.error.status === 401;
+  return (
+    !result.ok &&
+    (result.error.kind === 'http' || result.error.kind === 'matrix') &&
+    result.error.status === 401
+  );
 }
 
 /**

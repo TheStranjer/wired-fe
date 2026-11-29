@@ -14,6 +14,7 @@
   "api": {
     "http_error": "HTTP {status}: {message}",
     "invalid_json": "Invalid JSON",
+    "matrix_error": "Matrix error {errcode}: {message}",
     "media_timeout": "Media processing timed out",
     "network_error": "Network error: {message}",
     "nodeinfo_no_link": "No NodeInfo 2.x link",

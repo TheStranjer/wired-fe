@@ -1,0 +1,127 @@
+/**
+ * The request core every Matrix endpoint module uses: {@link matrixRequest}
+ * sends one call to `<baseUrl>/_matrix/client<path>` with the account's bearer
+ * token and returns the schema-validated body or one {@link ApiError}. A failed
+ * response with a standard error body becomes the `matrix` error (./error);
+ * any other failure (a proxy's HTML page, an empty body, a 429 without
+ * `errcode`) takes the same mapping as the fedi API (../response). It never
+ * throws. Token refresh stays the caller's: run the call inside `withFreshToken`
+ * and hand it the session built from the token it supplies.
+ */
+import type * as v from 'valibot';
+
+import { parseMatrixError } from './error';
+import { type Result, err, ok } from '../../lib/result';
+import type { ApiError } from '../errors';
+import { rejectionError } from '../failure';
+import { toApiResponse } from '../response';
+import { buildUrl } from '../url';
+
+/** The path every client-server call lives under, in front of the version segment. */
+const CLIENT_PREFIX = '/_matrix/client';
+
+/** An account's connection to its Matrix homeserver. */
+export type MatrixSession = {
+  /** The homeserver base URL (`caps.matrix.baseUrl`), without `/_matrix`. */
+  readonly baseUrl: string;
+  /** The account's access token, or null for a call that needs none. */
+  readonly token: string | null;
+};
+
+/** One Matrix call; see {@link matrixRequest}. */
+type MatrixRequest<T> = {
+  readonly method: 'GET' | 'POST' | 'PUT' | 'DELETE';
+  /** The path after `/_matrix/client`, starting with the version, e.g. `/v3/account/whoami`. */
+  readonly path: string;
+  /** A JSON request body. */
+  readonly body?: unknown;
+  /** Query parameters; `undefined` values are skipped. */
+  readonly query?: Readonly<Record<string, string | number | boolean | undefined>>;
+  /** A signal that cancels the request, yielding the `aborted` error. */
+  readonly signal?: AbortSignal | undefined;
+  /** The schema the response body is validated against. */
+  readonly schema: v.GenericSchema<unknown, T>;
+};
+
+/** The request headers: JSON acceptance, bearer auth when there is a token, JSON content type when there is a body. */
+function headers<T>(session: MatrixSession, request: MatrixRequest<T>): Record<string, string> {
+  return {
+    Accept: 'application/json',
+    ...(session.token === null ? {} : { Authorization: `Bearer ${session.token}` }),
+    ...(request.body === undefined ? {} : { 'Content-Type': 'application/json' }),
+  };
+}
+
+/** The fetch init of {@link request}, leaving out the parts it does not set. */
+function init<T>(session: MatrixSession, request: MatrixRequest<T>): RequestInit {
+  return {
+    method: request.method,
+    headers: headers(session, request),
+    ...(request.body === undefined ? {} : { body: JSON.stringify(request.body) }),
+    ...(request.signal === undefined ? {} : { signal: request.signal }),
+  };
+}
+
+/** Sends the request; a rejection of `fetch()` becomes `aborted` or `network`. */
+async function send<T>(
+  session: MatrixSession,
+  request: MatrixRequest<T>,
+): Promise<Result<Response, ApiError>> {
+  const base = session.baseUrl.replace(/\/+$/u, '');
+  const url = buildUrl(base, `${CLIENT_PREFIX}${request.path}`, request.query);
+  try {
+    return ok(await fetch(url, init(session, request)));
+  } catch (error) {
+    return err(rejectionError(error));
+  }
+}
+
+/** Maps a response through the fedi API's mapping and keeps only the body of a success. */
+async function finish<T>(
+  response: Response,
+  schema: v.GenericSchema<unknown, T>,
+): Promise<Result<T, ApiError>> {
+  const answer = await toApiResponse(response, schema);
+  return answer.ok ? ok(answer.value.data) : answer;
+}
+
+/**
+ * The failure of a non-2xx response: the `matrix` error when its body is a
+ * standard error response, else the plain HTTP mapping of the same response.
+ */
+async function failure<T>(
+  response: Response,
+  schema: v.GenericSchema<unknown, T>,
+): Promise<Result<T, ApiError>> {
+  let text: string;
+  try {
+    text = await response.text();
+  } catch (error) {
+    return err(rejectionError(error));
+  }
+  const error = parseMatrixError(text);
+  if (error !== null) {
+    return err({ kind: 'matrix', status: response.status, error });
+  }
+  const { status, statusText, headers: responseHeaders } = response;
+  return await finish(new Response(text, { status, statusText, headers: responseHeaders }), schema);
+}
+
+/**
+ * Sends {@link request} to the session's homeserver and returns the body
+ * validated against its schema, or the {@link ApiError} explaining the failure.
+ * A transport failure is `aborted` or `network`; a body that fails the schema is
+ * `parse`; a Matrix error response is `matrix`. Never throws.
+ */
+export async function matrixRequest<T>(
+  session: MatrixSession,
+  request: MatrixRequest<T>,
+): Promise<Result<T, ApiError>> {
+  const sent = await send(session, request);
+  if (!sent.ok) {
+    return sent;
+  }
+  return sent.value.ok
+    ? await finish(sent.value, request.schema)
+    : await failure(sent.value, request.schema);
+}

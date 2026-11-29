@@ -109,6 +109,8 @@ Matrix adds two layers to the list in `AGENTS.md`, both enforced by `eslint-plug
 
 Network calls stay in `src/api/matrix/`: the well-known fetch, `/v3/sync`, sending, state, media, key upload and query, and every other request, each with a valibot schema parsing the response before anything else sees it. `fetch` is banned outside `src/api` (AGENTS.md), and the crypto layer's requests are sent by `src/api/matrix/` for it.
 
+Every call goes through `matrixRequest(session, request)` in `src/api/matrix/request.ts`, which sends to `<baseUrl>/_matrix/client<path>` with the bearer token and returns the schema-validated body or an `ApiError`. A Matrix error response (`{errcode, error}`) is the `matrix` variant of `ApiError`, carrying its HTTP status and a typed `MatrixError` (`limit-exceeded` with `retryAfterMs`, `unknown-token` with `softLogout`, `forbidden`, `not-found`, `unknown`, or `other` keeping its `errcode`). A 401 `matrix` error triggers `withFreshToken` like a fedi 401; the caller builds the `MatrixSession` from the token that function hands it. `newTxnId()` makes transaction ids, and `src/api/matrix/event.ts` holds the shared event schemas.
+
 Pure room and timeline models live in `src/state/`: a room's members, state map, timeline ordering and gaps, unread and highlight counts, and the reducer that applies a sync response. They have no React, no I/O and no Matrix wire format beyond the parsed types.
 
 Imports go downward only:
