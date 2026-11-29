@@ -99,6 +99,7 @@ Sync is the spec `/v3/sync`, a long poll. One loop per account runs in `src/matr
 - A 429 waits the `retry_after_ms` the server names.
 - The loop stops when the account signs out, when the tab loses the crypto lock for good, and when the page unloads.
 - To-device events and one-time key counts are handed to `src/crypto` before the room events of the same response are applied, so a room key and the message that needs it arrive in the right order.
+- The response is parsed by `SyncResponseSchema` (`src/api/schemas/matrix/sync.ts`, WFE-353). Every event keeps the object it came from as `raw`, which is what `src/crypto` gets. A section the spec marks optional reads as empty; `state_after`, the summary's counts and the unread counts stay absent when absent, because absence means "unchanged". A room that fails its schema is left out of `rooms`, and `dropped_rooms` holds a ready client message for each, which the sync loop prints into the status window.
 
 ## 3. Layers
 

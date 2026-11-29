@@ -1,0 +1,190 @@
+{
+  "next_batch": "s100_200_300",
+  "presence": {
+    "events": [
+      {
+        "sender": "@example:localhost",
+        "type": "m.presence",
+        "content": { "presence": "unavailable" }
+      }
+    ]
+  },
+  "account_data": {
+    "events": [
+      {
+        "type": "m.push_rules",
+        "content": { "global": { "override": [] } }
+      }
+    ]
+  },
+  "to_device": {
+    "events": [
+      {
+        "sender": "@alice:example.org",
+        "type": "m.room.encrypted",
+        "content": {
+          "algorithm": "m.olm.v1.curve25519-aes-sha2",
+          "sender_key": "Szl29ksd0i3kdlwlDIekslsdnskl9sdn2kw0sLkdO7",
+          "ciphertext": {
+            "Dkdl2m3lskdmEKdjwkdsE20eksllkdlw20sk": {
+              "type": 0,
+              "body": "Awogjh3TJbdkY3PTo5CFGl0gKwOxzwdhGasd"
+            }
+          }
+        },
+        "org.example.unknown": "kept in raw only"
+      },
+      {
+        "sender": "@bob:example.org",
+        "type": "m.room_key_request",
+        "content": { "action": "request_cancellation", "requesting_device_id": "DEVICEID" }
+      }
+    ]
+  },
+  "device_lists": {
+    "changed": ["@alice:example.org"],
+    "left": ["@carol:example.org"]
+  },
+  "device_one_time_keys_count": {
+    "signed_curve25519": 50
+  },
+  "device_unused_fallback_key_types": ["signed_curve25519"],
+  "rooms": {
+    "join": {
+      "!full:example.org": {
+        "summary": {
+          "m.heroes": ["@alice:example.org"],
+          "m.joined_member_count": 3,
+          "m.invited_member_count": 1
+        },
+        "state": {
+          "events": [
+            {
+              "type": "m.room.name",
+              "event_id": "$name:example.org",
+              "sender": "@alice:example.org",
+              "origin_server_ts": 1432735824000,
+              "state_key": "",
+              "content": { "name": "Full Room" }
+            }
+          ]
+        },
+        "state_after": {
+          "events": [
+            {
+              "type": "m.room.topic",
+              "event_id": "$topic:example.org",
+              "sender": "@alice:example.org",
+              "origin_server_ts": 1432735825000,
+              "state_key": "",
+              "content": { "topic": "Everything at once" }
+            }
+          ]
+        },
+        "timeline": {
+          "events": [
+            {
+              "type": "m.room.encrypted",
+              "event_id": "$enc:example.org",
+              "sender": "@bob:example.org",
+              "origin_server_ts": 1432735826000,
+              "content": {
+                "algorithm": "m.megolm.v1.aes-sha2",
+                "sender_key": "SENDERKEY",
+                "session_id": "SESSION",
+                "ciphertext": "AwgAEnACgAkLmt6qF84IK++J7UDH2Za1YVchHyprqTqsg"
+              },
+              "unsigned": { "age": 10, "transaction_id": "wired-0002" },
+              "org.example.unknown": "kept in raw only"
+            }
+          ],
+          "limited": false,
+          "prev_batch": "t1-2_3_4"
+        },
+        "sticky": {
+          "events": [
+            {
+              "type": "org.example.event",
+              "event_id": "$sticky:example.org",
+              "sender": "@alice:example.org",
+              "origin_server_ts": 1432735823000,
+              "content": { "foo": "bar" },
+              "sticky": { "duration_ms": 60000 }
+            }
+          ]
+        },
+        "ephemeral": {
+          "events": [{ "type": "m.typing", "content": { "user_ids": ["@bob:example.org"] } }]
+        },
+        "account_data": {
+          "events": [{ "type": "m.fully_read", "content": { "event_id": "$enc:example.org" } }]
+        },
+        "unread_notifications": { "highlight_count": 0, "notification_count": 2 },
+        "unread_thread_notifications": {
+          "$root:example.org": { "highlight_count": 1, "notification_count": 4 }
+        }
+      }
+    },
+    "invite": {
+      "!invited:example.org": {
+        "invite_state": {
+          "events": [
+            {
+              "type": "m.room.create",
+              "sender": "@alice:example.org",
+              "state_key": "",
+              "content": { "creator": "@alice:example.org" }
+            }
+          ]
+        }
+      }
+    },
+    "knock": {
+      "!knocked:example.org": {
+        "knock_state": {
+          "events": [
+            {
+              "type": "m.room.member",
+              "sender": "@me:example.org",
+              "state_key": "@me:example.org",
+              "content": { "membership": "knock" }
+            }
+          ]
+        }
+      }
+    },
+    "leave": {
+      "!left:example.org": {
+        "state": {
+          "events": [
+            {
+              "type": "m.room.name",
+              "event_id": "$oldname:example.org",
+              "sender": "@alice:example.org",
+              "origin_server_ts": 1432735820000,
+              "state_key": "",
+              "content": { "name": "Old Room" }
+            }
+          ]
+        },
+        "timeline": {
+          "events": [
+            {
+              "type": "m.room.member",
+              "event_id": "$left:example.org",
+              "sender": "@me:example.org",
+              "origin_server_ts": 1432735827000,
+              "state_key": "@me:example.org",
+              "content": { "membership": "leave" }
+            }
+          ],
+          "limited": true,
+          "prev_batch": "t5-6_7_8"
+        },
+        "account_data": {
+          "events": [{ "type": "org.example.left", "content": {} }]
+        }
+      }
+    }
+  }
+}
