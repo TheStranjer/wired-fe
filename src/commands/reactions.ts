@@ -8,9 +8,11 @@
  * the instance answers replaces the post in every scrollback, and the window
  * prints the emoji, the verb and the label of the line that showed the post.
  * An instance that answers 404 or 501 to the send has the capability wrong:
- * its cached profile is dropped, so the next load detects it afresh.
+ * its cached profile is dropped, so the next load detects it afresh. In a
+ * Matrix room window both commands run ./matrixReaction instead (WFE-386).
  */
 
+import { runMatrixReaction } from './matrixReaction';
 import { OK, fail } from './outcome';
 import { printedLabel } from './statusLabel';
 import { type StatusTarget, resolveStatusTarget } from './targets';
@@ -23,6 +25,7 @@ import { forgetProfile } from '../capabilities/profileCache';
 import { requireFeature } from '../capabilities/requireFeature';
 import { t } from '../i18n/translate';
 import { type Result, err, ok } from '../lib/result';
+import { activeWindow } from '../windows/model';
 
 /** Which of the two commands is running: attach the emoji, or detach it. */
 export type ReactionKind = 'react' | 'unreact';
@@ -123,6 +126,9 @@ async function runReaction(
   context: CommandContext,
   kind: ReactionKind,
 ): Promise<CommandOutcome> {
+  if (activeWindow(context.state.windows).ref.kind === 'room') {
+    return await runMatrixReaction(args, context, kind);
+  }
   const target = resolveStatusTarget(args, context);
   if (!target.ok) {
     return fail(target.error);

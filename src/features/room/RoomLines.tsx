@@ -17,7 +17,9 @@ import type { Buffer } from '../../state/buffer';
 import type { Density } from '../../state/settings';
 import { LineView } from '../../views/LineView';
 import { MatrixLineView } from '../../views/MatrixLineView';
+import type { ClickedReaction } from '../../views/MatrixReactions';
 import { MatrixStateLineView } from '../../views/MatrixStateLineView';
+import { type LabelBook, labelForId } from '../../windows/labels';
 
 /** What {@link RoomLines} draws. */
 export type RoomLinesProps = NoticeProps & {
@@ -32,6 +34,10 @@ export type RoomLinesProps = NoticeProps & {
   readonly density: Density;
   /** What the client printed into the window. */
   readonly printed: Buffer['lines'];
+  /** The window's label book: the `[a3]` of each message. */
+  readonly labels: LabelBook;
+  /** Called with the reaction chip clicked. */
+  readonly onReact: (clicked: ClickedReaction) => void;
 };
 
 /** The one line a room shows until `/sync` has delivered it. */
@@ -45,6 +51,7 @@ function LoadingLine(props: { readonly clockFormat: ClockFormat }): JSX.Element 
 /** The log's lines. */
 export function RoomLines(props: RoomLinesProps): JSX.Element {
   const { windowId, accountKey, items, gap, density, clockFormat, printed } = props;
+  const { labels, onReact } = props;
   return (
     <>
       {items === null ? <LoadingLine clockFormat={clockFormat} /> : null}
@@ -59,7 +66,9 @@ export function RoomLines(props: RoomLinesProps): JSX.Element {
             clockFormat={clockFormat}
             density={density}
             key={item.eventId}
+            label={labelForId(labels, item.eventId)}
             line={item}
+            onReact={onReact}
           />
         ),
       )}

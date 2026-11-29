@@ -149,6 +149,16 @@ Plain text typed while a room window is focused goes through the window's `onPos
 - Text that holds Markdown (`src/lib/matrixMarkdown.ts`: code, links to `http`, `https` and `mailto`, bold, italic, line breaks) also carries `format: org.matrix.custom.html` and a `formatted_body`; everything else in it is escaped. Plain text is sent without HTML.
 - A room with `m.room.encryption` is refused with "encryption isn't ready": nothing goes in plaintext until the encrypted send path exists.
 
+### 2.13 Reactions
+
+WiredFE shows and sends Matrix reactions (WFE-386, client-server API `event_annotations`).
+
+- **Counting.** `reactionsByEvent` (`src/state/matrixReactions.ts`) counts the `m.reaction` events of a room's timeline (`m.relates_to: { rel_type: "m.annotation", event_id, key }`) per target event and key: the count, the user ids, and the reader's own reaction event id. The server's bundled aggregations are not used. A user counts once per key, so a second reaction of the same key is ignored; a redacted reaction (the sync applies `m.room.redaction` to the timeline, `applyRedaction`) no longer counts. A reaction event is not a line: `roomItems` puts the counts on the `reactions` of the message line it points at.
+- **Labels.** Each confirmed message of a room window gets a short label (`[a3]`) from the window's label book (`labelEvents`, `src/state/bufferLabels.ts`, offered by `useRoomLabels`), so commands can name it.
+- **Chips.** `MatrixReactions` (`src/views`) draws a chip under the line, the fedi `ReactionChip` inside a toggle button (`aria-pressed` for the reader's own). A click sends `m.reaction`, or redacts the reader's own reaction event (`toggleReaction`, `src/api/matrix/reactions.ts`; `reactInRoom`, `src/features/room`). The `☺` button opens the emoji picker and runs `/react <label> <emoji>` through the line runner.
+- **Commands.** In a room window `/react <label> <emoji>` sends the reaction (nothing is sent when the reader already has it) and `/unreact <label> <emoji>` redacts it (`src/commands/matrixReaction.ts`). Elsewhere both stay the fedi commands.
+- **Encrypted rooms** are refused, as sending text is, until the encrypted path exists. A failure prints one line into the window.
+
 ## 3. Layers
 
 Matrix adds two layers to the list in `AGENTS.md`, both enforced by `eslint-plugin-boundaries` like the others (`tooling/eslint/layers.js`):

@@ -12,6 +12,7 @@ import type { JSX } from 'react';
 import { MatrixLineMedia } from './MatrixLineMedia';
 import { MatrixLineText } from './MatrixLineText';
 import styles from './MatrixLineView.module.css';
+import { type ClickedReaction, MatrixReactions } from './MatrixReactions';
 import { useT } from '../i18n/I18nProvider';
 import type { ClockFormat } from '../lib/time';
 import type { MatrixLine } from '../matrix/lines/types';
@@ -28,6 +29,10 @@ export type MatrixLineViewProps = {
   readonly density: Density;
   /** How the clock is rendered. */
   readonly clockFormat: ClockFormat;
+  /** The line's short label (`a3`), which commands name it by; none until the window has labelled it. */
+  readonly label?: string | undefined;
+  /** Called with the reaction chip clicked. */
+  readonly onReact: (clicked: ClickedReaction) => void;
 };
 
 /** The class that tones the body: an unsent line reads dim or in error, a notice dim, an emote accent. */
@@ -90,27 +95,40 @@ function Sender(props: { readonly line: MatrixLine }): JSX.Element | null {
   return <Nick fullHandle={line.sender.userId} handle={line.sender.name} self={line.isOwn} />;
 }
 
+/** The short label `[a3]` that commands name the line by; nothing until the window has given it one. */
+function Label(props: { readonly label: string | undefined }): JSX.Element | null {
+  return props.label === undefined ? null : (
+    <span className={styles['marker']}>[{props.label}] </span>
+  );
+}
+
 /** One line of a Matrix room, in the density asked for. */
 export function MatrixLineView(props: MatrixLineViewProps): JSX.Element {
-  const { line, accountKey, density, clockFormat } = props;
+  const { line, accountKey, density, clockFormat, label, onReact } = props;
   const date = new Date(line.ts);
+  const reactions = (
+    <MatrixReactions density={density} label={label} line={line} onReact={onReact} />
+  );
   if (density === 'cards') {
     return (
       <article className={styles['card']}>
         <div className={styles['head']}>
+          <Label label={label} />
           <Sender line={line} />
           <Timestamp date={date} format={clockFormat} />
         </div>
         <div className={styles['body']}>
           <Body accountKey={accountKey} line={line} />
         </div>
+        {reactions}
       </article>
     );
   }
   return (
     <div className={styles['line']}>
-      <Timestamp date={date} format={clockFormat} /> <Sender line={line} />{' '}
-      <Body accountKey={accountKey} line={line} />
+      <Timestamp date={date} format={clockFormat} /> <Label label={label} />
+      <Sender line={line} /> <Body accountKey={accountKey} line={line} />
+      {reactions}
     </div>
   );
 }
