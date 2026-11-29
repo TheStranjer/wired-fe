@@ -6,7 +6,7 @@
  * `/notice/<id>`) asks for.
  */
 
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 
 import { expect, test } from '@playwright/test';
 
@@ -29,4 +29,25 @@ test('the emoji list and every language are chunks of their own under that rule'
 
   expect(scripts.some((file) => /^wired\.emoji\.[^.]+\.js$/u.test(file))).toBe(true);
   expect(scripts.some((file) => /^wired\.locale\.[^.]+\.js$/u.test(file))).toBe(true);
+});
+
+test('the encryption library is a script and a wasm binary named wired.crypto.<hash>', () => {
+  const files = readdirSync('dist', { recursive: true, encoding: 'utf8' });
+
+  expect(files.some((file) => /^wired\.crypto\.[^.]+\.js$/u.test(file))).toBe(true);
+  expect(files.some((file) => /^wired\.crypto\.[^.]+\.wasm$/u.test(file))).toBe(true);
+  expect(
+    files.filter((file) => file.endsWith('.wasm') && !file.startsWith('wired.')),
+  ).toStrictEqual([]);
+});
+
+test('the main bundle holds neither the wasm nor the crypto glue', () => {
+  const main = emittedScripts().filter((file) => /^wired\.[^.]+\.js$/u.test(file));
+
+  expect(main).toHaveLength(1);
+  for (const file of main) {
+    const source = readFileSync(`dist/${file}`, 'utf8');
+    expect(source).not.toContain('.wasm');
+    expect(source).not.toContain('matrix_sdk_crypto_wasm');
+  }
 });

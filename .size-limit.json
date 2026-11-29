@@ -1,12 +1,22 @@
 [
   {
     "name": "JavaScript bundle",
-    "path": ["dist/wired.*.js", "!dist/wired.emoji.*.js", "!dist/wired.locale.*.js"],
+    "path": [
+      "dist/wired.*.js",
+      "!dist/wired.emoji.*.js",
+      "!dist/wired.locale.*.js",
+      "!dist/wired.crypto.*.js"
+    ],
     "gzip": true
   },
   {
     "name": "Emoji chunk (loaded when a picker first opens)",
     "path": "dist/wired.emoji.*.js",
+    "gzip": true
+  },
+  {
+    "name": "Crypto chunk (loaded when a Matrix account signs in)",
+    "path": ["dist/wired.crypto.*.js", "dist/wired.crypto.*.wasm"],
     "gzip": true
   },
   {
