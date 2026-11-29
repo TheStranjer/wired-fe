@@ -3,7 +3,9 @@
  *
  * WiredFE keeps OAuth tokens in browser storage, so a tight CSP is its main
  * defence against XSS: scripts and styles only from the page's own origin,
- * no inline script, no plugins, no third-party origins. Remote media (avatars,
+ * no inline script, no plugins, no third-party origins. Scripts may compile
+ * WebAssembly (`'wasm-unsafe-eval'`, for the Matrix crypto library) but never
+ * `eval` (no `'unsafe-eval'`). Remote media (avatars,
  * attachments, emoji) comes from arbitrary instances, so images and media
  * may load from any https origin.
  *
@@ -46,7 +48,7 @@ export function connectSources(instances: InstancesConfig): readonly string[] {
 function directives(instances: InstancesConfig): readonly Directive[] {
   return [
     ['default-src', ["'none'"]],
-    ['script-src', ["'self'"]],
+    ['script-src', ["'self'", "'wasm-unsafe-eval'"]],
     ['style-src', ["'self'"]],
     ['img-src', ["'self'", 'https:', 'data:', 'blob:']],
     ['media-src', ["'self'", 'https:', 'blob:']],
