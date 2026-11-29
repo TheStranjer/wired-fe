@@ -84,6 +84,16 @@ async function settle(
   return sent.ok ? await mark(machine, request, sent.value.body) : sent.error;
 }
 
+/** A report that passes on only the first failure of each kind of {@link runs}. */
+function reporterOf(runs: Runs, report: OutgoingReport): OutgoingReport {
+  return (failure) => {
+    if (!runs.reported.has(failure.kind)) {
+      runs.reported.add(failure.kind);
+      report(failure);
+    }
+  };
+}
+
 /** Everything {@link sendAll} works with. */
 type Work = {
   readonly machine: OlmMachine;
@@ -144,12 +154,7 @@ export async function processOutgoing(
     await runs.current;
     return;
   }
-  const fail: OutgoingReport = (failure) => {
-    if (!runs.reported.has(failure.kind)) {
-      runs.reported.add(failure.kind);
-      report(failure);
-    }
-  };
+  const fail = reporterOf(runs, report);
   const asked = (): boolean => runs.again;
   const loop = async (): Promise<void> => {
     try {
@@ -164,4 +169,22 @@ export async function processOutgoing(
   const running = loop();
   runs.current = running;
   await running;
+}
+
+/** The machine and the session {@link sendRequests} works for. */
+type Target = { readonly machine: OlmMachine; readonly session: MatrixSession };
+
+/**
+ * Sends {@link requests} that a call of the machine handed back (verification
+ * steps return the request to send instead of only queuing it) and marks each
+ * answered one as sent. Failures are reported like those of
+ * {@link processOutgoing}.
+ */
+export async function sendRequests(
+  target: Target,
+  requests: readonly OutgoingRequest[],
+  report: OutgoingReport,
+): Promise<void> {
+  const fail = reporterOf(runsOf(target.machine), report);
+  await sendAll(requests, { ...target, fail });
 }

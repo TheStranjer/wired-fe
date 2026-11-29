@@ -5,11 +5,13 @@
  * requests (encrypting, sharing keys, verification). It reads the account's
  * session as it is at that moment, and says in the status window, once per
  * kind of failure for as long as the machine lives, that requests did not get
- * through.
+ * through. A call that hands a request back (a verification step, WFE-393)
+ * passes it in `direct`, and it goes out before the queue is drained.
  */
 import { machineFor } from './machineOwner';
-import { type OutgoingFailure, processOutgoing } from './outgoing';
+import { type OutgoingFailure, processOutgoing, sendRequests } from './outgoing';
 import { describeApiError } from '../../api/errors';
+import type { OutgoingRequest } from '../../crypto/machine';
 import { t } from '../../i18n/translate';
 import { type RefreshDeps, accountOf, printStatus } from '../../state/refreshSession';
 import { capabilitiesFor } from '../../state/selectors';
@@ -21,11 +23,24 @@ function reason(failure: OutgoingFailure): string {
     : describeApiError(failure);
 }
 
+/** Says in the status window that requests of {@link handle} did not get through. */
+function reporter(deps: RefreshDeps, handle: string): (failure: OutgoingFailure) => void {
+  return (failure) => {
+    const text = t('matrix.crypto_send_failed', { handle, reason: reason(failure) });
+    printStatus(deps, 'warn', text);
+  };
+}
+
 /**
- * Sends what the machine of {@link accountKey} has queued. Does nothing when
- * the account has no machine that opens, or no Matrix session any more.
+ * Sends {@link direct}, the requests a machine call handed back, and what the
+ * machine of {@link accountKey} has queued. Does nothing when the account has
+ * no machine that opens, or no Matrix session any more.
  */
-export async function triggerOutgoing(deps: RefreshDeps, accountKey: string): Promise<void> {
+export async function triggerOutgoing(
+  deps: RefreshDeps,
+  accountKey: string,
+  direct: readonly OutgoingRequest[] = [],
+): Promise<void> {
   const opening = machineFor(accountKey);
   const machine = (await opening?.catch(() => null)) ?? null;
   const account = accountOf(deps, accountKey);
@@ -33,11 +48,8 @@ export async function triggerOutgoing(deps: RefreshDeps, accountKey: string): Pr
   if (machine === null || account === null || baseUrl === null) {
     return;
   }
-  await processOutgoing(machine, { baseUrl, token: account.token }, (failure) => {
-    const text = t('matrix.crypto_send_failed', {
-      handle: account.handle,
-      reason: reason(failure),
-    });
-    printStatus(deps, 'warn', text);
-  });
+  const session = { baseUrl, token: account.token };
+  const report = reporter(deps, account.handle);
+  await sendRequests({ machine, session }, direct, report);
+  await processOutgoing(machine, session, report);
 }
