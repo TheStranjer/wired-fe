@@ -7,7 +7,7 @@
  */
 import { joinPath } from './path';
 import { type RawResponse, matrixRawRequest } from './raw';
-import { type MatrixSession, matrixRequest } from './request';
+import { type MatrixCaller, type MatrixSession, matrixRequest } from './request';
 import { EventIdSchema } from './shared';
 import type { Result } from '../../lib/result';
 import type { ApiError } from '../errors';
@@ -24,7 +24,7 @@ export type SendOptions = {
 
 /** Sends a message-like event to a room and returns its event id. */
 export async function sendEvent(
-  session: MatrixSession,
+  session: MatrixCaller,
   options: SendOptions,
   signal?: AbortSignal,
 ): Promise<Result<string, ApiError>> {
@@ -48,7 +48,7 @@ export type RedactOptions = {
 
 /** Redacts an event and returns the id of the redaction event. */
 export async function redactEvent(
-  session: MatrixSession,
+  session: MatrixCaller,
   options: RedactOptions,
   signal?: AbortSignal,
 ): Promise<Result<string, ApiError>> {

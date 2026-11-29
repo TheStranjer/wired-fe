@@ -139,6 +139,15 @@ WiredFE shows who is typing in a room and tells the room when the reader types (
 - **Sending** (`PUT /v3/rooms/{roomId}/typing/{userId}`, `setTyping` in `src/api/matrix/typing.ts`). While the command line holds a message and a `room` window is focused, `typing: true` (timeout 30000) goes out when typing starts and at most once every 20 s while it goes on; `typing: false` when the line is cleared or sent, when focus leaves the window, or when the shell goes (`src/matrix/typingNotifier.ts`, `src/app/useTypingNotifier.ts`). A line that starts with a single `/` is a command and never sends; `//text` is a message.
 - **`matrixSendTyping`** (a `/set` knob, default on): off sends nothing, and stops a notice already started.
 
+### 2.12 Sending text
+
+Plain text typed while a room window is focused goes through the window's `onPost` (`src/features/room/roomPost.ts`) to `sendText` (`src/matrix/send.ts`, WFE-371). `//text` sends a literal leading `/` (the input rule of the command line); `/me <text>` (`requires: 'matrix'`, active window must be a room) sends `m.emote`.
+
+- The message shows at once as a pending local echo (`matrixEcho` action, `src/state/matrixEcho.ts`), then `PUT /v3/rooms/{id}/send/m.room.message/{txnId}` sends it. The echo stays until `/sync` brings the server's copy, whose `unsigned.transaction_id` replaces it. A failure marks the echo failed; `retryText` sends it again under the same txn id, so the server de-duplicates.
+- `M_LIMIT_EXCEEDED` waits `retry_after_ms` (1 s when absent, at most 30 s) and retries once by itself under the same txn id.
+- Text that holds Markdown (`src/lib/matrixMarkdown.ts`: code, links to `http`, `https` and `mailto`, bold, italic, line breaks) also carries `format: org.matrix.custom.html` and a `formatted_body`; everything else in it is escaped. Plain text is sent without HTML.
+- A room with `m.room.encryption` is refused with "encryption isn't ready": nothing goes in plaintext until the encrypted send path exists.
+
 ## 3. Layers
 
 Matrix adds two layers to the list in `AGENTS.md`, both enforced by `eslint-plugin-boundaries` like the others (`tooling/eslint/layers.js`):

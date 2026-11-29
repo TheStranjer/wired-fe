@@ -10,7 +10,8 @@ import type { JSX } from 'react';
 import { describe, expect, it } from 'vitest';
 
 import { RoomWindow } from './RoomWindow';
-import type { AppState } from '../../state/appState';
+import { type AppState, printAction } from '../../state/appState';
+import { appReducer } from '../../state/reducer';
 import { AppStateProvider, useAppState } from '../../state/StateContext';
 import { ROOM_WINDOW, roomDesk, roomSync, stateEvent, textEvent } from '../../test/roomWindow';
 
@@ -103,6 +104,14 @@ describe(RoomWindow, () => {
 
     expect(screen.queryByText('…')).toBeNull();
     expect(screen.queryByText('Loading room…')).toBeNull();
+  });
+
+  it('shows what the client printed into the window after the timeline', () => {
+    const desk = roomDesk(roomSync({ timeline: [textEvent('$1', 'hello')] }));
+
+    show(appReducer(desk, printAction(ROOM_WINDOW, 'error', 'nothing was sent')));
+
+    expect(screen.getByRole('log')).toHaveTextContent(/hello.*nothing was sent/s);
   });
 
   it('shows an empty log for a window that is not open', () => {

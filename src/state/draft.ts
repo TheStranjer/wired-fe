@@ -27,6 +27,8 @@ export type Draft = {
   readonly inReplyToId?: string;
   /** The status this quotes. */
   readonly quoteId?: string;
+  /** Send as an action (`/me`, a Matrix `m.emote`) rather than a plain message. */
+  readonly emote?: true;
 };
 
 /**

@@ -4,7 +4,7 @@
  * window overrides `density` (decision 15). The window's title follows the
  * room's display name (./useRoomTitle), and its topic line, with the lock mark
  * of an encrypted room, is ./windowKind's. Media loads as the window's account.
- * Nothing can be sent from here yet.
+ * What is typed at the command line is sent into the room (./roomPost).
  */
 
 import { useMemo } from 'react';

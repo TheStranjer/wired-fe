@@ -1,17 +1,14 @@
 /**
- * Tests for the `room` window kind (WFE-367): it registers under its kind
- * with the topic line (topic text, lock mark when encrypted), and plain text
- * posted into it prints a translated "sending is not available yet" info
- * line into the window and sends nothing.
+ * Tests for the `room` window kind (WFE-367, WFE-371): it registers under its
+ * kind with the topic line (topic text, lock mark when encrypted), and what is
+ * posted into it is sent to the room as an `m.text` message, or as an `m.emote`
+ * when the draft is an action, as the window's account.
  */
-import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { windowKind } from './windowKind';
 import type { AppState } from '../../state/appState';
-import { appReducer } from '../../state/reducer';
-import { AppStateProvider } from '../../state/StateContext';
-import { installFakeLocale } from '../../test/i18n';
+import { answerSends, sendDesk } from '../../test/matrixSend';
 import { ROOM_WINDOW, roomDesk, roomSync, stateEvent } from '../../test/roomWindow';
 import type { WindowState } from '../../windows/model';
 
@@ -48,38 +45,60 @@ describe('the room window kind', () => {
     expect(windowKind.topic(roomWindowOf(state), state)).toBe('');
   });
 
-  it('prints an info line saying sending is not available yet, and posts nothing', async () => {
-    let state = roomDesk(roomSync({}));
-    const result = await windowKind.onPost?.({ text: 'hello' }, roomWindowOf(state), {
-      state,
-      dispatch: (action) => {
-        state = appReducer(state, action);
-      },
-      now: () => new Date(0),
-    });
+  it('sends plain text into the room as an m.text message', async () => {
+    const desk = sendDesk(roomSync({}));
+    const seen = answerSends(Response.json({ event_id: '$1' }));
 
-    const Body = windowKind.Component;
-    render(
-      <AppStateProvider initial={state}>
-        <Body windowId={ROOM_WINDOW} />
-      </AppStateProvider>,
+    const result = await windowKind.onPost?.(
+      { text: '/slash' },
+      roomWindowOf(desk.state()),
+      desk.context(),
     );
 
     expect(result).toBeNull();
-    expect(screen.getByRole('log')).toHaveTextContent('Sending is not available yet');
+    expect(seen[0]?.body).toStrictEqual({ msgtype: 'm.text', body: '/slash' });
+    expect(desk.timeline().events).toHaveLength(1);
   });
 
-  it('words the info line from the catalog', async () => {
-    installFakeLocale({ features: { room: { sending_unavailable: 'XX not yet' } } });
-    let state = roomDesk(roomSync({}));
-    await windowKind.onPost?.({ text: 'hello' }, roomWindowOf(state), {
-      state,
-      dispatch: (action) => {
-        state = appReducer(state, action);
-      },
-      now: () => new Date(0),
-    });
+  it('sends an action draft as an m.emote', async () => {
+    const desk = sendDesk(roomSync({}));
+    const seen = answerSends(Response.json({ event_id: '$1' }));
 
-    expect(state.buffers.get(ROOM_WINDOW)?.lines).toMatchObject([{ text: 'XX not yet' }]);
+    await windowKind.onPost?.(
+      { text: 'waves', emote: true },
+      roomWindowOf(desk.state()),
+      desk.context(),
+    );
+
+    expect(seen[0]?.body).toStrictEqual({ msgtype: 'm.emote', body: 'waves' });
+  });
+
+  it('answers with the refusal of an encrypted room', async () => {
+    const desk = sendDesk(
+      roomSync({
+        state: [stateEvent('$e', 'm.room.encryption', { algorithm: 'm.megolm.v1.aes-sha2' })],
+      }),
+    );
+
+    const result = await windowKind.onPost?.(
+      { text: 'secret' },
+      roomWindowOf(desk.state()),
+      desk.context(),
+    );
+
+    expect(result).toContain("Encryption isn't ready");
+  });
+
+  it('refuses a window that names no room', async () => {
+    const desk = sendDesk(roomSync({}));
+    const win = roomWindowOf(desk.state());
+
+    const result = await windowKind.onPost?.(
+      { text: 'hello' },
+      { ...win, ref: { ...win.ref, target: null } },
+      desk.context(),
+    );
+
+    expect(result).toBe("You can't post in this window");
   });
 });

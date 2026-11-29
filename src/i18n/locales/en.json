@@ -359,6 +359,12 @@
         "usage": "/matrix enable",
         "usage_error": "Usage: {usage}"
       },
+      "me": {
+        "room_only": "/me works in a Matrix room window",
+        "summary": "Send an action message to the Matrix room",
+        "usage": "/me '<text>'",
+        "usage_error": "Usage: {usage}"
+      },
       "media": {
         "few_attachments": "Post {label} has {count, plural, one {# attachment} other {# attachments}}",
         "no_attachments": "Post {label} has no attachments",
@@ -900,7 +906,6 @@
       "encrypted_topic": "🔒 {topic}",
       "gap": "Earlier messages are not loaded",
       "loading": "Loading room…",
-      "sending_unavailable": "Sending is not available yet",
       "typing_many": "several people are typing…",
       "typing_one": "{name} is typing…",
       "typing_two": "{first} and {second} are typing…"
@@ -986,6 +991,9 @@
     "member_rejected": "{name} rejected the invite",
     "member_renamed": "{old} is now known as {name}",
     "member_unbanned": "{name} was unbanned",
+    "send_encryption_not_ready": "Encryption isn't ready, so nothing was sent to this encrypted room",
+    "send_retry_unknown": "No failed message to send again",
+    "send_room_unknown": "This room has not loaded yet, so nothing was sent",
     "state_alias_changed": "{by} changed the main address to {alias}",
     "state_alias_removed": "{by} removed the main address",
     "state_alias_set": "{by} set the main address to {alias}",
