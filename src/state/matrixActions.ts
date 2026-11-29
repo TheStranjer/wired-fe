@@ -1,6 +1,7 @@
 /**
- * The two actions the Matrix sync loop dispatches (WFE-362, WFE-381) and the
- * one reducer that answers both. `matrixSynced` carries a `/sync` response for
+ * The actions the Matrix sync loop dispatches (WFE-362, WFE-381), the room
+ * route's `matrixFocused` (WFE-375, ./matrixSync) and the one reducer that
+ * answers them. `matrixSynced` carries a `/sync` response for
  * the `matrix` slice (./matrixSync). `matrixMentions` carries the notifications
  * that response made, built in `src/matrix` (which this layer cannot import):
  * they join the account's notifications window and every open feed that has
@@ -9,8 +10,7 @@
  */
 import type { AppState } from './appState';
 import { type BufferAction, bufferReducer } from './bufferActions';
-import type { MatrixEchoAction } from './matrixEcho';
-import { type MatrixSyncedAction, matrixReducer } from './matrixSync';
+import { type MatrixSliceAction, matrixReducer } from './matrixSync';
 import { notificationsWindowOf } from './notificationsWindow';
 import { liveFeedActions } from './streamFeeds';
 import type { Notification } from '../api/schemas/notification';
@@ -22,21 +22,22 @@ export type MatrixMentionsAction = {
   readonly notifications: readonly Notification[];
 };
 
-/** An action of the Matrix sync loop, or of a message the user sends (a local echo, WFE-371). */
-export type MatrixAction = MatrixSyncedAction | MatrixEchoAction | MatrixMentionsAction;
+/** Every action of the Matrix sync loop, of a message the user sends (a local echo, WFE-371) and of the room routes (WFE-375: `matrixFocused`). */
+export type MatrixAction = MatrixSliceAction | MatrixMentionsAction;
 
-/** The action types of {@link MatrixAction}. */
-const MATRIX_ACTION_TYPES: ReadonlySet<string> = new Set([
-  'matrixSynced',
-  'matrixEcho',
-  'matrixMentions',
-]);
+/** The action types of {@link MatrixAction}, every one of them by name. */
+const MATRIX_ACTION_TYPES: Record<MatrixAction['type'], true> = {
+  matrixSynced: true,
+  matrixEcho: true,
+  matrixMentions: true,
+  matrixFocused: true,
+};
 
-/** Whether {@link action} is one of the Matrix actions. */
+/** Whether this action is one of the Matrix sync loop's, the echoes' or the room routes'. */
 export function isMatrixAction<A extends { readonly type: string }>(
   action: A,
 ): action is Extract<A, MatrixAction> {
-  return MATRIX_ACTION_TYPES.has(action.type);
+  return Object.hasOwn(MATRIX_ACTION_TYPES, action.type);
 }
 
 /** What the notifications of {@link action} do: the account's own window takes them as a page, the feeds one by one. */
@@ -61,7 +62,7 @@ function deliveries(state: AppState, action: MatrixMentionsAction): readonly Buf
 
 /** The state with a Matrix action applied; the same state when it changes nothing. */
 export function matrixActionReducer(state: AppState, action: MatrixAction): AppState {
-  if (action.type === 'matrixSynced' || action.type === 'matrixEcho') {
+  if (action.type !== 'matrixMentions') {
     return matrixReducer(state, action);
   }
   return deliveries(state, action).reduce((next, step) => bufferReducer(next, step), state);
