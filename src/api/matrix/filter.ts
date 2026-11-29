@@ -7,12 +7,12 @@
 import * as v from 'valibot';
 
 import { joinPath } from './path';
-import { type MatrixSession, matrixRequest } from './request';
+import { type MatrixCaller, matrixRequest } from './request';
 import type { Result } from '../../lib/result';
 import type { ApiError } from '../errors';
 
 /** A session that knows whose account it is, for the endpoints with the user id in the path. */
-export type MatrixUserSession = MatrixSession & {
+export type MatrixUserSession = MatrixCaller & {
   /** The account's Matrix user id (`@alice:example.org`). */
   readonly userId: string;
 };

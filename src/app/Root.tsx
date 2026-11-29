@@ -39,6 +39,7 @@ import { useHashRoute } from './useHashRoute';
 import { useLineRestoreApi } from './useLineRestoreApi';
 import { useLineRunnerApi } from './useLineRunnerApi';
 import { useMatrixMachines } from './useMatrixMachines';
+import { useMatrixSyncs } from './useMatrixSyncs';
 import { usePostActionsApi } from './usePostActionsApi';
 import { useRouteOverlays } from './useRouteOverlays';
 import { useSettingsPersistence } from './useSettingsPersistence';
@@ -90,6 +91,7 @@ function useBackgroundWork(state: AppState, ready: boolean): void {
   useStateMirrors(state, ready);
   useStreams();
   useMatrixMachines(ready);
+  useMatrixSyncs();
 }
 
 /** The shell regions, filled from the app state above it. */

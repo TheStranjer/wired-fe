@@ -28,6 +28,21 @@ export type MatrixSession = {
   readonly token: string | null;
 };
 
+/**
+ * A session whose own `request` function sends the calls (`src/matrix/session`
+ * binds one to an account), so a call it sends runs through the account's
+ * token refresh instead of a fixed token.
+ */
+export type BoundMatrixSession = {
+  /** The homeserver base URL, without `/_matrix`. */
+  readonly baseUrl: string;
+  /** Sends one call as the account. */
+  readonly request: <T>(request: MatrixRequest<T>) => Promise<Result<T, ApiError>>;
+};
+
+/** Whatever {@link matrixRequest} can send a call through: a token, or a session that sends for itself. */
+export type MatrixCaller = MatrixSession | BoundMatrixSession;
+
 /** One Matrix call; see {@link matrixRequest}. */
 export type MatrixRequest<T> = {
   readonly method: 'GET' | 'POST' | 'PUT' | 'DELETE';
@@ -123,12 +138,16 @@ export async function failure<T>(
  * Sends {@link request} to the session's homeserver and returns the body
  * validated against its schema, or the {@link ApiError} explaining the failure.
  * A transport failure is `aborted` or `network`; a body that fails the schema is
- * `parse`; a Matrix error response is `matrix`. Never throws.
+ * `parse`; a Matrix error response is `matrix`. Never throws. A
+ * {@link BoundMatrixSession} sends the call itself.
  */
 export async function matrixRequest<T>(
-  session: MatrixSession,
+  session: MatrixCaller,
   request: MatrixRequest<T>,
 ): Promise<Result<T, ApiError>> {
+  if ('request' in session) {
+    return await session.request(request);
+  }
   const sent = await send(session, request);
   if (!sent.ok) {
     return sent;

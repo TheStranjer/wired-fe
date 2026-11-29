@@ -7,6 +7,7 @@
 
 import { mergedSettings } from './appReducer';
 import { dropAccount } from './feeds';
+import type { MatrixAccountState } from './matrixSync';
 import type { Settings } from './settings';
 import type { StoredAccount } from '../accounts/accountStore';
 
@@ -14,7 +15,23 @@ import type { StoredAccount } from '../accounts/accountStore';
 type SignedOutSlice = {
   readonly accounts: readonly StoredAccount[];
   readonly settings: Settings;
+  readonly matrix: ReadonlyMap<string, MatrixAccountState>;
 };
+
+/** The Matrix rooms of the accounts that are still signed in; the same map when none left. */
+function withoutGone(
+  matrix: ReadonlyMap<string, MatrixAccountState>,
+  gone: readonly StoredAccount[],
+): ReadonlyMap<string, MatrixAccountState> {
+  if (!gone.some((account) => matrix.has(account.key))) {
+    return matrix;
+  }
+  const kept = new Map(matrix);
+  for (const account of gone) {
+    kept.delete(account.key);
+  }
+  return kept;
+}
 
 /**
  * {@link after} with the sources of every account {@link before} had and
@@ -35,5 +52,9 @@ export function dropSignedOut<S extends SignedOutSlice>(before: S, after: S): S 
   const postAs = gone.some((account) => account.key === after.settings.postAs)
     ? null
     : after.settings.postAs;
-  return { ...after, settings: mergedSettings(after.settings, { feeds, postAs }) };
+  return {
+    ...after,
+    matrix: withoutGone(after.matrix, gone),
+    settings: mergedSettings(after.settings, { feeds, postAs }),
+  };
 }
