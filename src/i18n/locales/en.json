@@ -241,8 +241,8 @@
       },
       "delete": {
         "deleted": "✗ deleted [{label}]",
-        "summary": "Delete one of your own posts",
-        "usage": "/delete [label]"
+        "summary": "Delete one of your own posts; in a Matrix room, one message, with a reason if you give one",
+        "usage": "/delete [label] [reason]"
       },
       "desktop": {
         "closed": "closed desktop {number} (its windows are still open: /win)",
@@ -678,6 +678,15 @@
     "invalid_name": "Invalid command name: /{name}",
     "key_in_mode": "{chord} ({mode, select, insert {insert} other {navigation}})",
     "keys": "Keys: {keys}",
+    "matrix": {
+      "already_deleted": "[{label}] is already deleted",
+      "delete_denied": "You can't delete [{label}]: it is not yours and your power level is too low",
+      "deleted": "✗ deleted [{label}]",
+      "edit_own_only": "You can only edit your own messages",
+      "label_needed": "Name a message to /{command}, as in /{command} a3",
+      "no_message": "No message {label} here",
+      "unsupported": "That command doesn't work on Matrix messages like [{label}]"
+    },
     "matrix_signed_out": "This account has no Matrix session right now",
     "missing_name": "Missing command name after /",
     "no_account_lookup": "No account {handle}: {error}",
@@ -1322,6 +1331,9 @@
       "edited": "(edited)",
       "failed": "[not sent]",
       "redacted": "[message deleted]",
+      "redacted_reason": "[message deleted: {reason}]",
+      "replying": "↳ replying to {name}: {excerpt}",
+      "replying_unknown": "↳ replying to a message",
       "unsupported": "[unsupported message]"
     },
     "matrix_media": {

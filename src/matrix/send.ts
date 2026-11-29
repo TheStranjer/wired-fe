@@ -6,17 +6,19 @@
  * and replaces it. A failure marks the echo failed; {@link retryText} sends it
  * again under the same transaction id, so the server never posts it twice. A
  * rate limit (`M_LIMIT_EXCEEDED`) waits what the server asks and retries once
- * by itself. Text with Markdown also goes as `org.matrix.custom.html`. An
+ * by itself. Text with Markdown also goes as `org.matrix.custom.html`, and a
+ * message may answer or edit another one (./sendContent, WFE-385). An
  * encrypted room is refused: nothing goes in plaintext until the encrypted
  * path exists. Every function resolves to the error to show, or null.
  */
+import { type MessageText, messageContent } from './sendContent';
 import { type MatrixSession, matrixSessionFor } from './session';
 import { type ApiError, describeApiError } from '../api/errors';
 import { sendEvent } from '../api/matrix/send';
 import { newTxnId } from '../api/matrix/txnId';
 import { t } from '../i18n/translate';
-import { markdownToHtml } from '../lib/matrixMarkdown';
 import { type Result, err, ok } from '../lib/result';
+import type { MatrixRelation } from '../state/draft';
 import { isEncrypted } from '../state/matrixRoomInfo';
 import type { MatrixRoom } from '../state/matrixSyncRoom';
 import type { PostContext } from '../state/windowKind';
@@ -33,11 +35,14 @@ export type SendContext = Pick<PostContext, 'state' | 'dispatch' | 'now' | 'refr
 /** The room a message goes to. */
 type Target = { readonly accountKey: string; readonly roomId: string };
 
-/** The message to send: its text, and whether it is a plain message or an action (`/me`). */
-type TextRequest = Target & {
-  readonly text: string;
-  readonly msgtype: 'm.text' | 'm.emote';
-};
+/**
+ * The message to send: its text, whether it is a plain message or an action
+ * (`/me`), and the message it answers or edits, when it does.
+ */
+type TextRequest = Target &
+  MessageText & {
+    readonly relation?: MatrixRelation;
+  };
 
 /** What one send is made of once the room is checked. */
 type Delivery = Target & {
@@ -45,16 +50,6 @@ type Delivery = Target & {
   readonly txnId: string;
   readonly content: Readonly<Record<string, unknown>>;
 };
-
-/** The `content` of a message: the text, and its HTML when the text holds Markdown. */
-function messageContent(text: string, msgtype: TextRequest['msgtype']): Record<string, unknown> {
-  const html = markdownToHtml(text);
-  return {
-    msgtype,
-    body: text,
-    ...(html === null ? {} : { format: 'org.matrix.custom.html', formatted_body: html }),
-  };
-}
 
 /** The session of the account and the room, or why a message cannot go there: not loaded, encrypted, or no session. */
 function checked(
@@ -136,21 +131,24 @@ function echo(context: SendContext, delivery: Delivery): void {
 
 /**
  * Sends {@link request} as a new message: a local echo at once, then the
- * `PUT`. Resolves to the error to show, or null when the homeserver took it.
+ * `PUT`. An edit has no echo: the line changes when `/sync` brings the edit
+ * back. Resolves to the error to show, or null when the homeserver took it.
  */
 export async function sendText(context: SendContext, request: TextRequest): Promise<string | null> {
   const found = checked(context, request);
   if (!found.ok) {
     return found.error;
   }
-  const { text, msgtype, ...target } = request;
+  const { text, msgtype, relation, ...target } = request;
   const delivery = {
     ...target,
     session: found.value.session,
     txnId: newTxnId(),
-    content: messageContent(text, msgtype),
+    content: messageContent({ text, msgtype }, relation),
   };
-  echo(context, delivery);
+  if (relation?.kind !== 'edit') {
+    echo(context, delivery);
+  }
   return await deliver(context, delivery);
 }
 

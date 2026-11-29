@@ -11,6 +11,15 @@
 import type { NewStatus } from '../api/endpoints/statusWrite';
 import type { Status, Visibility } from '../api/schemas/status';
 
+/**
+ * How a Matrix message relates to another (WFE-385): it answers it
+ * (`m.in_reply_to`, mentioning its sender {@link userId}) or replaces its text
+ * (`m.replace`).
+ */
+export type MatrixRelation =
+  | { readonly kind: 'reply'; readonly eventId: string; readonly userId: string }
+  | { readonly kind: 'edit'; readonly eventId: string };
+
 /** One post in progress: the text plus everything optional about sending it. */
 export type Draft = {
   /** The post text, as typed. */
@@ -29,6 +38,8 @@ export type Draft = {
   readonly quoteId?: string;
   /** Send as an action (`/me`, a Matrix `m.emote`) rather than a plain message. */
   readonly emote?: true;
+  /** The Matrix message this answers or edits; only a room window reads it. */
+  readonly relation?: MatrixRelation;
 };
 
 /**

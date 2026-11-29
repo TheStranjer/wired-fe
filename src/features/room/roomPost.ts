@@ -1,7 +1,8 @@
 /**
  * What saying something in a room window means (WFE-371): plain text goes into
  * the room as an `m.text` message, with a local echo (src/matrix/send); a
- * draft made by `/me` goes as an `m.emote`. The hook point is the one every
+ * draft made by `/me` goes as an `m.emote`, and one made by `/reply` or `/edit`
+ * (WFE-385) answers or replaces a message (`draft.relation`). The hook point is the one every
  * postable kind has (`onPost`); it resolves to the error to show, or null.
  */
 
@@ -22,5 +23,12 @@ export async function postToRoom(
     return t('state.no_post_here');
   }
   const msgtype = draft.emote === true ? 'm.emote' : 'm.text';
-  return await sendText(context, { accountKey, roomId: target, text: draft.text, msgtype });
+  const { relation } = draft;
+  return await sendText(context, {
+    accountKey,
+    roomId: target,
+    text: draft.text,
+    msgtype,
+    ...(relation === undefined ? {} : { relation }),
+  });
 }
