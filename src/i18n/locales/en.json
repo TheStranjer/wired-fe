@@ -1053,7 +1053,8 @@
     "state_topic_changed": "{by} changed the topic to \"{topic}\"",
     "state_topic_removed": "{by} removed the topic",
     "state_topic_set": "{by} set the topic to \"{topic}\"",
-    "sync_changes_failed": "Encryption data ({section}) from the sync of @{handle} could not be used: {reason}"
+    "sync_changes_failed": "Encryption data ({section}) from the sync of @{handle} could not be used: {reason}",
+    "track_failed": "The devices of the members of the encrypted rooms of @{handle} could not be tracked: {reason}"
   },
   "state": {
     "dropped_empty_desktops": "{count, plural, one {# empty desktop} other {# empty desktops}}",
