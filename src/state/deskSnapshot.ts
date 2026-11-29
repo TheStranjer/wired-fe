@@ -16,7 +16,7 @@ import { focusedWindowId, initialDesktops } from '../windows/desktops';
 import type { DesktopsState } from '../windows/desktops';
 import { clampRect } from '../windows/floats';
 import { STATUS_WINDOW_ID, initialWindowsState, withActive } from '../windows/model';
-import type { DisplayOverrides, WindowState, WindowsState } from '../windows/model';
+import type { DisplayOverrides, WindowKind, WindowState, WindowsState } from '../windows/model';
 
 /** The two halves of the app state a desk is made of. */
 export type DeskState = {
@@ -44,15 +44,23 @@ function withoutAnonPanes(
   );
 }
 
+/** The kinds left out of the saved desk: a room's member list is rebuilt from the room (WFE-379). */
+const UNSAVED_KINDS: readonly WindowKind[] = ['roomMembers'];
+
 /**
  * The snapshot of {@link state} taken at {@link now} (ms since the epoch).
  * Signed-out windows (./anonAccount) and the panes showing them are not part
  * of the desk: they are left out, so they reach neither storage nor the sync.
  * Room and room-list windows (WFE-382) are saved like the rest: their id,
- * title (a room's name at save time), ref and display overrides.
+ * title (a room's name at save time), ref and display overrides. A room's
+ * members window (WFE-379) is left out the same way a signed-out one is.
  */
 export function toSnapshot(state: DeskState, now: number): DeskSnapshot {
-  const anonIds = new Set(state.windows.windows.filter(isAnonWindow).map((win) => win.id));
+  const anonIds = new Set(
+    state.windows.windows
+      .filter((win) => isAnonWindow(win) || UNSAVED_KINDS.includes(win.ref.kind))
+      .map((win) => win.id),
+  );
   return {
     version: DESK_VERSION,
     updatedAt: now,

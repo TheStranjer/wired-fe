@@ -13,6 +13,7 @@ import { fromSnapshot, toSnapshot } from './deskSnapshot';
 import { appReducer } from './reducer';
 import { openRoomsList, roomsWindowOpen } from './roomsWindow';
 import type { StoredAccount } from '../accounts/accountStore';
+import { MEMBERS_WINDOW, membersDesk } from '../test/roomMembersDesk';
 import { ACCOUNT, ROOM_ID, ROOM_WINDOW, roomDesk } from '../test/roomWindow';
 import { shownPanes } from '../windows/desktopPanes';
 import { windowId } from '../windows/model';
@@ -61,6 +62,18 @@ describe('the desk snapshot of Matrix windows', () => {
         [ROOMS_WINDOW, 'rooms'],
       ]),
     );
+  });
+
+  it('leaves out the members window of a room too', () => {
+    const snapshot = toSnapshot(membersDesk(), 1000);
+
+    const shown = snapshot.layout.desktops.flatMap((desktop) =>
+      shownPanes(desktop).map((pane) => pane.windowId),
+    );
+
+    expect(snapshot.windows.map((win) => win.id)).not.toContain(MEMBERS_WINDOW);
+    expect(shown).not.toContain(MEMBERS_WINDOW);
+    expect(v.safeParse(DeskSnapshotSchema, snapshot).success).toBe(true);
   });
 
   it('still parses as a saved desk', () => {

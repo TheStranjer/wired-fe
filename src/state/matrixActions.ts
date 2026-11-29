@@ -11,6 +11,7 @@
 import type { AppState } from './appState';
 import { type BufferAction, bufferReducer } from './bufferActions';
 import { type MatrixLabelsAction, applyLabels } from './bufferLabels';
+import { type MatrixMembersLoadedAction, membersLoadedReducer } from './matrixMembersLoad';
 import { type MatrixSliceAction, matrixReducer } from './matrixSync';
 import { notificationsWindowOf } from './notificationsWindow';
 import { liveFeedActions } from './streamFeeds';
@@ -26,9 +27,11 @@ export type MatrixMentionsAction = {
 /**
  * Every action of the Matrix sync loop, of a message the user sends (a local
  * echo, WFE-371), of a page of room history (WFE-370), of the room routes
- * (WFE-375: `matrixFocused`) and of a room window naming its messages (WFE-385).
+ * (WFE-375: `matrixFocused`), of a room window naming its messages (WFE-385)
+ * and the full member list of a room (WFE-379).
  */
-export type MatrixAction = MatrixSliceAction | MatrixMentionsAction | MatrixLabelsAction;
+export type MatrixAction =
+  MatrixSliceAction | MatrixMentionsAction | MatrixLabelsAction | MatrixMembersLoadedAction;
 
 /** The action types of {@link MatrixAction}, every one of them by name. */
 const MATRIX_ACTION_TYPES: Record<MatrixAction['type'], true> = {
@@ -38,6 +41,7 @@ const MATRIX_ACTION_TYPES: Record<MatrixAction['type'], true> = {
   matrixPaged: true,
   matrixFocused: true,
   matrixLabels: true,
+  matrixMembersLoaded: true,
 };
 
 /** Whether this action is one of the Matrix sync loop's, the echoes' or the room routes'. */
@@ -71,6 +75,9 @@ function deliveries(state: AppState, action: MatrixMentionsAction): readonly Buf
 export function matrixActionReducer(state: AppState, action: MatrixAction): AppState {
   if (action.type === 'matrixLabels') {
     return applyLabels(state, action);
+  }
+  if (action.type === 'matrixMembersLoaded') {
+    return membersLoadedReducer(state, action);
   }
   if (action.type !== 'matrixMentions') {
     return matrixReducer(state, action);
