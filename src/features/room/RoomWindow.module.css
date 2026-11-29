@@ -72,3 +72,21 @@
   outline: 1px solid var(--color-accent);
   outline-offset: -1px;
 }
+
+/* The line of a room the account has left: the message, then the Join button
+   dressed as text. */
+
+.left {
+  display: flex;
+  gap: var(--space);
+  align-items: baseline;
+}
+
+.join {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}

@@ -165,9 +165,11 @@ function applyFocus(
 
 /**
  * The state with a `matrixSynced`, `matrixEcho`, `matrixPaged` or
- * `matrixFocused` action applied; the same state when a response names no
- * room, presence or `m.direct`, or an echo or a page names a room that is not
- * known.
+ * `matrixFocused` action applied. An account's first response always makes its
+ * entry, even an empty one, so an entry means "`/sync` has answered" (a
+ * restored room window tells a room not yet synced from one the user left by
+ * it); later, the same state when a response names no room, presence or
+ * `m.direct`, or an echo or a page names a room that is not known.
  */
 export function matrixReducer<S extends MatrixSlice>(state: S, action: MatrixSliceAction): S {
   if (action.type === 'matrixEcho') {
@@ -176,10 +178,11 @@ export function matrixReducer<S extends MatrixSlice>(state: S, action: MatrixSli
   if (action.type === 'matrixPaged') {
     return withRoomChange(state, action, (room) => applyPage(room, action));
   }
-  if (action.type === 'matrixSynced' && !touchesAccount(action.response)) {
+  const known = state.matrix.get(action.accountKey);
+  if (action.type === 'matrixSynced' && known !== undefined && !touchesAccount(action.response)) {
     return state;
   }
-  const account = state.matrix.get(action.accountKey) ?? NO_MATRIX_ACCOUNT;
+  const account = known ?? NO_MATRIX_ACCOUNT;
   const next =
     action.type === 'matrixSynced'
       ? applyResponse(account, action.response)
