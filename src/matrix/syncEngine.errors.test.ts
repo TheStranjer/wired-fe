@@ -6,7 +6,8 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { backoffMs, startSync } from './syncEngine';
+import { backoffMs } from './syncBackoff';
+import { startSync } from './syncEngine';
 import {
   FAKE_SESSION,
   NETWORK,

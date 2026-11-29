@@ -78,6 +78,8 @@ export type Fakes = {
   readonly syncOnce: ReturnType<typeof vi.fn<SyncDeps['syncOnce']>>;
   readonly filterIdFor: ReturnType<typeof vi.fn<SyncDeps['filterIdFor']>>;
   readonly dispatch: ReturnType<typeof vi.fn<(action: AppAction) => void>>;
+  /** The fake Olm machine step; resolves at once. */
+  readonly receive: ReturnType<typeof vi.fn<SyncDeps['receive']>>;
   /** The signals `syncOnce` was called with, in order. */
   readonly signals: AbortSignal[];
 };
@@ -106,5 +108,15 @@ export function fakes(steps: readonly Step[], filter: Result<string, ApiError> =
   });
   const filterIdFor = vi.fn<SyncDeps['filterIdFor']>(async () => await Promise.resolve(filter));
   const dispatch = vi.fn<(action: AppAction) => void>();
-  return { deps: { syncOnce, filterIdFor }, syncOnce, filterIdFor, dispatch, signals };
+  const receive = vi.fn<SyncDeps['receive']>(async () => {
+    await Promise.resolve();
+  });
+  return {
+    deps: { syncOnce, filterIdFor, receive },
+    syncOnce,
+    filterIdFor,
+    dispatch,
+    receive,
+    signals,
+  };
 }
