@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
 
+import { cryptoChunkPlugin } from './tooling/cryptoChunk.ts';
 import { cspPlugin } from './tooling/csp.ts';
 import { defaultImagesPlugin } from './tooling/images/plugin.ts';
 import { configPath, loadConfig } from './tooling/loadConfig.ts';
@@ -13,11 +14,22 @@ const wiredConfig = loadConfig(configPath(import.meta.dirname, process.env, exis
   readFileSync(path, 'utf8'),
 );
 
+/** The file name of a lazy chunk, by the module that heads it: a language
+ * catalog, the encryption library, or else the emoji list. */
+function chunkName(facade: string): string {
+  if (facade.includes('/i18n/locales/')) {
+    return 'wired.locale.[hash].js';
+  }
+  return facade.includes('matrix-sdk-crypto-wasm')
+    ? 'wired.crypto.[hash].js'
+    : 'wired.emoji.[hash].js';
+}
+
 export default defineConfig({
   define: { __WIRED_CONFIG__: JSON.stringify(wiredConfig) },
   // Relative asset URLs, so the build can be hosted under any path.
   base: './',
-  plugins: [react(), cspPlugin(wiredConfig.instances), defaultImagesPlugin()],
+  plugins: [react(), cspPlugin(wiredConfig.instances), defaultImagesPlugin(), cryptoChunkPlugin()],
   css: {
     modules: {
       // The class names are opaque (tests query by role, not by class), and
@@ -51,22 +63,27 @@ export default defineConfig({
     // chunk of the Unicode emoji list (WFE-265), a dynamic import: it is
     // fetched when a picker first opens, so it stays out of the main file.
     // The other dynamic imports are the language catalogs (WFE-305), one
-    // chunk per language, fetched when that language is first shown.
+    // chunk per language, fetched when that language is first shown. The
+    // Matrix encryption library (WFE-351) is emitted as a chunk of its own by
+    // tooling/cryptoChunk.ts: the glue is `wired.crypto.[hash].js` and the
+    // binary it fetches `wired.crypto.[hash].wasm`, loaded when a Matrix
+    // account signs in and never part of the main file.
     cssCodeSplit: false,
     modulePreload: false,
     rolldownOptions: {
       output: {
         entryFileNames: 'wired.[hash].js',
-        // The language catalogs (src/i18n/locales, decision 19) are chunks of
-        // their own, named apart from the emoji one the size report counts.
-        // Every file starts with `wired.`, so the hosting rule that maps
-        // `/<any path>/wired.<hash>.*` back to `dist/` covers the chunks a
-        // page at a nested path requests (WFE-335).
-        chunkFileNames: (chunk) =>
-          chunk.facadeModuleId?.includes('/i18n/locales/') === true
-            ? 'wired.locale.[hash].js'
-            : 'wired.emoji.[hash].js',
-        assetFileNames: 'wired.[hash][extname]',
+        // The language catalogs (src/i18n/locales, decision 19) and the
+        // encryption library are chunks of their own, named apart from the
+        // emoji one the size report counts. Every file starts with `wired.`,
+        // so the hosting rule that maps `/<any path>/wired.<hash>.*` back to
+        // `dist/` covers the chunks a page at a nested path requests (WFE-335).
+        chunkFileNames: (chunk) => chunkName(chunk.facadeModuleId ?? ''),
+        // The one binary is the encryption library's wasm.
+        assetFileNames: (asset) =>
+          asset.names.some((name) => name.endsWith('.wasm'))
+            ? 'wired.crypto.[hash][extname]'
+            : 'wired.[hash][extname]',
       },
     },
   },
