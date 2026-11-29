@@ -10,7 +10,11 @@
  */
 
 import type { CommandContext, CommandDefinition, Registry } from './types';
-import { type Capabilities, type FeatureFlag, hasFeature } from '../capabilities/capabilities';
+import {
+  type Capabilities,
+  type Requirement,
+  meetsRequirement,
+} from '../capabilities/capabilities';
 import { requireFeature } from '../capabilities/requireFeature';
 
 /** Whose backend the commands are narrowed to. */
@@ -22,7 +26,7 @@ export type CommandScope = {
 };
 
 /** The flags {@link definition} requires, as a list: none, one or several. */
-function requiredFlags(definition: CommandDefinition): readonly FeatureFlag[] {
+function requiredFlags(definition: CommandDefinition): readonly Requirement[] {
   const { requires } = definition;
   if (requires === undefined) {
     return [];
@@ -38,7 +42,8 @@ function isAvailable(definition: CommandDefinition, scope: CommandScope): boolea
   const { capabilities } = scope;
   const flags = requiredFlags(definition);
   return (
-    flags.length === 0 || (capabilities !== null && flags.every((f) => hasFeature(capabilities, f)))
+    flags.length === 0 ||
+    (capabilities !== null && flags.every((f) => meetsRequirement(capabilities, f)))
   );
 }
 

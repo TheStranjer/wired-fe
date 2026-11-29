@@ -14,13 +14,12 @@
  */
 
 import type { AccountStore, StoredAccount } from './accountStore';
-import { getOrRegisterApp } from './appCache';
 import { parseCallback } from './callback';
-import { type Verification, toAdd } from './loginRecord';
+import { exchange } from './exchangeLogin';
+import { toAdd } from './loginRecord';
+import { bindMatrix } from './matrixBinding';
 import { type PendingLogin, clearPendingLogin, readPendingLogin } from './pendingLogin';
-import { verifyCredentials } from '../api/endpoints/accountRead';
 import { type ApiError, describeApiError } from '../api/errors';
-import { exchangeCode } from '../api/oauth';
 import { t } from '../i18n/translate';
 import { type Result, err, ok } from '../lib/result';
 import type { Store } from '../storage/store';
@@ -29,7 +28,7 @@ import type { Store } from '../storage/store';
 export type LoginOutcome =
   | { readonly kind: 'none' }
   | { readonly kind: 'ignored' }
-  | { readonly kind: 'ok'; readonly account: StoredAccount }
+  | { readonly kind: 'ok'; readonly account: StoredAccount; readonly notice?: string }
   | { readonly kind: 'error'; readonly message: string };
 
 /** The three stores the flow reads: app cache, pending logins, accounts. */
@@ -98,43 +97,6 @@ function checkCallback(
 }
 
 /**
- * The API leg (behaviour 5): the pending origin's cached app (a hit is
- * expected; a miss registers it now), its token exchange for the callback's
- * code, and one `verify_credentials` call with the fresh token. The first
- * failure is returned as-is, as an `Err` of the shared {@link ApiError}.
- */
-async function exchange(input: {
-  readonly apps: Store;
-  readonly pending: PendingLogin;
-  readonly code: string;
-  readonly appName: string;
-}): Promise<Result<Verification, ApiError>> {
-  const app = await getOrRegisterApp(input.apps, {
-    origin: input.pending.origin,
-    redirectUri: input.pending.redirectUri,
-    appName: input.appName,
-  });
-  if (!app.ok) {
-    return app;
-  }
-
-  const token = await exchangeCode(input.pending.origin, {
-    app: app.value,
-    code: input.code,
-    redirectUri: input.pending.redirectUri,
-  });
-  if (!token.ok) {
-    return token;
-  }
-
-  const verified = await verifyCredentials({
-    origin: input.pending.origin,
-    token: token.value.access_token,
-  });
-  return verified.ok ? ok({ account: verified.value, token: token.value }) : verified;
-}
-
-/**
  * Clear the pending login and hand back the `Login failed` outcome for
  * {@link error}: every API refusal of the exchange leg ends here, so a
  * half-finished login leaves nothing to retry with.
@@ -149,8 +111,10 @@ function failed(login: Store, error: ApiError): LoginOutcome {
 
 /**
  * The exchange-and-store leg (behaviours 5 and 6): {@link exchange}, then
- * storing the verified account — which makes it active — and clearing the
- * pending login; any API failure goes through {@link failed}.
+ * (for a login that asked for Matrix) {@link bindMatrix}, then storing the
+ * verified account — which makes it active — and clearing the pending login;
+ * any API failure goes through {@link failed}. A Matrix that could not be
+ * bound never fails the login: the outcome carries one `notice` instead.
  */
 async function finishLogin(
   stores: LoginStores,
@@ -166,9 +130,11 @@ async function finishLogin(
     return failed(stores.login, verified.error);
   }
 
-  const account = stores.accounts.add(toAdd(accepted.pending, verified.value, params.now));
+  const record = toAdd(accepted.pending, verified.value, params.now);
+  const { matrix, notice } = await bindMatrix(accepted.pending.matrix, record);
+  const account = stores.accounts.add({ ...record, matrix });
   clearPendingLogin(stores.login);
-  return { kind: 'ok', account };
+  return notice === null ? { kind: 'ok', account } : { kind: 'ok', account, notice };
 }
 
 /**

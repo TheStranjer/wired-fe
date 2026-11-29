@@ -13,6 +13,14 @@ import * as v from 'valibot';
 
 import type { Store } from '../storage/store';
 
+/** The Matrix side of a login that asked for the Matrix scopes (decision 20). */
+export type PendingMatrix = {
+  /** The homeserver base URL (`caps.matrix.baseUrl`) `whoami` is asked at. */
+  readonly baseUrl: string;
+  /** The device id this sign-in put in its `urn:matrix:client:device:` scope. */
+  readonly deviceId: string;
+};
+
 /** One login that left the browser for the instance's authorize page. */
 export type PendingLogin = {
   /** The instance the browser was sent to, e.g. `https://wired.example`. */
@@ -23,6 +31,8 @@ export type PendingLogin = {
   readonly redirectUri: string;
   /** When the login started, as milliseconds since the epoch. */
   readonly createdAt: number;
+  /** The Matrix scopes this login asked for; absent or null for a login without Matrix. */
+  readonly matrix?: PendingMatrix | null;
 };
 
 /** How long a pending login may still be completed: 10 minutes. */
@@ -31,12 +41,13 @@ export const PENDING_LOGIN_TTL_MS = 600_000;
 /** The single key this module owns inside its {@link Store}. */
 const PENDING_KEY = 'pending';
 
-/** A pending login: all four fields, with a finite `createdAt`. */
+/** A pending login: the four fields, with a finite `createdAt`, and the Matrix part when it has one. */
 const PendingLoginSchema: v.GenericSchema<unknown, PendingLogin> = v.object({
   origin: v.string(),
   state: v.string(),
   redirectUri: v.string(),
   createdAt: v.pipe(v.number(), v.finite()),
+  matrix: v.optional(v.nullable(v.object({ baseUrl: v.string(), deviceId: v.string() })), null),
 });
 
 /** Stores the login currently awaiting its callback, replacing any older one. */

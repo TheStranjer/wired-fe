@@ -69,6 +69,7 @@ describe(registerAccount, () => {
       token: 'user-token',
       refreshToken: 'r-1',
       expiresAt: NOW + 60_000,
+      matrix: null,
     };
 
     expect(outcome).toStrictEqual({ kind: 'ok', account: stored });

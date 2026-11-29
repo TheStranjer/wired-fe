@@ -1,7 +1,6 @@
 /**
  * Tests for completing an OAuth login (decision 8) over the shared MSW
- * server. The stores hold a cached app and a pending login; an unmocked
- * request fails the test.
+ * server, with a cached app and a pending login in the stores.
  */
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
@@ -34,6 +33,7 @@ const PENDING: PendingLogin = {
   state: STATE,
   redirectUri: REDIRECT_URI,
   createdAt: NOW,
+  matrix: null,
 };
 
 /** The twelve fields every backend sends for an account (decision 7). */
@@ -62,6 +62,7 @@ const STORED_LAIN: StoredAccount = {
   token: ACCESS_TOKEN,
   refreshToken: REFRESH_TOKEN,
   expiresAt: NOW + EXPIRES_IN * 1000,
+  matrix: null,
 };
 
 /** An in-memory storage backend. */

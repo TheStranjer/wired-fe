@@ -18,6 +18,7 @@ const PENDING: PendingLogin = {
   state: STATE,
   redirectUri: 'https://wired.example/auth/callback',
   createdAt: NOW,
+  matrix: null,
 };
 
 /** An in-memory storage backend. */

@@ -8,8 +8,11 @@
  * causes a fresh registration instead of reaching the login flow.
  */
 
+import * as v from 'valibot';
+
 import type { ApiError } from '../api/errors';
 import { type AppCredentials, AppCredentialsSchema, registerApp } from '../api/oauth';
+import { scopesFor } from '../api/oauthScopes';
 import { type Result, ok } from '../lib/result';
 import type { Store } from '../storage/store';
 
@@ -29,28 +32,57 @@ export function cachedApp(
   return store.get(cacheKey(params.origin, params.redirectUri), AppCredentialsSchema);
 }
 
+/** A stored registration: the credentials, and whether it was registered with the Matrix scopes. */
+const StoredAppSchema: v.GenericSchema<
+  unknown,
+  { readonly app: AppCredentials; readonly matrix: boolean }
+> = v.pipe(
+  v.object({
+    client_id: v.string(),
+    client_secret: v.string(),
+    matrix: v.optional(v.boolean(), false),
+  }),
+  v.transform((stored) => ({
+    app: { client_id: stored.client_id, client_secret: stored.client_secret },
+    matrix: stored.matrix,
+  })),
+);
+
 /**
  * The app credentials to log in with: the cached registration for this origin
  * and redirect URI when one is stored and valid (no request at all), else a
  * fresh {@link registerApp}. A successful registration is stored; a failed one
- * leaves the cache untouched.
+ * leaves the cache untouched. With a {@link params.deviceId} (a login that
+ * asks for Matrix, decision 20) a cached registration must also have been made
+ * with the Matrix scopes; one made without them is replaced by a registration
+ * that asks for the Matrix API scope and that device's scope, and is marked.
  */
 export async function getOrRegisterApp(
   store: Store,
-  params: { readonly origin: string; readonly redirectUri: string; readonly appName: string },
+  params: {
+    readonly origin: string;
+    readonly redirectUri: string;
+    readonly appName: string;
+    readonly deviceId?: string;
+  },
 ): Promise<Result<AppCredentials, ApiError>> {
   const key = cacheKey(params.origin, params.redirectUri);
-  const cached = store.get(key, AppCredentialsSchema);
-  if (cached !== undefined) {
-    return ok(cached);
+  const cached = store.get(key, StoredAppSchema);
+  if (cached !== undefined && (cached.matrix || params.deviceId === undefined)) {
+    return ok(cached.app);
   }
 
+  const { deviceId } = params;
   const registered = await registerApp(params.origin, {
     appName: params.appName,
     redirectUri: params.redirectUri,
+    ...(deviceId === undefined ? {} : { scopes: scopesFor(deviceId) }),
   });
   if (registered.ok) {
-    store.set(key, registered.value);
+    store.set(
+      key,
+      deviceId === undefined ? registered.value : { ...registered.value, matrix: true },
+    );
   }
   return registered;
 }

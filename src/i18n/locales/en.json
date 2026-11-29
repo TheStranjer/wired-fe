@@ -5,6 +5,7 @@
     "login_mismatch": "Login state did not match. Try again.",
     "login_refused": "Login refused",
     "login_refused_code": "Login refused ({code})",
+    "matrix_unavailable": "Matrix is unavailable for @{handle}; it is signed in without it. Type /matrix {enable} to try again.",
     "need_https": "Only https instances are supported",
     "need_instance": "Enter an instance, like wired.example",
     "not_listed": "That instance is not available here",
@@ -124,6 +125,7 @@
       "emoji_reactions": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} can't react to posts with emoji",
       "local_only_posts": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} can't post local-only",
       "markdown": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} can't format posts with Markdown",
+      "matrix": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} doesn't offer Matrix",
       "password_reset_api": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} can't reset passwords",
       "quote_posting": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} can't quote posts",
       "settings_store": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} can't sync settings"
@@ -324,6 +326,12 @@
       "local": {
         "summary": "Open the local timeline",
         "usage": "/local [text] [--in '<placement>']"
+      },
+      "matrix": {
+        "opening": "Opening {origin} to sign in again with Matrix…",
+        "summary": "Matrix sign-in: enable Matrix for the active account",
+        "usage": "/matrix enable",
+        "usage_error": "Usage: {usage}"
       },
       "media": {
         "few_attachments": "Post {label} has {count, plural, one {# attachment} other {# attachments}}",

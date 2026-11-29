@@ -189,6 +189,7 @@ describe(beginLogin, () => {
       state: url.searchParams.get('state'),
       redirectUri: REDIRECT_URI,
       createdAt: NOW,
+      matrix: null,
     });
     expect(readPendingLogin(stores.login, NOW + PENDING_LOGIN_TTL_MS + 1)).toBeNull();
   });

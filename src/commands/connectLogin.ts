@@ -13,6 +13,7 @@ import { redirectUriFor } from '../accounts/callback';
 import { isTypedInstance } from '../accounts/origin';
 import { discoverApiOrigin } from '../api/discoverHost';
 import { type ApiError, describeApiError } from '../api/errors';
+import { type MatrixCapability, detectMatrix } from '../capabilities/matrix';
 import { forgetProfile } from '../capabilities/profileCache';
 import { t } from '../i18n/translate';
 import { type Result, err, ok } from '../lib/result';
@@ -25,12 +26,19 @@ function mayBeWrongHost(error: ApiError): boolean {
   return error.kind === 'network' || (error.kind === 'http' && [404, 405].includes(error.status));
 }
 
-/** Begins a login on {@link origin}, dropping the session's cached profile of it first. */
+/**
+ * Begins a login on {@link origin}, dropping the session's cached profile of it
+ * first. The login asks for the Matrix scopes (decision 20) when the instance
+ * has the `matrix` capability: {@link known} when the caller has it already,
+ * else what a fresh detection of the instance finds.
+ */
 async function attempt(
   context: CommandContext,
   origin: string,
+  known: MatrixCapability | null | undefined,
 ): Promise<Result<StartedLogin, ApiError>> {
   forgetProfile(context.stores.profiles, origin);
+  const matrix = known === undefined ? await detectMatrix(origin) : known;
   const started = await beginLogin(
     { apps: context.stores.apps, login: context.stores.login },
     {
@@ -38,6 +46,7 @@ async function attempt(
       redirectUri: redirectUriFor(context.page),
       appName: context.config.appName,
       now: context.now().getTime(),
+      matrix,
     },
   );
   return started.ok ? ok({ origin, url: started.value }) : started;
@@ -52,13 +61,16 @@ function couldNotStart(error: ApiError, withHint: boolean): string {
 /**
  * Starts a login on {@link origin}, falling back to the API host its
  * NodeInfo names when the input picked it and it does not answer as one.
- * The failure is the message to show the user.
+ * The failure is the message to show the user. {@link matrix} is the
+ * instance's `matrix` capability when the caller knows it (`/matrix enable`);
+ * left out, the login detects it.
  */
 export async function startLogin(
   context: CommandContext,
   origin: string,
+  matrix?: MatrixCapability | null,
 ): Promise<Result<StartedLogin, string>> {
-  const first = await attempt(context, origin);
+  const first = await attempt(context, origin, matrix);
   if (first.ok) {
     return first;
   }
@@ -71,6 +83,6 @@ export async function startLogin(
     return err(couldNotStart(first.error, true));
   }
   context.print(t('commands.defs.connect.discovered', { host: origin, origin: found }));
-  const second = await attempt(context, found);
+  const second = await attempt(context, found, matrix);
   return second.ok ? second : err(couldNotStart(second.error, false));
 }

@@ -129,6 +129,9 @@ async function finishPendingLogin(deps: StartupDeps): Promise<StoredAccount | nu
   }
   if (outcome.kind === 'ok') {
     printStatus(deps, loggedInLine(outcome.account), 'info');
+    if (outcome.notice !== undefined) {
+      printStatus(deps, outcome.notice, 'info');
+    }
   } else if (outcome.kind === 'error') {
     printStatus(deps, outcome.message, 'error');
   }
