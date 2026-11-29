@@ -29,8 +29,9 @@ import {
   THEMES,
   VISIBILITIES,
 } from '../../state/settings';
-import { BOOLEAN_MEANINGS, BOOLEAN_WORDS, shown } from '../booleanWords';
+import { BOOLEAN_WORDS, shown } from '../booleanWords';
 import { OK, fail, syncRun } from '../outcome';
+import { type BooleanKey, type Turn, booleanTurn } from '../setBoolean';
 import { listKindPlacements, setPerKind } from '../setPlacement';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
 
@@ -38,9 +39,6 @@ import type { CommandContext, CommandDefinition, CommandOutcome } from '../types
 function usage(): string {
   return t('commands.defs.set.usage');
 }
-
-/** One knob turned: the patch for the reducer and the word that prints. */
-type Turn = { readonly patch: Partial<Settings>; readonly word: string };
 
 /** Whether {@link raw} is one of {@link values}, narrowed to their type. */
 function isOneOf<T extends string>(values: readonly T[], raw: string): raw is T {
@@ -57,39 +55,8 @@ function listed(context: CommandContext, meta: SettingKey): string {
   });
 }
 
-/** The listed keys whose value is a word, and the ones whose value is a switch. */
-type BooleanKey =
-  'avatars' | 'effects' | 'expandMedia' | 'images' | 'matrixSendTyping' | 'matrixShareActivity';
-
 /** The listed keys whose value is one of a few words. */
 type EnumKey = 'clockFormat' | 'defaultVisibility' | 'density' | 'theme';
-
-/** The patch turning the boolean knob {@link key} to {@link value}. */
-function booleanPatch(key: BooleanKey, value: boolean): Partial<Settings> {
-  switch (key) {
-    case 'avatars':
-      return { avatars: value };
-    case 'effects':
-      return { effects: value };
-    case 'expandMedia':
-      return { expandMedia: value };
-    case 'images':
-      return { images: value };
-    case 'matrixSendTyping':
-      return { matrixSendTyping: value };
-    case 'matrixShareActivity':
-      return { matrixShareActivity: value };
-  }
-}
-
-/** Turn a boolean knob: the word's meaning becomes the patch, printed as on or off. */
-function booleanTurn(key: BooleanKey, raw: string): Turn | null {
-  const value = BOOLEAN_MEANINGS.get(raw);
-  if (value === undefined) {
-    return null;
-  }
-  return { patch: booleanPatch(key, value), word: shown(value) };
-}
 
 /** Turn an enum knob: the word, if the knob lists it, becomes the patch and prints as itself. */
 function enumTurn(key: EnumKey, raw: string): Turn | null {

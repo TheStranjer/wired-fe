@@ -12,26 +12,32 @@
  * the log, `/more` and the gap marker load older events and fill gaps
  * (WFE-370, ./useRoomHistory). A restored window whose room `/sync` has
  * answered without (the account left it) says so and offers to join again
- * (./LeftLine, WFE-382).
+ * (./LeftLine, WFE-382). The room is marked read while the window is on
+ * screen, focused and scrolled to the newest line (./useReadMarkers, WFE-377),
+ * and the log shows where the reader left off and who has seen their last
+ * message.
  */
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import type { JSX } from 'react';
 
 import { MemberCount } from './MemberCount';
 import { RoomActions } from './RoomActions';
-import { roomItems } from './roomItems';
+import { roomContent, type RoomContent } from './roomContent';
 import { RoomLines, type RoomLinesProps } from './RoomLines';
 import { roomMarks } from './roomMarks';
 import { typerNames } from './roomTyping';
 import styles from './RoomWindow.module.css';
 import { TypingLine } from './TypingLine';
+import { useLeftOff } from './useLeftOff';
+import { useReadMarkers } from './useReadMarkers';
 import { useRoomHistory } from './useRoomHistory';
 import { useRoomLabels } from './useRoomLabels';
 import { useRoomReact } from './useRoomReact';
 import { useRoomTitle } from './useRoomTitle';
 import type { AppState } from '../../state/appState';
 import { roomName } from '../../state/matrixRoomName';
+import type { MatrixRoom } from '../../state/matrixSyncRoom';
 import { loadedRoom } from '../../state/roomMembersWindow';
 import { matrixMediaSession, matrixUserId, roomFocus, roomOf } from '../../state/roomWindow';
 import { bufferFor } from '../../state/selectors';
@@ -49,6 +55,52 @@ function leftRoom(state: AppState, win: WindowState): RoomLinesProps['left'] {
     : null;
 }
 
+/** What {@link RoomScroll} draws: the window, its room and what the log shows of it. */
+type RoomScrollProps = {
+  readonly win: WindowState;
+  readonly room: MatrixRoom | null;
+  readonly content: RoomContent;
+  readonly name: string | null;
+};
+
+/** The scrolling log of {@link RoomScrollProps.win}; it marks the room read while it is at the bottom. */
+function RoomScroll({ win, room, content, name }: RoomScrollProps): JSX.Element {
+  const state = useAppState();
+  const leftOff = useLeftOff(content.fullyRead, content.items !== null);
+  const history = useRoomHistory(win, room);
+  const marks = roomMarks(room);
+  const buffer = bufferFor(state, win.id);
+  const onReact = useRoomReact(win);
+  const [atBottom, setAtBottom] = useState(true);
+  useReadMarkers(win, room, atBottom);
+  return (
+    <Scrollback
+      label={name ?? win.title}
+      onBottomChange={setAtBottom}
+      onReachTop={history.reachTop}
+    >
+      <RoomLines
+        key={marks.oldest}
+        {...content}
+        accountKey={win.ref.accountKey}
+        beginning={marks.beginning}
+        clockFormat={state.settings.clockFormat}
+        density={win.display.density ?? 'lines'}
+        focus={roomFocus(state, win)}
+        fullyRead={leftOff}
+        gap={marks.gap}
+        labels={buffer.labels}
+        left={leftRoom(state, win)}
+        onLoad={history.load}
+        onReact={onReact}
+        printed={buffer.lines}
+        status={history.status}
+        windowId={win.id}
+      />
+    </Scrollback>
+  );
+}
+
 /** The log of the room window {@link win}. */
 function RoomLog({ win }: { readonly win: WindowState }): JSX.Element {
   const state = useAppState();
@@ -56,40 +108,17 @@ function RoomLog({ win }: { readonly win: WindowState }): JSX.Element {
   const room = roomOf(state, win);
   const loaded = loadedRoom(state, win);
   const me = matrixUserId(state, accountKey);
-  const left = leftRoom(state, win);
   const name = room === null ? null : roomName(room.state, me);
-  const items = useMemo(() => (room === null ? null : roomItems(room, me)), [room, me]);
-  const history = useRoomHistory(win, room);
-  const marks = roomMarks(room);
-  const buffer = bufferFor(state, win.id);
-  const onReact = useRoomReact(win);
+  const content = useMemo(() => roomContent(room, me), [room, me]);
   useRoomTitle(win, name);
-  useRoomLabels(win.id, items);
+  useRoomLabels(win.id, content.items);
   return (
     <MatrixMediaProvider session={matrixMediaSession(state, accountKey)}>
       <div className={styles['room']}>
         <RoomActions win={win} />
         {loaded === null ? null : <MemberCount room={loaded.room} target={loaded.target} />}
         <div className={styles['log']}>
-          <Scrollback label={name ?? win.title} onReachTop={history.reachTop}>
-            <RoomLines
-              accountKey={accountKey}
-              beginning={marks.beginning}
-              clockFormat={state.settings.clockFormat}
-              density={win.display.density ?? 'lines'}
-              focus={roomFocus(state, win)}
-              gap={marks.gap}
-              items={items}
-              key={marks.oldest}
-              labels={buffer.labels}
-              left={left}
-              onLoad={history.load}
-              onReact={onReact}
-              printed={buffer.lines}
-              status={history.status}
-              windowId={win.id}
-            />
-          </Scrollback>
+          <RoomScroll content={content} name={name} room={room} win={win} />
         </div>
         <TypingLine names={typerNames(room, me)} />
       </div>

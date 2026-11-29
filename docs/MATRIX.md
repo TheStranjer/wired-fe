@@ -177,6 +177,17 @@ WiredFE shows and sends Matrix reactions (WFE-386, client-server API `event_anno
 - **Commands.** In a room window `/react <label> <emoji>` sends the reaction (nothing is sent when the reader already has it) and `/unreact <label> <emoji>` redacts it (`src/commands/matrixReaction.ts`). Elsewhere both stay the fedi commands.
 - **Encrypted rooms** are refused, as sending text is, until the encrypted path exists. A failure prints one line into the window.
 
+### 2.15 Read state
+
+WiredFE marks Matrix rooms read and shows where the reader left off (WFE-377, client-server API "Receipts" and "Read markers").
+
+- **Sending.** While a `room` window is on the active desktop, is the focused one and its log is scrolled to the newest line, the newest event the server has confirmed goes out as `POST /v3/rooms/{roomId}/read_markers` with `m.fully_read` and `m.read` (`src/features/room/useReadMarkers.ts`, `sendReadMarkers` in `src/api/matrix/readMarkers.ts`). A local echo is never marked (`newestSentEventId`). At most one call per two seconds per window: an event that arrives sooner waits, and the newest one wins (`useThrottledMarker`). `Scrollback` reports whether it is at the bottom through `onBottomChange`.
+- **`matrixPrivateReceipts`** (a `/set` knob, default off): on sends `m.read.private` in place of `m.read`, so other users never see what the reader has read. `m.fully_read` is always sent.
+- **State.** A joined `MatrixRoom` holds `fullyRead` (the event of the `m.fully_read` account data) and `receipts` (each other user's newest public, main-timeline `m.read`, from the room's `ephemeral` events; `src/state/matrixReceipts.ts`).
+- **Divider.** The log draws a "New since you were here" rule under the event `m.fully_read` was on when the window first showed the room. It stays there while the reader reads, and is not drawn under the newest line or when the event is not in the loaded timeline.
+- **Unread counts.** When a response carries a room's `unread_notifications`, its window's unread count becomes `notification_count` and its highlight `highlight_count > 0`, unless the window is on screen (`src/state/matrixUnread.ts`). The status line and the rooms list read the same counts.
+- **Seen by.** Under the reader's own last message a dim "seen by N" button names the other users whose receipt is on that message or a later event; the names are its description and show on hover and keyboard focus (`src/features/room/seenBy.ts`).
+
 ## 3. Layers
 
 Matrix adds two layers to the list in `AGENTS.md`, both enforced by `eslint-plugin-boundaries` like the others (`tooling/eslint/layers.js`):

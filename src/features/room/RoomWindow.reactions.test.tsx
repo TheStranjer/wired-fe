@@ -9,7 +9,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { RoomWindow } from './RoomWindow';
 import { AppStateProvider } from '../../state/StateContext';
-import { homeserver } from '../../test/roomCommand';
+import { homeserver, type Sent } from '../../test/roomCommand';
 import {
   ME,
   ROOM_WINDOW,
@@ -26,6 +26,11 @@ const BOB = '@bob:wired.example';
 function thumbs(id: string, sender: string): Record<string, unknown> {
   const relation = { rel_type: 'm.annotation', event_id: '$1', key: '👍' };
   return { ...wireEvent(id, 'm.reaction', { 'm.relates_to': relation }), sender };
+}
+
+/** What {@link all} holds besides the read markers the open window sends of its own accord. */
+function reactionCalls(all: readonly Sent[]): Sent[] {
+  return all.filter((call) => !call.path.endsWith('/read_markers'));
 }
 
 /** Draws the room window of a desk whose room has {@link state} and {@link timeline}. */
@@ -60,14 +65,16 @@ describe('reactions in the room window', () => {
   });
 
   it('sends the reaction when a chip the reader has not pressed is clicked', async () => {
-    const sent = homeserver(200, { event_id: '$new' });
+    const all = homeserver(200, { event_id: '$new' });
     show([textEvent('$1', 'hello'), thumbs('$r1', BOB)]);
 
     fireEvent.click(screen.getByRole('button', { name: '👍, 1 reaction' }));
 
     await vi.waitFor(() => {
-      expect(sent).toHaveLength(1);
+      expect(reactionCalls(all)).toHaveLength(1);
     });
+
+    const sent = reactionCalls(all);
 
     expect(sent[0]?.path).toMatch(/\/send\/m\.reaction\/wired-/u);
     expect(sent[0]?.body).toStrictEqual({
@@ -76,14 +83,16 @@ describe('reactions in the room window', () => {
   });
 
   it('redacts the own reaction when its pressed chip is clicked', async () => {
-    const sent = homeserver(200, { event_id: '$x' });
+    const all = homeserver(200, { event_id: '$x' });
     show([textEvent('$1', 'hello'), thumbs('$r1', ME)]);
 
     fireEvent.click(screen.getByRole('button', { name: '👍, 1 reaction' }));
 
     await vi.waitFor(() => {
-      expect(sent).toHaveLength(1);
+      expect(reactionCalls(all)).toHaveLength(1);
     });
+
+    const sent = reactionCalls(all);
 
     expect(sent[0]?.path).toMatch(/\/redact\/%24r1\/wired-/u);
   });
@@ -100,7 +109,7 @@ describe('reactions in the room window', () => {
   });
 
   it('refuses to react in an encrypted room and prints why', async () => {
-    const sent = homeserver();
+    const all = homeserver();
     const encrypted = stateEvent('$e', 'm.room.encryption', { algorithm: 'm.megolm.v1.aes-sha2' });
     show([textEvent('$1', 'hello'), thumbs('$r1', BOB)], [encrypted]);
 
@@ -109,6 +118,6 @@ describe('reactions in the room window', () => {
     const printed = await screen.findByText(/Encryption isn't ready/u);
 
     expect(printed).toBeInTheDocument();
-    expect(sent).toStrictEqual([]);
+    expect(reactionCalls(all)).toStrictEqual([]);
   });
 });
