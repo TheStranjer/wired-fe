@@ -45,6 +45,7 @@ const CAPS: Capabilities = {
   pollLimits: DEFAULT_POLL_LIMITS,
   features: new Set<FeatureFlag>(['localOnlyPosts']),
   anonymousReads: NO_ANONYMOUS_READS,
+  matrix: null,
 };
 
 /** A session signed in as {@link ACCOUNT} with its instance detected. */

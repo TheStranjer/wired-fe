@@ -52,6 +52,7 @@ const CAPABILITIES: Capabilities = {
   pollLimits: DEFAULT_POLL_LIMITS,
   features: new Set(),
   anonymousReads: NO_ANONYMOUS_READS,
+  matrix: null,
 };
 
 /** What the instance under test turned out to be. */

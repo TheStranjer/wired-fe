@@ -35,6 +35,13 @@ const PollLimitsWireSchema = v.object({
   maxExpiration: v.number(),
 });
 
+/** {@link MatrixCapability} as stored. */
+const MatrixWireSchema = v.object({
+  baseUrl: v.string(),
+  versions: v.array(v.string()),
+  unstableFeatures: v.record(v.string(), v.boolean()),
+});
+
 /** Capabilities as stored: the feature set is a list of known flags. */
 const CapabilitiesWireSchema = v.object({
   backend: v.picklist(BACKENDS),
@@ -44,6 +51,8 @@ const CapabilitiesWireSchema = v.object({
   features: v.array(v.picklist(FEATURE_FLAGS)),
   /** Absent in an entry cached before the field existed: read as nothing published. */
   anonymousReads: v.optional(AnonymousReadsWireSchema),
+  /** Absent in an entry cached before the field existed: read as no Matrix. */
+  matrix: v.optional(v.nullable(MatrixWireSchema)),
 });
 
 /** An {@link InstanceProfile} as stored. */
@@ -64,6 +73,7 @@ const CachedProfileSchema: v.GenericSchema<unknown, CachedProfile> = v.pipe(
         ...profile.capabilities,
         features: new Set(profile.capabilities.features),
         anonymousReads: profile.capabilities.anonymousReads ?? NO_ANONYMOUS_READS,
+        matrix: profile.capabilities.matrix ?? null,
       },
     },
   })),

@@ -27,6 +27,7 @@ const CAPABILITIES: Capabilities = {
   pollLimits: DEFAULT_POLL_LIMITS,
   features: new Set<FeatureFlag>([]),
   anonymousReads: NO_ANONYMOUS_READS,
+  matrix: null,
 };
 
 /** The hook and the state it prints into, signed in on {@link CAPABILITIES}. */

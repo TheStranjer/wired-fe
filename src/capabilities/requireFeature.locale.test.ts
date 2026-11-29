@@ -19,6 +19,7 @@ const BARE: Capabilities = {
   pollLimits: DEFAULT_POLL_LIMITS,
   features: new Set(),
   anonymousReads: NO_ANONYMOUS_READS,
+  matrix: null,
 };
 
 /** The gate's context with alice signed in, or nobody when {@link signedIn} is false. */

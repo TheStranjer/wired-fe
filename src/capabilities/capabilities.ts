@@ -7,6 +7,7 @@
  * answers 404/501 is dropped by its caller with {@link withoutFeature}.
  */
 import { type Backend, identifyBackend, speaksPleromaDialect } from './backend';
+import type { MatrixCapability } from './matrix';
 import {
   type AnonymousReads,
   NO_ANONYMOUS_READS,
@@ -47,6 +48,8 @@ export type Capabilities = {
    * hashtag feeds: true allowed, false restricted, null not published.
    */
   readonly anonymousReads: AnonymousReads;
+  /** Where the instance's Matrix homeserver is; null when it serves none (docs/MATRIX.md). */
+  readonly matrix: MatrixCapability | null;
 };
 
 /** The poll limits of an instance that advertises none: Mastodon's defaults. */
@@ -132,8 +135,10 @@ export function deriveCapabilities(input: {
   readonly nodeInfo: NodeInfo;
   readonly v1: InstanceV1 | null;
   readonly v2: InstanceV2 | null;
+  /** What `detectMatrix` found; left out for an instance without Matrix. */
+  readonly matrix?: MatrixCapability | null;
 }): Capabilities {
-  const { nodeInfo, v1, v2 } = input;
+  const { nodeInfo, v1, v2, matrix } = input;
   const backend = identifyBackend(nodeInfo);
   const advertised = new Set<string>([...nodeInfo.features, ...(v1?.features ?? [])]);
   return {
@@ -147,6 +152,7 @@ export function deriveCapabilities(input: {
     pollLimits: pick(v2?.pollLimits, v1?.pollLimits, DEFAULT_POLL_LIMITS),
     features: new Set(flagsFor(backend, advertised, { v1, v2 })),
     anonymousReads: readsOf(nodeInfo, v2),
+    matrix: matrix ?? null,
   };
 }
 

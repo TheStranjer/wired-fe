@@ -22,6 +22,7 @@ export function capabilitiesOn(backend: Backend, flags: readonly FeatureFlag[]):
     pollLimits: DEFAULT_POLL_LIMITS,
     features: new Set(flags),
     anonymousReads: NO_ANONYMOUS_READS,
+    matrix: null,
   };
 }
 

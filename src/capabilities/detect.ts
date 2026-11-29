@@ -9,6 +9,7 @@
  * would have carried stay at their defaults.
  */
 import { type Capabilities, deriveCapabilities } from './capabilities';
+import { type MatrixCapability, detectMatrix } from './matrix';
 import { getInstanceV1, getInstanceV2 } from '../api/endpoints/instance';
 import type { ApiError } from '../api/errors';
 import { fetchNodeInfo } from '../api/nodeinfo';
@@ -36,6 +37,7 @@ type Documents = {
   readonly nodeInfo: NodeInfo;
   readonly v1: InstanceV1 | null;
   readonly v2: InstanceV2 | null;
+  readonly matrix: MatrixCapability | null;
 };
 
 /** The data of {@link result}; null when the request failed, i.e. no document. */
@@ -50,7 +52,7 @@ function titleOf(docs: Documents, origin: string): string {
 
 /**
  * Reads the instance at {@link origin} and returns its {@link InstanceProfile}
- * (decision 5). The three documents are requested concurrently and
+ * (decision 5). The documents, and the Matrix discovery, are requested concurrently and
  * anonymously; {@link signal} cancels all of them. A NodeInfo that cannot be
  * read fails the detection and is returned as its own {@link ApiError}.
  */
@@ -59,15 +61,21 @@ export async function detectInstance(
   signal?: AbortSignal,
 ): Promise<Result<InstanceProfile, ApiError>> {
   const session: ApiSession = { origin, token: null };
-  const [nodeInfo, v1, v2] = await Promise.all([
+  const [nodeInfo, v1, v2, matrix] = await Promise.all([
     fetchNodeInfo(origin, signal),
     getInstanceV1(session, signal),
     getInstanceV2(session, signal),
+    detectMatrix(origin, signal),
   ]);
   if (!nodeInfo.ok) {
     return nodeInfo;
   }
-  const docs: Documents = { nodeInfo: nodeInfo.value, v1: dataOrNull(v1), v2: dataOrNull(v2) };
+  const docs: Documents = {
+    nodeInfo: nodeInfo.value,
+    v1: dataOrNull(v1),
+    v2: dataOrNull(v2),
+    matrix,
+  };
   return ok({ origin, title: titleOf(docs, origin), capabilities: deriveCapabilities(docs) });
 }
 

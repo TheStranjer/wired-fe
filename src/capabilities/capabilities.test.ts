@@ -190,3 +190,35 @@ describe(deriveCapabilities, () => {
     });
   });
 });
+
+describe('deriveCapabilities matrix', () => {
+  it('carries what the Matrix discovery found', () => {
+    const matrix = {
+      baseUrl: 'https://wired.example',
+      versions: ['v1.11'],
+      unstableFeatures: {},
+    };
+
+    const caps = deriveCapabilities({
+      nodeInfo: nodeInfoNamed('wired'),
+      v1: null,
+      v2: null,
+      matrix,
+    });
+
+    expect(caps.matrix).toStrictEqual(matrix);
+  });
+
+  it('has no Matrix when none was found or asked for', () => {
+    const none = deriveCapabilities({
+      nodeInfo: nodeInfoNamed('wired'),
+      v1: null,
+      v2: null,
+      matrix: null,
+    });
+    const unasked = deriveCapabilities({ nodeInfo: nodeInfoNamed('wired'), v1: null, v2: null });
+
+    expect(none.matrix).toBeNull();
+    expect(unasked.matrix).toBeNull();
+  });
+});

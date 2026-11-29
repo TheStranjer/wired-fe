@@ -45,6 +45,7 @@ const WIRED: Capabilities = {
   },
   features: new Set<FeatureFlag>(['emojiReactions', 'localOnlyPosts', 'markdown']),
   anonymousReads: NO_ANONYMOUS_READS,
+  matrix: null,
 };
 
 /** A Mastodon.org-style instance: the defaults, and editing as its only flag. */
@@ -55,6 +56,7 @@ const MASTODON: Capabilities = {
   pollLimits: DEFAULT_POLL_LIMITS,
   features: new Set<FeatureFlag>(['editing']),
   anonymousReads: NO_ANONYMOUS_READS,
+  matrix: null,
 };
 
 /** A pleroma that advertises nothing: no flags, an hour of polls from zero. */
@@ -65,6 +67,7 @@ const PLEROMA: Capabilities = {
   pollLimits: { maxOptions: 4, maxCharactersPerOption: 50, minExpiration: 0, maxExpiration: 3_600 },
   features: new Set<FeatureFlag>([]),
   anonymousReads: NO_ANONYMOUS_READS,
+  matrix: null,
 };
 
 /** What the account's instance turned out to be: {@link capabilities}, titled. */

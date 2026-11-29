@@ -59,6 +59,7 @@ function capabilities(
     pollLimits,
     features: new Set<FeatureFlag>(local ? ['localOnlyPosts'] : []),
     anonymousReads: NO_ANONYMOUS_READS,
+    matrix: null,
   };
 }
 

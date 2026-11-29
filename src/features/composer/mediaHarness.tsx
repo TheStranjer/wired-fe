@@ -110,6 +110,7 @@ export function cappedAt(max: number): AppState {
           pollLimits: DEFAULT_POLL_LIMITS,
           features: new Set<FeatureFlag>(['localOnlyPosts']),
           anonymousReads: NO_ANONYMOUS_READS,
+          matrix: null,
         },
       },
     },

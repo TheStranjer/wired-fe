@@ -29,6 +29,7 @@ const CAPABILITIES: Capabilities = {
   pollLimits: DEFAULT_POLL_LIMITS,
   features: new Set(),
   anonymousReads: NO_ANONYMOUS_READS,
+  matrix: null,
 };
 
 /** An account as stored, keyed by origin plus account id. */

@@ -58,6 +58,7 @@ const CAPS: Capabilities = {
   pollLimits: DEFAULT_POLL_LIMITS,
   features: new Set<FeatureFlag>([]),
   anonymousReads: NO_ANONYMOUS_READS,
+  matrix: null,
 };
 
 /** A signed-in, detected session with its home window open and active. */

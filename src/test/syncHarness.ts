@@ -46,6 +46,7 @@ function profileOf(origin: string, store: boolean): Profile {
       },
       features: new Set(store ? (['settingsStore'] as const) : []),
       anonymousReads: NO_ANONYMOUS_READS,
+      matrix: null,
     },
   };
 }

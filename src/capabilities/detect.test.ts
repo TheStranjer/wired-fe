@@ -1,13 +1,11 @@
 /**
  * Tests for instance detection (decision 5) over the shared MSW server: the
- * three documents go out at once and unauthenticated; a Wired instance yields
- * its NodeInfo features and the v1 `max_toot_chars` and title; a Mastodon one
- * takes title and limits from v2 and carries only `editing`; an unreadable
- * NodeInfo fails the detection; failing documents leave the defaults behind,
- * titled by the NodeInfo `nodeName` or, failing that, by the hostname.
+ * requests go out at once, unauthenticated; Wired takes NodeInfo features and
+ * v1 limits, Mastodon v2 ones; no NodeInfo fails the detection; failing
+ * documents leave the defaults, titled by `nodeName` or the hostname.
  */
 import { HttpResponse, http } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import type { Backend } from './backend';
 import type { Capabilities, FeatureFlag } from './capabilities';
@@ -26,6 +24,8 @@ const NODEINFO_PATH = '/nodeinfo/2.1';
 const V1_PATH = '/api/v1/instance';
 
 const V2_PATH = '/api/v2/instance';
+
+const MATRIX_PATH = '/.well-known/matrix/client';
 
 /** The title of the instance under test, and the hostname of {@link ORIGIN}. */
 const TITLE = 'The Wired Lounge';
@@ -133,6 +133,10 @@ function arrivalGate(expected: number): {
 }
 
 describe(detectInstance, () => {
+  beforeEach(() => {
+    serve(MATRIX_PATH, { errcode: 'M_NOT_FOUND' }, { status: 404 });
+  });
+
   it('detects a Wired instance from its features and the v1 document', async () => {
     serveNodeInfo('Wired', { features: WIRED_FEATURES });
     serve(V1_PATH, {
@@ -179,16 +183,17 @@ describe(detectInstance, () => {
     );
   });
 
-  it('sends the three requests at the same time, unauthenticated', async () => {
-    const gate = arrivalGate(3);
+  it('sends the four requests at the same time, unauthenticated', async () => {
+    const gate = arrivalGate(4);
     const hold = gate.arrive;
     serveNodeInfo('Wired', { features: WIRED_FEATURES }, { hold });
     serve(V1_PATH, { title: TITLE, version: '2.7.2' }, { hold });
     serve(V2_PATH, { error: 'Not Found' }, { status: 404, hold });
+    serve(MATRIX_PATH, { errcode: 'M_NOT_FOUND' }, { status: 404, hold });
 
     const result = await detectInstance(ORIGIN);
 
-    expect(gate.arrived()).toBe(3);
+    expect(gate.arrived()).toBe(4);
     expect(result).toStrictEqual(ok(profile(TITLE, capsWith('wired', WIRED_FLAGS))));
   });
 
