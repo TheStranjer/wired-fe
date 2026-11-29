@@ -5,7 +5,9 @@
  * room's display name (./useRoomTitle), and its topic line, with the lock mark
  * of an encrypted room, is ./windowKind's. Media loads as the window's account.
  * Over the log sits the action bar (./RoomActions). What is typed at the
- * command line is sent into the room (./roomPost).
+ * command line is sent into the room (./roomPost). A restored window whose
+ * room `/sync` has answered without (the account left it) says so and offers
+ * to join again (./LeftLine, WFE-382).
  */
 
 import { useMemo } from 'react';
@@ -13,11 +15,12 @@ import type { JSX } from 'react';
 
 import { RoomActions } from './RoomActions';
 import { roomItems } from './roomItems';
-import { RoomLines } from './RoomLines';
+import { RoomLines, type RoomLinesProps } from './RoomLines';
 import { typerNames } from './roomTyping';
 import styles from './RoomWindow.module.css';
 import { TypingLine } from './TypingLine';
 import { useRoomTitle } from './useRoomTitle';
+import type { AppState } from '../../state/appState';
 import { roomName } from '../../state/matrixRoomName';
 import { matrixMediaSession, matrixUserId, roomOf } from '../../state/roomWindow';
 import { bufferFor } from '../../state/selectors';
@@ -26,12 +29,22 @@ import { Scrollback } from '../../ui/Scrollback';
 import { MatrixMediaProvider } from '../../views/MatrixMediaContext';
 import type { WindowState } from '../../windows/model';
 
+/** The room {@link win} shows when the account's `/sync` has answered without it; null while it is joined or `/sync` has not answered. */
+function leftRoom(state: AppState, win: WindowState): RoomLinesProps['left'] {
+  const { accountKey, target } = win.ref;
+  const synced = accountKey !== null && state.matrix.has(accountKey);
+  return synced && target !== null && roomOf(state, win) === null
+    ? { roomId: target, name: win.title }
+    : null;
+}
+
 /** The log of the room window {@link win}. */
 function RoomLog({ win }: { readonly win: WindowState }): JSX.Element {
   const state = useAppState();
   const { accountKey } = win.ref;
   const room = roomOf(state, win);
   const me = matrixUserId(state, accountKey);
+  const left = leftRoom(state, win);
   const name = room === null ? null : roomName(room.state, me);
   const items = useMemo(() => (room === null ? null : roomItems(room, me)), [room, me]);
   useRoomTitle(win, name);
@@ -47,6 +60,7 @@ function RoomLog({ win }: { readonly win: WindowState }): JSX.Element {
               density={win.display.density ?? 'lines'}
               gap={(room?.timeline.gapBefore ?? null) !== null}
               items={items}
+              left={left}
               printed={bufferFor(state, win.id).lines}
               windowId={win.id}
             />

@@ -4,8 +4,9 @@
  * account>, target: <room id> }`. ./RoomWindow shows its timeline as lines;
  * the pane's topic line is the room's topic with a lock mark when it is
  * encrypted (./roomTopic). Plain text typed at the command line is sent into
- * the room as a message, `/me` text as an action (./roomPost). Not part of the saved desk yet
- * (src/state/deskSnapshot).
+ * the room as a message, `/me` text as an action (./roomPost). Part of the
+ * saved desk (WFE-382, src/state/deskSnapshot): a window restored for a room
+ * the account has left offers to join it again (./LeftLine).
  */
 
 import { postToRoom } from './roomPost';

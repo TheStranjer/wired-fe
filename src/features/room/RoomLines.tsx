@@ -1,14 +1,16 @@
 /**
  * The lines inside a room window's log (WFE-367): the gap marker when events
  * were skipped, then the timeline's lines through the shared views in the
- * window's density, then whatever the client printed into the window (a refusal to send, say)
- * through the shared line view. A room
- * `/sync` has not delivered yet shows one "loading" line instead.
+ * window's density, then whatever the client printed into the window (a refusal
+ * to send, say) through the shared line view. A room `/sync` has not delivered
+ * yet shows one "loading" line instead, and one the account has left the "no
+ * longer in this room" line with its Join button.
  */
 
 import { useState } from 'react';
 import type { JSX } from 'react';
 
+import { LeftLine } from './LeftLine';
 import { isStateLine, type RoomItem } from './roomItems';
 import styles from './RoomWindow.module.css';
 import { useT } from '../../i18n/I18nProvider';
@@ -32,6 +34,8 @@ export type RoomLinesProps = {
   readonly clockFormat: ClockFormat;
   /** What the client printed into the window. */
   readonly printed: Buffer['lines'];
+  /** The room's id and name when the account has left it (WFE-382); null otherwise. */
+  readonly left: { readonly roomId: string; readonly name: string } | null;
 };
 
 /** The inert "…" that marks skipped events. */
@@ -61,10 +65,18 @@ function LoadingLine(props: { readonly clockFormat: ClockFormat }): JSX.Element 
 
 /** The log's lines. */
 export function RoomLines(props: RoomLinesProps): JSX.Element {
-  const { windowId, accountKey, items, gap, density, clockFormat, printed } = props;
+  const { windowId, accountKey, items, gap, density, clockFormat, printed, left } = props;
   return (
     <>
-      {items === null ? <LoadingLine clockFormat={clockFormat} /> : null}
+      {items === null && left === null ? <LoadingLine clockFormat={clockFormat} /> : null}
+      {left === null ? null : (
+        <LeftLine
+          accountKey={accountKey}
+          clockFormat={clockFormat}
+          name={left.name}
+          roomId={left.roomId}
+        />
+      )}
       {gap ? <GapMarker /> : null}
       {items?.map((item) =>
         isStateLine(item) ? (

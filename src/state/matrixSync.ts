@@ -115,8 +115,11 @@ function echoed<S extends MatrixSlice>(state: S, action: MatrixEchoAction): S {
 }
 
 /**
- * The state with a `matrixSynced` or `matrixEcho` action applied; the same
- * state when a response names no room, presence or `m.direct`.
+ * The state with a `matrixSynced` or `matrixEcho` action applied. An account's
+ * first response always makes its entry, even an empty one, so an entry means
+ * "`/sync` has answered" (a restored room window tells a room not yet synced
+ * from one the user left by it); later, the same state when the response names
+ * no room, presence or `m.direct`.
  */
 export function matrixReducer<S extends MatrixSlice>(
   state: S,
@@ -125,10 +128,11 @@ export function matrixReducer<S extends MatrixSlice>(
   if (action.type === 'matrixEcho') {
     return echoed(state, action);
   }
-  if (!touchesAccount(action.response)) {
+  const known = state.matrix.get(action.accountKey);
+  if (known !== undefined && !touchesAccount(action.response)) {
     return state;
   }
-  const account = state.matrix.get(action.accountKey) ?? NO_MATRIX_ACCOUNT;
+  const account = known ?? NO_MATRIX_ACCOUNT;
   const matrix = new Map(state.matrix).set(
     action.accountKey,
     applyResponse(account, action.response),
