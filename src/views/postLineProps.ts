@@ -6,6 +6,7 @@
  * Pure: state and a status in, plain props out.
  */
 import { collapsesHeader, recipientsOf } from './dmView';
+import type { MatrixLinkOpener } from './MatrixLinkContext';
 import { openContentLink } from './openContentLink';
 import type { PostView, Viewer } from './postView';
 import { viaFor } from './via';
@@ -103,11 +104,11 @@ export type PostLineTarget = {
  * and every handler, all asking the one reducer for the move.
  */
 export function sharedPostProps(
-  app: { readonly state: AppState; readonly go: Dispatch },
+  app: { readonly state: AppState; readonly go: Dispatch; readonly matrix: MatrixLinkOpener },
   target: PostLineTarget,
   view: PostView,
 ): Omit<PostRowProps, 'author' | 'boostedBy' | 'onPop' | 'ref'> {
-  const { state, go } = app;
+  const { state, go, matrix } = app;
   const { windowId, lineKey, status } = target;
   const buffer = bufferFor(state, windowId);
   return {
@@ -129,6 +130,7 @@ export function sharedPostProps(
     onContentLink: openContentLink(view.links, windowAccountKey(state, windowId), {
       settings: state.settings,
       go,
+      matrix,
     }),
     onSelect: () => {
       go({ type: 'select', windowId, key: lineKey });

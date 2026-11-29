@@ -231,7 +231,7 @@
       },
       "copy": {
         "copied": "copied {link}",
-        "summary": "Copy a post link to the clipboard",
+        "summary": "Copy a post link, or the link of the room, to the clipboard",
         "unavailable": "Clipboard unavailable",
         "usage": "/copy [label]"
       },
@@ -971,7 +971,7 @@
     "route": {
       "follow_hint": "Type /follow to follow @{acct}",
       "matrix_no_account": "No signed-in account has Matrix, so the link cannot be opened. Type /connect to log in with one.",
-      "matrix_not_joined": "You have not joined {room}. Joining a room is not available yet.",
+      "matrix_not_joined": "You have not joined {room}. Type /join {room} to join it.",
       "matrix_user": "Matrix user {user}. Direct messages to Matrix users are not available yet.",
       "no_account": "Not signed in to {host}. Type /connect to log in there.",
       "not_found": "Could not find {value}",
