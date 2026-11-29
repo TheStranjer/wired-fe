@@ -20,6 +20,7 @@ import type { Buffer } from '../../state/buffer';
 import type { Density } from '../../state/settings';
 import { LineView } from '../../views/LineView';
 import { MatrixLineView } from '../../views/MatrixLineView';
+import type { ClickedReaction } from '../../views/MatrixReactions';
 import { MatrixStateLineView } from '../../views/MatrixStateLineView';
 import { labelForId, type LabelBook } from '../../windows/labels';
 
@@ -42,6 +43,8 @@ export type RoomLinesProps = NoticeProps & {
   readonly left: { readonly roomId: string; readonly name: string } | null;
   /** The window's label book: the short label of each message (WFE-385). */
   readonly labels: LabelBook;
+  /** Called with the reaction chip clicked (WFE-386). */
+  readonly onReact: (clicked: ClickedReaction) => void;
 };
 
 /** The id the line of event {@link eventId} has in window {@link windowId}'s page, for a reply to jump to. */
@@ -60,7 +63,7 @@ function LoadingLine(props: { readonly clockFormat: ClockFormat }): JSX.Element 
 /** What {@link ItemView} needs besides the line: the window's settings and the lines a reply may answer. */
 type ItemViewProps = Pick<
   RoomLinesProps,
-  'windowId' | 'accountKey' | 'density' | 'clockFormat' | 'labels'
+  'windowId' | 'accountKey' | 'density' | 'clockFormat' | 'labels' | 'onReact'
 > & {
   readonly item: RoomItem;
   readonly items: readonly RoomItem[];
@@ -68,7 +71,7 @@ type ItemViewProps = Pick<
 
 /** One timeline line: a state line or a message, in the window's density. */
 function ItemView(props: ItemViewProps): JSX.Element {
-  const { item, items, windowId, accountKey, density, clockFormat, labels } = props;
+  const { item, items, windowId, accountKey, density, clockFormat, labels, onReact } = props;
   const jump = (eventId: string): void => {
     document.getElementById(lineDomId(windowId, eventId))?.scrollIntoView({ block: 'center' });
   };
@@ -82,6 +85,7 @@ function ItemView(props: ItemViewProps): JSX.Element {
       label={labelForId(labels, item.eventId) ?? null}
       line={item}
       onJump={jump}
+      onReact={onReact}
       reply={replyOf(item, items)}
     />
   );
@@ -89,8 +93,8 @@ function ItemView(props: ItemViewProps): JSX.Element {
 
 /** The log's lines. */
 export function RoomLines(props: RoomLinesProps): JSX.Element {
-  const { windowId, accountKey, items, gap, density, clockFormat, printed, left, focus, labels } =
-    props;
+  const { windowId, accountKey, items, gap, density, clockFormat, printed, left, focus } = props;
+  const { labels, onReact } = props;
   return (
     <>
       {items === null && left === null ? <LoadingLine clockFormat={clockFormat} /> : null}
@@ -113,6 +117,7 @@ export function RoomLines(props: RoomLinesProps): JSX.Element {
             item={item}
             items={items}
             labels={labels}
+            onReact={onReact}
             windowId={windowId}
           />
         );

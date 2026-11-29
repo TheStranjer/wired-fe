@@ -12,6 +12,11 @@ import { describe, expect, it, vi } from 'vitest';
 import { MatrixLineView, type MatrixLineViewProps } from './MatrixLineView';
 import type { MatrixLine } from '../matrix/lines/types';
 
+/** A click on a reaction chip that nothing here looks at. */
+function noop(): void {
+  return undefined;
+}
+
 /** A plain text line from Bob. */
 const LINE: MatrixLine = {
   eventId: '$1',
@@ -38,6 +43,7 @@ function view(line: Partial<MatrixLine>, extras: Partial<MatrixLineViewProps> = 
       label={null}
       line={{ ...LINE, ...line }}
       onJump={vi.fn()}
+      onReact={noop}
       reply={null}
       {...extras}
     />,

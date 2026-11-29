@@ -14,6 +14,7 @@ import type { JSX } from 'react';
 import { MatrixLineMedia } from './MatrixLineMedia';
 import { MatrixLineText } from './MatrixLineText';
 import styles from './MatrixLineView.module.css';
+import { type ClickedReaction, MatrixReactions } from './MatrixReactions';
 import { type MatrixReply, MatrixReplyLine } from './MatrixReplyLine';
 import { useT } from '../i18n/I18nProvider';
 import type { ClockFormat } from '../lib/time';
@@ -37,6 +38,8 @@ export type MatrixLineViewProps = {
   readonly reply: MatrixReply | null;
   /** Called with an event id when the reader clicks the reply line. */
   readonly onJump: (eventId: string) => void;
+  /** Called with the reaction chip clicked. */
+  readonly onReact: (clicked: ClickedReaction) => void;
 };
 
 /** The class that tones the body: an unsent line reads dim or in error, a notice dim, an emote accent. */
@@ -113,9 +116,12 @@ function Label(props: { readonly label: string | null }): JSX.Element | null {
 
 /** One line of a Matrix room, in the density asked for. */
 export function MatrixLineView(props: MatrixLineViewProps): JSX.Element {
-  const { line, accountKey, density, clockFormat, label, reply, onJump } = props;
+  const { line, accountKey, density, clockFormat, label, reply, onJump, onReact } = props;
   const date = new Date(line.ts);
   const answered = reply === null ? null : <MatrixReplyLine onJump={onJump} reply={reply} />;
+  const reactions = (
+    <MatrixReactions density={density} label={label} line={line} onReact={onReact} />
+  );
   if (density === 'cards') {
     return (
       <article className={styles['card']}>
@@ -128,6 +134,7 @@ export function MatrixLineView(props: MatrixLineViewProps): JSX.Element {
         <div className={styles['body']}>
           <Body accountKey={accountKey} line={line} />
         </div>
+        {reactions}
       </article>
     );
   }
@@ -137,6 +144,7 @@ export function MatrixLineView(props: MatrixLineViewProps): JSX.Element {
       <Label label={label} />
       <Timestamp date={date} format={clockFormat} /> <Sender line={line} />{' '}
       <Body accountKey={accountKey} line={line} />
+      {reactions}
     </div>
   );
 }

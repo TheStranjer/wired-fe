@@ -1,0 +1,33 @@
+/* The reactions under a Matrix room line: a row of small framed toggles. The
+   reader's own reaction is inverted in the accent colour and says so with
+   aria-pressed too, so it never rests on colour alone. */
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space);
+  margin-block-start: var(--space);
+}
+
+.chip {
+  padding: 0 var(--space);
+  border: var(--border-width) solid var(--color-dim);
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font: inherit;
+  cursor: pointer;
+}
+
+.chip:hover {
+  border-color: var(--color-border-idle);
+}
+
+.chip:focus-visible {
+  outline: var(--border-width-focus) solid var(--color-accent);
+}
+
+.chip[aria-pressed='true'] {
+  background: var(--color-accent);
+  color: var(--color-bg);
+}
