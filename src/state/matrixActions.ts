@@ -13,6 +13,7 @@ import { type BufferAction, bufferReducer } from './bufferActions';
 import { type MatrixLabelsAction, applyLabels } from './bufferLabels';
 import { type MatrixMembersAction, withFullMembers } from './matrixMembersAction';
 import { type MatrixSliceAction, matrixReducer } from './matrixSync';
+import { matrixSyncReducer } from './matrixUnread';
 import { notificationsWindowOf } from './notificationsWindow';
 import { liveFeedActions } from './streamFeeds';
 import type { Notification } from '../api/schemas/notification';
@@ -78,6 +79,9 @@ export function matrixActionReducer(state: AppState, action: MatrixAction): AppS
   }
   if (action.type === 'matrixMembers') {
     return withFullMembers(state, action);
+  }
+  if (action.type === 'matrixSynced') {
+    return matrixSyncReducer(state, action);
   }
   if (action.type !== 'matrixMentions') {
     return matrixReducer(state, action);

@@ -21,6 +21,24 @@ function contextWith(settings: Settings = DEFAULT_SETTINGS): {
   return { context: fakeCommandContext({ state, print }), print };
 }
 
+describe('/set matrixPrivateReceipts', () => {
+  it('is off by default and turns on, dispatching the patch', async () => {
+    const { context, print } = contextWith();
+
+    await command.run('matrixPrivateReceipts', context);
+    await command.run('matrixPrivateReceipts on', context);
+
+    expect(print).toHaveBeenCalledWith(
+      "  matrixPrivateReceipts = off  — Send Matrix read receipts privately, so others can't see what you read",
+    );
+    expect(context.dispatch).toHaveBeenCalledWith({
+      type: 'settings',
+      settings: { matrixPrivateReceipts: true },
+    });
+    expect(print).toHaveBeenCalledWith('matrixPrivateReceipts = on');
+  });
+});
+
 describe('/set matrixShareActivity', () => {
   it('prints the knob’s one line, on by default', async () => {
     const { context, print } = contextWith();
