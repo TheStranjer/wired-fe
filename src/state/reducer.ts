@@ -94,6 +94,7 @@ const SMALL_ACTION_TYPES: Record<SmallAction['type'], true> = {
   matrixMentions: true,
   matrixEcho: true,
   matrixPaged: true,
+  matrixMembers: true,
 };
 
 /** Whether this action is one of the small slices' (sign-in, sync, alerts, account picker). */

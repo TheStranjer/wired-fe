@@ -46,6 +46,7 @@ import { useSettingsPersistence } from './useSettingsPersistence';
 import { useShellModals } from './useShellModals';
 import { useStartup } from './useStartup';
 import { useTheme } from './useTheme';
+import { useTrackedMembers } from './useTrackedMembers';
 import { useT } from '../i18n/I18nProvider';
 import { usePendingKeys } from '../keys/useGlobalKeys';
 import type { Result } from '../lib/result';
@@ -92,6 +93,7 @@ function useBackgroundWork(state: AppState, ready: boolean): void {
   useStreams();
   useMatrixMachines(ready);
   useMatrixSyncs();
+  useTrackedMembers();
 }
 
 /** The shell regions, filled from the app state above it. */
