@@ -1,0 +1,65 @@
+/**
+ * Tests for `/set matrixShareActivity` (WFE-378): it is listed with its
+ * default (on), takes the boolean words, dispatches the settings patch and
+ * prints `matrixShareActivity = <word>` back, and refuses any other word.
+ */
+import { describe, expect, it, vi, type Mock } from 'vitest';
+
+import { command } from './set';
+import { type AppState, initialAppState } from '../../state/appState';
+import { DEFAULT_SETTINGS, type Settings } from '../../state/settings';
+import { fakeCommandContext } from '../../test/commandContext';
+import type { CommandContext } from '../types';
+
+/** A context over a session whose settings are {@link settings}, print recorded. */
+function contextWith(settings: Settings = DEFAULT_SETTINGS): {
+  readonly context: CommandContext;
+  readonly print: Mock<CommandContext['print']>;
+} {
+  const state: AppState = initialAppState(settings);
+  const print: Mock<CommandContext['print']> = vi.fn();
+  return { context: fakeCommandContext({ state, print }), print };
+}
+
+describe('/set matrixShareActivity', () => {
+  it('prints the knob’s one line, on by default', async () => {
+    const { context, print } = contextWith();
+
+    const outcome = await command.run('matrixShareActivity', context);
+
+    expect(outcome).toStrictEqual({ ok: true });
+    expect(print).toHaveBeenCalledWith(
+      '  matrixShareActivity = on  — Tell Matrix servers when you are online or away',
+    );
+    expect(context.dispatch).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['off', false],
+    ['no', false],
+    ['on', true],
+  ])('sets %s, dispatches the patch and prints it back', async (word, value) => {
+    const { context, print } = contextWith();
+
+    const outcome = await command.run(`matrixShareActivity ${word}`, context);
+
+    expect(outcome).toStrictEqual({ ok: true });
+    expect(context.dispatch).toHaveBeenCalledWith({
+      type: 'settings',
+      settings: { matrixShareActivity: value },
+    });
+    expect(print).toHaveBeenCalledWith(`matrixShareActivity = ${value ? 'on' : 'off'}`);
+  });
+
+  it('refuses a word it does not take, changing nothing', async () => {
+    const { context } = contextWith();
+
+    const outcome = await command.run('matrixShareActivity maybe', context);
+
+    expect(outcome).toStrictEqual({
+      ok: false,
+      message: 'matrixShareActivity takes on|off|true|false|yes|no',
+    });
+    expect(context.dispatch).not.toHaveBeenCalled();
+  });
+});

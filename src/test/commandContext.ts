@@ -112,6 +112,7 @@ export function fakeCommandContext(overrides: Partial<CommandContext> = {}): Com
         draft: withPendingMedia(draft, attachments.pending),
       }),
     keys: INERT_KEYS,
+    setMatrixPresence: vi.fn<CommandContext['setMatrixPresence']>().mockResolvedValue(null),
     navigate: vi.fn(),
     page: EXAMPLE_PAGE,
     deviceClass: 'desktop',

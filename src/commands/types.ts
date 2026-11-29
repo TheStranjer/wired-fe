@@ -11,6 +11,7 @@
  */
 
 import type { CommandBinding, Keymap } from './bindingTypes';
+import type { PresenceSetter } from './presenceTypes';
 import type { AccountStore } from '../accounts/accountStore';
 import type { SyncStore } from '../accounts/syncPrefs';
 import type { Capabilities, Requirement } from '../capabilities/capabilities';
@@ -101,6 +102,8 @@ export type CommandContext = {
     readonly blocksTyping: (chord: string) => boolean;
     readonly keymap: Keymap;
   };
+  /** Sets an account's Matrix presence for `/away` and `/back` (WFE-378): null when set, else why not. */
+  readonly setMatrixPresence: PresenceSetter;
   /** Goes to a view by URL, e.g. a hash route (decision 4). */
   readonly navigate: (url: string) => void;
   /** Where the page is right now, for building and comparing URLs. */

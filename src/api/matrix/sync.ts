@@ -3,6 +3,7 @@
  * the long poll. The response is parsed by `SyncResponseSchema`, which keeps
  * every event's raw object and drops a malformed room instead of failing.
  */
+import type { PresenceState } from './presence';
 import { type MatrixCaller, matrixRequest } from './request';
 import type { Result } from '../../lib/result';
 import type { ApiError } from '../errors';
@@ -17,7 +18,7 @@ export type SyncOptions = {
   /** The id of an uploaded filter (`filterIdFor`). */
   readonly filterId: string;
   /** The presence to set for the user while syncing; the homeserver defaults to `online`. */
-  readonly setPresence?: 'offline' | 'online' | 'unavailable';
+  readonly setPresence?: PresenceState;
   /** Whether to send the full state of every room, not only what changed since {@link SyncOptions.since}. */
   readonly fullState?: boolean;
 };

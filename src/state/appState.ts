@@ -13,7 +13,6 @@ import { withPrintedAlert } from './appPrint';
 import type { PrintLine } from './appPrint';
 import {
   clearedBuffers,
-  mergedSettings,
   putProfile,
   replacing,
   syncBuffers,
@@ -24,6 +23,7 @@ import type { Buffer, LineLevel } from './buffer';
 import type { ComposerFields, ComposerMedia } from './draft';
 import { applyLayoutAction, applyWindowsAction } from './layoutSync';
 import type { MatrixAccountState } from './matrixSync';
+import { mergedSettings } from './mergedSettings';
 import { DEFAULT_SETTINGS, type Settings } from './settings';
 import { dropSignedOut } from './signedOut';
 import { INITIAL_SYNC, type SyncStatus } from './syncStatus';

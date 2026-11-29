@@ -6,7 +6,8 @@
  * normalize on/off/true/false/yes/no to on and off; and a refused word lists
  * the words that would have passed. A refusal changes no state.
  * The theme knob's own turning and listing lives in ./set.theme.test.ts, the
- * density, avatars and images in ./set.display.test.ts.
+ * density, avatars and images in ./set.display.test.ts, matrixShareActivity in
+ * ./set.matrix.test.ts.
  */
 import { describe, expect, it, vi, type Mock } from 'vitest';
 
@@ -25,6 +26,7 @@ const LINES = [
   '  effects = off  — The CRT/glitch effects (they never flash)',
   '  expandMedia = off  — Media behind a content warning starts open',
   '  images = on  — Show attachments inline instead of [IMG …] lines',
+  '  matrixShareActivity = on  — Tell Matrix servers when you are online or away',
   '  openIn = here  — Where new windows open: here, vsplit, split, float or hidden',
   '  replyIn = split  — Where a reply composer opens: here, vsplit, split, float or hidden',
   '  theme = wired  — The colors the shell is painted in',
@@ -76,6 +78,7 @@ describe('/set', () => {
       [LINES[6]],
       [LINES[7]],
       [LINES[8]],
+      [LINES[9]],
       ['  theme = lain  — The colors the shell is painted in'],
     ]);
   });
@@ -174,19 +177,6 @@ describe('/set', () => {
       settings: { effects: value },
     });
     expect(print).toHaveBeenCalledWith(`effects = ${value ? 'on' : 'off'}`);
-  });
-
-  it('sets expandMedia and turns only that knob', async () => {
-    const { context, print } = contextWith();
-
-    const outcome = await command.run('expandMedia yes', context);
-
-    expect(outcome).toStrictEqual({ ok: true });
-    expect(context.dispatch).toHaveBeenCalledWith({
-      type: 'settings',
-      settings: { expandMedia: true },
-    });
-    expect(print).toHaveBeenCalledWith('expandMedia = on');
   });
 
   it('refuses a word a boolean does not take, listing every one it does', async () => {

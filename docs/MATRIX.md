@@ -119,6 +119,16 @@ Matrix media is `mxc://<server>/<mediaId>`, fetched from the account's own homes
 - `m.image` is a 320×240 `scale` thumbnail whose click opens the `media` window of the address at full size, placed by the click (decision 13). `m.video` and `m.audio` show the sender's poster and a play button, fetch the file only on the click, and show the browser's own player: nothing autoplays. `m.file` shows its name and size with a download button (blob plus a `download` link). Sensitive media sits behind the same cover as a post's attachments and is not fetched until opened (decision 15).
 - Avatars use `MatrixAvatar`: a 32×32 `crop` thumbnail in lists, 96×96 in a room header.
 
+### 2.10 Presence
+
+WiredFE sends the reader's presence and shows other people's (WFE-378, client-server API `presence`).
+
+- **Sending.** Every `/sync` carries `set_presence` (`startSync`'s `presence` dependency, read before each request): `online` while the page is visible (Page Visibility API) and the reader used it in the last five minutes, `unavailable` otherwise. Use means a key, pointer, wheel or touch event on the document, or the page coming back into view (`src/matrix/activity.ts`, `outgoingPresence`). The loop sends the new value with its next request, so a change reaches the server within one long poll (30 s).
+- **`/away [message]`, `/back`.** `/away` puts `unavailable` with the message as `status_msg` (`PUT /v3/presence/{userId}/status`, `setPresenceStatus` in `src/api/matrix/presence.ts`) and the loop keeps sending `unavailable`, whatever the page does, until `/back`, which puts `online`, clears the status message and lets the loop follow the page again. Both have `requires: 'matrix'` and act as the account of the window they run in. The away flag lives in memory (`src/matrix/outgoingPresence.ts`); a reload forgets it.
+- **`matrixShareActivity`** (a `/set` knob, default on): off sends `set_presence=offline` on every sync, and `/away` and `/back` still set the server's copy.
+- **State.** The `presence` map of each account's `matrix` slice holds the latest `m.presence` per user id (`src/state/matrixPresence.ts`); `presenceFor` reads a user nobody sent a presence for as `offline`.
+- **Showing.** `PresenceDot` (`src/ui`) is a glyph whose shape says the state (`●` online, `◐` away, `○` offline) with the word as its accessible name; colour is a second cue only (decision 16). `MatrixMemberList` (`src/views`) shows a dot, the name from `displayNameFor` and the status message for each joined member. The `room` window's header uses `PresenceDot` for the other person of a DM.
+
 ## 3. Layers
 
 Matrix adds two layers to the list in `AGENTS.md`, both enforced by `eslint-plugin-boundaries` like the others (`tooling/eslint/layers.js`):
