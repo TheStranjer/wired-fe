@@ -1,0 +1,100 @@
+/**
+ * Tests for what the rooms window lists (WFE-368): the three groups (invites,
+ * direct messages from `m.direct`, other rooms), each joined row's name,
+ * unread count, highlight mark and activity, the sort by newest event then
+ * name, and the inviter of an invite.
+ */
+import { describe, expect, it } from 'vitest';
+
+import { roomGroups } from './roomList';
+import { initialAppState } from '../../state/appState';
+import { appReducer } from '../../state/reducer';
+import { type RoomsSync, syncedRooms } from '../../test/matrixRooms';
+
+const ACCOUNT = 'https://wired.example#1';
+const ME = '@lain:wired.example';
+
+/** The groups of the account after one sync of {@link sync}. */
+function groupsOf(sync: RoomsSync) {
+  const state = appReducer(initialAppState(), syncedRooms(ACCOUNT, sync));
+  return roomGroups(state.matrix.get(ACCOUNT), ME);
+}
+
+describe(roomGroups, () => {
+  it('has no rows for an account sync has not told about', () => {
+    expect(roomGroups(undefined, ME)).toStrictEqual({ invites: [], direct: [], rooms: [] });
+  });
+
+  it('groups invites, the rooms m.direct lists, and every other room', () => {
+    const groups = groupsOf({
+      join: { '!a:x': { name: 'general' }, '!b:x': { name: 'bob' }, '!c:x': { name: 'lounge' } },
+      invite: { '!i:x': { name: 'secret', inviter: '@eve:x' } },
+      direct: ['!b:x'],
+    });
+
+    expect(groups.invites.map((row) => row.roomId)).toStrictEqual(['!i:x']);
+    expect(groups.direct.map((row) => row.roomId)).toStrictEqual(['!b:x']);
+    expect(groups.rooms.map((row) => row.roomId)).toStrictEqual(['!a:x', '!c:x']);
+  });
+
+  it('names an invite and says who invited the user', () => {
+    const { invites } = groupsOf({ invite: { '!i:x': { name: 'secret', inviter: '@eve:x' } } });
+
+    expect(invites).toStrictEqual([{ roomId: '!i:x', name: 'secret', inviter: '@eve:x' }]);
+  });
+
+  it('leaves the inviter empty when the invite does not say', () => {
+    const { invites } = groupsOf({ invite: { '!i:x': { name: 'secret' } } });
+
+    expect(invites.map((row) => row.inviter)).toStrictEqual(['']);
+  });
+
+  it('sorts invites by name', () => {
+    const { invites } = groupsOf({
+      invite: { '!1:x': { name: 'zeta' }, '!2:x': { name: 'alpha' } },
+    });
+
+    expect(invites.map((row) => row.name)).toStrictEqual(['alpha', 'zeta']);
+  });
+
+  it('shows the unread count and a highlight mark when something mentions the user', () => {
+    const { rooms } = groupsOf({
+      join: {
+        '!a:x': { name: 'quiet' },
+        '!b:x': { name: 'busy', unread: 4 },
+        '!c:x': { name: 'mentioned', unread: 2, highlight: 1 },
+      },
+    });
+
+    const marks = Object.fromEntries(rooms.map((row) => [row.name, [row.unread, row.highlight]]));
+
+    expect(marks).toStrictEqual({
+      quiet: [0, false],
+      busy: [4, false],
+      mentioned: [2, true],
+    });
+  });
+
+  it('sorts by the newest event first, then by name', () => {
+    const { rooms } = groupsOf({
+      join: {
+        '!a:x': { name: 'old', at: 10 },
+        '!b:x': { name: 'new', at: 30 },
+        '!c:x': { name: 'beta', at: 20 },
+        '!d:x': { name: 'alpha', at: 20 },
+        '!e:x': { name: 'silent' },
+      },
+    });
+
+    expect(rooms.map((row) => row.name)).toStrictEqual(['new', 'alpha', 'beta', 'old', 'silent']);
+  });
+
+  it('sorts the direct messages the same way', () => {
+    const { direct } = groupsOf({
+      join: { '!a:x': { name: 'amy', at: 1 }, '!b:x': { name: 'ben', at: 2 } },
+      direct: ['!a:x', '!b:x'],
+    });
+
+    expect(direct.map((row) => row.name)).toStrictEqual(['ben', 'amy']);
+  });
+});

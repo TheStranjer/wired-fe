@@ -8,13 +8,14 @@
  * key counts, `account_data`) go to the listeners of `src/matrix/syncEvents`
  * and never enter app state.
  */
+import { NO_DIRECT_ROOMS, directRoomsAfter, sendsDirect } from './matrixDirect';
 import { applyPresenceEvents, type MatrixPresenceMap } from './matrixPresence';
 import { applyStateEvents, createMatrixRoom, type MatrixRoomState } from './matrixRoom';
 import { type MatrixRoom, applyJoinedRoom, emptyRoom } from './matrixSyncRoom';
 import type { SyncResponse } from '../api/schemas/matrix/sync';
 
 /** A room the user is invited to: what the stripped `invite_state` says of it. */
-type MatrixInvite = { readonly state: MatrixRoomState };
+export type MatrixInvite = { readonly state: MatrixRoomState };
 
 /** What `/sync` has told the app about one account's Matrix rooms. */
 export type MatrixAccountState = {
@@ -22,6 +23,8 @@ export type MatrixAccountState = {
   readonly rooms: ReadonlyMap<string, MatrixRoom>;
   /** The pending invites, by room id. */
   readonly invites: ReadonlyMap<string, MatrixInvite>;
+  /** The ids of the rooms `m.direct` lists as direct messages. */
+  readonly direct: ReadonlySet<string>;
   /** The latest presence of every user the homeserver has sent one for (WFE-378). */
   readonly presence: MatrixPresenceMap;
 };
@@ -30,6 +33,7 @@ export type MatrixAccountState = {
 const NO_MATRIX_ACCOUNT: MatrixAccountState = {
   rooms: new Map(),
   invites: new Map(),
+  direct: NO_DIRECT_ROOMS,
   presence: new Map(),
 };
 
@@ -83,20 +87,22 @@ function applyResponse(account: MatrixAccountState, response: SyncResponse): Mat
   return {
     rooms,
     invites: invitesAfter(account.invites, response),
+    direct: directRoomsAfter(account.direct, response.account_data.events),
     presence: applyPresenceEvents(account.presence, response.presence.events),
   };
 }
 
-/** Whether {@link response} says anything about any room, or about anyone's presence. */
+/** Whether {@link response} says anything about any room, anyone's presence, or the direct rooms. */
 function touchesAccount(response: SyncResponse): boolean {
   const { join, invite, leave } = response.rooms;
   return (
     response.presence.events.length > 0 ||
+    sendsDirect(response.account_data.events) ||
     [join, invite, leave].some((section) => Object.keys(section).length > 0)
   );
 }
 
-/** The state with a `matrixSynced` action applied; the same state when the response names no room and no presence. */
+/** The state with a `matrixSynced` action applied; the same state when the response names no room, presence or `m.direct`. */
 export function matrixReducer<S extends MatrixSlice>(state: S, action: MatrixSyncedAction): S {
   if (!touchesAccount(action.response)) {
     return state;

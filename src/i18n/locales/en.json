@@ -867,6 +867,21 @@
       "loading": "Loading room…",
       "sending_unavailable": "Sending is not available yet"
     },
+    "rooms": {
+      "accept": "[ accept ]",
+      "accept_label": "Accept the invite to {name}",
+      "decline": "[ decline ]",
+      "decline_label": "Decline the invite to {name}",
+      "direct": "Direct messages",
+      "empty": "No rooms yet. Join one or accept an invite.",
+      "invited_by": "invited by {inviter}",
+      "invites": "Invites",
+      "join_failed": "Could not join {name}: {reason}",
+      "leave_failed": "Could not decline {name}: {reason}",
+      "no_session": "No Matrix session for this account.",
+      "rooms": "Rooms",
+      "row_label": "{name}{unread, plural, =0 {} other {, # unread}}{highlight, select, yes {, mentions you} other {}}"
+    },
     "route": {
       "follow_hint": "Type /follow to follow @{acct}",
       "no_account": "Not signed in to {host}. Type /connect to log in there.",

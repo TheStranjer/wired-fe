@@ -29,6 +29,8 @@ const KindSchema = v.picklist([
   'feed',
   'feedEditor',
   'media',
+  'room',
+  'rooms',
 ]);
 
 /** What a window shows. */

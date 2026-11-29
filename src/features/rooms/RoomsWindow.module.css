@@ -1,0 +1,78 @@
+/* The rooms window: dim group headings over plain lists, one row per room. A
+   room row is a button dressed as text; its unread count and mention mark sit
+   after the name. An invite row carries its two answer buttons. */
+
+.notice {
+  margin: 0;
+  padding: 0 var(--space);
+  color: var(--color-dim);
+}
+
+.group {
+  min-width: 0;
+  padding: 0 var(--space);
+}
+
+.heading {
+  margin: 0;
+  color: var(--color-dim);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  gap: var(--space);
+  align-items: baseline;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.open,
+.answer {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.open {
+  display: flex;
+  flex: 0 1 auto;
+  gap: var(--space);
+  min-width: 0;
+}
+
+.name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dim {
+  color: var(--color-dim);
+}
+
+.answer {
+  color: var(--color-accent);
+}
+
+.open:focus-visible,
+.answer:focus-visible {
+  outline: 1px solid var(--color-dim);
+}
+
+.unread {
+  color: var(--color-dim);
+}
+
+.highlight {
+  color: var(--color-accent);
+  font-weight: bold;
+}

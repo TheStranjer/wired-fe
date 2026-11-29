@@ -153,6 +153,7 @@ const TAKES_UPDATE: Record<WindowKind, TakesUpdate> = {
   people: TAKES_NOTHING,
   media: TAKES_NOTHING,
   room: TAKES_NOTHING,
+  rooms: TAKES_NOTHING,
 };
 
 /**
