@@ -1,0 +1,19 @@
+/* A presence dot: a glyph whose shape says the state (filled, half, ring), so
+   the colour is a second cue and never the only one (decision 16). */
+
+.dot {
+  display: inline-block;
+  flex: none;
+}
+
+.online {
+  color: var(--color-ok);
+}
+
+.unavailable {
+  color: var(--color-warn);
+}
+
+.offline {
+  color: var(--color-dim);
+}

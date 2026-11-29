@@ -1,5 +1,5 @@
 /**
- * Tests for `/set density|avatars|images` (WFE-192, decision 15): each knob
+ * Tests for `/set density|avatars|images|expandMedia` (WFE-192, decision 15): each knob
  * prints its listed line with the reader's own value, takes its words —
  * dispatching the settings patch and printing `<key> = <word>` back — and
  * refuses any other word with the ones that would have passed, touching
@@ -100,5 +100,20 @@ describe.each(['avatars', 'images'])('/set %s', (key) => {
       message: `${key} takes on|off|true|false|yes|no`,
     });
     expect(context.dispatch).not.toHaveBeenCalled();
+  });
+});
+
+describe('/set expandMedia', () => {
+  it('sets expandMedia and turns only that knob', async () => {
+    const { context, print } = contextWith();
+
+    const outcome = await command.run('expandMedia yes', context);
+
+    expect(outcome).toStrictEqual({ ok: true });
+    expect(context.dispatch).toHaveBeenCalledWith({
+      type: 'settings',
+      settings: { expandMedia: true },
+    });
+    expect(print).toHaveBeenCalledWith('expandMedia = on');
   });
 });

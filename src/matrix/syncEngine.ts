@@ -8,12 +8,14 @@
  * and the wait starts over after a success. An `M_UNKNOWN_TOKEN` that reaches
  * the loop is the session's verdict that the account expired (it has already
  * tried the refresh token), so the loop stops. `since` lives in memory only: a
- * reload starts with an initial sync.
+ * reload starts with an initial sync. When the caller supplies `presence`, each
+ * request carries its answer as `set_presence` (WFE-378).
  */
 import type { MatrixSession } from './session';
 import { publishSync } from './syncEvents';
 import type { ApiError } from '../api/errors';
 import { filterIdFor } from '../api/matrix/filterId';
+import type { PresenceState } from '../api/matrix/presence';
 import { type SyncOptions, syncOnce } from '../api/matrix/sync';
 import type { SyncResponse } from '../api/schemas/matrix/sync';
 import type { Result } from '../lib/result';
@@ -43,6 +45,8 @@ export type SyncDeps = {
     session: MatrixSession,
     signal: AbortSignal,
   ) => Promise<Result<string, ApiError>>;
+  /** The presence to send as `set_presence` with the next request; left out, the server's default applies. */
+  readonly presence?: () => PresenceState;
 };
 
 /** The real calls: `/sync`, and the filter id kept in the tab's session storage. */
@@ -105,10 +109,16 @@ async function sleep(ms: number, signal: AbortSignal): Promise<void> {
 }
 
 /** The options of the next request: the first one is an initial sync that does not wait. */
-function optionsFor(since: string | undefined, filterId: string): SyncOptions {
-  return since === undefined
-    ? { timeoutMs: 0, filterId }
-    : { since, timeoutMs: LONG_POLL_MS, filterId };
+function optionsFor(
+  since: string | undefined,
+  filterId: string,
+  setPresence: PresenceState | undefined,
+): SyncOptions {
+  return {
+    ...(since === undefined ? { timeoutMs: 0 } : { since, timeoutMs: LONG_POLL_MS }),
+    filterId,
+    ...(setPresence === undefined ? {} : { setPresence }),
+  };
 }
 
 /** What one request found out: the filter id it used, and the `/sync` result (or why there was none). */
@@ -127,7 +137,7 @@ async function request(run: Run, state: LoopState): Promise<Answer> {
     }
     filterId = filter.value;
   }
-  const options = optionsFor(state.since, filterId);
+  const options = optionsFor(state.since, filterId, run.deps.presence?.());
   return { filterId, result: await run.deps.syncOnce(run.session, options, run.signal) };
 }
 
@@ -179,10 +189,10 @@ async function loop(run: Run): Promise<void> {
 export function startSync(
   session: MatrixSession,
   dispatch: (action: AppAction) => void,
-  deps: SyncDeps = DEFAULT_DEPS,
+  deps: Partial<SyncDeps> = {},
 ): () => void {
   const controller = new AbortController();
-  void loop({ session, dispatch, deps, signal: controller.signal });
+  void loop({ session, dispatch, deps: { ...DEFAULT_DEPS, ...deps }, signal: controller.signal });
   return () => {
     controller.abort();
   };

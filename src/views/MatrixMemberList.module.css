@@ -1,0 +1,17 @@
+/* A member list: one line per member, the dot first, the status message dim. */
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.member {
+  display: flex;
+  gap: var(--space);
+  align-items: baseline;
+}
+
+.status {
+  color: var(--color-dim);
+}

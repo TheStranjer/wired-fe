@@ -84,6 +84,13 @@ export const SETTING_KEYS: readonly SettingKey[] = [
     },
   },
   {
+    key: 'matrixShareActivity',
+    kind: 'boolean',
+    get description(): string {
+      return t('state.setting_matrix_share_activity');
+    },
+  },
+  {
     key: 'openIn',
     kind: 'enum',
     values: PLACEMENTS,

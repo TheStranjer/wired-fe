@@ -1,12 +1,14 @@
 /**
  * The `matrix` slice of the app state (WFE-362, docs/MATRIX.md): per account,
  * the joined rooms and the invites that `/sync` has delivered, held in the pure
- * room, timeline and members models. The sync loop (`src/matrix/syncEngine`)
+ * room, timeline and members models, and the latest presence of each user
+ * (`presence.events`, WFE-378). The sync loop (`src/matrix/syncEngine`)
  * dispatches one `matrixSynced` action per response. Only what the views need
  * lives here; the raw sections later code reads (`to_device`, `device_lists`,
  * key counts, `account_data`) go to the listeners of `src/matrix/syncEvents`
  * and never enter app state.
  */
+import { applyPresenceEvents, type MatrixPresenceMap } from './matrixPresence';
 import { applyStateEvents, createMatrixRoom, type MatrixRoomState } from './matrixRoom';
 import { type MatrixRoom, applyJoinedRoom, emptyRoom } from './matrixSyncRoom';
 import type { SyncResponse } from '../api/schemas/matrix/sync';
@@ -20,10 +22,16 @@ export type MatrixAccountState = {
   readonly rooms: ReadonlyMap<string, MatrixRoom>;
   /** The pending invites, by room id. */
   readonly invites: ReadonlyMap<string, MatrixInvite>;
+  /** The latest presence of every user the homeserver has sent one for (WFE-378). */
+  readonly presence: MatrixPresenceMap;
 };
 
-/** An account with no rooms. */
-const NO_MATRIX_ACCOUNT: MatrixAccountState = { rooms: new Map(), invites: new Map() };
+/** An account with no rooms and no presence. */
+const NO_MATRIX_ACCOUNT: MatrixAccountState = {
+  rooms: new Map(),
+  invites: new Map(),
+  presence: new Map(),
+};
 
 /** One `/sync` response arrived for an account. */
 export type MatrixSyncedAction = {
@@ -72,18 +80,25 @@ function applyResponse(account: MatrixAccountState, response: SyncResponse): Mat
   for (const roomId of Object.keys(response.rooms.leave)) {
     rooms.delete(roomId);
   }
-  return { rooms, invites: invitesAfter(account.invites, response) };
+  return {
+    rooms,
+    invites: invitesAfter(account.invites, response),
+    presence: applyPresenceEvents(account.presence, response.presence.events),
+  };
 }
 
-/** Whether {@link response} says anything about any room. */
-function touchesRooms(response: SyncResponse): boolean {
+/** Whether {@link response} says anything about any room, or about anyone's presence. */
+function touchesAccount(response: SyncResponse): boolean {
   const { join, invite, leave } = response.rooms;
-  return [join, invite, leave].some((section) => Object.keys(section).length > 0);
+  return (
+    response.presence.events.length > 0 ||
+    [join, invite, leave].some((section) => Object.keys(section).length > 0)
+  );
 }
 
-/** The state with a `matrixSynced` action applied; the same state when the response names no room. */
+/** The state with a `matrixSynced` action applied; the same state when the response names no room and no presence. */
 export function matrixReducer<S extends MatrixSlice>(state: S, action: MatrixSyncedAction): S {
-  if (!touchesRooms(action.response)) {
+  if (!touchesAccount(action.response)) {
     return state;
   }
   const account = state.matrix.get(action.accountKey) ?? NO_MATRIX_ACCOUNT;

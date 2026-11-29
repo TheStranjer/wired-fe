@@ -9,11 +9,12 @@
 
 import { rebindAnon } from './anonAccount';
 import { withPrinted } from './appPrint';
-import { mergedSettings, syncBuffers } from './appReducer';
+import { syncBuffers } from './appReducer';
 import type { AppState } from './appState';
 import { feedWindowOpen } from './feedWindow';
 import { applyWindowsAction } from './layoutSync';
 import type { SyncSlice } from './layoutSync';
+import { mergedSettings } from './mergedSettings';
 import type { Settings } from './settings';
 import { openStartupWindows } from './startupWindows';
 import { joinStream, streamSeed } from './streamFeed';

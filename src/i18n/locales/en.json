@@ -165,6 +165,17 @@
         "summary": "Attach media to your next post",
         "usage": "/attach [alt text]"
       },
+      "away": {
+        "set": "You are away on Matrix",
+        "set_with_message": "You are away on Matrix: {message}",
+        "summary": "Mark yourself away on Matrix, with an optional message",
+        "usage": "/away [message]"
+      },
+      "back": {
+        "set": "You are back online on Matrix",
+        "summary": "Mark yourself online on Matrix again",
+        "usage": "/back"
+      },
       "bind": {
         "blocks_typing": "{chord} would block typing in insert mode",
         "must_start_with_slash": "The command line must start with /",
@@ -619,6 +630,7 @@
     "invalid_name": "Invalid command name: /{name}",
     "key_in_mode": "{chord} ({mode, select, insert {insert} other {navigation}})",
     "keys": "Keys: {keys}",
+    "matrix_signed_out": "This account has no Matrix session right now",
     "missing_name": "Missing command name after /",
     "no_account_lookup": "No account {handle}: {error}",
     "no_post_here": "No post {label} here",
@@ -975,6 +987,7 @@
     "setting_effects": "The CRT/glitch effects (they never flash)",
     "setting_expand_media": "Media behind a content warning starts open",
     "setting_images": "Show attachments inline instead of [IMG …] lines",
+    "setting_matrix_share_activity": "Tell Matrix servers when you are online or away",
     "setting_open_in": "Where new windows open: {here}, {vsplit}, {split}, {float} or {hidden}",
     "setting_reply_in": "Where a reply composer opens: {here}, {vsplit}, {split}, {float} or {hidden}",
     "setting_theme": "The colors the shell is painted in",
@@ -1134,6 +1147,11 @@
     "post_row_head": {
       "reply_to": "↳ re {label}:"
     },
+    "presence_dot": {
+      "away": "away",
+      "offline": "offline",
+      "online": "online"
+    },
     "prompt_dialog": {
       "cancel": "Cancel",
       "ok": "OK",
@@ -1207,6 +1225,9 @@
       "open_full": "Open {name} at full size",
       "play": "[ ▶ play ]",
       "play_label": "Play {name}"
+    },
+    "matrix_member_list": {
+      "label": "Members"
     },
     "media": {
       "attach": "Attach media",

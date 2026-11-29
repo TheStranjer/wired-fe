@@ -31,6 +31,7 @@ const CHOSEN: Settings = {
   images: false,
   keyOverrides: [{ mode: 'navigation', chord: 'Ctrl+e', line: '/fav' }],
   language: 'ja',
+  matrixShareActivity: false,
   openIn: 'float',
   openInByKind: { thread: 'vsplit' },
   postAs: 'a#1',

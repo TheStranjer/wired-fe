@@ -6,7 +6,8 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { knownActiveKey, mergedSettings, putProfile, sameAccounts } from './appReducer';
+import { knownActiveKey, putProfile, sameAccounts } from './appReducer';
+import { mergedSettings } from './mergedSettings';
 import { DEFAULT_SETTINGS, type Settings } from './settings';
 import type { StoredAccount } from '../accounts/accountStore';
 import {
@@ -127,6 +128,7 @@ describe(mergedSettings, () => {
       images: true,
       keyOverrides: [],
       language: null,
+      matrixShareActivity: true,
       openIn: 'here',
       openInByKind: {},
       postAs: null,
@@ -167,6 +169,13 @@ describe(mergedSettings, () => {
       expect(mergedSettings(DEFAULT_SETTINGS, patch)).not.toBe(DEFAULT_SETTINGS);
     },
   );
+
+  it('takes a new matrixShareActivity, and keeps the very same record for the same one', () => {
+    expect(mergedSettings(DEFAULT_SETTINGS, { matrixShareActivity: false })).toMatchObject({
+      matrixShareActivity: false,
+    });
+    expect(mergedSettings(DEFAULT_SETTINGS, { matrixShareActivity: true })).toBe(DEFAULT_SETTINGS);
+  });
 
   it('takes a fresh list of key overrides', () => {
     const keyOverrides: readonly KeyOverride[] = [

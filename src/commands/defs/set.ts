@@ -58,7 +58,7 @@ function listed(context: CommandContext, meta: SettingKey): string {
 }
 
 /** The listed keys whose value is a word, and the ones whose value is a switch. */
-type BooleanKey = 'avatars' | 'effects' | 'expandMedia' | 'images';
+type BooleanKey = 'avatars' | 'effects' | 'expandMedia' | 'images' | 'matrixShareActivity';
 
 /** The listed keys whose value is one of a few words. */
 type EnumKey = 'clockFormat' | 'defaultVisibility' | 'density' | 'theme';
@@ -74,6 +74,8 @@ function booleanPatch(key: BooleanKey, value: boolean): Partial<Settings> {
       return { expandMedia: value };
     case 'images':
       return { images: value };
+    case 'matrixShareActivity':
+      return { matrixShareActivity: value };
   }
 }
 
@@ -111,8 +113,7 @@ function placementTurn(key: 'openIn' | 'replyIn', raw: string): Turn | null {
 
 /** Whether {@link key} is one of the on/off knobs. */
 function isBooleanKey(key: SettingKey['key']): key is BooleanKey {
-  const keys: readonly string[] = ['avatars', 'effects', 'expandMedia', 'images'];
-  return keys.includes(key);
+  return SETTING_KEYS.some((meta) => meta.key === key && meta.kind === 'boolean');
 }
 
 /** Turn {@link meta} to {@link raw}: the patch and print word, or null to refuse. */
