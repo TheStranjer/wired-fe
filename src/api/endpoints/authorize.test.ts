@@ -20,7 +20,13 @@ describe(getAuthorizeInfo, () => {
     expect(result).toStrictEqual({
       ok: true,
       value: {
-        app: { name: 'Cool App', website: 'https://cool.example' },
+        app: {
+          name: 'Cool App',
+          website: 'https://cool.example',
+          clientName: null,
+          clientUri: null,
+          logoUri: null,
+        },
         scopes: ['read', 'write:statuses'],
         redirectUri: 'https://cool.example/cb',
         state: 'xyz',
@@ -40,6 +46,36 @@ describe(getAuthorizeInfo, () => {
     const result = await getAuthorizeInfo(SESSION, QUERY);
 
     expect(result).toMatchObject({ ok: true, value: { app: { website: null }, state: null } });
+  });
+
+  it('maps the details a dynamically registered client gave', async () => {
+    mockAuthorize({
+      info: {
+        body: {
+          app: {
+            name: 'Element',
+            client_name: 'Element Web',
+            client_uri: 'https://element.example/',
+            logo_uri: 'https://element.example/logo.png',
+          },
+          scopes: [],
+          redirect_uri: 'https://element.example/cb',
+        },
+      },
+    });
+
+    const result = await getAuthorizeInfo(SESSION, QUERY);
+
+    expect(result).toMatchObject({
+      ok: true,
+      value: {
+        app: {
+          clientName: 'Element Web',
+          clientUri: 'https://element.example/',
+          logoUri: 'https://element.example/logo.png',
+        },
+      },
+    });
   });
 
   it('returns the http error of a refused request', async () => {

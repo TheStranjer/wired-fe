@@ -14,7 +14,14 @@ import { type ApiSession, sessionRequestData } from '../session';
 
 /** Who is asking, what for, and where the answer goes. */
 export type AuthorizeInfo = {
-  readonly app: { readonly name: string; readonly website: string | null };
+  readonly app: {
+    readonly name: string;
+    readonly website: string | null;
+    /** What a client registered dynamically (RFC 7591) calls itself, its site and its logo. */
+    readonly clientName: string | null;
+    readonly clientUri: string | null;
+    readonly logoUri: string | null;
+  };
   /** The scopes the app asks for, one name each. */
   readonly scopes: readonly string[];
   readonly redirectUri: string;
@@ -40,13 +47,25 @@ export type AuthorizeBody = {
 /** The app-info answer; keys beyond these are dropped. */
 const InfoSchema: v.GenericSchema<unknown, AuthorizeInfo> = v.pipe(
   v.object({
-    app: v.object({ name: v.string(), website: v.optional(v.nullable(v.string()), null) }),
+    app: v.object({
+      name: v.string(),
+      website: v.optional(v.nullable(v.string()), null),
+      client_name: v.optional(v.nullable(v.string()), null),
+      client_uri: v.optional(v.nullable(v.string()), null),
+      logo_uri: v.optional(v.nullable(v.string()), null),
+    }),
     scopes: v.array(v.string()),
     redirect_uri: v.string(),
     state: v.optional(v.nullable(v.string()), null),
   }),
   v.transform((body) => ({
-    app: body.app,
+    app: {
+      name: body.app.name,
+      website: body.app.website,
+      clientName: body.app.client_name,
+      clientUri: body.app.client_uri,
+      logoUri: body.app.logo_uri,
+    },
     scopes: body.scopes,
     redirectUri: body.redirect_uri,
     state: body.state,
