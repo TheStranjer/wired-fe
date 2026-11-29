@@ -13,6 +13,14 @@ import * as v from 'valibot';
 
 import type { Store } from '../storage/store';
 
+/** An account's Matrix identity (decision 20): who it is there, and the device its token belongs to. */
+export type AccountMatrix = {
+  /** The Matrix user id, e.g. `@lain:wired.example`. */
+  readonly userId: string;
+  /** The device id the sign-in made, which `whoami` confirmed. */
+  readonly deviceId: string;
+};
+
 /** One signed-in account: where it lives, who it is, and its token. */
 export type StoredAccount = {
   /** `${origin}#${accountId}`; unique across instances (decision 8). */
@@ -29,6 +37,13 @@ export type StoredAccount = {
   readonly refreshToken: string | null;
   /** When the access token lapses (ms since the epoch), or null when unknown. */
   readonly expiresAt: number | null;
+  /**
+   * The account's Matrix identity, or null when it has none: it signed in
+   * without the Matrix scopes, or `whoami` did not confirm them (`/matrix
+   * enable` signs in again). A stored record always carries it (an older one
+   * reads as null); only a record built by hand may leave it out.
+   */
+  readonly matrix?: AccountMatrix | null;
 };
 
 /** The token fields a refresh replaces. */
@@ -61,6 +76,11 @@ const StoredAccountSchema = v.strictObject({
   token: v.string(),
   refreshToken: v.optional(v.nullable(v.string()), null),
   expiresAt: v.optional(v.nullable(v.number()), null),
+  /** Absent in a record stored before Matrix sign-in existed: migrates to null (decision 20). */
+  matrix: v.optional(
+    v.nullable(v.strictObject({ userId: v.string(), deviceId: v.string() })),
+    null,
+  ),
 });
 
 /** The `list` value; anything else fails and reads as empty. */
@@ -90,6 +110,7 @@ function toStoredAccount(input: Omit<StoredAccount, 'key'>): StoredAccount {
     token: input.token,
     refreshToken: input.refreshToken,
     expiresAt: input.expiresAt,
+    matrix: input.matrix ?? null,
   };
 }
 

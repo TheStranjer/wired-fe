@@ -43,6 +43,7 @@ const LAIN: Omit<StoredAccount, 'key'> = {
   token: 'tok-lain',
   refreshToken: 'refresh-lain',
   expiresAt: 1_700_000_000_000,
+  matrix: null,
 };
 
 const ALICE: Omit<StoredAccount, 'key'> = {
@@ -52,6 +53,7 @@ const ALICE: Omit<StoredAccount, 'key'> = {
   token: 'tok-alice',
   refreshToken: null,
   expiresAt: null,
+  matrix: null,
 };
 
 const LAIN_KEY = accountKey(LAIN.origin, LAIN.accountId);

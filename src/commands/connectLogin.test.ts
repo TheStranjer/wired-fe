@@ -4,12 +4,13 @@
  * only where the user's own input picked the instance.
  */
 import { HttpResponse, type JsonBodyType, http } from 'msw';
-import { type Mock, describe, expect, it, vi } from 'vitest';
+import { type Mock, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { command } from './defs/connect';
 import type { CommandContext } from './types';
 import type { WiredConfig } from '../config/schema';
 import { fakeCommandContext } from '../test/commandContext';
+import { matrixAbsent } from '../test/matrixAbsent';
 import { server } from '../test/server';
 
 const HANDLE = 'https://hyper.example';
@@ -60,6 +61,8 @@ function nodeinfo(origin: string, body: JsonBodyType): Mock<() => void> {
 }
 
 describe('/connect discovery', () => {
+  beforeEach(matrixAbsent);
+
   it('asks nothing more when the typed origin works', async () => {
     registers(HANDLE);
     const asked = nodeinfo(HANDLE, { links: [] });

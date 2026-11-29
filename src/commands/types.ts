@@ -13,7 +13,7 @@
 import type { CommandBinding, Keymap } from './bindingTypes';
 import type { AccountStore } from '../accounts/accountStore';
 import type { SyncStore } from '../accounts/syncPrefs';
-import type { Capabilities, FeatureFlag } from '../capabilities/capabilities';
+import type { Capabilities, Requirement } from '../capabilities/capabilities';
 import type { WiredConfig } from '../config/schema';
 import type { DeviceClass } from '../lib/deviceClass';
 import type { AppState } from '../state/appState';
@@ -145,7 +145,7 @@ export type CommandDefinition = {
   /** Default key bindings this command declares; absent means none. */
   readonly bindings?: readonly CommandBinding[];
   /** Flags the backend must all carry for the command to exist (WFE-172); absent: any backend. */
-  readonly requires?: FeatureFlag | readonly FeatureFlag[];
+  readonly requires?: Requirement | readonly Requirement[];
   /** The {@link usage} for a backend's capabilities (null: unknown); absent: always {@link usage}. */
   readonly usageFor?: (capabilities: Capabilities | null) => string;
 };

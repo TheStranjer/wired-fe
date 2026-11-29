@@ -5,7 +5,7 @@
  * mocked with MSW; the context's `navigate` and `print` record every call.
  */
 import { HttpResponse, http } from 'msw';
-import { type Mock, describe, expect, it, vi } from 'vitest';
+import { type Mock, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { command } from './connect';
 import { OAUTH_SCOPES } from '../../api/oauth';
@@ -17,6 +17,7 @@ import {
 import { cacheProfile, readCachedProfile } from '../../capabilities/profileCache';
 import type { WiredConfig } from '../../config/schema';
 import { fakeCommandContext } from '../../test/commandContext';
+import { matrixAbsent } from '../../test/matrixAbsent';
 import { server } from '../../test/server';
 import type { CommandContext } from '../types';
 
@@ -89,6 +90,8 @@ function authorizeParams(redirectUri: string): Record<string, unknown> {
 }
 
 describe('/connect', () => {
+  beforeEach(matrixAbsent);
+
   it('sends a same-origin build to the page origin authorize page', async () => {
     mockRegistration(ORIGIN);
     const { context, print, navigate } = stubContext();

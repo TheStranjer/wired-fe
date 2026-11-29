@@ -57,13 +57,12 @@ const TokenSchema: v.GenericSchema<unknown, Token> = v.object({
 });
 
 /**
- * Registers WiredFE as an OAuth app on the instance at {@link origin}
- * (decision 8), asking for {@link OAUTH_SCOPES} and the login
- * {@link params.redirectUri}.
+ * Registers WiredFE as an OAuth app on {@link origin} (decision 8), asking for
+ * {@link params.scopes} (default {@link OAUTH_SCOPES}) and {@link params.redirectUri}.
  */
 export async function registerApp(
   origin: string,
-  params: { readonly appName: string; readonly redirectUri: string },
+  params: { readonly appName: string; readonly redirectUri: string; readonly scopes?: string },
 ): Promise<Result<AppCredentials, ApiError>> {
   return requestData({
     origin,
@@ -72,7 +71,7 @@ export async function registerApp(
     json: {
       client_name: params.appName,
       redirect_uris: params.redirectUri,
-      scopes: OAUTH_SCOPES,
+      scopes: params.scopes ?? OAUTH_SCOPES,
     },
     schema: AppCredentialsSchema,
   });
@@ -80,7 +79,8 @@ export async function registerApp(
 
 /**
  * Exchanges the authorization code the login redirect brought back for an
- * access token, on behalf of the registered {@link params.app}.
+ * access token, on behalf of the registered {@link params.app}; {@link params.scope}
+ * defaults to {@link OAUTH_SCOPES}.
  */
 export async function exchangeCode(
   origin: string,
@@ -88,6 +88,7 @@ export async function exchangeCode(
     readonly app: AppCredentials;
     readonly code: string;
     readonly redirectUri: string;
+    readonly scope?: string;
   },
 ): Promise<Result<Token, ApiError>> {
   return requestData({
@@ -100,7 +101,7 @@ export async function exchangeCode(
       client_id: params.app.client_id,
       client_secret: params.app.client_secret,
       redirect_uri: params.redirectUri,
-      scope: OAUTH_SCOPES,
+      scope: params.scope ?? OAUTH_SCOPES,
     },
     schema: TokenSchema,
   });

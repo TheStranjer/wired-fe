@@ -9,7 +9,7 @@
  */
 
 import type { Backend } from './backend';
-import { type Capabilities, type FeatureFlag, hasFeature } from './capabilities';
+import { type Capabilities, type Requirement, meetsRequirement } from './capabilities';
 import type { MessageKey } from '../i18n/messages';
 import { t } from '../i18n/translate';
 import { type Result, err, ok } from '../lib/result';
@@ -31,13 +31,14 @@ type FeatureContext = {
 };
 
 /** The catalog message that refuses each flag, a whole sentence naming the server and what it cannot do. */
-const FEATURE_MESSAGES: Readonly<Record<FeatureFlag, MessageKey>> = {
+const FEATURE_MESSAGES: Readonly<Record<Requirement, MessageKey>> = {
   emojiReactions: 'capabilities.cannot.emoji_reactions',
   customEmojiReactions: 'capabilities.cannot.custom_emoji_reactions',
   quotePosting: 'capabilities.cannot.quote_posting',
   editing: 'capabilities.cannot.editing',
   localOnlyPosts: 'capabilities.cannot.local_only_posts',
   markdown: 'capabilities.cannot.markdown',
+  matrix: 'capabilities.cannot.matrix',
   passwordResetApi: 'capabilities.cannot.password_reset_api',
   settingsStore: 'capabilities.cannot.settings_store',
 };
@@ -60,7 +61,7 @@ function backendName(backend: Backend): string | null {
 
 /** The refusal of {@link flag} for {@link handle}'s server of {@link capabilities}. */
 function refusal(
-  flag: FeatureFlag,
+  flag: Requirement,
   handle: string | null,
   capabilities: Capabilities | null,
 ): string {
@@ -79,13 +80,13 @@ function refusal(
 export function requireFeature(
   context: FeatureContext,
   accountKey: string | null,
-  flag: FeatureFlag,
+  flag: Requirement,
 ): Result<Capabilities, string> {
   const { accounts, profiles } = context.state;
   const account = accounts.find((candidate) => candidate.key === accountKey) ?? null;
   const capabilities =
     account === null ? null : (profiles.get(account.origin)?.capabilities ?? null);
-  if (capabilities === null || !hasFeature(capabilities, flag)) {
+  if (capabilities === null || !meetsRequirement(capabilities, flag)) {
     return err(refusal(flag, account?.handle ?? null, capabilities));
   }
   return ok(capabilities);

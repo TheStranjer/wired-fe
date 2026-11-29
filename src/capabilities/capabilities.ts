@@ -161,6 +161,16 @@ export function hasFeature(capabilities: Capabilities, flag: FeatureFlag): boole
   return capabilities.features.has(flag);
 }
 
+/** What a command can require (decision 6): a feature flag, or `matrix`, the capability of that name. */
+export type Requirement = FeatureFlag | 'matrix';
+
+/** Whether {@link capabilities} meet {@link requirement}: the flag is set, or for `matrix` the instance serves Matrix. */
+export function meetsRequirement(capabilities: Capabilities, requirement: Requirement): boolean {
+  return requirement === 'matrix'
+    ? capabilities.matrix !== null
+    : hasFeature(capabilities, requirement);
+}
+
 /**
  * {@link capabilities} without {@link flag}, for a feature that advertised
  * itself but answers 404/501 (decision 5). The same object when it already

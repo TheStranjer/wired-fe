@@ -27,9 +27,13 @@ There is one sign-in. The OAuth flow of decision 8 asks for two more scopes when
 - `urn:matrix:client:api:*`
 - `urn:matrix:client:device:<deviceId>`
 
-`<deviceId>` is a fresh random id made at sign-in and stored with the account's tokens. The Matrix access token is the same token the fedi API uses; there is no second login and no second token store. Tokens are never logged and never put in a URL. A refresh through `refreshAccessToken` refreshes both uses at once.
+`<deviceId>` is a fresh random id made at each sign-in (`createDeviceId`, `src/accounts/deviceId.ts`): 10 characters from A–Z and 0–9, drawn with `crypto.getRandomValues`. Both scopes go into the app registration (`POST /api/v1/apps`), the authorize request and the token exchange; `scopesFor` (`src/api/oauthScopes.ts`) builds the string, and only when `caps.matrix` is present. `/connect` detects the capability afresh, and the pending login keeps the base URL and the device id. The cached app is marked when it was registered with the Matrix scopes; a cached app registered without them is registered again when a login asks for Matrix.
 
-An account that signed in before the scopes existed has no device id and no Matrix; it gains Matrix by signing in again.
+After the token arrives, `whoami` (`src/api/matrix/whoami.ts`) is asked at the homeserver base URL. When it answers and names the device id of this sign-in, the account record stores `matrix: { userId, deviceId }`. When it fails or names another device, the account keeps its fedi session, `matrix` stays `null`, and one info line says Matrix is unavailable for that account (`bindMatrix`, `src/accounts/matrixBinding.ts`). A stored account record without the field (one written before Matrix sign-in existed) reads as `matrix: null`.
+
+The Matrix access token is the same token the fedi API uses; there is no second login and no second token store. Tokens are never logged and never put in a URL. A refresh through `refreshAccessToken` refreshes both uses at once.
+
+An account that signed in before the scopes existed has `matrix: null`. `/matrix enable` (`requires: 'matrix'`) runs the login again for the active account with the extra scopes; the account comes back with its Matrix identity.
 
 ### 2.3 End-to-end encryption
 

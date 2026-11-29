@@ -25,6 +25,7 @@ const PENDING: PendingLogin = {
   state: STATE,
   redirectUri: REDIRECT_URI,
   createdAt: CREATED_AT,
+  matrix: null,
 };
 
 /** What the `login` store keeps the pending login as. */
@@ -77,6 +78,30 @@ describe(readPendingLogin, () => {
     savePendingLogin(store, PENDING);
 
     expect(readPendingLogin(store, CREATED_AT)).toStrictEqual(PENDING);
+  });
+
+  it('reads back the Matrix part of a login that asked for Matrix', () => {
+    const store = createStore('login', createFakeBackend());
+    const withMatrix: PendingLogin = {
+      ...PENDING,
+      matrix: { baseUrl: ORIGIN, deviceId: 'ABCDE12345' },
+    };
+    savePendingLogin(store, withMatrix);
+
+    expect(readPendingLogin(store, CREATED_AT)).toStrictEqual(withMatrix);
+  });
+
+  it('reads a pending login stored without the Matrix part as one without Matrix', () => {
+    const backend = createFakeBackend();
+    const older = {
+      origin: ORIGIN,
+      state: STATE,
+      redirectUri: REDIRECT_URI,
+      createdAt: CREATED_AT,
+    };
+    backend.entries.set(STORED_KEY, JSON.stringify(older));
+
+    expect(readPendingLogin(createStore('login', backend), CREATED_AT)).toStrictEqual(PENDING);
   });
 
   it('returns null when nothing was ever saved', () => {
