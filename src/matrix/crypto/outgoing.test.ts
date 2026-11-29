@@ -6,8 +6,9 @@
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { type OutgoingFailure, processOutgoing } from './outgoing';
+import { type OutgoingFailure, processOutgoing, sendRequests } from './outgoing';
 import { sendRequest } from './outgoingSenders';
+import type { OutgoingRequest } from '../../crypto/machine';
 import { ANSWER, BODY, SESSION, gate, machineOf } from '../../test/outgoingFakes';
 
 vi.mock(import('./outgoingSenders'), () => ({ sendRequest: vi.fn() }));
@@ -155,5 +156,50 @@ describe(processOutgoing, () => {
     await processOutgoing(machine, SESSION, report);
 
     expect(report).toHaveBeenCalledExactlyOnceWith({ kind: 'machine', message: 'Error: closed' });
+  });
+});
+
+describe(sendRequests, () => {
+  const report = vi.fn<(failure: OutgoingFailure) => void>();
+
+  beforeEach(() => {
+    report.mockReset();
+    vi.mocked(sendRequest).mockReset();
+    vi.mocked(sendRequest).mockResolvedValue(ANSWER);
+  });
+
+  it('sends the requests it is given and marks each, without asking for the queue', async () => {
+    const { machine, outgoing, marked } = machineOf();
+    const requests = [
+      { id: 'a', type: 3, body: BODY },
+      { id: 'b', type: 5, body: BODY },
+    ] as unknown as OutgoingRequest[];
+
+    await sendRequests({ machine, session: SESSION }, requests, report);
+
+    expect(marked.mock.calls.map(([id]) => id)).toStrictEqual(['a', 'b']);
+    expect(outgoing).not.toHaveBeenCalled();
+    expect(report).not.toHaveBeenCalled();
+  });
+
+  it('does nothing for no requests', async () => {
+    const { machine, marked } = machineOf();
+
+    await sendRequests({ machine, session: SESSION }, [], report);
+
+    expect(sendRequest).not.toHaveBeenCalled();
+    expect(marked).not.toHaveBeenCalled();
+  });
+
+  it('reports a failure once per kind, like a run does', async () => {
+    const { machine, marked } = machineOf();
+    vi.mocked(sendRequest).mockResolvedValue(NETWORK);
+    const requests = [{ id: 'a', type: 3, body: BODY }] as unknown as OutgoingRequest[];
+
+    await sendRequests({ machine, session: SESSION }, requests, report);
+    await sendRequests({ machine, session: SESSION }, requests, report);
+
+    expect(marked).not.toHaveBeenCalled();
+    expect(report).toHaveBeenCalledExactlyOnceWith(NETWORK.error);
   });
 });

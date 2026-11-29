@@ -9,12 +9,21 @@ import type {
   KeysBackupRequest,
   OlmMachine,
   RoomMessageRequest,
+  Sas,
   ToDeviceRequest,
+  VerificationRequest,
 } from '@matrix-org/matrix-sdk-crypto-wasm';
 
 import { loadCrypto } from './load';
 
-export type { KeysBackupRequest, OlmMachine, RoomMessageRequest, ToDeviceRequest };
+export type {
+  KeysBackupRequest,
+  OlmMachine,
+  RoomMessageRequest,
+  Sas,
+  ToDeviceRequest,
+  VerificationRequest,
+};
 
 /** A request the machine wants sent: what {@link OlmMachine.outgoingRequests} hands out. */
 export type OutgoingRequest = Awaited<ReturnType<OlmMachine['outgoingRequests']>>[number];

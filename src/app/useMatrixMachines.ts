@@ -3,8 +3,8 @@
  * 20), once the session is {@link ready}, and stops the machine of an account
  * that signs out or loses Matrix. Each machine reports itself once in the
  * status window: when it opens, or when another tab holds its store. A machine
- * that opens has its queued requests sent at once (WFE-369). Leaving
- * the page closes them all. The machines themselves are owned by
+ * that opens has its queued requests sent at once (WFE-369). The hook also
+ * starts the verification module (WFE-393). Leaving the page closes them all. The machines themselves are owned by
  * ../matrix/crypto/machineOwner.
  */
 
@@ -14,6 +14,8 @@ import { machineIdentities } from '../matrix/crypto/machineIdentities';
 import { machineLine } from '../matrix/crypto/machineLine';
 import { startMachine, startedKeys, stopMachine } from '../matrix/crypto/machineOwner';
 import { triggerOutgoing } from '../matrix/crypto/outgoingTrigger';
+import { startVerification } from '../matrix/crypto/verification';
+import { verificationHost } from '../matrix/crypto/verificationHost';
 import { type AppState, printAction } from '../state/appState';
 import { useRefreshDeps } from '../state/RefreshContext';
 import { useAppDispatch, useAppState } from '../state/StateContext';
@@ -50,6 +52,7 @@ export function useMatrixMachines(ready: boolean): void {
       });
     }
   }, [ready, wanted, dispatch, deps]);
+  useEffect(() => startVerification(verificationHost(deps)), [deps]);
   useEffect(
     () => () => {
       for (const key of startedKeys()) {

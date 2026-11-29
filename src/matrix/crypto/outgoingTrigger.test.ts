@@ -7,9 +7,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { machineFor } from './machineOwner';
-import { processOutgoing } from './outgoing';
+import { processOutgoing, sendRequests } from './outgoing';
 import { triggerOutgoing } from './outgoingTrigger';
-import type { OlmMachine } from '../../crypto/machine';
+import type { OlmMachine, OutgoingRequest } from '../../crypto/machine';
 import { matrixSetup } from '../../test/matrixSession';
 import { ORIGIN, statusLines } from '../../test/refreshHarness';
 
@@ -21,7 +21,7 @@ vi.mock(import('./machineOwner'), () => ({
   machineFor: vi.fn(),
   machineStateFor: vi.fn(),
 }));
-vi.mock(import('./outgoing'), () => ({ processOutgoing: vi.fn() }));
+vi.mock(import('./outgoing'), () => ({ processOutgoing: vi.fn(), sendRequests: vi.fn() }));
 
 const MACHINE = { close: vi.fn() } as unknown as OlmMachine;
 
@@ -86,6 +86,44 @@ describe(triggerOutgoing, () => {
     expect(processOutgoing).toHaveBeenCalledExactlyOnceWith(
       MACHINE,
       { baseUrl: ORIGIN, token: 'token-1' },
+      expect.any(Function),
+    );
+  });
+
+  it('sends the requests a machine call handed back before the queue', async () => {
+    const { deps, key } = matrixSetup();
+    const order: string[] = [];
+    vi.mocked(sendRequests)
+      .mockReset()
+      .mockImplementation(async () => {
+        order.push('direct');
+        await Promise.resolve();
+      });
+    vi.mocked(processOutgoing).mockImplementation(async () => {
+      order.push('queue');
+      await Promise.resolve();
+    });
+    const direct = [{ id: 'r1', type: 3 }] as unknown as OutgoingRequest[];
+
+    await triggerOutgoing(deps, key, direct);
+
+    expect(sendRequests).toHaveBeenCalledExactlyOnceWith(
+      { machine: MACHINE, session: { baseUrl: ORIGIN, token: 'token-1' } },
+      direct,
+      expect.any(Function),
+    );
+    expect(order).toStrictEqual(['direct', 'queue']);
+  });
+
+  it('hands none to send directly when none were handed back', async () => {
+    const { deps, key } = matrixSetup();
+    vi.mocked(sendRequests).mockReset();
+
+    await triggerOutgoing(deps, key);
+
+    expect(sendRequests).toHaveBeenCalledExactlyOnceWith(
+      { machine: MACHINE, session: { baseUrl: ORIGIN, token: 'token-1' } },
+      [],
       expect.any(Function),
     );
   });
