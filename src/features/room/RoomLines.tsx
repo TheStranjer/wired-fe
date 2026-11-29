@@ -9,6 +9,7 @@
 import { useState } from 'react';
 import type { JSX } from 'react';
 
+import { FocusedLine } from './FocusedLine';
 import { isStateLine, type RoomItem } from './roomItems';
 import styles from './RoomWindow.module.css';
 import { useT } from '../../i18n/I18nProvider';
@@ -32,6 +33,8 @@ export type RoomLinesProps = {
   readonly clockFormat: ClockFormat;
   /** What the client printed into the window. */
   readonly printed: Buffer['lines'];
+  /** The id of the event a hash route pointed the window at, drawn highlighted; null for none. */
+  readonly focus: string | null;
 };
 
 /** The inert "…" that marks skipped events. */
@@ -59,23 +62,49 @@ function LoadingLine(props: { readonly clockFormat: ClockFormat }): JSX.Element 
   );
 }
 
+/** One timeline line: a state line or a message, in the window's density. */
+function ItemView(
+  props: Pick<RoomLinesProps, 'accountKey' | 'density' | 'clockFormat'> & {
+    readonly item: RoomItem;
+  },
+): JSX.Element {
+  const { item, accountKey, density, clockFormat } = props;
+  return isStateLine(item) ? (
+    <MatrixStateLineView clockFormat={clockFormat} line={item} />
+  ) : (
+    <MatrixLineView
+      accountKey={accountKey}
+      clockFormat={clockFormat}
+      density={density}
+      line={item}
+    />
+  );
+}
+
 /** The log's lines. */
 export function RoomLines(props: RoomLinesProps): JSX.Element {
-  const { windowId, accountKey, items, gap, density, clockFormat, printed } = props;
+  const { windowId, items, gap, accountKey, density, clockFormat, printed, focus } = props;
   return (
     <>
       {items === null ? <LoadingLine clockFormat={clockFormat} /> : null}
       {gap ? <GapMarker /> : null}
       {items?.map((item) =>
-        isStateLine(item) ? (
-          <MatrixStateLineView clockFormat={clockFormat} key={item.eventId} line={item} />
+        item.eventId === focus ? (
+          <FocusedLine key={item.eventId}>
+            <ItemView
+              accountKey={accountKey}
+              clockFormat={clockFormat}
+              density={density}
+              item={item}
+            />
+          </FocusedLine>
         ) : (
-          <MatrixLineView
+          <ItemView
             accountKey={accountKey}
             clockFormat={clockFormat}
             density={density}
+            item={item}
             key={item.eventId}
-            line={item}
           />
         ),
       )}

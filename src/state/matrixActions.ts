@@ -1,6 +1,7 @@
 /**
- * The two actions the Matrix sync loop dispatches (WFE-362, WFE-381) and the
- * one reducer that answers both. `matrixSynced` carries a `/sync` response for
+ * The actions the Matrix sync loop dispatches (WFE-362, WFE-381), the room
+ * route's `matrixFocused` (WFE-375, ./matrixSync) and the one reducer that
+ * answers them. `matrixSynced` carries a `/sync` response for
  * the `matrix` slice (./matrixSync). `matrixMentions` carries the notifications
  * that response made, built in `src/matrix` (which this layer cannot import):
  * they join the account's notifications window and every open feed that has
@@ -9,7 +10,7 @@
  */
 import type { AppState } from './appState';
 import { type BufferAction, bufferReducer } from './bufferActions';
-import { type MatrixSyncedAction, matrixReducer } from './matrixSync';
+import { type MatrixSliceAction, matrixReducer } from './matrixSync';
 import { notificationsWindowOf } from './notificationsWindow';
 import { liveFeedActions } from './streamFeeds';
 import type { Notification } from '../api/schemas/notification';
@@ -21,8 +22,8 @@ export type MatrixMentionsAction = {
   readonly notifications: readonly Notification[];
 };
 
-/** Either action of the Matrix sync loop. */
-export type MatrixAction = MatrixSyncedAction | MatrixMentionsAction;
+/** Every action of the Matrix sync loop and of the room routes (WFE-375: `matrixFocused`). */
+export type MatrixAction = MatrixSliceAction | MatrixMentionsAction;
 
 /** What the notifications of {@link action} do: the account's own window takes them as a page, the feeds one by one. */
 function deliveries(state: AppState, action: MatrixMentionsAction): readonly BufferAction[] {
@@ -46,7 +47,7 @@ function deliveries(state: AppState, action: MatrixMentionsAction): readonly Buf
 
 /** The state with a Matrix action applied; the same state when it changes nothing. */
 export function matrixActionReducer(state: AppState, action: MatrixAction): AppState {
-  if (action.type === 'matrixSynced') {
+  if (action.type !== 'matrixMentions') {
     return matrixReducer(state, action);
   }
   return deliveries(state, action).reduce((next, step) => bufferReducer(next, step), state);
