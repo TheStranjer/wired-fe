@@ -34,3 +34,9 @@
   padding: 0 var(--space);
   color: var(--color-dim);
 }
+
+/* The event a hash route pointed the window at. */
+.focused {
+  outline: 1px solid var(--color-accent);
+  outline-offset: -1px;
+}

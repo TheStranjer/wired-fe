@@ -8,11 +8,13 @@
  * key counts, `account_data`) go to the listeners of `src/matrix/syncEvents`
  * and never enter app state.
  */
+import { applyContext } from './matrixContext';
 import { NO_DIRECT_ROOMS, directRoomsAfter, sendsDirect } from './matrixDirect';
 import { type MatrixEchoAction, withEchoChange } from './matrixEcho';
 import { applyPresenceEvents, type MatrixPresenceMap } from './matrixPresence';
 import { applyStateEvents, createMatrixRoom, type MatrixRoomState } from './matrixRoom';
 import { type MatrixRoom, applyJoinedRoom, emptyRoom } from './matrixSyncRoom';
+import type { EventContext } from '../api/matrix/context';
 import type { SyncResponse } from '../api/schemas/matrix/sync';
 
 /** A room the user is invited to: what the stripped `invite_state` says of it. */
@@ -28,6 +30,8 @@ export type MatrixAccountState = {
   readonly direct: ReadonlySet<string>;
   /** The latest presence of every user the homeserver has sent one for (WFE-378). */
   readonly presence: MatrixPresenceMap;
+  /** The event a hash route pointed each room's window at (WFE-375), by room id: it is highlighted. */
+  readonly focus: ReadonlyMap<string, string>;
 };
 
 /** An account with no rooms and no presence. */
@@ -36,6 +40,7 @@ const NO_MATRIX_ACCOUNT: MatrixAccountState = {
   invites: new Map(),
   direct: NO_DIRECT_ROOMS,
   presence: new Map(),
+  focus: new Map(),
 };
 
 /** One `/sync` response arrived for an account. */
@@ -44,6 +49,22 @@ export type MatrixSyncedAction = {
   readonly accountKey: string;
   readonly response: SyncResponse;
 };
+
+/**
+ * A hash route pointed a room's window at one event (WFE-375): it is the
+ * room's highlighted event, and the events `context` holds around it, when it
+ * was fetched, join the room's timeline.
+ */
+type MatrixFocusedAction = {
+  readonly type: 'matrixFocused';
+  readonly accountKey: string;
+  readonly roomId: string;
+  readonly eventId: string;
+  readonly context: EventContext | null;
+};
+
+/** Every action of the `matrix` slice: a sync response, a local echo (WFE-371) or a focused event. */
+export type MatrixSliceAction = MatrixSyncedAction | MatrixEchoAction | MatrixFocusedAction;
 
 /** The part of the app state this slice owns. */
 type MatrixSlice = { readonly matrix: ReadonlyMap<string, MatrixAccountState> };
@@ -86,6 +107,7 @@ function applyResponse(account: MatrixAccountState, response: SyncResponse): Mat
     rooms.delete(roomId);
   }
   return {
+    ...account,
     rooms,
     invites: invitesAfter(account.invites, response),
     direct: directRoomsAfter(account.direct, response.account_data.events),
@@ -115,23 +137,42 @@ function echoed<S extends MatrixSlice>(state: S, action: MatrixEchoAction): S {
 }
 
 /**
- * The state with a `matrixSynced` or `matrixEcho` action applied; the same
- * state when a response names no room, presence or `m.direct`.
+ * The account with room {@link roomId}'s event {@link eventId} highlighted and
+ * {@link context}, when there is one, merged into the room: a room `/sync` has
+ * not delivered yet starts from the empty room, which the sync then fills.
  */
-export function matrixReducer<S extends MatrixSlice>(
-  state: S,
-  action: MatrixSyncedAction | MatrixEchoAction,
-): S {
+function applyFocus(
+  account: MatrixAccountState,
+  focus: {
+    readonly roomId: string;
+    readonly eventId: string;
+    readonly context: EventContext | null;
+  },
+): MatrixAccountState {
+  const { roomId, eventId, context } = focus;
+  const rooms = new Map(account.rooms);
+  if (context !== null) {
+    rooms.set(roomId, applyContext(rooms.get(roomId) ?? emptyRoom(roomId), context));
+  }
+  return { ...account, rooms, focus: new Map(account.focus).set(roomId, eventId) };
+}
+
+/**
+ * The state with a `matrixSynced` action applied (the same state when the
+ * response names no room, presence or `m.direct`), a `matrixEcho` or a
+ * `matrixFocused` one.
+ */
+export function matrixReducer<S extends MatrixSlice>(state: S, action: MatrixSliceAction): S {
   if (action.type === 'matrixEcho') {
     return echoed(state, action);
   }
-  if (!touchesAccount(action.response)) {
+  if (action.type === 'matrixSynced' && !touchesAccount(action.response)) {
     return state;
   }
   const account = state.matrix.get(action.accountKey) ?? NO_MATRIX_ACCOUNT;
-  const matrix = new Map(state.matrix).set(
-    action.accountKey,
-    applyResponse(account, action.response),
-  );
-  return { ...state, matrix };
+  const next =
+    action.type === 'matrixSynced'
+      ? applyResponse(account, action.response)
+      : applyFocus(account, action);
+  return { ...state, matrix: new Map(state.matrix).set(action.accountKey, next) };
 }

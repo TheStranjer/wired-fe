@@ -82,6 +82,7 @@ const NO_ACCOUNT: MatrixAccountState = {
   invites: new Map(),
   direct: new Set<string>(),
   presence: new Map(),
+  focus: new Map(),
 };
 
 /**

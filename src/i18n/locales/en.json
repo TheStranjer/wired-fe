@@ -931,6 +931,9 @@
     },
     "route": {
       "follow_hint": "Type /follow to follow @{acct}",
+      "matrix_no_account": "No signed-in account has Matrix, so the link cannot be opened. Type /connect to log in with one.",
+      "matrix_not_joined": "You have not joined {room}. Joining a room is not available yet.",
+      "matrix_user": "Matrix user {user}. Direct messages to Matrix users are not available yet.",
       "no_account": "Not signed in to {host}. Type /connect to log in there.",
       "not_found": "Could not find {value}",
       "public_view_conflict": "publicView is forced on for {host}, but the instance restricts this read for signed-out visitors."

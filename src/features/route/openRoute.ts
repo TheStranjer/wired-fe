@@ -17,7 +17,7 @@ import type { Account } from '../../api/schemas/account';
 import type { ApiSession } from '../../api/session';
 import { t } from '../../i18n/translate';
 import type { Result } from '../../lib/result';
-import type { Route } from '../../lib/route';
+import type { FediRoute } from '../../lib/route';
 import { printAction } from '../../state/appState';
 import { profileWindowOpen } from '../../state/profileWindow';
 import type { Dispatch } from '../../state/StateContext';
@@ -71,7 +71,7 @@ async function openInteraction(target: RouteTarget, value: string): Promise<void
 }
 
 /** Open the window {@link route} names for {@link target}'s account. */
-export async function openRoute(route: Route, target: RouteTarget): Promise<void> {
+export async function openRoute(route: FediRoute, target: RouteTarget): Promise<void> {
   const { kind, value } = route;
   if (kind === 'notice') {
     open(target, { kind: 'thread', target: value }, `thread/${value}`);

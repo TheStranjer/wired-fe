@@ -25,7 +25,7 @@ import { openRoute } from '../features/route/openRoute';
 import { openPublicAcct, openPublicUser } from '../features/route/publicUser';
 import { hostOfOrigin } from '../lib/origin';
 import type { PublicViewSetting } from '../lib/publicViewSetting';
-import { type Route, routeOrigin } from '../lib/route';
+import { type FediRoute, type Route, isMatrixRoute, routeOrigin } from '../lib/route';
 import { anonKey } from '../state/anonAccount';
 
 /** The part of the build configuration the signed-out route reads. */
@@ -71,6 +71,9 @@ export function routeArea(route: Route, host?: string): AnonymousReadArea | null
     case 'acct':
       return isLocalHandle(route.value, host) ? 'profiles' : null;
     case 'interact':
+    case 'matrixAlias':
+    case 'matrixRoom':
+    case 'matrixUser':
       return null;
   }
 }
@@ -147,13 +150,9 @@ async function profileOf(deps: PublicDeps, origin: string): Promise<InstanceProf
   return deps.profiles.get(origin) ?? (await detectProfile(deps, origin));
 }
 
-/**
- * Open the window of {@link route}, already allowed, under the signed-out key
- * of {@link found}'s origin: an account by id or by name through its lookup,
- * anything else through `openRoute`. The answer is {@link openPublicRoute}'s.
- */
+/** Open {@link route}, already allowed, signed out on {@link found}'s origin: accounts by lookup, the rest by `openRoute`. */
 async function openAllowed(
-  route: Route,
+  route: FediRoute,
   found: { readonly origin: string; readonly conflict: boolean },
   dispatch: PublicDeps['dispatch'],
 ): Promise<boolean> {
@@ -179,6 +178,9 @@ async function openAllowed(
  * should fall back to the hint and keep the hash.
  */
 export async function openPublicRoute(route: Route, deps: PublicDeps): Promise<boolean> {
+  if (isMatrixRoute(route)) {
+    return false;
+  }
   const wanted = publicCandidate(route, deps.config, deps.here);
   const profile = wanted === null ? null : await profileOf(deps, wanted.origin);
   if (wanted === null || profile === null) {
