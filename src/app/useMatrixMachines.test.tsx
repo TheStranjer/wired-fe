@@ -10,6 +10,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useMatrixMachines } from './useMatrixMachines';
 import { startMachine, startedKeys, stopMachine } from '../matrix/crypto/machineOwner';
+import { triggerOutgoing } from '../matrix/crypto/outgoingTrigger';
 import { AppStateProvider, useAppDispatch, useAppState } from '../state/StateContext';
 import { IDENTITY, matrixSetup } from '../test/matrixSession';
 import { statusLines } from '../test/streamHarness';
@@ -22,6 +23,8 @@ vi.mock(import('../matrix/crypto/machineOwner'), () => ({
   machineFor: vi.fn(),
   machineStateFor: vi.fn(),
 }));
+
+vi.mock(import('../matrix/crypto/outgoingTrigger'), () => ({ triggerOutgoing: vi.fn() }));
 
 /** The listener the hook gave the owner for the account's machine. */
 function listener(): (state: 'open' | 'lockedElsewhere' | 'failed') => void {
@@ -51,6 +54,7 @@ function mount(ready: boolean, detected = true) {
 describe(useMatrixMachines, () => {
   beforeEach(() => {
     vi.mocked(startMachine).mockReset();
+    vi.mocked(triggerOutgoing).mockReset();
     vi.mocked(stopMachine).mockReset();
     vi.mocked(startedKeys).mockReset();
     vi.mocked(startedKeys).mockReturnValue([]);
@@ -89,6 +93,23 @@ describe(useMatrixMachines, () => {
     expect(statusLines(view.result.current.state)).toStrictEqual([
       'info: Encryption is on for @lain@wired.example',
     ]);
+  });
+
+  it('sends the requests of a machine that opens, and of no other state', () => {
+    const { key } = mount(true);
+
+    act(() => {
+      listener()('lockedElsewhere');
+      listener()('failed');
+    });
+
+    expect(triggerOutgoing).not.toHaveBeenCalled();
+
+    act(() => {
+      listener()('open');
+    });
+
+    expect(triggerOutgoing).toHaveBeenCalledExactlyOnceWith(expect.anything(), key);
   });
 
   it('says that encryption is active in another tab when it is', () => {

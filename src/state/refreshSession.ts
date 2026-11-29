@@ -10,6 +10,7 @@
 
 import { anonSession, isRefusedAnon } from './anonAccount';
 import { type AppState, printAction } from './appState';
+import type { LineLevel } from './buffer';
 import type { AppAction } from './reducer';
 import { accountByKey } from './selectors';
 import type { AccountStore, StoredAccount } from '../accounts/accountStore';
@@ -55,11 +56,16 @@ function sessionOf(account: StoredAccount): ApiSession {
   return { origin: account.origin, token: account.token };
 }
 
+/** Prints a client line of {@link level} into the status window. */
+export function printStatus(deps: RefreshDeps, level: LineLevel, text: string): void {
+  deps.dispatch(printAction(STATUS_WINDOW_ID, level, text));
+}
+
 /** Mark the account expired and say so, once, in the status window. */
 function expire(deps: RefreshDeps, account: StoredAccount): void {
   deps.dispatch({ type: 'accountExpired', accountKey: account.key });
   const text = t('state.session_expired', { handle: account.handle });
-  deps.dispatch(printAction(STATUS_WINDOW_ID, 'error', text));
+  printStatus(deps, 'error', text);
 }
 
 /** The refresh token's trade: the account's new session, stored and announced; null when it cannot be had. */

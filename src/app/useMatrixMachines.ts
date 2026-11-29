@@ -2,7 +2,8 @@
  * Starts an Olm machine for every signed-in Matrix account (WFE-364, decision
  * 20), once the session is {@link ready}, and stops the machine of an account
  * that signs out or loses Matrix. Each machine reports itself once in the
- * status window: when it opens, or when another tab holds its store. Leaving
+ * status window: when it opens, or when another tab holds its store. A machine
+ * that opens has its queued requests sent at once (WFE-369). Leaving
  * the page closes them all. The machines themselves are owned by
  * ../matrix/crypto/machineOwner.
  */
@@ -12,7 +13,9 @@ import { useEffect, useRef } from 'react';
 import { machineIdentities } from '../matrix/crypto/machineIdentities';
 import { machineLine } from '../matrix/crypto/machineLine';
 import { startMachine, startedKeys, stopMachine } from '../matrix/crypto/machineOwner';
+import { triggerOutgoing } from '../matrix/crypto/outgoingTrigger';
 import { type AppState, printAction } from '../state/appState';
+import { useRefreshDeps } from '../state/RefreshContext';
 import { useAppDispatch, useAppState } from '../state/StateContext';
 import { STATUS_WINDOW_ID } from '../windows/model';
 
@@ -20,6 +23,7 @@ import { STATUS_WINDOW_ID } from '../windows/model';
 export function useMatrixMachines(ready: boolean): void {
   const state = useAppState();
   const dispatch = useAppDispatch();
+  const deps = useRefreshDeps();
   const stateRef = useRef<AppState>(state);
   useEffect(() => {
     stateRef.current = state;
@@ -40,9 +44,12 @@ export function useMatrixMachines(ready: boolean): void {
       startMachine(identity, (machine) => {
         const line = machineLine(machine, handle);
         dispatch(printAction(STATUS_WINDOW_ID, line.level, line.text));
+        if (machine === 'open') {
+          void triggerOutgoing(deps, identity.accountKey);
+        }
       });
     }
-  }, [ready, wanted, dispatch]);
+  }, [ready, wanted, dispatch, deps]);
   useEffect(
     () => () => {
       for (const key of startedKeys()) {

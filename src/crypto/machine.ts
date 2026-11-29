@@ -5,11 +5,19 @@
  * when, is decided above this layer (src/matrix/crypto/machineOwner); this
  * module only does what it is told.
  */
-import type { OlmMachine } from '@matrix-org/matrix-sdk-crypto-wasm';
+import type {
+  KeysBackupRequest,
+  OlmMachine,
+  RoomMessageRequest,
+  ToDeviceRequest,
+} from '@matrix-org/matrix-sdk-crypto-wasm';
 
 import { loadCrypto } from './load';
 
-export type { OlmMachine };
+export type { KeysBackupRequest, OlmMachine, RoomMessageRequest, ToDeviceRequest };
+
+/** A request the machine wants sent: what {@link OlmMachine.outgoingRequests} hands out. */
+export type OutgoingRequest = Awaited<ReturnType<OlmMachine['outgoingRequests']>>[number];
 
 /** What opening a machine needs. */
 export type MachineOptions = {
