@@ -84,6 +84,13 @@ export const SETTING_KEYS: readonly SettingKey[] = [
     },
   },
   {
+    key: 'matrixPrivateReceipts',
+    kind: 'boolean',
+    get description(): string {
+      return t('state.setting_matrix_private_receipts');
+    },
+  },
+  {
     key: 'matrixSendTyping',
     kind: 'boolean',
     get description(): string {
