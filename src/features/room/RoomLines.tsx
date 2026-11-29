@@ -1,15 +1,17 @@
 /**
- * The lines inside a room window's log (WFE-367, WFE-370): the scrollback
- * notice at the top, the gap marker when events were skipped, then the
- * timeline's lines through the shared views in the window's density, then
+ * The lines inside a room window's log (WFE-367, WFE-370, WFE-382): the
+ * scrollback notice at the top, the gap marker when events were skipped, then
+ * the timeline's lines through the shared views in the window's density, then
  * whatever the client printed into the window (a refusal to send, say)
  * through the shared line view. A room `/sync` has not delivered yet shows
- * one "loading" line instead.
+ * one "loading" line instead, and one the account has left the "no longer in
+ * this room" line with its Join button.
  */
 
 import type { JSX } from 'react';
 
 import { GapNotice, NoticeLine, TopNotice, type NoticeProps } from './HistoryNotices';
+import { LeftLine } from './LeftLine';
 import { isStateLine, type RoomItem } from './roomItems';
 import { useT } from '../../i18n/I18nProvider';
 import type { ClockFormat } from '../../lib/time';
@@ -32,6 +34,8 @@ export type RoomLinesProps = NoticeProps & {
   readonly density: Density;
   /** What the client printed into the window. */
   readonly printed: Buffer['lines'];
+  /** The room's id and name when the account has left it (WFE-382); null otherwise. */
+  readonly left: { readonly roomId: string; readonly name: string } | null;
 };
 
 /** The one line a room shows until `/sync` has delivered it. */
@@ -44,10 +48,18 @@ function LoadingLine(props: { readonly clockFormat: ClockFormat }): JSX.Element 
 
 /** The log's lines. */
 export function RoomLines(props: RoomLinesProps): JSX.Element {
-  const { windowId, accountKey, items, gap, density, clockFormat, printed } = props;
+  const { windowId, accountKey, items, gap, density, clockFormat, printed, left } = props;
   return (
     <>
-      {items === null ? <LoadingLine clockFormat={clockFormat} /> : null}
+      {items === null && left === null ? <LoadingLine clockFormat={clockFormat} /> : null}
+      {left === null ? null : (
+        <LeftLine
+          accountKey={accountKey}
+          clockFormat={clockFormat}
+          name={left.name}
+          roomId={left.roomId}
+        />
+      )}
       <TopNotice {...props} />
       {gap ? <GapNotice {...props} /> : null}
       {items?.map((item) =>

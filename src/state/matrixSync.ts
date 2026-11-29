@@ -121,8 +121,11 @@ function withRoomChange<S extends MatrixSlice>(
 
 /**
  * The state with a `matrixSynced`, `matrixEcho` or `matrixPaged` action
- * applied; the same state when a response names no room, presence or
- * `m.direct`, or an echo or a page names a room that is not known.
+ * applied. An account's first response always makes its entry, even an empty
+ * one, so an entry means "`/sync` has answered" (a restored room window tells
+ * a room not yet synced from one the user left by it); later, the same state
+ * when a response names no room, presence or `m.direct`, or an echo or a page
+ * names a room that is not known.
  */
 export function matrixReducer<S extends MatrixSlice>(
   state: S,
@@ -134,10 +137,11 @@ export function matrixReducer<S extends MatrixSlice>(
   if (action.type === 'matrixPaged') {
     return withRoomChange(state, action, (room) => applyPage(room, action));
   }
-  if (!touchesAccount(action.response)) {
+  const known = state.matrix.get(action.accountKey);
+  if (known !== undefined && !touchesAccount(action.response)) {
     return state;
   }
-  const account = state.matrix.get(action.accountKey) ?? NO_MATRIX_ACCOUNT;
+  const account = known ?? NO_MATRIX_ACCOUNT;
   const matrix = new Map(state.matrix).set(
     action.accountKey,
     applyResponse(account, action.response),
