@@ -9,7 +9,30 @@
  * `m.emote` (its text already starts with `* name `), and `unsupported` is any
  * other msgtype, shown as its `body` under a muted "unsupported message" marker.
  */
-export type MatrixLineVariant = 'text' | 'notice' | 'emote' | 'unsupported';
+export type MatrixLineVariant = 'text' | 'notice' | 'emote' | 'unsupported' | MatrixMediaKind;
+
+/**
+ * What a media message holds: `image` is `m.image`, `video` is `m.video`,
+ * `audio` is `m.audio` and `file` is `m.file`.
+ */
+export type MatrixMediaKind = 'image' | 'video' | 'audio' | 'file';
+
+/** The media of an `m.image`, `m.video`, `m.audio` or `m.file` message. */
+export type MatrixMedia = {
+  readonly kind: MatrixMediaKind;
+  /** The `mxc://` address of the file. */
+  readonly url: string;
+  /** The `filename` when the message has one, else its `body`. */
+  readonly name: string;
+  readonly mimetype: string | null;
+  /** The file size in bytes. */
+  readonly size: number | null;
+  /** The pixel width and height of an image or video. */
+  readonly width: number | null;
+  readonly height: number | null;
+  /** The `mxc://` address of the poster or thumbnail the sender uploaded. */
+  readonly thumbnailUrl: string | null;
+};
 
 /** Who wrote a line. */
 type MatrixLineSender = {
@@ -46,4 +69,6 @@ export type MatrixLine = {
   readonly unsafeHtml: string | null;
   /** The event this one replies to, or null. */
   readonly replyTo: string | null;
+  /** The file of an image, video, audio or file line; absent on every other line. */
+  readonly media?: MatrixMedia;
 };

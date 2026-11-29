@@ -1,0 +1,45 @@
+/* The media of a Matrix line: a clickable thumbnail, a poster with its play
+   button, a file row. Buttons are plain text in the accent colour, like the
+   rest of the terminal; nothing leans on colour alone. */
+
+.open {
+  display: inline-block;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.preview,
+.file {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space);
+}
+
+.action {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--color-accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+.player {
+  display: block;
+  max-width: 100%;
+}
+
+.note {
+  color: var(--color-warn);
+}
+
+.open:focus-visible,
+.action:focus-visible {
+  outline: var(--border-width-focus) solid var(--color-fg);
+  outline-offset: 2px;
+}

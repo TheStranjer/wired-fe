@@ -8,6 +8,7 @@
  * sibling opens that window and closes the one stepped from.
  */
 
+import { parseMxc } from '../lib/mxc';
 import type { WindowState } from '../windows/model';
 import type { WindowsAction } from '../windows/reducer';
 
@@ -93,4 +94,26 @@ export function mediaStep(win: WindowState, statusId: string, place: MediaPlace)
     mediaSibling(win, statusId, place),
     { type: 'close', id: win.id },
   ];
+}
+
+/**
+ * The `mxc://` address a Matrix media window shows (WFE-380), or null when the
+ * target is not one. Its target is the address itself, which no post's
+ * `<statusId>:<n>` target can be, so the two kinds never mistake each other.
+ */
+export function matrixMediaTarget(target: string | null): string | null {
+  return target !== null && parseMxc(target) !== null ? target : null;
+}
+
+/** The transition that opens (or activates) the media window of a Matrix image, titled by its file name. */
+export function matrixMediaOpen(
+  accountKey: string | null,
+  media: { readonly url: string; readonly name: string },
+): OpenAction {
+  const name = media.name === '' ? media.url : media.name;
+  return {
+    type: 'open',
+    ref: { kind: 'media', accountKey, target: media.url },
+    title: `media ${name}`,
+  };
 }

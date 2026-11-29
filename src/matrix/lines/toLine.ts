@@ -3,7 +3,8 @@
  * replies). Pure: it reads the timeline entry, the roster and the user's id,
  * and renders nothing.
  */
-import { dressed, messageText, replacedId, replyTarget, variantOf } from './content';
+import { dressed, messageText, replacedId, replyTarget } from './content';
+import { shapeOf } from './media';
 import type { MatrixLine } from './types';
 import type { MatrixMembers } from '../../state/matrixMembers';
 import { displayNameFor } from '../../state/matrixMembersNames';
@@ -25,7 +26,9 @@ export function toLine(
   }
   const name = displayNameFor(members, event.sender);
   const replyTo = replyTarget(event.content);
-  const variant = entry.redacted ? 'text' : variantOf(event.content['msgtype']);
+  const { variant, media } = entry.redacted
+    ? { variant: 'text' as const, media: null }
+    : shapeOf(event.content);
   const { text, unsafeHtml } = entry.redacted
     ? { text: '', unsafeHtml: null }
     : dressed(variant, name, messageText(event.content, replyTo !== null));
@@ -42,5 +45,6 @@ export function toLine(
     text,
     unsafeHtml,
     replyTo,
+    ...(media === null ? {} : { media }),
   };
 }

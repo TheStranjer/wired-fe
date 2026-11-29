@@ -1,0 +1,10 @@
+/* An avatar's box: it never grows past a few characters, so a picture that
+   cannot load leaves a short placeholder instead of a wide one. */
+
+.avatar {
+  display: inline-block;
+  flex: none;
+  max-width: 8em;
+  overflow: hidden;
+  vertical-align: bottom;
+}

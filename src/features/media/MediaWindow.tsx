@@ -4,15 +4,17 @@
  * attachment (./MediaViewer). Until the instance answers it says `loading…`
  * dimly; a failed load prints the words `describeApiError` has for it. A window
  * whose target is not a media target, or that has gone, says there is nothing
- * to show.
+ * to show. A target that is an `mxc://` address (WFE-380) is a Matrix image,
+ * shown by ./MatrixMediaFull.
  */
 import type { JSX } from 'react';
 
+import { MatrixMediaFull } from './MatrixMediaFull';
 import { MediaViewer } from './MediaViewer';
 import styles from './MediaViewer.module.css';
 import { useMediaStatus } from './useMediaStatus';
 import { useT } from '../../i18n/I18nProvider';
-import { type MediaTarget, parseMediaTarget } from '../../state/mediaWindow';
+import { type MediaTarget, matrixMediaTarget, parseMediaTarget } from '../../state/mediaWindow';
 import { accountByKey } from '../../state/selectors';
 import { useAppState } from '../../state/StateContext';
 import type { WindowState } from '../../windows/model';
@@ -39,7 +41,12 @@ export function MediaWindow(props: { readonly windowId: string }): JSX.Element {
   const { windows } = useAppState().windows;
   const t = useT();
   const win = windows.find((candidate) => candidate.id === props.windowId);
-  const target = parseMediaTarget(win?.ref.target ?? null);
+  const raw = win?.ref.target ?? null;
+  const mxc = matrixMediaTarget(raw);
+  const target = parseMediaTarget(raw);
+  if (win !== undefined && mxc !== null) {
+    return <MatrixMediaFull mxc={mxc} title={win.title} />;
+  }
   if (win === undefined || target === null) {
     return <p className={styles['notice']}>{t('features.media.nothing')}</p>;
   }
