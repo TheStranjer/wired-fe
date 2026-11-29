@@ -1005,7 +1005,8 @@
     "state_tombstone_gone": "This room was replaced",
     "state_topic_changed": "{by} changed the topic to \"{topic}\"",
     "state_topic_removed": "{by} removed the topic",
-    "state_topic_set": "{by} set the topic to \"{topic}\""
+    "state_topic_set": "{by} set the topic to \"{topic}\"",
+    "sync_changes_failed": "Encryption data ({section}) from the sync of @{handle} could not be used: {reason}"
   },
   "state": {
     "dropped_empty_desktops": "{count, plural, one {# empty desktop} other {# empty desktops}}",

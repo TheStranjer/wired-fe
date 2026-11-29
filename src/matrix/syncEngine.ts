@@ -2,8 +2,10 @@
  * The Matrix sync loop of one account (WFE-362, docs/MATRIX.md section 2.8).
  * {@link startSync} long-polls `/sync` with the account's session: the first
  * request has no `since` and a 0 timeout, each later one continues from the
- * last `next_batch` with a 30 s timeout. Every response goes to the listeners
- * of `./syncEvents`, then to the app reducer as one `matrixSynced` action.
+ * last `next_batch` with a 30 s timeout. Every response goes to the account's
+ * Olm machine first (WFE-383; awaited, so the next response waits for it), then
+ * to the listeners of `./syncEvents`, then to the app reducer as one
+ * `matrixSynced` action.
  * A failed request waits 1, 2, 4, 8 and then 16 s (more when a 429 asks for it)
  * and the wait starts over after a success. An `M_UNKNOWN_TOKEN` that reaches
  * the loop is the session's verdict that the account expired (it has already
@@ -12,6 +14,7 @@
  * request carries its answer as `set_presence` (WFE-378).
  */
 import type { MatrixSession } from './session';
+import { isExpired, sleep, waitAfter } from './syncBackoff';
 import { publishSync } from './syncEvents';
 import type { ApiError } from '../api/errors';
 import { filterIdFor } from '../api/matrix/filterId';
@@ -25,12 +28,6 @@ import { createSessionStore } from '../storage/store';
 
 /** How long the homeserver may hold a request when nothing is new. */
 const LONG_POLL_MS = 30000;
-
-/** The first wait after a failure, doubled on each one in a row. */
-const FIRST_BACKOFF_MS = 1000;
-
-/** The longest wait after a failure. */
-const MAX_BACKOFF_MS = 16000;
 
 /** What the loop sends requests with; tests hand in fakes. */
 export type SyncDeps = {
@@ -47,6 +44,8 @@ export type SyncDeps = {
   ) => Promise<Result<string, ApiError>>;
   /** The presence to send as `set_presence` with the next request; left out, the server's default applies. */
   readonly presence?: () => PresenceState;
+  /** Feeds a response's encryption sections to the account's Olm machine (WFE-383); it must not reject. Defaults to feeding nothing. */
+  readonly receive: (accountKey: string, response: SyncResponse) => Promise<void>;
 };
 
 /** The real calls: `/sync`, and the filter id kept in the tab's session storage. */
@@ -54,6 +53,9 @@ const DEFAULT_DEPS: SyncDeps = {
   syncOnce,
   filterIdFor: async (session, signal) =>
     await filterIdFor(session, createSessionStore('matrix'), signal),
+  receive: async () => {
+    await Promise.resolve();
+  },
 };
 
 /** What the loop remembers between requests. */
@@ -73,40 +75,6 @@ type Run = {
   readonly deps: SyncDeps;
   readonly signal: AbortSignal;
 };
-
-/** The wait before retrying after {@link failures} failures in a row: 1, 2, 4, 8, then 16 s. */
-export function backoffMs(failures: number): number {
-  return Math.min(FIRST_BACKOFF_MS * 2 ** (failures - 1), MAX_BACKOFF_MS);
-}
-
-/** How long to wait after {@link error}: the backoff, or longer when the homeserver asked for it. */
-function waitAfter(failures: number, error: ApiError): number {
-  const wait = backoffMs(failures);
-  if (error.kind === 'matrix' && error.error.type === 'limit-exceeded') {
-    return Math.max(wait, error.error.retryAfterMs ?? 0);
-  }
-  return wait;
-}
-
-/** Whether {@link error} is the session saying its token is dead for good. */
-function isExpired(error: ApiError): boolean {
-  return error.kind === 'matrix' && error.error.type === 'unknown-token';
-}
-
-/** Resolves after {@link ms}, or at once when {@link signal} aborts. */
-async function sleep(ms: number, signal: AbortSignal): Promise<void> {
-  await new Promise<void>((resolve) => {
-    const timer = setTimeout(resolve, ms);
-    signal.addEventListener(
-      'abort',
-      () => {
-        clearTimeout(timer);
-        resolve();
-      },
-      { once: true },
-    );
-  });
-}
 
 /** The options of the next request: the first one is an initial sync that does not wait. */
 function optionsFor(
@@ -141,7 +109,7 @@ async function request(run: Run, state: LoopState): Promise<Answer> {
   return { filterId, result: await run.deps.syncOnce(run.session, options, run.signal) };
 }
 
-/** Takes a response in: the listeners first, then the reducer. */
+/** Takes a response in: the Olm machine first, then the listeners, then the reducer. */
 function accept(run: Run, response: SyncResponse): void {
   publishSync(run.session.accountKey, response);
   for (const action of syncActions(run.session.accountKey, response)) {
@@ -159,6 +127,11 @@ async function fail(run: Run, state: LoopState, error: ApiError): Promise<LoopSt
   return { ...state, failures };
 }
 
+/** Whether the loop was stopped; read afresh, since a stop can come during an await. */
+function stopped(run: Run): boolean {
+  return run.signal.aborted;
+}
+
 /** One turn of the loop: the state for the next one, or null when the loop ends. */
 async function turn(run: Run, state: LoopState): Promise<LoopState | null> {
   const { filterId, result } = await request(run, state);
@@ -167,6 +140,10 @@ async function turn(run: Run, state: LoopState): Promise<LoopState | null> {
   }
   if (!result.ok) {
     return await fail(run, { ...state, filterId }, result.error);
+  }
+  await run.deps.receive(run.session.accountKey, result.value);
+  if (stopped(run)) {
+    return null;
   }
   accept(run, result.value);
   return { since: result.value.next_batch, filterId, failures: 0 };
