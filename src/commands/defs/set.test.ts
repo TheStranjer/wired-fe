@@ -26,6 +26,7 @@ const LINES = [
   '  effects = off  — The CRT/glitch effects (they never flash)',
   '  expandMedia = off  — Media behind a content warning starts open',
   '  images = on  — Show attachments inline instead of [IMG …] lines',
+  "  matrixPrivateReceipts = off  — Send Matrix read receipts privately, so others can't see what you read",
   '  matrixSendTyping = on  — Tell Matrix rooms when you are typing',
   '  matrixShareActivity = on  — Tell Matrix servers when you are online or away',
   '  openIn = here  — Where new windows open: here, vsplit, split, float or hidden',
@@ -81,6 +82,7 @@ describe('/set', () => {
       [LINES[8]],
       [LINES[9]],
       [LINES[10]],
+      [LINES[11]],
       ['  theme = lain  — The colors the shell is painted in'],
     ]);
   });

@@ -22,6 +22,8 @@ export type ScrollbackProps = {
   readonly children: ReactNode;
   /** Ask for the lines above the top; called when the user scrolls to it. */
   readonly onReachTop?: (() => void) | undefined;
+  /** Told whether the view is at the bottom each time the user scrolls (it starts there). */
+  readonly onBottomChange?: ((atBottom: boolean) => void) | undefined;
 };
 
 /** Where the view stood at the render the last layout effect measured. */
@@ -70,7 +72,7 @@ function firstChildKey(children: ReactNode): string | null {
 
 /** A scrollable log region that sticks to the bottom while it follows output. */
 export function Scrollback(props: ScrollbackProps): JSX.Element {
-  const { children, label, onReachTop } = props;
+  const { children, label, onReachTop, onBottomChange } = props;
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const wasAtBottomRef = useRef(true);
   const anchorRef = useRef<Anchor>({ height: 0, firstKey: null });
@@ -103,6 +105,7 @@ export function Scrollback(props: ScrollbackProps): JSX.Element {
       onScroll={(event) => {
         const element = event.currentTarget;
         wasAtBottomRef.current = isAtBottom(element);
+        onBottomChange?.(wasAtBottomRef.current);
         if (element.scrollTop === 0) {
           onReachTop?.();
         }

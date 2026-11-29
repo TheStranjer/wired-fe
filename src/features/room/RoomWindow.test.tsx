@@ -7,7 +7,7 @@
  */
 import { render, screen } from '@testing-library/react';
 import type { JSX } from 'react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { RoomWindow } from './RoomWindow';
 import { type AppState, printAction } from '../../state/appState';
@@ -22,6 +22,11 @@ import {
   stateEvent,
   textEvent,
 } from '../../test/roomWindow';
+
+vi.mock(
+  import('../../api/matrix/readMarkers'),
+  async () => await import('../../test/readMarkersMock'),
+);
 
 /** The title of the room window, as the app state holds it. */
 function Title(): JSX.Element {

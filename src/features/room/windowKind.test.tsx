@@ -4,13 +4,18 @@
  * posted into it is sent to the room as an `m.text` message, or as an `m.emote`
  * when the draft is an action, as the window's account.
  */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { windowKind } from './windowKind';
 import type { AppState } from '../../state/appState';
 import { answerSends, sendDesk } from '../../test/matrixSend';
 import { ROOM_WINDOW, roomDesk, roomSync, stateEvent } from '../../test/roomWindow';
 import type { WindowState } from '../../windows/model';
+
+vi.mock(
+  import('../../api/matrix/readMarkers'),
+  async () => await import('../../test/readMarkersMock'),
+);
 
 /** The room window of {@link state}. */
 function roomWindowOf(state: AppState): WindowState {

@@ -190,6 +190,7 @@ describe('the settings', () => {
       images: true,
       keyOverrides: [],
       language: null,
+      matrixPrivateReceipts: false,
       matrixSendTyping: true,
       matrixShareActivity: true,
       openIn: 'here',

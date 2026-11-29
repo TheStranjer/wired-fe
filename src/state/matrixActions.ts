@@ -12,6 +12,7 @@ import type { AppState } from './appState';
 import { type BufferAction, bufferReducer } from './bufferActions';
 import { type MatrixLabelsAction, applyLabels } from './bufferLabels';
 import { type MatrixSliceAction, matrixReducer } from './matrixSync';
+import { matrixSyncReducer } from './matrixUnread';
 import { notificationsWindowOf } from './notificationsWindow';
 import { liveFeedActions } from './streamFeeds';
 import type { Notification } from '../api/schemas/notification';
@@ -71,6 +72,9 @@ function deliveries(state: AppState, action: MatrixMentionsAction): readonly Buf
 export function matrixActionReducer(state: AppState, action: MatrixAction): AppState {
   if (action.type === 'matrixLabels') {
     return applyLabels(state, action);
+  }
+  if (action.type === 'matrixSynced') {
+    return matrixSyncReducer(state, action);
   }
   if (action.type !== 'matrixMentions') {
     return matrixReducer(state, action);
