@@ -25,7 +25,9 @@ function samePlacement(a: Settings, b: Settings): boolean {
 /** Whether the knobs that say what Matrix accounts tell their homeservers are the same in both. */
 function sameMatrix(a: Settings, b: Settings): boolean {
   return (
-    a.matrixSendTyping === b.matrixSendTyping && a.matrixShareActivity === b.matrixShareActivity
+    a.matrixPrivateReceipts === b.matrixPrivateReceipts &&
+    a.matrixSendTyping === b.matrixSendTyping &&
+    a.matrixShareActivity === b.matrixShareActivity
   );
 }
 

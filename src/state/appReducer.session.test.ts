@@ -128,6 +128,7 @@ describe(mergedSettings, () => {
       images: true,
       keyOverrides: [],
       language: null,
+      matrixPrivateReceipts: false,
       matrixSendTyping: true,
       matrixShareActivity: true,
       openIn: 'here',
@@ -170,6 +171,15 @@ describe(mergedSettings, () => {
       expect(mergedSettings(DEFAULT_SETTINGS, patch)).not.toBe(DEFAULT_SETTINGS);
     },
   );
+
+  it('takes a new matrixPrivateReceipts, and keeps the very same record for the same one', () => {
+    expect(mergedSettings(DEFAULT_SETTINGS, { matrixPrivateReceipts: true })).toMatchObject({
+      matrixPrivateReceipts: true,
+    });
+    expect(mergedSettings(DEFAULT_SETTINGS, { matrixPrivateReceipts: false })).toBe(
+      DEFAULT_SETTINGS,
+    );
+  });
 
   it('takes a new matrixSendTyping, and keeps the very same record for the same one', () => {
     expect(mergedSettings(DEFAULT_SETTINGS, { matrixSendTyping: false })).toMatchObject({

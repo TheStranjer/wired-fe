@@ -11,7 +11,7 @@ import {
   type RoomSync,
   roomDesk,
   roomSync,
-  synced,
+  roomSynced,
   textEvent,
 } from './roomWindow';
 import type { AppState } from '../state/appState';
@@ -43,7 +43,7 @@ export function sendDesk(sync: RoomSync): SendDesk {
     dispatch,
     context: () => ({ state: current, dispatch, now: () => new Date(Date.UTC(2026, 0, 3)) }),
     confirm: (txnId, eventId, body) =>
-      synced(
+      roomSynced(
         roomSync({
           timeline: [{ ...textEvent(eventId, body), unsigned: { transaction_id: txnId } }],
         }),
