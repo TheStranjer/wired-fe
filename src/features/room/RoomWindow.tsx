@@ -23,7 +23,7 @@ import { TypingLine } from './TypingLine';
 import { useRoomHistory } from './useRoomHistory';
 import { useRoomTitle } from './useRoomTitle';
 import { roomName } from '../../state/matrixRoomName';
-import { matrixMediaSession, matrixUserId, roomOf } from '../../state/roomWindow';
+import { matrixMediaSession, matrixUserId, roomFocus, roomOf } from '../../state/roomWindow';
 import { bufferFor } from '../../state/selectors';
 import { useAppState } from '../../state/StateContext';
 import { Scrollback } from '../../ui/Scrollback';
@@ -52,6 +52,7 @@ function RoomLog({ win }: { readonly win: WindowState }): JSX.Element {
               beginning={marks.beginning}
               clockFormat={state.settings.clockFormat}
               density={win.display.density ?? 'lines'}
+              focus={roomFocus(state, win)}
               gap={marks.gap}
               items={items}
               key={marks.oldest}
