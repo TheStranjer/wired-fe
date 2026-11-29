@@ -36,6 +36,16 @@ describe(describeApiError, () => {
     expect(describeApiError(error)).toBe('Rate limited');
   });
 
+  it('describes a Matrix error with its code and message', () => {
+    const error: ApiError = {
+      kind: 'matrix',
+      status: 403,
+      error: { type: 'forbidden', errcode: 'M_FORBIDDEN', message: 'You may not' },
+    };
+
+    expect(describeApiError(error)).toBe('Matrix error M_FORBIDDEN: You may not');
+  });
+
   it('describes a parse error with its message', () => {
     const error: ApiError = { kind: 'parse', message: 'expected an array' };
 

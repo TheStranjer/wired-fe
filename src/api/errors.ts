@@ -4,6 +4,7 @@
  * a request can fail; callers switch on `kind`.
  */
 
+import type { MatrixError } from './matrix/error';
 import { activeLocale } from '../i18n/activeLocale';
 import { formatClock } from '../i18n/format';
 import { t } from '../i18n/translate';
@@ -23,7 +24,13 @@ export type ApiError =
       readonly details?: FieldErrors;
     }
   | { readonly kind: 'rate-limited'; readonly resetAt: Date | null }
-  | { readonly kind: 'parse'; readonly message: string };
+  | { readonly kind: 'parse'; readonly message: string }
+  | {
+      /** A Matrix homeserver's standard error response (./matrix/error). */
+      readonly kind: 'matrix';
+      readonly status: number;
+      readonly error: MatrixError;
+    };
 
 /** Renders an {@link ApiError} as the one-line message shown in the status window. */
 export function describeApiError(error: ApiError): string {
@@ -42,5 +49,7 @@ export function describeApiError(error: ApiError): string {
           });
     case 'parse':
       return t('api.unexpected_response', { message: error.message });
+    case 'matrix':
+      return t('api.matrix_error', { errcode: error.error.errcode, message: error.error.message });
   }
 }

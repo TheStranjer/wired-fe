@@ -32,6 +32,7 @@ function abortedJob(): { readonly job: FeedJob; readonly dispatch: ReturnType<ty
 
 describe(runFeed, () => {
   afterEach(() => {
+    vi.useRealTimers();
     vi.restoreAllMocks();
   });
 
@@ -45,6 +46,8 @@ describe(runFeed, () => {
   });
 
   it('still loads, and reports the failure, when one source body read drops', async () => {
+    // Freeze the clock so the print action's date equals the expected one.
+    vi.useFakeTimers({ toFake: ['Date'] });
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
       await Promise.resolve();
       const url = input instanceof Request ? input.url : String(input);
