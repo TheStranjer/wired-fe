@@ -38,6 +38,8 @@ type Answer = {
   readonly status?: 200 | 404;
   /** Hold every answer back until this promise settles. */
   readonly gate?: Promise<void>;
+  /** The bytes of the file; three bytes when not given. */
+  readonly bytes?: Uint8Array<ArrayBuffer>;
 };
 
 /** Answer the media endpoints; the returned list gets `<path><query>` of each request. */
@@ -50,7 +52,7 @@ export function serveMatrixMedia(answer: Answer = {}): string[] {
       await answer.gate;
       return answer.status === 404
         ? HttpResponse.json({ errcode: 'M_NOT_FOUND', error: 'Not found' }, { status: 404 })
-        : HttpResponse.arrayBuffer(new Uint8Array([1, 2, 3]).buffer, {
+        : HttpResponse.arrayBuffer((answer.bytes ?? new Uint8Array([1, 2, 3])).buffer, {
             headers: { 'Content-Type': 'image/png' },
           });
     }),

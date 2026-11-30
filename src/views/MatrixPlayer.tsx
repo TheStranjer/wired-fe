@@ -8,6 +8,7 @@
 import { useState } from 'react';
 import type { JSX } from 'react';
 
+import { fileSource, thumbnailSource } from './encryptedMedia';
 import { MatrixImage } from './MatrixImage';
 import styles from './MatrixLineMedia.module.css';
 import { IMAGE_THUMBNAIL, fitSize } from './matrixMediaSize';
@@ -27,6 +28,7 @@ function Poster(props: { readonly media: MatrixMedia }): JSX.Element | null {
       alt={media.name}
       height={height}
       mxc={media.thumbnailUrl}
+      source={thumbnailSource(media)}
       thumbnail={IMAGE_THUMBNAIL}
       width={width}
     />
@@ -36,13 +38,15 @@ function Poster(props: { readonly media: MatrixMedia }): JSX.Element | null {
 /** The player of a file that was asked for: a placeholder, then the element with its controls. */
 function Playing(props: { readonly media: MatrixMedia }): JSX.Element {
   const { media } = props;
-  const state = useMatrixMedia(media.url, null);
+  const state = useMatrixMedia(media.url, null, fileSource(media));
   const t = useT();
   switch (state.kind) {
     case 'loading':
       return <span className={styles['note']}>{t('views.matrix_media.loading')}</span>;
     case 'failed':
       return <span className={styles['note']}>{t('views.matrix_media.failed')}</span>;
+    case 'unverified':
+      return <span className={styles['note']}>{t('views.matrix_media.unverified')}</span>;
     case 'ready':
       return media.kind === 'video' ? (
         <video aria-label={media.name} className={styles['player']} controls src={state.url}>

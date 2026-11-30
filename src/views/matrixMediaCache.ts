@@ -4,11 +4,13 @@
  * blob URL and shared by every view that shows it. A {@link MediaHandle} is one
  * view's claim on a URL: an entry pushed out of the cache is revoked as soon as
  * nobody holds a handle on it, and a URL still in view is revoked when its last
- * handle is released. A failed fetch is never cached, so the next view retries.
+ * handle is released. A failed fetch is never cached, so the next view retries;
+ * a failure is an {@link MediaFailure}: the request failed, or an encrypted
+ * file did not verify.
  */
-import type { ApiError } from '../api/errors';
 import type { MediaThumbnail } from '../api/matrix/media';
 import { type Result, err, ok } from '../lib/result';
+import type { MediaFailure } from '../matrix/mediaDecrypt';
 
 /** The cache key of a file as one homeserver serves it: a thumbnail is a different file. */
 export function mediaKey(baseUrl: string, mxc: string, thumbnail: MediaThumbnail | null): string {
@@ -19,6 +21,15 @@ export function mediaKey(baseUrl: string, mxc: string, thumbnail: MediaThumbnail
   return `${baseUrl} ${mxc} ${size}`;
 }
 
+/**
+ * The cache key of the decrypted file of an encrypted attachment (WFE-395):
+ * the mxc names ciphertext, so the plain file is cached apart from what a
+ * plain fetch of the same address would make.
+ */
+export function decryptedKey(baseUrl: string, mxc: string): string {
+  return `${baseUrl} ${mxc} decrypted`;
+}
+
 /** One view's claim on a cached URL; release it when the view goes away. */
 export type MediaHandle = {
   readonly url: string;
@@ -26,7 +37,7 @@ export type MediaHandle = {
 };
 
 /** What a fetch of one file produces. */
-type Fetch = () => Promise<Result<Blob, ApiError>>;
+type Fetch = () => Promise<Result<Blob, MediaFailure>>;
 
 /** A cached file: who holds its URL and whether the cache still lists it. */
 type Entry = {
@@ -41,7 +52,7 @@ type Entry = {
 /** A fetch in flight, with how many views are waiting on it. */
 type Pending = {
   waiters: number;
-  readonly done: Promise<Result<Entry, ApiError>>;
+  readonly done: Promise<Result<Entry, MediaFailure>>;
 };
 
 /** What a cache needs from the platform: how many files to keep, and how URLs are made and revoked. */
@@ -54,7 +65,7 @@ export type MediaCacheOptions = {
 /** The cache's two operations. */
 export type MediaCache = {
   /** The handle for `key`: a cached URL at once, else after `load` has fetched the blob. */
-  readonly acquire: (key: string, load: Fetch) => Promise<Result<MediaHandle, ApiError>>;
+  readonly acquire: (key: string, load: Fetch) => Promise<Result<MediaHandle, MediaFailure>>;
   /** How many files the cache lists. */
   readonly size: () => number;
 };
@@ -141,7 +152,7 @@ async function acquire(
   state: State,
   key: string,
   load: Fetch,
-): Promise<Result<MediaHandle, ApiError>> {
+): Promise<Result<MediaHandle, MediaFailure>> {
   const hit = state.entries.get(key);
   if (hit !== undefined) {
     state.entries.delete(key);

@@ -1,8 +1,9 @@
 /**
  * Tests for sending files into a Matrix room (WFE-388): the event of each
  * file type, the alt text of an image, one echo per file shown while they go
- * up, the order of the calls, the local refusals (an encrypted room, a file
- * over the limit) and the retry under the same transaction id. `fetch` is faked.
+ * up, the order of the calls, the local refusal of a file over the limit, the
+ * retry under the same transaction id, and that an encrypted room is no longer
+ * refused (WFE-395; its sends are in sendFiles.encrypted.test.ts). `fetch` is faked.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -108,19 +109,38 @@ describe(sendFiles, () => {
     ]);
   });
 
-  it('refuses an encrypted room before anything goes up', async () => {
+  it('refuses a room that has not loaded before anything goes up', async () => {
+    const desk = sendDesk(roomSync({}));
+    const calls = answerFiles({});
+
+    const result = await sendFiles(desk.context(), {
+      ...TARGET,
+      roomId: '!unknown:wired.example',
+      files: [{ file: fileOf('a.bin', ''), description: '' }],
+    });
+
+    expect(result).toBe('This room has not loaded yet, so nothing was sent');
+    expect(calls).toStrictEqual([]);
+  });
+
+  it('no longer refuses an encrypted room: the file goes up, and the send fails without a machine', async () => {
     const encryption = stateEvent('$e', 'm.room.encryption', { algorithm: 'm.megolm.v1.aes-sha2' });
     const desk = sendDesk(roomSync({ state: [encryption] }));
-    const calls = answerFiles({});
+    const calls = answerFiles({ uploads: [uploaded('a')] });
 
     const result = await sendFiles(desk.context(), {
       ...TARGET,
       files: [{ file: fileOf('a.bin', ''), description: '' }],
     });
 
-    expect(result).toBe("Encryption isn't ready, so nothing was sent to this encrypted room");
-    expect(calls).toStrictEqual([]);
-    expect(desk.timeline().events).toStrictEqual([]);
+    expect(result).toBeNull();
+    expect(calls.map((call) => call.kind)).toStrictEqual(['config', 'upload']);
+    expect([...desk.timeline().byId.values()]).toMatchObject([
+      {
+        state: 'failed',
+        failure: "Encryption isn't ready, so nothing was sent to this encrypted room",
+      },
+    ]);
   });
 
   it('fails the echo of a file over the limit without uploading it', async () => {

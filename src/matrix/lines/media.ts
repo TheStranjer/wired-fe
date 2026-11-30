@@ -1,11 +1,14 @@
 /**
  * Reads the media of an `m.image`, `m.video`, `m.audio` or `m.file` message
  * (`instant_messaging`): the `mxc://` address and the `info` the views show.
- * A message with no valid plain `url` (an encrypted `file` object, a missing
- * or malformed address) has no media, so it stays an unsupported line.
+ * The file is a plain `url`, or in an encrypted room a `file` object (WFE-395:
+ * address, key, IV and hash), and so is a thumbnail (`thumbnail_url`,
+ * `thumbnail_file`). A message with neither (a missing or malformed address, a
+ * `file` that is not `v2`) has no media, so it stays an unsupported line.
  */
 import { variantOf } from './content';
 import type { MatrixLineVariant, MatrixMedia, MatrixMediaKind } from './types';
+import { readEncryptedFile } from '../../crypto/attachmentFile';
 import { isRecord } from '../../lib/guards';
 import { parseMxc } from '../../lib/mxc';
 
@@ -45,24 +48,49 @@ function nameOf(content: Readonly<Record<string, unknown>>): string {
   return stringOf(content['filename']) ?? stringOf(content['body']) ?? '';
 }
 
+/** Where the file of `content` is: its address, and the key that opens it when it is encrypted. Null with no usable address. */
+function locationOf(
+  content: Readonly<Record<string, unknown>>,
+): Pick<MatrixMedia, 'url' | 'file'> | null {
+  const file = readEncryptedFile(content['file']);
+  if (file !== null) {
+    return { url: file.url, file };
+  }
+  const url = mxcOf(content['url']);
+  return url === null ? null : { url };
+}
+
+/** Where the thumbnail of a file is, encrypted or not; its address is null when it has none. */
+function thumbnailOf(
+  info: Readonly<Record<string, unknown>>,
+): Pick<MatrixMedia, 'thumbnailUrl' | 'thumbnailFile' | 'thumbnailMimetype'> {
+  const file = readEncryptedFile(info['thumbnail_file']);
+  if (file === null) {
+    return { thumbnailUrl: mxcOf(info['thumbnail_url']) };
+  }
+  const detail = info['thumbnail_info'];
+  const mimetype = isRecord(detail) ? stringOf(detail['mimetype']) : null;
+  return { thumbnailUrl: file.url, thumbnailFile: file, thumbnailMimetype: mimetype };
+}
+
 /** The media `content` carries, or null when it carries none. */
 function mediaOf(content: Readonly<Record<string, unknown>>): MatrixMedia | null {
   const kind = kindOf(content['msgtype']);
-  const url = mxcOf(content['url']);
-  if (kind === null || url === null) {
+  const location = locationOf(content);
+  if (kind === null || location === null) {
     return null;
   }
   const rawInfo = content['info'];
   const info: Readonly<Record<string, unknown>> = isRecord(rawInfo) ? rawInfo : {};
   return {
     kind,
-    url,
+    ...location,
     name: nameOf(content),
     mimetype: stringOf(info['mimetype']),
     size: sizeOf(info['size']),
     width: sizeOf(info['w']),
     height: sizeOf(info['h']),
-    thumbnailUrl: mxcOf(info['thumbnail_url']),
+    ...thumbnailOf(info),
   };
 }
 

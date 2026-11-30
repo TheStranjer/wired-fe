@@ -3,6 +3,7 @@
  * line, with what the view needs to dress it. Pure data; nothing here renders
  * (decision 15).
  */
+import type { EncryptedRef } from '../../crypto/attachmentFile';
 import type { MatrixReaction } from '../../state/matrixReactions';
 import type { EventTrust, UtdReason } from '../../state/matrixTimelineTypes';
 
@@ -36,6 +37,12 @@ export type MatrixMedia = {
   readonly height: number | null;
   /** The `mxc://` address of the poster or thumbnail the sender uploaded. */
   readonly thumbnailUrl: string | null;
+  /** The key that opens the file, when it is encrypted (WFE-395); absent for a plain file. */
+  readonly file?: EncryptedRef;
+  /** The key that opens the thumbnail, when it is encrypted; absent otherwise. */
+  readonly thumbnailFile?: EncryptedRef;
+  /** The content type of an encrypted thumbnail (`thumbnail_info.mimetype`); absent for a plain one. */
+  readonly thumbnailMimetype?: string | null;
 };
 
 /** Who wrote a line. */

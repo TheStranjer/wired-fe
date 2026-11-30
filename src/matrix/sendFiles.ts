@@ -6,8 +6,9 @@
  * content, `PUT .../send` follows, and `/sync` confirms it. The files go one
  * after another, so they arrive in order. A failure of the upload or of the
  * send marks the echo failed; {@link retrySend} tries again under the same
- * transaction id, uploading again only when the upload itself failed. An
- * encrypted room is refused before anything is uploaded.
+ * transaction id, uploading again only when the upload itself failed. In an
+ * encrypted room (WFE-395) each file, and its thumbnail, is encrypted before
+ * the upload, and the event carries `file` and goes out encrypted.
  */
 import { type Content, type FileUpload, buildFileContent } from './fileContent';
 import { checked, failedEntry, retryText } from './send';
@@ -23,6 +24,7 @@ import { fetchUploadLimit } from '../api/matrix/media';
 import { newTxnId } from '../api/matrix/txnId';
 import { t } from '../i18n/translate';
 import type { AttachedFile } from '../state/draft';
+import { isEncrypted } from '../state/matrixRoomInfo';
 
 /** A file that has not been sent yet, and the event content once it is uploaded. */
 type Held = {
@@ -62,7 +64,7 @@ async function run(context: SendContext, delivery: Delivery, held: Held): Promis
 /**
  * Sends {@link request}'s files into its room, one event each: every file
  * shows an echo at once, then they go up and out in order. Resolves to the
- * reason nothing was started (an encrypted room, no session), else null; a
+ * reason nothing was started (an unknown room, no session), else null; a
  * file that fails shows on its own echo, which {@link retrySend} sends again.
  */
 export async function sendFiles(
@@ -74,6 +76,7 @@ export async function sendFiles(
     return found.error;
   }
   const limit = await fetchUploadLimit(found.value.session);
+  const encrypted = isEncrypted(found.value.room.state);
   const entries = request.files.map(({ file, description }) => {
     const delivery = {
       accountKey: request.accountKey,
@@ -81,8 +84,9 @@ export async function sendFiles(
       session: found.value.session,
       txnId: newTxnId(),
       content: uploadingContent(file),
+      encrypted,
     };
-    const held = { upload: { file, description, limit }, content: null };
+    const held = { upload: { file, description, limit, encrypted }, content: null };
     HELD.set(delivery.txnId, held);
     echo(context, delivery);
     return { delivery, held };
@@ -91,6 +95,22 @@ export async function sendFiles(
     await run(context, delivery, held);
   }
   return null;
+}
+
+/** Sends the held file of {@link target}'s transaction again, with the upload limit and the room's encryption as they are now. */
+async function resend(
+  context: SendContext,
+  target: Omit<Delivery, 'content'>,
+  held: Held,
+): Promise<string | null> {
+  const limit = await fetchUploadLimit(target.session);
+  const encrypted = target.encrypted === true;
+  const again = { ...held, upload: { ...held.upload, limit, encrypted } };
+  HELD.set(target.txnId, again);
+  const content = held.content ?? uploadingContent(held.upload.file);
+  const delivery = { ...target, content };
+  echo(context, delivery);
+  return await run(context, delivery, again);
 }
 
 /**
@@ -113,11 +133,6 @@ export async function retrySend(
   if (failedEntry(found.value.room, target.txnId) === null) {
     return t('matrix.send_retry_unknown');
   }
-  const limit = await fetchUploadLimit(found.value.session);
-  const again = { ...held, upload: { ...held.upload, limit } };
-  HELD.set(target.txnId, again);
-  const content = held.content ?? uploadingContent(held.upload.file);
-  const delivery = { ...target, session: found.value.session, content };
-  echo(context, delivery);
-  return await run(context, delivery, again);
+  const { session, room } = found.value;
+  return await resend(context, { ...target, session, encrypted: isEncrypted(room.state) }, held);
 }
