@@ -31,12 +31,14 @@ import { buildConfig } from '../config/config';
 import { blocksTyping, parseSequence } from '../keys/chord';
 import { buildKeymap } from '../keys/keymap';
 import { NO_POST_MESSAGE } from '../lib/refusal';
+import { restoreNow } from '../matrix/crypto/restoreTrigger';
 import { setMatrixPresence } from '../matrix/presenceSetter';
 import { matrixSignOutCalls } from '../matrix/signOut';
 import { startVerify, verifyRefusal } from '../matrix/verifyStarter';
 import { printAction } from '../state/appState';
 import type { Draft } from '../state/draft';
 import { useRefreshDeps } from '../state/RefreshContext';
+import type { RefreshDeps } from '../state/refreshSession';
 import { useAppDispatch, useAppState } from '../state/StateContext';
 import type { PostContext, WindowKindDefinition } from '../state/windowKind';
 import { activeWindow } from '../windows/model';
@@ -93,6 +95,15 @@ function posting(
   };
 }
 
+/** The verification and key-restore calls of the command context, over {@link refresh}. */
+function verifyCalls(refresh: RefreshDeps): CommandContext['verify'] {
+  return {
+    refusal: verifyRefusal,
+    start: startVerify,
+    restoreKeys: async (accountKey) => await restoreNow(refresh, accountKey),
+  };
+}
+
 /**
  * The {@link CommandContext} for this render: everything a command may do with
  * the state as it stands right now. Build one per submit (or per bound hotkey)
@@ -140,7 +151,7 @@ export function useCommandContext(
     keys: { parseChord: parseSequence, blocksTyping, keymap },
     setMatrixPresence: async (accountKey, update) =>
       await setMatrixPresence(refresh, accountKey, update),
-    verify: { refusal: verifyRefusal, start: startVerify },
+    verify: verifyCalls(refresh),
     matrixSignOut: matrixSignOutCalls(refresh),
     navigate: (url: string) => {
       window.location.assign(url);

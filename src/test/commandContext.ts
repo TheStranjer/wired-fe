@@ -122,6 +122,7 @@ export function fakeCommandContext(overrides: Partial<CommandContext> = {}): Com
         sessionId: 'session-1',
         user: '@lain:wired.example',
       }),
+      restoreKeys: vi.fn<VerifyCalls['restoreKeys']>().mockResolvedValue(null),
     },
     matrixSignOut: {
       risk: vi.fn<MatrixSignOutCalls['risk']>().mockResolvedValue(false),

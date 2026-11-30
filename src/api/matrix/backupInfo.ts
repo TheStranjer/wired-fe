@@ -38,7 +38,7 @@ const CreatedSchema = v.pipe(
 );
 
 /** The JSON value of {@link text}, or null when it is not JSON. */
-function decode(text: string): unknown {
+export function decode(text: string): unknown {
   try {
     return JSON.parse(text);
   } catch {
@@ -50,6 +50,12 @@ function decode(text: string): unknown {
 export function readBackupInfo(raw: RawResponse): BackupInfo | null {
   const parsed = v.safeParse(InfoSchema, decode(raw.body));
   return parsed.success ? parsed.output : null;
+}
+
+/** The number of keys the backup version {@link raw} describes holds; null when the answer has no count. */
+export function readBackupCount(raw: RawResponse): number | null {
+  const parsed = v.safeParse(v.object({ count: v.number() }), decode(raw.body));
+  return parsed.success ? parsed.output.count : null;
 }
 
 /** The version id the server made for a create call; null when its answer has none. */

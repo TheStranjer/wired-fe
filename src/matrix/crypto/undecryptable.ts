@@ -50,3 +50,15 @@ export function waitingFor(scope: RoomScope, sessionId: string): readonly Timeli
   const room = HELD.get(keyOf(scope));
   return [...(room?.values() ?? [])].filter((event) => sessionIdOf(event) === sessionId);
 }
+
+/** The ids of the rooms of {@link accountKey} that hold undecryptable events. */
+export function heldRooms(accountKey: string): readonly string[] {
+  const rooms: string[] = [];
+  for (const [key, events] of HELD) {
+    const [account, roomId] = JSON.parse(key) as readonly [string, string];
+    if (account === accountKey && events.size > 0) {
+      rooms.push(roomId);
+    }
+  }
+  return rooms;
+}
