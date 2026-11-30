@@ -1,0 +1,11 @@
+{
+  "devices": [
+    {
+      "device_id": "QBUAZIFURK",
+      "display_name": "Alice's mobile phone",
+      "last_seen_ip": "1.2.3.4",
+      "last_seen_ts": 1474491775024
+    },
+    { "device_id": "BARE" }
+  ]
+}

@@ -73,6 +73,7 @@
     "logged_in_as": "Logged in as @{handle}",
     "logged_in_as_active": "Logged in as @{handle} (active)",
     "logged_in_to": "Logged in to {origin} as @{handle}",
+    "matrix_account_sign_in": "Sign in to manage your Matrix account",
     "menu_composer": "Composer",
     "menu_dm": "DM…",
     "menu_dms": "Direct messages",
@@ -892,6 +893,29 @@
     "local": {
       "log_label": "local",
       "topic": "local timeline"
+    },
+    "matrix_account": {
+      "cross_signing_confirm": "Approve key reset",
+      "cross_signing_done": "Return to your Matrix client to finish.",
+      "cross_signing_mfa": "Two-factor code, if your account uses one",
+      "cross_signing_prompt": "Your Matrix client asks to replace your cross-signing keys. Approve only if you started this. For the next 10 minutes the client may upload new keys.",
+      "device_line": "{name} ({id})",
+      "end": "Sign this device out",
+      "end_prompt": "Sign this device out? It stops working until someone signs in on it again.",
+      "ended": "Device {id} is signed out.",
+      "last_seen": "Last seen {day}",
+      "last_seen_ip": "Last seen {day} from {ip}",
+      "loading": "loading…",
+      "never_seen": "Never seen",
+      "no_device": "This link names no device.",
+      "no_devices": "This account has no devices.",
+      "no_matrix": "This account has no Matrix identity here.",
+      "profile_line": "Your Matrix profile is {user}.",
+      "profile_open": "Open profile",
+      "sessions_heading": "Your devices",
+      "unknown_action": "This page cannot do “{action}”.",
+      "unnamed": "unnamed device",
+      "window_label": "Matrix account"
     },
     "media": {
       "loading": "loading…",

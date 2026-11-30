@@ -3,7 +3,8 @@
  * the frontend's origin (`/notice/<id>`, `/<nickname>`, `/users/<nickname>`,
  * `/authorize_interaction?uri=`, `/registration/<token>`,
  * `/password_reset/<token>`, `/oauth/authorize?...`, `/oauth/external/register`
- * and `/oauth/external/consent`), while WiredFE only routes by hash. This maps
+ * and `/oauth/external/consent`, and `/matrix/account?action=...`), while
+ * WiredFE only routes by hash. This maps
  * each of those pathnames onto the hash route that means the same thing, so
  * the startup step can swap one for the other in the address bar. The first
  * three become the routes of ./route; the rest keep their path and query as a
@@ -11,8 +12,9 @@
  * (`parseRegistrationRoute`), the reset letter's route the new-password box
  * (`parsePasswordResetRoute`), the authorization request
  * `#/oauth/authorize?...` opens the app-authorization box
- * (`parseAuthorizeRoute`), the others have no window, so nothing acts on
- * them but nothing is lost either. Pure.
+ * (`parseAuthorizeRoute`), `#/matrix/account?...` (WFE-356) the Matrix
+ * account screen (`parseMatrixAccountRoute`), the others have no window, so
+ * nothing acts on them but nothing is lost either. Pure.
  */
 
 /** The part of the address bar the conversion reads. */
@@ -24,7 +26,8 @@ export type PathLocation = {
 };
 
 /** The paths with no window, whose path and query are kept as a hash. */
-const KEPT = /^\/(?:authorize_interaction|(?:registration|password_reset|oauth)\/.+)$/u;
+const KEPT =
+  /^\/(?:authorize_interaction|matrix\/account|(?:registration|password_reset|oauth)\/.+)$/u;
 
 /**
  * `/notice/<id>` (the notice group), `/users/<nickname>` or `/<nickname>`,
