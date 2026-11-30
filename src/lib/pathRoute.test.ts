@@ -50,6 +50,13 @@ describe(pathToHash, () => {
     },
   );
 
+  it('keeps /matrix/account and its action as a hash (WFE-356)', () => {
+    const search = '?action=org.matrix.session_view&device_id=ABC';
+
+    expect(hashOf('/matrix/account', search)).toBe(`#/matrix/account${search}`);
+    expect(hashOf('/matrix/account')).toBe('#/matrix/account');
+  });
+
   it.each(['/', '', '/index.html', '/notice', '/notice/', '/users', '/a/b/c', '/@'])(
     'leaves %j alone',
     (path) => {
@@ -70,6 +77,7 @@ describe(pathToHash, () => {
       ['/fe/oauth/authorize', '?x=1', '#/oauth/authorize?x=1'],
       ['/fe/registration/tok', '', '#/registration/tok'],
       ['/fe/password_reset/tok', '', '#/password_reset/tok'],
+      ['/fe/matrix/account', '?action=x', '#/matrix/account?action=x'],
       ['/fe/authorize_interaction', '?uri=u', '#/authorize_interaction?uri=u'],
     ])('strips the base from %s%s', (path, search, hash) => {
       expect(underFe(path, search)).toBe(hash);

@@ -41,6 +41,7 @@ export const PEOPLE_TITLES: Record<WindowKind, MessageKey | null> = {
   rooms: null,
   roomMembers: null,
   verification: null,
+  matrixAccount: null,
 };
 
 /** The account's full handle as the window's account grounds it; alone if none. */

@@ -166,4 +166,8 @@ describe(loadWindowKinds, () => {
   it('includes the verification kind an incoming verification request opens a window with', () => {
     expect([...loaded().keys()]).toContain('verification');
   });
+
+  it('includes the matrixAccount kind a Matrix account-management link opens a window with', () => {
+    expect([...loaded().keys()]).toContain('matrixAccount');
+  });
 });
