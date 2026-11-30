@@ -1,0 +1,67 @@
+/* The verify-this-device window: plain lines of text, one labelled field for
+   the recovery key and a row of buttons dressed like the rest of the desktop.
+   The window takes focus itself (tabindex -1), so it shows the focus ring too. */
+
+.window {
+  min-width: 0;
+  padding: var(--space);
+}
+
+.window:focus {
+  outline: var(--border-width-focus) solid var(--color-border-focus);
+  outline-offset: calc(var(--border-width-focus) * -1);
+}
+
+.line {
+  margin: 0 0 var(--space);
+}
+
+.problem {
+  margin: 0 0 var(--space);
+  color: var(--color-accent);
+}
+
+.label {
+  display: flex;
+  flex-direction: column;
+  margin: 0 0 var(--space);
+}
+
+.input {
+  padding: 0 var(--space);
+  border: 1px solid var(--color-dim);
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font: inherit;
+  font-family: var(--font-mono);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space);
+  margin: 0 0 var(--space);
+}
+
+.button {
+  border: 1px solid var(--color-border-idle);
+  padding: 0 var(--space);
+  background: transparent;
+  color: var(--color-accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+.button:disabled {
+  color: var(--color-dim);
+  cursor: not-allowed;
+}
+
+.button:focus-visible,
+.input:focus-visible {
+  outline: var(--border-width-focus) solid var(--color-accent);
+}
+
+.button:hover:not(:disabled) {
+  border-color: var(--color-border-focus);
+}

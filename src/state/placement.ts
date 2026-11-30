@@ -1,11 +1,9 @@
 /**
  * Placement (decision 13): where a window that is being opened goes. `here`
- * shows it in the focused pane (what opening always did), `vsplit` and
- * `split` split the focused pane and show it in the new one, `float` opens it
- * in a new float and `hidden` opens it without showing or focusing it, like
- * an IRC buffer in the background. Pure: the choice of placement (`--in`, then
- * the per-kind setting, then the default) and the transitions that carry it
- * out on the window list and the desktops, which the app reducer applies.
+ * shows it in the focused pane, `vsplit` and `split` split that pane and show
+ * it in the new one, `float` opens it in a new float and `hidden` opens it
+ * without showing or focusing it, like an IRC buffer in the background. Pure:
+ * the choice (`--in`, the per-kind setting, the default) and the transitions.
  */
 
 import { type SyncSlice, applyWindowsAction } from './layoutSync';
@@ -50,6 +48,7 @@ export const PLACEABLE_KINDS: readonly WindowKind[] = [
   'matrixAccount',
   'recovery',
   'devices',
+  'verifyDevice',
 ];
 
 /** The per-kind placements a reader has chosen; a kind not listed follows the default. */
@@ -114,7 +113,7 @@ export function chosenPlacement(
   return override ?? settings.openInByKind[kind] ?? null;
 }
 
-/** The kinds whose placement starts as something other than `openIn`: a composer pops up over what you are reading, and so do a media viewer, a device verification, a Matrix account screen and the recovery key setup; the room list sits to the right, like the people list, and a room's members sit beside the room. */
+/** The kinds whose placement starts as something other than `openIn`: a composer pops up over what you are reading, and so do a media viewer, a device verification, a Matrix account screen, the recovery key setup and the verify-this-device offer; the room list sits to the right, like the people list, and a room's members sit beside the room. */
 const KIND_DEFAULTS: KindPlacements = {
   composer: 'float',
   media: 'float',
@@ -123,6 +122,7 @@ const KIND_DEFAULTS: KindPlacements = {
   verification: 'float',
   matrixAccount: 'float',
   recovery: 'float',
+  verifyDevice: 'float',
 };
 
 /** Where a window of {@link kind} opens: {@link override}, else its kind's setting, else the kind's own default, else `openIn`. */

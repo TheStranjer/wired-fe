@@ -178,4 +178,8 @@ describe(loadWindowKinds, () => {
   it('includes the devices kind /devices opens a window with', () => {
     expect([...loaded().keys()]).toContain('devices');
   });
+
+  it('includes the verifyDevice kind the verify-this-device offer opens a window with', () => {
+    expect([...loaded().keys()]).toContain('verifyDevice');
+  });
 });
