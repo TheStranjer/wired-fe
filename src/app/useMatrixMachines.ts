@@ -5,12 +5,14 @@
  * status window: when it opens, or when another tab holds its store. A machine
  * that opens has its queued requests sent at once (WFE-369). The hook also
  * starts the verification module (WFE-393) and says each cross-signing state
- * change in the status window (WFE-384). Leaving the page closes them all. The
+ * change in the status window (WFE-384) and runs the key backup uploads
+ * (WFE-397). Leaving the page closes them all. The
  * machines themselves are owned by ../matrix/crypto/machineOwner.
  */
 
 import { useEffect, useRef } from 'react';
 
+import { startBackup } from '../matrix/crypto/backupTrigger';
 import { startCrossSigningLines } from '../matrix/crypto/crossSigningTrigger';
 import { machineIdentities } from '../matrix/crypto/machineIdentities';
 import { machineLine } from '../matrix/crypto/machineLine';
@@ -56,6 +58,7 @@ export function useMatrixMachines(ready: boolean): void {
   }, [ready, wanted, dispatch, deps]);
   useEffect(() => startVerification(verificationHost(deps)), [deps]);
   useEffect(() => startCrossSigningLines(deps), [deps]);
+  useEffect(() => startBackup(deps), [deps]);
   useEffect(
     () => () => {
       for (const key of startedKeys()) {

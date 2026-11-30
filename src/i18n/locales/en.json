@@ -1237,6 +1237,8 @@
     "would_block_typing": "/{command}: {chord} would block typing in insert mode"
   },
   "matrix": {
+    "backup_error": "Key backup could not be set up for @{handle}",
+    "backup_missing_key": "@{handle} has a key backup whose key is not in your secret storage, so this device leaves it off",
     "cross_signing_error": "Cross-signing could not be set up for @{handle}",
     "cross_signing_needs_verification": "@{handle} has cross-signing keys this device does not hold: verify this device from another one, or restore with your recovery key",
     "cross_signing_ready": "Cross-signing is ready for @{handle}",
