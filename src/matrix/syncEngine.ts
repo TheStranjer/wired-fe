@@ -3,8 +3,8 @@
  * {@link startSync} long-polls `/sync` with the account's session: the first
  * request has no `since` and a 0 timeout, each later one continues from the
  * last `next_batch` with a 30 s timeout. Every response goes to the account's
- * Olm machine first (WFE-383; awaited, so the next response waits for it), then
- * to the listeners of `./syncEvents`, then to the app reducer as one
+ * Olm machine first (WFE-383; awaited, so the next response waits for it), its
+ * encrypted events are decrypted (WFE-389), then it goes to the listeners of `./syncEvents`, then to the app reducer as one
  * `matrixSynced` action.
  * A failed request waits 1, 2, 4, 8 and then 16 s (more when a 429 asks for it)
  * and the wait starts over after a success. An `M_UNKNOWN_TOKEN` that reaches
@@ -53,6 +53,8 @@ export type SyncDeps = {
   readonly rooms?: () => ReadonlyMap<string, MatrixRoom>;
   /** Feeds a response's encryption sections to the account's Olm machine (WFE-383); it must not reject. Defaults to feeding nothing. */
   readonly receive: (accountKey: string, response: SyncResponse) => Promise<void>;
+  /** The response with its encrypted timeline events decrypted (WFE-389), once the machine has its room keys; it must not reject. Defaults to the response as it is. */
+  readonly decrypt: (accountKey: string, response: SyncResponse) => Promise<SyncResponse>;
 };
 
 /** The real calls: `/sync`, and the filter id kept in the tab's session storage. */
@@ -63,6 +65,7 @@ const DEFAULT_DEPS: SyncDeps = {
   receive: async () => {
     await Promise.resolve();
   },
+  decrypt: async (_accountKey, response) => await Promise.resolve(response),
 };
 
 /** What the loop remembers between requests. */
@@ -151,10 +154,11 @@ async function turn(run: Run, state: LoopState): Promise<LoopState | null> {
     return await fail(run, { ...state, filterId }, result.error);
   }
   await run.deps.receive(run.session.accountKey, result.value);
+  const response = await run.deps.decrypt(run.session.accountKey, result.value);
   if (stopped(run)) {
     return null;
   }
-  accept(run, result.value);
+  accept(run, response);
   return { since: result.value.next_batch, filterId, failures: 0 };
 }
 

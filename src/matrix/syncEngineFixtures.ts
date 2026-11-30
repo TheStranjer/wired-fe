@@ -80,6 +80,8 @@ export type Fakes = {
   readonly dispatch: ReturnType<typeof vi.fn<(action: AppAction) => void>>;
   /** The fake Olm machine step; resolves at once. */
   readonly receive: ReturnType<typeof vi.fn<SyncDeps['receive']>>;
+  /** The fake decryption step (WFE-389); answers the response it is given. */
+  readonly decrypt: ReturnType<typeof vi.fn<SyncDeps['decrypt']>>;
   /** The signals `syncOnce` was called with, in order. */
   readonly signals: AbortSignal[];
 };
@@ -111,12 +113,16 @@ export function fakes(steps: readonly Step[], filter: Result<string, ApiError> =
   const receive = vi.fn<SyncDeps['receive']>(async () => {
     await Promise.resolve();
   });
+  const decrypt = vi.fn<SyncDeps['decrypt']>(
+    async (_accountKey, synced) => await Promise.resolve(synced),
+  );
   return {
-    deps: { syncOnce, filterIdFor, receive },
+    deps: { syncOnce, filterIdFor, receive, decrypt },
     syncOnce,
     filterIdFor,
     dispatch,
     receive,
+    decrypt,
     signals,
   };
 }

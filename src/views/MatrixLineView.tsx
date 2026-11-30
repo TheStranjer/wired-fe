@@ -16,6 +16,7 @@ import { MatrixLineText } from './MatrixLineText';
 import styles from './MatrixLineView.module.css';
 import { type ClickedReaction, MatrixReactions } from './MatrixReactions';
 import { type MatrixReply, MatrixReplyLine } from './MatrixReplyLine';
+import { UNDECRYPTABLE_KEYS } from './undecryptableKeys';
 import { useT } from '../i18n/I18nProvider';
 import type { ClockFormat } from '../lib/time';
 import type { MatrixLine } from '../matrix/lines/types';
@@ -56,7 +57,7 @@ function toneOf(line: MatrixLine): string | undefined {
   return line.variant === 'emote' ? styles['emote'] : undefined;
 }
 
-/** The words that follow a line's text: unsupported, edited, not sent. */
+/** The words that follow a line's text: unsupported, unable to decrypt, edited, not sent. */
 function Markers(props: { readonly line: MatrixLine }): JSX.Element {
   const { line } = props;
   const t = useT();
@@ -65,6 +66,9 @@ function Markers(props: { readonly line: MatrixLine }): JSX.Element {
       {line.variant === 'unsupported' ? (
         <span className={styles['marker']}> {t('views.matrix_line.unsupported')}</span>
       ) : null}
+      {line.undecryptable === undefined ? null : (
+        <span className={styles['marker']}> {t(UNDECRYPTABLE_KEYS[line.undecryptable])}</span>
+      )}
       {line.edited ? (
         <span className={styles['marker']}> {t('views.matrix_line.edited')}</span>
       ) : null}

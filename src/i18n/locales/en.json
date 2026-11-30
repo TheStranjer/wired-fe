@@ -1594,6 +1594,10 @@
       "redacted_reason": "[message deleted: {reason}]",
       "replying": "↳ replying to {name}: {excerpt}",
       "replying_unknown": "↳ replying to a message",
+      "undecryptable_before_join": "[Unable to decrypt this message: this message was sent before you joined]",
+      "undecryptable_other": "[Unable to decrypt this message]",
+      "undecryptable_untrusted_device": "[Unable to decrypt this message: your device was not trusted by the sender]",
+      "undecryptable_waiting_key": "[Unable to decrypt this message: waiting for the key from the sender's device]",
       "unsupported": "[unsupported message]"
     },
     "matrix_media": {

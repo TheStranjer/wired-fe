@@ -15,6 +15,7 @@ import { useEffect, useRef } from 'react';
 
 import { type RunningSync, reconcileSyncs, stopAllSyncs, wantedSyncs } from './matrixSyncs';
 import { type ActivityWatch, watchActivity } from '../matrix/activity';
+import { decryptResponse } from '../matrix/crypto/decryptSync';
 import { syncCryptoStep } from '../matrix/crypto/syncTrigger';
 import { isAway, outgoingPresence } from '../matrix/outgoingPresence';
 import { startSync } from '../matrix/syncEngine';
@@ -48,6 +49,8 @@ export function useMatrixSyncs(): void {
     reconcileSyncs(runningRef.current, wantedSyncs(deps, state), (session) =>
       startSync(session, dispatch, {
         receive: syncCryptoStep(deps),
+        decrypt: async (accountKey, response) =>
+          await decryptResponse(accountKey, response, dispatch),
         presence: () =>
           outgoingPresence(shareRef.current, isAway(session.accountKey), watchRef.current),
         rooms: () => stateRef.current.matrix.get(session.accountKey)?.rooms ?? new Map(),

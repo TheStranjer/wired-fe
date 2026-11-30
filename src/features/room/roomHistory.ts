@@ -9,6 +9,7 @@
 
 import { WIRED_TIMELINE_FILTER } from '../../api/matrix/filter';
 import { getRoomMessages } from '../../api/matrix/messages';
+import { decryptPage } from '../../matrix/crypto/decryptSync';
 import type { MatrixSession } from '../../matrix/session';
 import {
   type MatrixPagedAction,
@@ -54,13 +55,14 @@ export async function loadHistory(
     if (!result.ok) {
       return false;
     }
+    const chunk = await decryptPage(session.accountKey, roomId, result.value.chunk);
     const paged: MatrixPagedAction = {
       type: 'matrixPaged',
       accountKey: session.accountKey,
       roomId,
       mode,
       from,
-      page: result.value,
+      page: { ...result.value, chunk },
     };
     dispatch(paged);
     current = applyPage(current, paged);
