@@ -27,7 +27,8 @@ function sameMatrix(a: Settings, b: Settings): boolean {
   return (
     a.matrixPrivateReceipts === b.matrixPrivateReceipts &&
     a.matrixSendTyping === b.matrixSendTyping &&
-    a.matrixShareActivity === b.matrixShareActivity
+    a.matrixShareActivity === b.matrixShareActivity &&
+    a.matrixShields === b.matrixShields
   );
 }
 

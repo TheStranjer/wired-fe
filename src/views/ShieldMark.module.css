@@ -1,0 +1,12 @@
+/* The trust mark before a nick (decision 16): the shape says the state, the
+   colour only backs it up. Grey is dim, red is the error colour, and the
+   not-encrypted lock is dim. */
+
+.grey,
+.plain {
+  color: var(--color-dim);
+}
+
+.red {
+  color: var(--color-error);
+}

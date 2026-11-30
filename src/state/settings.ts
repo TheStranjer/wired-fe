@@ -58,6 +58,8 @@ export type Settings = {
   readonly matrixSendTyping: boolean;
   /** Whether Matrix accounts tell their homeserver when the reader is active (WFE-378); off syncs as `offline`. */
   readonly matrixShareActivity: boolean;
+  /** Whether a decrypted Matrix message shows its grey shield (WFE-401); red shields and the not-encrypted mark always show. */
+  readonly matrixShields: boolean;
   /** Where a newly opened window goes unless its kind or `--in` says otherwise (decision 13). */
   readonly openIn: Placement;
   /** Where windows of a kind go, over {@link openIn}; stored and shown by `/set openIn.<kind>`. */
@@ -87,6 +89,7 @@ export const DEFAULT_SETTINGS: Settings = {
   matrixPrivateReceipts: false,
   matrixSendTyping: true,
   matrixShareActivity: true,
+  matrixShields: true,
   openIn: 'here',
   openInByKind: {},
   postAs: null,
@@ -135,6 +138,7 @@ export const SettingsSchema: v.GenericSchema<unknown, Settings> = v.object({
   matrixPrivateReceipts: v.optional(v.boolean(), DEFAULT_SETTINGS.matrixPrivateReceipts),
   matrixSendTyping: v.optional(v.boolean(), DEFAULT_SETTINGS.matrixSendTyping),
   matrixShareActivity: v.optional(v.boolean(), DEFAULT_SETTINGS.matrixShareActivity),
+  matrixShields: v.optional(v.boolean(), DEFAULT_SETTINGS.matrixShields),
   openIn: v.optional(v.picklist(PLACEMENTS), DEFAULT_SETTINGS.openIn),
   openInByKind: v.pipe(
     v.optional(v.record(v.string(), v.picklist(PLACEMENTS)), {}),

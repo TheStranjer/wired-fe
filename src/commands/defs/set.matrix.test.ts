@@ -1,5 +1,6 @@
 /**
- * Tests for `/set matrixShareActivity` (WFE-378): it is listed with its
+ * Tests for `/set matrixShareActivity` (WFE-378) and `/set matrixShields`
+ * (WFE-401): each is listed with its
  * default (on), takes the boolean words, dispatches the settings patch and
  * prints `matrixShareActivity = <word>` back, and refuses any other word.
  */
@@ -104,5 +105,30 @@ describe('/set matrixSendTyping', () => {
       settings: { matrixSendTyping: false },
     });
     expect(print).toHaveBeenCalledWith('matrixSendTyping = off');
+  });
+});
+
+describe('/set matrixShields', () => {
+  it('prints the knob’s one line, on by default', async () => {
+    const { context, print } = contextWith();
+
+    await command.run('matrixShields', context);
+
+    expect(print).toHaveBeenCalledWith(
+      '  matrixShields = on  — Show grey shields on Matrix messages (red shields always show)',
+    );
+  });
+
+  it('turns off, dispatching the patch and printing it back', async () => {
+    const { context, print } = contextWith();
+
+    const outcome = await command.run('matrixShields off', context);
+
+    expect(outcome).toStrictEqual({ ok: true });
+    expect(context.dispatch).toHaveBeenCalledWith({
+      type: 'settings',
+      settings: { matrixShields: false },
+    });
+    expect(print).toHaveBeenCalledWith('matrixShields = off');
   });
 });

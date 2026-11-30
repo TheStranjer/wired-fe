@@ -9,10 +9,11 @@
  * left alone (the spec has no encrypted state; a redaction took the content).
  * Nothing here throws.
  */
+import { trustOf } from './shield';
 import { type CryptoModule, loadCrypto } from '../../crypto/load';
 import type { OlmMachine } from '../../crypto/machine';
 import { isRecord } from '../../lib/guards';
-import type { EventTrust, TimelineEvent, UtdReason } from '../../state/matrixTimelineTypes';
+import type { TimelineEvent, UtdReason } from '../../state/matrixTimelineTypes';
 
 /** The withheld codes (`m.room_key.withheld`) that mean the sender did not trust this device. */
 const NOT_TRUSTED = new Set(['m.unverified', 'm.blacklisted']);
@@ -60,21 +61,6 @@ function reasonOf(crypto: CryptoModule, error: unknown): UtdReason {
   }
 }
 
-/** The shield colour of a decrypted event as {@link EventTrust}. */
-function trustOf(
-  crypto: CryptoModule,
-  color: CryptoModule['ShieldState']['prototype']['color'],
-): EventTrust {
-  switch (color) {
-    case crypto.ShieldColor.Red:
-      return 'red';
-    case crypto.ShieldColor.Grey:
-      return 'grey';
-    case crypto.ShieldColor.None:
-      return 'none';
-  }
-}
-
 /** What {@link event}'s clear form says, or null when it is not an event with a type and content. */
 function clearParts(
   clear: unknown,
@@ -107,7 +93,7 @@ async function opened<E extends TimelineEvent>(
   );
   const clear: unknown = JSON.parse(decrypted.event);
   const shield = decrypted.shieldState(false);
-  const trust = trustOf(crypto, shield.color);
+  const trust = trustOf(crypto, shield);
   shield.free();
   decrypted.free();
   const parts = clearParts(clear);

@@ -5,9 +5,7 @@
  * dispatches the settings action and prints `key = value` back — booleans
  * normalize on/off/true/false/yes/no to on and off; and a refused word lists
  * the words that would have passed. A refusal changes no state.
- * The theme knob's own turning and listing lives in ./set.theme.test.ts, the
- * density, avatars and images in ./set.display.test.ts, matrixShareActivity in
- * ./set.matrix.test.ts.
+ * The theme, display and Matrix knobs are turned in ./set.*.test.ts.
  */
 import { describe, expect, it, vi, type Mock } from 'vitest';
 
@@ -29,6 +27,7 @@ const LINES = [
   "  matrixPrivateReceipts = off  — Send Matrix read receipts privately, so others can't see what you read",
   '  matrixSendTyping = on  — Tell Matrix rooms when you are typing',
   '  matrixShareActivity = on  — Tell Matrix servers when you are online or away',
+  '  matrixShields = on  — Show grey shields on Matrix messages (red shields always show)',
   '  openIn = here  — Where new windows open: here, vsplit, split, float or hidden',
   '  replyIn = split  — Where a reply composer opens: here, vsplit, split, float or hidden',
   '  theme = wired  — The colors the shell is painted in',
@@ -83,6 +82,7 @@ describe('/set', () => {
       [LINES[9]],
       [LINES[10]],
       [LINES[11]],
+      [LINES[12]],
       ['  theme = lain  — The colors the shell is painted in'],
     ]);
   });

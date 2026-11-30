@@ -34,6 +34,7 @@ const CHOSEN: Settings = {
   matrixPrivateReceipts: true,
   matrixSendTyping: false,
   matrixShareActivity: false,
+  matrixShields: false,
   openIn: 'float',
   openInByKind: { thread: 'vsplit' },
   postAs: 'a#1',

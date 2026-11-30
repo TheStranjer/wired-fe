@@ -193,6 +193,7 @@ describe('the settings', () => {
       matrixPrivateReceipts: false,
       matrixSendTyping: true,
       matrixShareActivity: true,
+      matrixShields: true,
       openIn: 'here',
       openInByKind: {},
       postAs: null,

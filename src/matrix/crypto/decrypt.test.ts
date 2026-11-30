@@ -34,7 +34,7 @@ describe(decryptEvent, () => {
       unsigned: { transaction_id: 'txn-$e' },
       type: 'm.room.message',
       content: { msgtype: 'm.text', body: 'hello' },
-      trust: 'none',
+      trust: { shield: 'none', reason: null },
     });
     expect(event.utd).toBeUndefined();
   });
@@ -67,19 +67,6 @@ describe(decryptEvent, () => {
       origin_server_ts: 5,
       content: encrypted('$e').content,
     });
-  });
-
-  it.each([
-    ['a red shield', CRYPTO.ShieldColor.Red, 'red'],
-    ['a grey shield', CRYPTO.ShieldColor.Grey, 'grey'],
-    ['no shield', CRYPTO.ShieldColor.None, 'none'],
-  ])('keeps the sender trust of %s', async (_name, color, trust) => {
-    const fake = fakeMachine();
-    fake.outcomes.set('$e', { ...clearText('hi'), color });
-
-    const event = await decryptEvent(fake.machine, '!r:x', encrypted('$e'));
-
-    expect(event.trust).toBe(trust);
   });
 
   it.each([

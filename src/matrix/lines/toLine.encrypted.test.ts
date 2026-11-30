@@ -75,19 +75,17 @@ describe('the line of an encrypted event', () => {
 });
 
 describe('the trust of a decrypted line', () => {
-  it.each(['grey', 'red'] as const)('carries a %s shield', (trust) => {
+  it.each([
+    { shield: 'grey', reason: 'authenticity_not_guaranteed' },
+    { shield: 'red', reason: 'unsigned_device' },
+    { shield: 'none', reason: null },
+  ] as const)('carries the shield $shield and its reason', (trust) => {
     const event = { ...messageEvent('$a', { msgtype: 'm.text', body: 'hi' }), trust };
 
-    expect(toLine(sent(event), MEMBERS, ME)?.trust).toBe(trust);
+    expect(toLine(sent(event), MEMBERS, ME)?.trust).toStrictEqual(trust);
   });
 
-  it('carries none for a clear shield, or for an event that was never encrypted', () => {
-    const clear = {
-      ...messageEvent('$a', { msgtype: 'm.text', body: 'hi' }),
-      trust: 'none',
-    } as const;
-
-    expect(toLine(sent(clear), MEMBERS, ME)).not.toHaveProperty('trust');
+  it('carries none for an event that was never encrypted', () => {
     expect(
       toLine(sent(messageEvent('$b', { msgtype: 'm.text', body: 'x' })), MEMBERS, ME),
     ).not.toHaveProperty('trust');
