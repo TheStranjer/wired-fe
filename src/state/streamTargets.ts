@@ -157,6 +157,7 @@ const TAKES_UPDATE: Record<WindowKind, TakesUpdate> = {
   roomMembers: TAKES_NOTHING,
   verification: TAKES_NOTHING,
   matrixAccount: TAKES_NOTHING,
+  recovery: TAKES_NOTHING,
 };
 
 /**

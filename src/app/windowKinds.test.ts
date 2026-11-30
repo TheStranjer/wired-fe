@@ -170,4 +170,8 @@ describe(loadWindowKinds, () => {
   it('includes the matrixAccount kind a Matrix account-management link opens a window with', () => {
     expect([...loaded().keys()]).toContain('matrixAccount');
   });
+
+  it('includes the recovery kind the recovery key setup opens a window with', () => {
+    expect([...loaded().keys()]).toContain('recovery');
+  });
 });

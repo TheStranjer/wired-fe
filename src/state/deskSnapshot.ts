@@ -44,8 +44,13 @@ function withoutAnonPanes(
   );
 }
 
-/** The kinds left out of the saved desk: a room's member list is rebuilt from the room (WFE-379), a verification's session lives in memory only (WFE-399), and a Matrix account screen answers one link (WFE-356). */
-const UNSAVED_KINDS: readonly WindowKind[] = ['roomMembers', 'verification', 'matrixAccount'];
+/** The kinds left out of the saved desk: a room's member list is rebuilt from the room (WFE-379), a verification's session lives in memory only (WFE-399), a Matrix account screen answers one link (WFE-356), and the recovery key a setup shows once lives in memory only (WFE-392). */
+const UNSAVED_KINDS: readonly WindowKind[] = [
+  'roomMembers',
+  'verification',
+  'matrixAccount',
+  'recovery',
+];
 
 /**
  * The snapshot of {@link state} taken at {@link now} (ms since the epoch).

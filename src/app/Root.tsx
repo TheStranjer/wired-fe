@@ -42,6 +42,7 @@ import { useLineRunnerApi } from './useLineRunnerApi';
 import { useMatrixMachines } from './useMatrixMachines';
 import { useMatrixSyncs } from './useMatrixSyncs';
 import { usePostActionsApi } from './usePostActionsApi';
+import { useRecoveryOffer } from './useRecoveryOffer';
 import { useRouteOverlays } from './useRouteOverlays';
 import { useSettingsPersistence } from './useSettingsPersistence';
 import { useShellModals } from './useShellModals';
@@ -95,6 +96,7 @@ function useBackgroundWork(state: AppState, ready: boolean): void {
   useStreams();
   useMatrixMachines(ready);
   useVerificationWindows();
+  useRecoveryOffer();
   useMatrixSyncs();
   useTrackedMembers();
 }

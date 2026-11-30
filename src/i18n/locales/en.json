@@ -473,6 +473,10 @@
         "summary": "React to a post with an emoji",
         "usage": "/react [label] '<emoji>'"
       },
+      "recovery": {
+        "summary": "Show whether recovery is set up, or set it up and get your recovery key",
+        "usage": "/recovery [--in '<placement>']"
+      },
       "reply": {
         "replied": "↳ replied to {label}",
         "summary": "Reply in one line; with no text, open a composer (r prefills, Shift+r composes)",
@@ -967,6 +971,28 @@
       "presence_unknown": "Presence: unknown",
       "shared_rooms": "Rooms you share",
       "verify": "Verify"
+    },
+    "recovery": {
+      "checking": "Checking your recovery…",
+      "close": "Close",
+      "copied": "Recovery key copied",
+      "copy": "Copy",
+      "copy_failed": "The browser would not copy it. Select the key and copy it by hand.",
+      "download": "Download",
+      "error": "Recovery is not available for this account.",
+      "exists": "Recovery is set up. Secret storage key id: {keyId}",
+      "failed": "Recovery could not be set up. This device must hold your cross-signing keys, and the server must accept them.",
+      "gone": "This recovery window has no account.",
+      "key_intro": "This is your recovery key. Save it somewhere safe: it is the only way to restore your cross-signing keys on a new device, and it will not be shown again.",
+      "later": "Not now",
+      "never_again": "The recovery key is not stored here, so it cannot be shown again.",
+      "none": "Recovery is not set up. Set it up to keep your cross-signing keys in your account, protected by a recovery key only you hold.",
+      "offer_line": "{user} has no recovery key yet. The recovery window is open; set it up, or type /recovery later.",
+      "retry": "Try again",
+      "saved": "I have saved it",
+      "set_up": "Set up recovery",
+      "window_label": "Recovery",
+      "working": "Setting up recovery…"
     },
     "registration": {
       "agreement": "I agree to the rules and terms of this instance",

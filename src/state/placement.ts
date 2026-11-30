@@ -48,6 +48,7 @@ export const PLACEABLE_KINDS: readonly WindowKind[] = [
   'roomMembers',
   'verification',
   'matrixAccount',
+  'recovery',
 ];
 
 /** The per-kind placements a reader has chosen; a kind not listed follows the default. */
@@ -112,7 +113,7 @@ export function chosenPlacement(
   return override ?? settings.openInByKind[kind] ?? null;
 }
 
-/** The kinds whose placement starts as something other than `openIn`: a composer pops up over what you are reading, and so do a media viewer, a device verification and a Matrix account screen; the room list sits to the right, like the people list, and a room's members sit beside the room. */
+/** The kinds whose placement starts as something other than `openIn`: a composer pops up over what you are reading, and so do a media viewer, a device verification, a Matrix account screen and the recovery key setup; the room list sits to the right, like the people list, and a room's members sit beside the room. */
 const KIND_DEFAULTS: KindPlacements = {
   composer: 'float',
   media: 'float',
@@ -120,6 +121,7 @@ const KIND_DEFAULTS: KindPlacements = {
   roomMembers: 'vsplit',
   verification: 'float',
   matrixAccount: 'float',
+  recovery: 'float',
 };
 
 /** Where a window of {@link kind} opens: {@link override}, else its kind's setting, else the kind's own default, else `openIn`. */
