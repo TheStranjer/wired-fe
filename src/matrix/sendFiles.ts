@@ -10,17 +10,15 @@
  * encrypted room is refused before anything is uploaded.
  */
 import { type Content, type FileUpload, buildFileContent } from './fileContent';
+import { checked, failedEntry, retryText } from './send';
 import {
   type Delivery,
   type SendContext,
   type Target,
-  checked,
   deliver,
   echo,
-  failedEntry,
   markFailed,
-  retryText,
-} from './send';
+} from './sendDelivery';
 import { fetchUploadLimit } from '../api/matrix/media';
 import { newTxnId } from '../api/matrix/txnId';
 import { t } from '../i18n/translate';

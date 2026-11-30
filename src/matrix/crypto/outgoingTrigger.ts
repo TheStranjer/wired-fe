@@ -10,23 +10,16 @@
  */
 import { machineFor } from './machineOwner';
 import { type OutgoingFailure, processOutgoing, sendRequests } from './outgoing';
-import { describeApiError } from '../../api/errors';
+import { describeFailure } from './outgoingDeliver';
 import type { OutgoingRequest } from '../../crypto/machine';
 import { t } from '../../i18n/translate';
 import { type RefreshDeps, accountOf, printStatus } from '../../state/refreshSession';
 import { capabilitiesFor } from '../../state/selectors';
 
-/** What a failure says: the machine's own words, or the description of the API error. */
-function reason(failure: OutgoingFailure): string {
-  return failure.kind === 'machine' || failure.kind === 'unsupported'
-    ? failure.message
-    : describeApiError(failure);
-}
-
 /** Says in the status window that requests of {@link handle} did not get through. */
 function reporter(deps: RefreshDeps, handle: string): (failure: OutgoingFailure) => void {
   return (failure) => {
-    const text = t('matrix.crypto_send_failed', { handle, reason: reason(failure) });
+    const text = t('matrix.crypto_send_failed', { handle, reason: describeFailure(failure) });
     printStatus(deps, 'warn', text);
   };
 }

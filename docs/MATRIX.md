@@ -175,7 +175,7 @@ Plain text typed while a room window is focused goes through the window's `onPos
 - The message shows at once as a pending local echo (`matrixEcho` action, `src/state/matrixEcho.ts`), then `PUT /v3/rooms/{id}/send/m.room.message/{txnId}` sends it. The echo stays until `/sync` brings the server's copy, whose `unsigned.transaction_id` replaces it. A failure marks the echo failed; `retryText` sends it again under the same txn id, so the server de-duplicates.
 - `M_LIMIT_EXCEEDED` waits `retry_after_ms` (1 s when absent, at most 30 s) and retries once by itself under the same txn id.
 - Text that holds Markdown (`src/lib/matrixMarkdown.ts`: code, links to `http`, `https` and `mailto`, bold, italic, line breaks) also carries `format: org.matrix.custom.html` and a `formatted_body`; everything else in it is escaped. Plain text is sent without HTML.
-- A room with `m.room.encryption` is refused with "encryption isn't ready": nothing goes in plaintext until the encrypted send path exists.
+- A room with `m.room.encryption` gets the message encrypted (`src/matrix/crypto/roomEncrypt.ts`): the full member list, a key claim, the room key shared by to-device messages (the invited members too unless history is for joined members only), then `m.room.encrypted` under the same transaction id; one message of a room at a time. Nothing goes in plaintext. If another tab holds the machine the send is refused ("encryption is active in another tab"). Attachments are still refused in encrypted rooms.
 
 ### 2.13 Replies, edits and redactions
 

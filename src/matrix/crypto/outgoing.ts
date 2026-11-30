@@ -9,19 +9,14 @@
  * unmarked, so the machine offers it again next run; each kind of failure is
  * reported once for as long as the machine lives.
  */
-import { type Sent, sendRequest } from './outgoingSenders';
-import type { ApiError } from '../../api/errors';
+import { type OutgoingFailure, deliverRequest, fault } from './outgoingDeliver';
 import type { MatrixSession } from '../../api/matrix/request';
 import type { OlmMachine, OutgoingRequest } from '../../crypto/machine';
 
+export type { OutgoingFailure };
+
 /** How many requests are in flight at once. */
 const CONCURRENCY = 4;
-
-/** Why a request or a run did not get through: an API error, or a fault of the machine itself. */
-export type OutgoingFailure =
-  | ApiError
-  | { readonly kind: 'machine'; readonly message: string }
-  | { readonly kind: 'unsupported'; readonly message: string };
 
 /** Hears a failure; called once per kind of failure per machine. */
 type OutgoingReport = (failure: OutgoingFailure) => void;
@@ -50,40 +45,6 @@ function runsOf(machine: OlmMachine): Runs {
   return made;
 }
 
-/** A fault of the machine, as a failure. */
-function fault(error: unknown): OutgoingFailure {
-  return { kind: 'machine', message: String(error) };
-}
-
-/** Tells the machine that {@link request} was answered with {@link body}; the failure when it would not take it. */
-async function mark(
-  machine: OlmMachine,
-  request: OutgoingRequest,
-  body: string,
-): Promise<OutgoingFailure | null> {
-  if (request.id === undefined) {
-    return { kind: 'unsupported', message: `request without id, type ${String(request.type)}` };
-  }
-  try {
-    await machine.markRequestAsSent(request.id, request.type, body);
-    return null;
-  } catch (error: unknown) {
-    return fault(error);
-  }
-}
-
-/** What went wrong with {@link request}, given how sending it ended; null when it went right and was marked. */
-async function settle(
-  machine: OlmMachine,
-  request: OutgoingRequest,
-  sent: Sent | null,
-): Promise<OutgoingFailure | null> {
-  if (sent === null) {
-    return { kind: 'unsupported', message: `request type ${String(request.type)}` };
-  }
-  return sent.ok ? await mark(machine, request, sent.value.body) : sent.error;
-}
-
 /** A report that passes on only the first failure of each kind of {@link runs}. */
 function reporterOf(runs: Runs, report: OutgoingReport): OutgoingReport {
   return (failure) => {
@@ -103,8 +64,7 @@ type Work = {
 
 /** Sends one request and marks it; a failure is reported and the request stays unmarked. */
 async function sendOne(work: Work, request: OutgoingRequest): Promise<void> {
-  const sent = await sendRequest(work.session, request);
-  const failure = await settle(work.machine, request, sent);
+  const failure = await deliverRequest(work.machine, work.session, request);
   if (failure !== null) {
     work.fail(failure);
   }
