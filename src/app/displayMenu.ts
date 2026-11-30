@@ -20,6 +20,7 @@ const NO_POSTS: readonly WindowKind[] = [
   'verification',
   'matrixAccount',
   'recovery',
+  'devices',
 ];
 
 /** Whether {@link win} renders posts, so the display menu applies to it. */

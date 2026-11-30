@@ -43,6 +43,7 @@ export const PEOPLE_TITLES: Record<WindowKind, MessageKey | null> = {
   verification: null,
   matrixAccount: null,
   recovery: null,
+  devices: null,
 };
 
 /** The account's full handle as the window's account grounds it; alone if none. */
