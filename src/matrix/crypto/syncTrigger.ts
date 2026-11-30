@@ -2,8 +2,10 @@
  * The app's crypto step of the sync loop (WFE-383): {@link cryptoStep} with the
  * sending of the machine's requests (./outgoingTrigger) and a line in the
  * status window the first time each kind of failure happens. When the step of
- * a response is done, the account's cross-signing is set up (WFE-384).
+ * a response is done, the account's cross-signing is set up (WFE-384) and a key
+ * backup its machine remembers is picked up again (WFE-397).
  */
+import { resumeAccountBackup } from './backupTrigger';
 import { ensureCrossSigning } from './crossSigningTrigger';
 import { triggerOutgoing } from './outgoingTrigger';
 import { type CryptoStep, cryptoStep } from './syncStep';
@@ -37,5 +39,6 @@ export function syncCryptoStep(deps: RefreshDeps): CryptoStep {
   return async (accountKey, response) => {
     await step(accountKey, response);
     void ensureCrossSigning(deps, accountKey);
+    void resumeAccountBackup(accountKey);
   };
 }

@@ -5,6 +5,7 @@
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { resumeAccountBackup } from './backupTrigger';
 import { ensureCrossSigning } from './crossSigningTrigger';
 import { triggerOutgoing } from './outgoingTrigger';
 import { type CryptoStep, cryptoStep } from './syncStep';
@@ -14,6 +15,10 @@ import { matrixSetup } from '../../test/matrixSession';
 import { statusLines } from '../../test/refreshHarness';
 
 vi.mock(import('./outgoingTrigger'), () => ({ triggerOutgoing: vi.fn() }));
+vi.mock(import('./backupTrigger'), () => ({
+  resumeAccountBackup: vi.fn(),
+  startBackup: vi.fn(),
+}));
 vi.mock(import('./syncStep'), () => ({ cryptoStep: vi.fn() }));
 vi.mock(import('./crossSigningTrigger'), () => ({
   ensureCrossSigning: vi.fn(),
@@ -46,6 +51,17 @@ describe(syncCryptoStep, () => {
 
     expect(step).toHaveBeenCalledExactlyOnceWith(key, response);
     expect(ensureCrossSigning).toHaveBeenCalledExactlyOnceWith(deps, key);
+  });
+
+  it('picks up the key backup of the account once its step is done', async () => {
+    const { deps, key } = matrixSetup();
+    vi.mocked(cryptoStep).mockReturnValue(vi.fn<CryptoStep>().mockResolvedValue(undefined));
+    vi.mocked(ensureCrossSigning).mockReset().mockResolvedValue(undefined);
+    vi.mocked(resumeAccountBackup).mockReset().mockResolvedValue(undefined);
+
+    await syncCryptoStep(deps)(key, {} as SyncResponse);
+
+    expect(resumeAccountBackup).toHaveBeenCalledExactlyOnceWith(key);
   });
 
   it('triggers the outgoing run of the account', async () => {

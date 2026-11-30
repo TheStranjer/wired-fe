@@ -1,11 +1,14 @@
 /**
  * Sets recovery up for an account by its key (WFE-392): finds the account's
  * open machine and hands it to ./recovery. The window and the offer know only
- * the account, never the machine.
+ * the account, never the machine. Once recovery stands, the account's key
+ * backup is set up with the new secret-storage key (WFE-397).
  */
+import { ensureBackup } from './backup';
 import { machineFor, machineStateFor } from './machineOwner';
 import { setUpRecovery } from './recovery';
 import type { MatrixSession } from '../../api/matrix/request';
+import { decodeRecoveryKey } from '../../crypto/recoveryKey';
 
 /**
  * Sets up the recovery of {@link accountKey} as {@link userId} over
@@ -23,7 +26,14 @@ export async function startRecovery(
   }
   const opened = machineStateFor(accountKey) === 'open' ? machineFor(accountKey) : null;
   const machine = (await opened?.catch(() => null)) ?? null;
-  return machine === null
-    ? null
-    : await setUpRecovery({ accountKey, userId, machine, session }).catch(() => null);
+  if (machine === null) {
+    return null;
+  }
+  const target = { accountKey, userId, machine, session };
+  const recoveryKey = await setUpRecovery(target).catch(() => null);
+  const secretKey = recoveryKey === null ? null : decodeRecoveryKey(recoveryKey);
+  if (secretKey !== null) {
+    await ensureBackup(target, secretKey);
+  }
+  return recoveryKey;
 }
