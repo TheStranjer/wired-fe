@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   avatarUrl,
   encryptionSettings,
+  historyVisibility,
   isDirect,
   isEncrypted,
   joinRule,
@@ -130,5 +131,25 @@ describe(tombstone, () => {
   it('is null when the room was not replaced, or the event names no room', () => {
     expect(tombstone(roomWith())).toBeNull();
     expect(tombstone(roomWith(stateOf('m.room.tombstone', { body: 'x' })))).toBeNull();
+  });
+});
+
+describe(historyVisibility, () => {
+  it.each(['invited', 'joined', 'shared', 'world_readable'] as const)(
+    'is %s when the room says so',
+    (value) => {
+      const room = roomWith(stateOf('m.room.history_visibility', { history_visibility: value }));
+
+      expect(historyVisibility(room)).toBe(value);
+    },
+  );
+
+  it('is shared, the spec default, when it is missing or unknown', () => {
+    expect(historyVisibility(roomWith())).toBe('shared');
+    expect(
+      historyVisibility(
+        roomWith(stateOf('m.room.history_visibility', { history_visibility: 'x' })),
+      ),
+    ).toBe('shared');
   });
 });

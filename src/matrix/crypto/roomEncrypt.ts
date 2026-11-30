@@ -1,0 +1,150 @@
+/**
+ * Encrypting a message for a room (WFE-391, decision 20; spec "Sending an
+ * encrypted message event"). {@link encryptForRoom} makes sure the room's full
+ * member list is known, collects who must get the room key (the joined members,
+ * and the invited ones unless the room's history is for joined members only),
+ * claims one-time keys for devices the machine has no Olm session with, shares
+ * the room key by to-device message, and encrypts the content. Every request
+ * the machine hands out is sent, and waited for, before the next step. Steps of
+ * one room never interleave: they run one message at a time. The machine's own
+ * Megolm rotation (`rotation_period_ms`, `rotation_period_msgs`) is given its
+ * settings from the room's `m.room.encryption` event.
+ */
+import { machineFor, machineStateFor } from './machineOwner';
+import { deliverRequest, describeFailure } from './outgoingDeliver';
+import { type Settings, recipients, settingsFor, userIds } from './roomKeySettings';
+import { ensureFullMembers } from './tracking';
+import type { MatrixSession } from '../../api/matrix/request';
+import { type CryptoModule, loadCrypto } from '../../crypto/load';
+import type { OlmMachine, OutgoingRequest } from '../../crypto/machine';
+import { t } from '../../i18n/translate';
+import { runExclusive } from '../../lib/exclusive';
+import { type Err, type Result, err, ok } from '../../lib/result';
+import type { MatrixRoom } from '../../state/matrixSyncRoom';
+import { type RefreshDeps, accountOf } from '../../state/refreshSession';
+import { capabilitiesFor } from '../../state/selectors';
+
+/** The event type an encrypted message goes out as. */
+export const ENCRYPTED_TYPE = 'm.room.encrypted';
+
+/** What one encryption needs: the account, the room and the plain content. */
+export type EncryptJob = {
+  readonly accountKey: string;
+  readonly roomId: string;
+  readonly content: Readonly<Record<string, unknown>>;
+};
+
+/** Sends {@link requests} at once and waits for all; the words of the first failure, or null. */
+async function sendAll(
+  machine: OlmMachine,
+  session: MatrixSession,
+  requests: readonly OutgoingRequest[],
+): Promise<string | null> {
+  const failures = await Promise.all(
+    requests.map(async (request) => await deliverRequest(machine, session, request)),
+  );
+  const first = failures.find((failure) => failure !== null);
+  return first === undefined ? null : describeFailure(first);
+}
+
+/** The failure that says the message could not be encrypted because of {@link reason}. */
+function failed(reason: string): Err<string> {
+  return err(t('matrix.send_encrypt_failed', { reason }));
+}
+
+/** The pieces of one room's encryption run. */
+type Run = {
+  readonly lib: CryptoModule;
+  readonly machine: OlmMachine;
+  readonly job: EncryptJob;
+  readonly session: MatrixSession;
+  readonly room: MatrixRoom;
+  readonly settings: Settings;
+};
+
+/** Claims the keys of devices without a session, shares the room key, and encrypts; the content's JSON text, or why not. */
+async function claimShareEncrypt(run: Run): Promise<Result<string, string>> {
+  const { lib, machine, job, session, room, settings } = run;
+  const users = recipients(room);
+  const claim = await machine.getMissingSessions(userIds(lib, users));
+  const claimed = claim === null ? null : await sendAll(machine, session, [claim]);
+  if (claimed !== null) {
+    return failed(claimed);
+  }
+  const roomId = new lib.RoomId(job.roomId);
+  const shares = await machine.shareRoomKey(roomId, userIds(lib, users), settings);
+  const shared = await sendAll(machine, session, shares);
+  if (shared !== null) {
+    return failed(shared);
+  }
+  const text = JSON.stringify(job.content);
+  return ok(await machine.encryptRoomEvent(new lib.RoomId(job.roomId), 'm.room.message', text));
+}
+
+/** The room with its full member list, or null when that cannot be had. */
+async function roomWithMembers(deps: RefreshDeps, job: EncryptJob): Promise<MatrixRoom | null> {
+  const full = await ensureFullMembers(job.accountKey, job.roomId, deps);
+  const room = deps.getState().matrix.get(job.accountKey)?.rooms.get(job.roomId);
+  return full ? (room ?? null) : null;
+}
+
+/** One room's steps, start to end. */
+async function encryptSteps(
+  deps: RefreshDeps,
+  who: Pick<Run, 'machine' | 'session'>,
+  job: EncryptJob,
+): Promise<Result<string, string>> {
+  const room = await roomWithMembers(deps, job);
+  if (room === null) {
+    return err(t('matrix.send_members_failed'));
+  }
+  const lib = await loadCrypto();
+  const settings = settingsFor(lib, room);
+  return settings.ok
+    ? await claimShareEncrypt({ ...who, lib, job, room, settings: settings.value })
+    : settings;
+}
+
+/** The session of {@link accountKey} with its token as it is now; null when it is not signed in or has no Matrix homeserver. */
+function tokenSession(deps: RefreshDeps, accountKey: string): MatrixSession | null {
+  const account = accountOf(deps, accountKey);
+  const baseUrl = capabilitiesFor(deps.getState(), accountKey)?.matrix?.baseUrl ?? null;
+  return account === null || baseUrl === null ? null : { baseUrl, token: account.token };
+}
+
+/** The account's open machine, or why there is none: another tab holds it, or it is not ready. */
+async function openMachine(accountKey: string): Promise<Result<OlmMachine, string>> {
+  const machine = (await machineFor(accountKey)?.catch(() => null)) ?? null;
+  if (machine !== null) {
+    return ok(machine);
+  }
+  const elsewhere = machineStateFor(accountKey) === 'lockedElsewhere';
+  return err(t(elsewhere ? 'matrix.crypto_locked' : 'matrix.send_encryption_not_ready'));
+}
+
+/**
+ * Encrypts {@link job}'s content as an `m.room.message` for its room: shares the
+ * room key first when a device lacks it. Resolves to the JSON text of the
+ * `m.room.encrypted` content, or the words of why it could not. One message of
+ * a room at a time; never rejects.
+ */
+export async function encryptForRoom(
+  deps: RefreshDeps,
+  job: EncryptJob,
+): Promise<Result<string, string>> {
+  const session = tokenSession(deps, job.accountKey);
+  if (session === null) {
+    return err(t('state.not_logged_in'));
+  }
+  const opened = await openMachine(job.accountKey);
+  if (!opened.ok) {
+    return opened;
+  }
+  try {
+    return await runExclusive(`${job.accountKey}\n${job.roomId}`, async () => {
+      return await encryptSteps(deps, { machine: opened.value, session }, job);
+    });
+  } catch (error: unknown) {
+    return failed(String(error));
+  }
+}

@@ -92,3 +92,20 @@ export function tombstone(room: MatrixRoomState): Tombstone | null {
     ? null
     : { body: stringField(content, 'body') ?? '', replacementRoom };
 }
+
+/** How much history a room shows its members (`m.room.history_visibility`). */
+export type HistoryVisibility = 'invited' | 'joined' | 'shared' | 'world_readable';
+
+/** The visibilities the spec defines. */
+const HISTORY_VISIBILITIES: readonly HistoryVisibility[] = [
+  'invited',
+  'joined',
+  'shared',
+  'world_readable',
+];
+
+/** The history visibility; the spec's default, `shared`, for a room without a known one. */
+export function historyVisibility(room: MatrixRoomState): HistoryVisibility {
+  const value = stringField(stateContent(room, 'm.room.history_visibility'), 'history_visibility');
+  return HISTORY_VISIBILITIES.find((known) => known === value) ?? 'shared';
+}

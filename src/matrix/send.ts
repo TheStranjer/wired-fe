@@ -7,14 +7,15 @@
  * again under the same transaction id, so the server never posts it twice. A
  * rate limit (`M_LIMIT_EXCEEDED`) waits what the server asks and retries once
  * by itself. Text with Markdown also goes as `org.matrix.custom.html`, and a
- * message may answer or edit another one (./sendContent, WFE-385). An
- * encrypted room is refused: nothing goes in plaintext until the encrypted
- * path exists. Every function resolves to the error to show, or null.
+ * message may answer or edit another one (./sendContent, WFE-385). In an
+ * encrypted room the echo shows the plain message, the room key is shared and
+ * the content encrypted (./crypto/roomEncrypt, WFE-391), and `m.room.encrypted`
+ * goes out under the same transaction id; nothing goes in plaintext. Every
+ * function resolves to the error to show, or null.
  */
 import { type MessageText, messageContent } from './sendContent';
+import { type SendContext, type Target, deliver, depsOf, echo } from './sendDelivery';
 import { type MatrixSession, matrixSessionFor } from './session';
-import { type ApiError, describeApiError } from '../api/errors';
-import { sendEvent } from '../api/matrix/send';
 import { newTxnId } from '../api/matrix/txnId';
 import { t } from '../i18n/translate';
 import { type Result, err, ok } from '../lib/result';
@@ -22,19 +23,6 @@ import type { MatrixRelation } from '../state/draft';
 import { isEncrypted } from '../state/matrixRoomInfo';
 import type { MatrixRoom } from '../state/matrixSyncRoom';
 import type { TimelineEntry } from '../state/matrixTimelineTypes';
-import type { PostContext } from '../state/windowKind';
-
-/** The longest wait a rate limit makes the send take, in milliseconds. */
-const MAX_WAIT_MS = 30_000;
-
-/** How long to wait when the server limits the rate but does not say for how long. */
-const DEFAULT_WAIT_MS = 1000;
-
-/** What sending needs of the app: its state, its dispatch, the clock and the token refresh. */
-export type SendContext = Pick<PostContext, 'state' | 'dispatch' | 'now' | 'refresh'>;
-
-/** The room a message goes to. */
-export type Target = { readonly accountKey: string; readonly roomId: string };
 
 /**
  * The message to send: its text, whether it is a plain message or an action
@@ -45,90 +33,26 @@ type TextRequest = Target &
     readonly relation?: MatrixRelation;
   };
 
-/** What one send is made of once the room is checked. */
-export type Delivery = Target & {
-  readonly session: MatrixSession;
-  readonly txnId: string;
-  readonly content: Readonly<Record<string, unknown>>;
-};
-
-/** The session of the account and the room, or why a message cannot go there: not loaded, encrypted, or no session. */
+/**
+ * The session of the account and the room, or why a message cannot go there:
+ * not loaded, no session, or encrypted when {@link allowEncrypted} is false
+ * (attachments do not go to encrypted rooms yet).
+ */
 export function checked(
   context: SendContext,
   target: Target,
+  allowEncrypted = false,
 ): Result<{ session: MatrixSession; room: MatrixRoom }, string> {
-  const { state, dispatch } = context;
-  const room = state.matrix.get(target.accountKey)?.rooms.get(target.roomId);
+  const room = context.state.matrix.get(target.accountKey)?.rooms.get(target.roomId);
   if (room === undefined) {
     return err(t('matrix.send_room_unknown'));
   }
-  if (isEncrypted(room.state)) {
+  if (!allowEncrypted && isEncrypted(room.state)) {
     return err(t('matrix.send_encryption_not_ready'));
   }
-  const deps = context.refresh ?? { refresher: null, dispatch, getState: () => state };
+  const deps = depsOf(context);
   const session = matrixSessionFor(deps, target.accountKey);
   return session === null ? err(t('state.not_logged_in')) : ok({ session, room });
-}
-
-/** How long to wait before sending again after {@link result}; null when it is not a rate limit. */
-function limitWait(result: Result<string, ApiError>): number | null {
-  if (result.ok || result.error.kind !== 'matrix' || result.error.error.type !== 'limit-exceeded') {
-    return null;
-  }
-  return Math.min(result.error.error.retryAfterMs ?? DEFAULT_WAIT_MS, MAX_WAIT_MS);
-}
-
-/** Resolves after {@link ms} milliseconds. */
-async function pause(ms: number): Promise<void> {
-  await new Promise<void>((resolve) => {
-    setTimeout(resolve, ms);
-  });
-}
-
-/** One `PUT` of the message; the same transaction id every time. */
-async function attempt(delivery: Delivery): Promise<Result<string, ApiError>> {
-  const { session, roomId, txnId, content } = delivery;
-  return await sendEvent(session, { roomId, type: 'm.room.message', txnId, content });
-}
-
-/** Marks the echo of {@link delivery}'s transaction failed for {@link reason}, and gives the reason back. */
-export function markFailed(context: SendContext, delivery: Delivery, reason: string): string {
-  const { accountKey, roomId, txnId } = delivery;
-  context.dispatch({
-    type: 'matrixEcho',
-    accountKey,
-    roomId,
-    change: { kind: 'fail', txnId, reason },
-  });
-  return reason;
-}
-
-/** Sends {@link delivery}, once more after the wait of a rate limit; a failure marks its echo failed. */
-export async function deliver(context: SendContext, delivery: Delivery): Promise<string | null> {
-  let sent = await attempt(delivery);
-  const wait = limitWait(sent);
-  if (wait !== null) {
-    await pause(wait);
-    sent = await attempt(delivery);
-  }
-  return sent.ok ? null : markFailed(context, delivery, describeApiError(sent.error));
-}
-
-/** Shows {@link content} as a pending echo of {@link delivery}'s transaction, from the account. */
-export function echo(context: SendContext, delivery: Delivery): void {
-  const { accountKey, roomId, txnId, content, session } = delivery;
-  const event = {
-    type: 'm.room.message',
-    sender: session.userId,
-    origin_server_ts: context.now().getTime(),
-    content,
-  };
-  context.dispatch({
-    type: 'matrixEcho',
-    accountKey,
-    roomId,
-    change: { kind: 'add', txnId, event },
-  });
 }
 
 /**
@@ -137,7 +61,7 @@ export function echo(context: SendContext, delivery: Delivery): void {
  * back. Resolves to the error to show, or null when the homeserver took it.
  */
 export async function sendText(context: SendContext, request: TextRequest): Promise<string | null> {
-  const found = checked(context, request);
+  const found = checked(context, request, true);
   if (!found.ok) {
     return found.error;
   }
@@ -147,6 +71,7 @@ export async function sendText(context: SendContext, request: TextRequest): Prom
     session: found.value.session,
     txnId: newTxnId(),
     content: messageContent({ text, msgtype }, relation),
+    encrypted: isEncrypted(found.value.room.state),
   };
   if (relation?.kind !== 'edit') {
     echo(context, delivery);
@@ -171,7 +96,7 @@ export async function retryText(
   context: SendContext,
   target: Target & { readonly txnId: string },
 ): Promise<string | null> {
-  const found = checked(context, target);
+  const found = checked(context, target, true);
   if (!found.ok) {
     return found.error;
   }
@@ -179,7 +104,13 @@ export async function retryText(
   if (entry === null) {
     return t('matrix.send_retry_unknown');
   }
-  const delivery = { ...target, session: found.value.session, content: entry.event.content };
+  const { session, room } = found.value;
+  const delivery = {
+    ...target,
+    session,
+    content: entry.event.content,
+    encrypted: isEncrypted(room.state),
+  };
   echo(context, delivery);
   return await deliver(context, delivery);
 }

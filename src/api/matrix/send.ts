@@ -3,7 +3,9 @@
  * API `room_send.yaml`) and `.../redact/{eventId}/{txnId}` (`redaction.yaml`):
  * send an event, or redact one. Both answer with the new event's id.
  * {@link sendEventRaw} is the send of the crypto machine's `RoomMessageRequest`:
- * body text in, status and body text out, unchanged.
+ * body text in, status and body text out, unchanged. {@link sendEventText}
+ * sends the same kind of body through an account's session and answers like
+ * {@link sendEvent}.
  */
 import { joinPath } from './path';
 import { type RawResponse, matrixRawRequest } from './raw';
@@ -83,6 +85,24 @@ export async function sendEventRaw(
     method: 'PUT',
     path: joinPath('v3', 'rooms', options.roomId, 'send', options.type, options.txnId),
     body: options.body,
+    signal,
+  });
+}
+
+/**
+ * Sends an event whose content is JSON text, unchanged (the encrypted content
+ * of a message), and returns its event id.
+ */
+export async function sendEventText(
+  session: MatrixCaller,
+  options: RawSendOptions,
+  signal?: AbortSignal,
+): Promise<Result<string, ApiError>> {
+  return await matrixRequest(session, {
+    method: 'PUT',
+    path: joinPath('v3', 'rooms', options.roomId, 'send', options.type, options.txnId),
+    rawBody: options.body,
+    schema: EventIdSchema,
     signal,
   });
 }

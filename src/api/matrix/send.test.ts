@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import { redactEvent, sendEvent, sendEventRaw } from './send';
+import { redactEvent, sendEvent, sendEventRaw, sendEventText } from './send';
 import { MATRIX_SESSION, answerMatrix, recordCalls } from '../../test/matrixCalls';
 import eventId from '../fixtures/matrix/event_id.json';
 import redaction from '../fixtures/matrix/redaction.json';
@@ -82,6 +82,29 @@ describe(sendEventRaw, () => {
       {
         method: 'PUT',
         path: '/_matrix/client/v3/rooms/!r%3Aexample.com/send/m.room.encrypted/txn%2F1',
+        body,
+      },
+    ]);
+  });
+});
+
+describe(sendEventText, () => {
+  it('puts the body text unchanged and returns the event id', async () => {
+    const seen = recordCalls(BASE, () => Response.json({ event_id: '$e' }));
+    const body = '{ "algorithm":"m.megolm.v1.aes-sha2",  "ciphertext" : "x" }';
+
+    const result = await sendEventText(MATRIX_SESSION, {
+      roomId: '!r:example.com',
+      type: 'm.room.encrypted',
+      txnId: 'txn-1',
+      body,
+    });
+
+    expect(result).toStrictEqual({ ok: true, value: '$e' });
+    expect(seen).toMatchObject([
+      {
+        method: 'PUT',
+        path: '/_matrix/client/v3/rooms/!r%3Aexample.com/send/m.room.encrypted/txn-1',
         body,
       },
     ]);

@@ -100,7 +100,7 @@ describe(sendText, () => {
     expect(seen[0]?.body).toStrictEqual({ msgtype: 'm.text', body: '/literal slash' });
   });
 
-  it('refuses an encrypted room: nothing is sent and no echo is shown', async () => {
+  it('fails the echo of an encrypted room whose machine is not open: nothing is sent', async () => {
     const desk = sendDesk(roomSync({ state: [ENCRYPTION] }));
     const seen = answerSends();
 
@@ -108,7 +108,7 @@ describe(sendText, () => {
 
     expect(result).toBe("Encryption isn't ready, so nothing was sent to this encrypted room");
     expect(seen).toStrictEqual([]);
-    expect(desk.timeline().events).toStrictEqual([]);
+    expect([...desk.timeline().byId.values()]).toMatchObject([{ state: 'failed' }]);
   });
 
   it('refuses a room that has not been synced', async () => {

@@ -2,7 +2,7 @@
  * Tests for sending a failed message again (WFE-371): `retryText` uses the
  * same transaction id, so the server de-duplicates; the echo is pending
  * meanwhile and failed again when the retry fails; there is nothing to send
- * for an unknown or not failed transaction; an encrypted room is refused.
+ * for an unknown or not failed transaction; a room that is not loaded is refused.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -66,12 +66,24 @@ describe(retryText, () => {
     expect(seen).toHaveLength(1);
   });
 
-  it('refuses an encrypted room as a send does', async () => {
+  it('refuses a room that has not been synced', async () => {
+    const desk = sendDesk(roomSync({}));
+
+    const result = await retryText(desk.context(), {
+      ...TARGET,
+      roomId: '!other:wired.example',
+      txnId: 'x',
+    });
+
+    expect(result).toBe('This room has not loaded yet, so nothing was sent');
+  });
+
+  it('finds no failed message to send again in an encrypted room', async () => {
     const encryption = stateEvent('$e', 'm.room.encryption', { algorithm: 'm.megolm.v1.aes-sha2' });
     const desk = sendDesk(roomSync({ state: [encryption] }));
 
     const result = await retryText(desk.context(), { ...TARGET, txnId: 'x' });
 
-    expect(result).toContain("Encryption isn't ready");
+    expect(result).toBe('No failed message to send again');
   });
 });
