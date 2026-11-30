@@ -97,6 +97,32 @@ describe(startUnlock, () => {
     vi.mocked(machineStateFor).mockReset().mockReturnValue('open');
     vi.mocked(machineFor).mockReset().mockResolvedValue(MACHINE);
     vi.mocked(unlockWithRecoveryKey).mockReset().mockResolvedValue('unlocked');
+    vi.mocked(ensureBackup).mockReset().mockResolvedValue('enabled');
+  });
+
+  it('sets the key backup up once the unlock worked, then zeroes the key', async () => {
+    await startUnlock('acct', SESSION, { userId: '@a:b', text: KEY });
+
+    expect(ensureBackup).toHaveBeenCalledExactlyOnceWith(
+      { accountKey: 'acct', userId: '@a:b', machine: MACHINE, session: SESSION },
+      new Uint8Array(32).fill(0),
+    );
+  });
+
+  it('sets no backup up when the unlock did not work', async () => {
+    vi.mocked(unlockWithRecoveryKey).mockResolvedValue('wrongKey');
+
+    await expect(startUnlock('acct', SESSION, { userId: '@a:b', text: KEY })).resolves.toBe(
+      'wrongKey',
+    );
+
+    expect(ensureBackup).not.toHaveBeenCalled();
+  });
+
+  it('sets no backup up when the key text cannot be read back', async () => {
+    await startUnlock('acct', SESSION, USER);
+
+    expect(ensureBackup).not.toHaveBeenCalled();
   });
 
   it('unlocks with the key on the open machine of the account', async () => {

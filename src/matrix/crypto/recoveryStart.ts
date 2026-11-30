@@ -3,7 +3,9 @@
  * its key (WFE-392, WFE-396): finds the account's open machine and hands it to
  * ./recovery or ./recoveryUnlock. The windows and the offers know only the
  * account, never the machine. Once recovery stands, the account's key backup
- * is set up with the new secret-storage key (WFE-397).
+ * is set up with the new secret-storage key (WFE-397); so is it once an unlock
+ * with the recovery key worked on a new device, and the key restore (WFE-398)
+ * follows from there.
  */
 import { ensureBackup } from './backup';
 import { machineFor, machineStateFor } from './machineOwner';
@@ -57,7 +59,15 @@ export async function startUnlock(
   user: { readonly userId: string; readonly text: string },
 ): Promise<UnlockResult> {
   const machine = session === null ? null : await openedMachine(accountKey);
-  return session === null || machine === null
-    ? 'failed'
-    : await unlockWithRecoveryKey({ accountKey, userId: user.userId, machine, session }, user.text);
+  if (session === null || machine === null) {
+    return 'failed';
+  }
+  const target = { accountKey, userId: user.userId, machine, session };
+  const result = await unlockWithRecoveryKey(target, user.text);
+  const secretKey = result === 'unlocked' ? decodeRecoveryKey(user.text) : null;
+  if (secretKey !== null) {
+    await ensureBackup(target, secretKey);
+    secretKey.fill(0);
+  }
+  return result;
 }

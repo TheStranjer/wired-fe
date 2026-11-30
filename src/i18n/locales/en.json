@@ -492,6 +492,10 @@
         "usage": "/resize width|height +N|-N|N",
         "usage_error": "Usage: {usage}"
       },
+      "restorekeys": {
+        "summary": "Download your backed-up room keys so old encrypted messages open",
+        "usage": "/restorekeys"
+      },
       "rooms": {
         "summary": "Open the list of your Matrix rooms and invites",
         "usage": "/rooms [--in '<placement>']"
@@ -1284,6 +1288,12 @@
     "member_rejected": "{name} rejected the invite",
     "member_renamed": "{old} is now known as {name}",
     "member_unbanned": "{name} was unbanned",
+    "restore_busy": "Room keys are already being restored for @{handle}",
+    "restore_done": "Restored {count, plural, one {# room key} other {# room keys}} for @{handle}",
+    "restore_done_failed": "Restored {count, plural, one {# room key} other {# room keys}} for @{handle}; {failed, plural, one {# key} other {# keys}} could not be decrypted",
+    "restore_failed": "Room keys could not be restored for @{handle}",
+    "restore_no_backup": "Key backup is not enabled for @{handle}, so there are no keys to restore",
+    "restore_progress": "Restoring keys: {done} / {total}",
     "send_encrypt_failed": "The message could not be encrypted: {reason}",
     "send_encryption_not_ready": "Encryption isn't ready, so nothing was sent to this encrypted room",
     "send_encryption_unsupported": "This room uses encryption this client does not support ({algorithm}), so nothing was sent",

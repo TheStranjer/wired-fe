@@ -6,7 +6,7 @@
  * that opens has its queued requests sent at once (WFE-369). The hook also
  * starts the verification module (WFE-393) and says each cross-signing state
  * change in the status window (WFE-384) and runs the key backup uploads
- * (WFE-397). Leaving the page closes them all. The
+ * (WFE-397) and the restores of backed-up room keys (WFE-398). Leaving the page closes them all. The
  * machines themselves are owned by ../matrix/crypto/machineOwner.
  */
 
@@ -18,6 +18,7 @@ import { machineIdentities } from '../matrix/crypto/machineIdentities';
 import { machineLine } from '../matrix/crypto/machineLine';
 import { startMachine, startedKeys, stopMachine } from '../matrix/crypto/machineOwner';
 import { triggerOutgoing } from '../matrix/crypto/outgoingTrigger';
+import { startRestore } from '../matrix/crypto/restoreTrigger';
 import { startVerification } from '../matrix/crypto/verification';
 import { verificationHost } from '../matrix/crypto/verificationHost';
 import { type AppState, printAction } from '../state/appState';
@@ -59,6 +60,7 @@ export function useMatrixMachines(ready: boolean): void {
   useEffect(() => startVerification(verificationHost(deps)), [deps]);
   useEffect(() => startCrossSigningLines(deps), [deps]);
   useEffect(() => startBackup(deps), [deps]);
+  useEffect(() => startRestore(deps), [deps]);
   useEffect(
     () => () => {
       for (const key of startedKeys()) {
