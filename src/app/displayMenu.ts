@@ -19,6 +19,7 @@ const NO_POSTS: readonly WindowKind[] = [
   'rooms',
   'verification',
   'matrixAccount',
+  'recovery',
 ];
 
 /** Whether {@link win} renders posts, so the display menu applies to it. */
