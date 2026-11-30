@@ -18,8 +18,30 @@ export const MAX_TIMELINE_EVENTS = 1000;
  */
 export type UtdReason = 'waiting_key' | 'before_join' | 'untrusted_device' | 'other';
 
-/** The shield of a decrypted event: how far the sender's device can be trusted. */
-export type EventTrust = 'none' | 'grey' | 'red';
+/** The colour of a decrypted event's shield: `none` is clear, `grey` a low warning, `red` an important one. */
+type Shield = 'none' | 'grey' | 'red';
+
+/**
+ * Why a decrypted event's shield is not clear (the library's shield state
+ * code): `authenticity_not_guaranteed` (a key from backup, say),
+ * `unknown_device`, `unsigned_device` (the sender's device is not signed by
+ * its owner), `unverified_identity` (the sender is not verified),
+ * `verification_violation` (a verified sender changed identity),
+ * `mismatched_sender` (the key's device belongs to someone else) or `other`.
+ */
+export type ShieldReason =
+  | 'authenticity_not_guaranteed'
+  | 'unknown_device'
+  | 'unsigned_device'
+  | 'unverified_identity'
+  | 'verification_violation'
+  | 'mismatched_sender'
+  | 'other';
+
+/** How far the sender's device of a decrypted event can be trusted (WFE-401); a shield that is not clear has its reason. */
+export type EventTrust =
+  | { readonly shield: Extract<Shield, 'none'>; readonly reason: null }
+  | { readonly shield: Exclude<Shield, 'none'>; readonly reason: ShieldReason };
 
 /**
  * An event of a room, as `/sync` and `/messages` list it; `raw` is there when

@@ -36,7 +36,7 @@ function opened(id: string, body: string): TimelineEvent {
     sender: '@lain:wired.example',
     origin_server_ts: 1,
     content: { msgtype: 'm.text', body },
-    trust: 'grey',
+    trust: { shield: 'grey', reason: 'authenticity_not_guaranteed' },
   };
 }
 
@@ -55,7 +55,10 @@ describe('the matrixDecrypted action', () => {
     const { timeline } = syncedRoom(next);
 
     expect(timeline.events).toStrictEqual(['$1', '$2', '$3']);
-    expect(timeline.byId.get('$1')?.event).toMatchObject({ type: 'm.room.message', trust: 'grey' });
+    expect(timeline.byId.get('$1')?.event).toMatchObject({
+      type: 'm.room.message',
+      trust: { shield: 'grey' },
+    });
     expect(timeline.byId.get('$2')?.event.content['body']).toBe('two');
     expect(timeline.byId.get('$3')?.event.content['body']).toBe('plain');
   });

@@ -131,6 +131,7 @@ describe(mergedSettings, () => {
       matrixPrivateReceipts: false,
       matrixSendTyping: true,
       matrixShareActivity: true,
+      matrixShields: true,
       openIn: 'here',
       openInByKind: {},
       postAs: null,
@@ -193,6 +194,13 @@ describe(mergedSettings, () => {
       matrixShareActivity: false,
     });
     expect(mergedSettings(DEFAULT_SETTINGS, { matrixShareActivity: true })).toBe(DEFAULT_SETTINGS);
+  });
+
+  it('takes a new matrixShields, and keeps the very same record for the same one', () => {
+    expect(mergedSettings(DEFAULT_SETTINGS, { matrixShields: false })).toMatchObject({
+      matrixShields: false,
+    });
+    expect(mergedSettings(DEFAULT_SETTINGS, { matrixShields: true })).toBe(DEFAULT_SETTINGS);
   });
 
   it('takes a fresh list of key overrides', () => {

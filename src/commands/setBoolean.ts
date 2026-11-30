@@ -18,7 +18,8 @@ export type BooleanKey =
   | 'images'
   | 'matrixPrivateReceipts'
   | 'matrixSendTyping'
-  | 'matrixShareActivity';
+  | 'matrixShareActivity'
+  | 'matrixShields';
 
 /** The patch turning the boolean knob {@link key} to {@link value}. */
 function booleanPatch(key: BooleanKey, value: boolean): Partial<Settings> {
@@ -37,6 +38,8 @@ function booleanPatch(key: BooleanKey, value: boolean): Partial<Settings> {
       return { matrixSendTyping: value };
     case 'matrixShareActivity':
       return { matrixShareActivity: value };
+    case 'matrixShields':
+      return { matrixShields: value };
   }
 }
 

@@ -8,6 +8,9 @@
  * the redaction gave one), edited, unsent or unsupported line says so in words.
  * A line carries its short label (`[a3]`, WFE-385) that commands name it by, and
  * a reply opens with the line of the message it answers (./MatrixReplyLine).
+ * A shield glyph before the nick tells how far the sender's device is trusted,
+ * and an open lock that the message was sent in the clear in an encrypted room
+ * (./ShieldMark, WFE-401).
  */
 import type { JSX } from 'react';
 
@@ -16,11 +19,13 @@ import { MatrixLineText } from './MatrixLineText';
 import styles from './MatrixLineView.module.css';
 import { type ClickedReaction, MatrixReactions } from './MatrixReactions';
 import { type MatrixReply, MatrixReplyLine } from './MatrixReplyLine';
+import { ShieldMark } from './ShieldMark';
 import { UNDECRYPTABLE_KEYS } from './undecryptableKeys';
 import { useT } from '../i18n/I18nProvider';
 import type { ClockFormat } from '../lib/time';
 import type { MatrixLine } from '../matrix/lines/types';
 import type { Density } from '../state/settings';
+import { useAppState } from '../state/StateContext';
 import { Nick } from '../ui/Nick';
 import { Timestamp } from '../ui/Timestamp';
 
@@ -104,13 +109,18 @@ function Body(props: Pick<MatrixLineViewProps, 'line' | 'accountKey'>): JSX.Elem
   );
 }
 
-/** The sender's nick: none on an emote, whose text already names the sender. */
-function Sender(props: { readonly line: MatrixLine }): JSX.Element | null {
+/** The trust mark of the line and the sender's nick: no nick on an emote, whose text already names the sender. */
+function Sender(props: { readonly line: MatrixLine }): JSX.Element {
   const { line } = props;
-  if (line.variant === 'emote') {
-    return null;
-  }
-  return <Nick fullHandle={line.sender.userId} handle={line.sender.name} self={line.isOwn} />;
+  const { settings } = useAppState();
+  return (
+    <>
+      <ShieldMark line={line} showGrey={settings.matrixShields} />
+      {line.variant === 'emote' ? null : (
+        <Nick fullHandle={line.sender.userId} handle={line.sender.name} self={line.isOwn} />
+      )}
+    </>
+  );
 }
 
 /** The short label of a line, dim, as `[a3]`; nothing for a line without one. */

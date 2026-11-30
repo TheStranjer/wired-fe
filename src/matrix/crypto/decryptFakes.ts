@@ -27,13 +27,21 @@ export const CRYPTO = {
   TrustRequirement: { Untrusted: 0 },
   DecryptionErrorCode: { MissingRoomKey: 0, UnknownMessageIndex: 1, UnableToDecrypt: 6 },
   ShieldColor: { Red: 0, Grey: 1, None: 2 },
+  ShieldStateCode: {
+    AuthenticityNotGuaranteed: 0,
+    UnknownDevice: 1,
+    UnsignedDevice: 2,
+    UnverifiedIdentity: 3,
+    VerificationViolation: 4,
+    MismatchedSender: 5,
+  },
 };
 
 /** What the fake machine does for an event: open it, reject it, or return junk. */
 type Outcome = Clear | { readonly error: unknown } | 'malformed';
 
-/** An event that opens: its clear form and the colour of the sender's shield. */
-type Clear = { readonly clear: unknown; readonly color?: number };
+/** An event that opens: its clear form, the colour of the sender's shield and why it is not clear. */
+type Clear = { readonly clear: unknown; readonly color?: number; readonly code?: number };
 
 /** A session the callback names. */
 type KeyInfo = { readonly roomId: { readonly toString: () => string }; readonly sessionId: string };
@@ -56,10 +64,10 @@ export function failure(code: number, withheldCode?: string): unknown {
 }
 
 /** What `decryptRoomEvent` resolves with for a clear event. */
-function opened(clear: unknown, color: number): unknown {
+function opened(clear: unknown, color: number, code?: number): unknown {
   return {
     event: typeof clear === 'string' ? clear : JSON.stringify(clear),
-    shieldState: () => ({ color, free: vi.fn() }),
+    shieldState: () => ({ color, code, free: vi.fn() }),
     free: vi.fn(),
   };
 }
@@ -82,7 +90,8 @@ export function fakeMachine(): FakeMachine {
     if ('error' in outcome) {
       throw outcome.error;
     }
-    return await Promise.resolve(opened(outcome.clear, outcome.color ?? CRYPTO.ShieldColor.None));
+    const color = outcome.color ?? CRYPTO.ShieldColor.None;
+    return await Promise.resolve(opened(outcome.clear, color, outcome.code));
   });
   const machine = {
     decryptRoomEvent: decrypt,

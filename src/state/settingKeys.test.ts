@@ -23,6 +23,7 @@ describe('the setting metadata /set reads', () => {
       'matrixPrivateReceipts',
       'matrixSendTyping',
       'matrixShareActivity',
+      'matrixShields',
       'openIn',
       'replyIn',
       'theme',
@@ -79,6 +80,7 @@ describe('the setting metadata /set reads', () => {
       'matrixPrivateReceipts',
       'matrixSendTyping',
       'matrixShareActivity',
+      'matrixShields',
     ]);
 
     for (const meta of booleans) {

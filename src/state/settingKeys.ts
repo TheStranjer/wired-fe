@@ -105,6 +105,13 @@ export const SETTING_KEYS: readonly SettingKey[] = [
     },
   },
   {
+    key: 'matrixShields',
+    kind: 'boolean',
+    get description(): string {
+      return t('state.setting_matrix_shields');
+    },
+  },
+  {
     key: 'openIn',
     kind: 'enum',
     values: PLACEMENTS,

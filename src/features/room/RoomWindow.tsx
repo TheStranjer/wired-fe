@@ -5,7 +5,9 @@
  * room's display name (./useRoomTitle), and its topic line, with the lock mark
  * of an encrypted room, is ./windowKind's. Media loads as the window's account.
  * Over the log sit the action bar (./RoomActions) and the room's member count
- * (./MemberCount), which opens its members window (WFE-379). Its messages carry
+ * (./MemberCount), which opens its members window (WFE-379), and, when a
+ * member of an encrypted room changed identity, a warning (./IdentityWarning,
+ * WFE-401). Its messages carry
  * short labels (./useRoomLabels), a reply links to the message it answers and
  * its reactions are chips under it (./useRoomReact, WFE-386). What is typed at
  * the command line is sent into the room (./roomPost). Scrolling to the top of
@@ -21,6 +23,7 @@
 import { useMemo, useState } from 'react';
 import type { JSX } from 'react';
 
+import { IdentityWarning } from './IdentityWarning';
 import { MemberCount } from './MemberCount';
 import { RoomActions } from './RoomActions';
 import { roomContent, type RoomContent } from './roomContent';
@@ -117,6 +120,7 @@ function RoomLog({ win }: { readonly win: WindowState }): JSX.Element {
       <div className={styles['room']}>
         <RoomActions win={win} />
         {loaded === null ? null : <MemberCount room={loaded.room} target={loaded.target} />}
+        {room === null ? null : <IdentityWarning accountKey={accountKey} room={room} />}
         <div className={styles['log']}>
           <RoomScroll content={content} name={name} room={room} win={win} />
         </div>

@@ -77,8 +77,10 @@ export type MatrixLine = {
   readonly replyTo: string | null;
   /** Why an `undecryptable` line cannot be read yet; absent on every other line. */
   readonly undecryptable?: UtdReason;
-  /** How far the sender's device is trusted, for a decrypted line whose shield is not clear; absent otherwise (WFE-389). */
-  readonly trust?: Exclude<EventTrust, 'none'>;
+  /** How far the sender's device is trusted, on a decrypted line (WFE-389, WFE-401); absent on a line that was never encrypted. */
+  readonly trust?: EventTrust;
+  /** The line was sent in the clear in an encrypted room (WFE-401); absent on every other line. */
+  readonly unencrypted?: true;
   /** The file of an image, video, audio or file line; absent on every other line. */
   readonly media?: MatrixMedia;
   /** The reactions on the message (WFE-386), counted from the timeline; absent when it has none. */

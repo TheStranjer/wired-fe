@@ -65,12 +65,11 @@ function extras(
 ): Partial<Pick<MatrixLine, 'redactedReason' | 'media' | 'undecryptable' | 'trust'>> {
   const reason = redactionReason(entry);
   const { event } = entry;
-  const trust = event.trust === undefined || event.trust === 'none' ? null : event.trust;
   return {
     ...(reason === null ? {} : { redactedReason: reason }),
     ...(body.media === null ? {} : { media: body.media }),
     ...(body.variant === 'undecryptable' ? { undecryptable: event.utd ?? 'other' } : {}),
-    ...(trust === null ? {} : { trust }),
+    ...(event.trust === undefined ? {} : { trust: event.trust }),
   };
 }
 
