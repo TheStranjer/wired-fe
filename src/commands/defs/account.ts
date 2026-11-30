@@ -5,21 +5,20 @@
  * marking the active one; `switch <n|handle>` resolves the query the way
  * `findAccount` does and makes that account current; `next` steps to the
  * following one, wrapping at the end — bound to insert `Alt+a` and navigation
- * `a`. `logout [n|handle]` (default: the active account) revokes the token on
- * its instance — a failed revoke is a warning, never a refusal — then forgets
- * the account and closes every window of its `ref.accountKey`. The store is
- * the source of truth; every change hands the fresh list and active pointer
- * to the reducer in an `accounts` action.
+ * `a`. `logout [n|handle] [anyway]` (default: the active account) signs the
+ * account out (../accountLogout): it revokes the token on its instance — a
+ * failed revoke is a warning, never a refusal — then forgets the account and
+ * closes every window of its `ref.accountKey`; a Matrix account whose
+ * encrypted history would be lost is warned first, and `anyway` signs it out
+ * regardless. The store is the source of truth; every change hands the fresh
+ * list and active pointer to the reducer in an `accounts` action.
  */
 
 import type { StoredAccount } from '../../accounts/accountStore';
-import { getOrRegisterApp } from '../../accounts/appCache';
-import { redirectUriFor } from '../../accounts/callback';
 import { findAccount } from '../../accounts/findAccount';
-import { type ApiError, describeApiError } from '../../api/errors';
-import { revokeToken } from '../../api/oauth';
 import { t } from '../../i18n/translate';
 import { wordsOf } from '../../lib/words';
+import { ANYWAY, logoutAccount } from '../accountLogout';
 import { notSignedInAs } from '../notSignedInAs';
 import { NOT_LOGGED_IN, OK, fail } from '../outcome';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
@@ -111,58 +110,24 @@ function logoutTarget(context: CommandContext, query: string | undefined): Store
   return findAccount(stored(), query);
 }
 
-/** The warning that revoking the token failed with {@link error}. */
-function revokeFailed(error: ApiError): string {
-  return t('commands.defs.account.revoke_failed', { reason: describeApiError(error) });
-}
-
-/** Revoke {@link account}'s token as well as the instance will allow. */
-async function revokeQuietly(account: StoredAccount, context: CommandContext): Promise<void> {
-  const app = await getOrRegisterApp(context.stores.apps, {
-    origin: account.origin,
-    redirectUri: redirectUriFor(context.page),
-    appName: context.config.appName,
-  });
-  if (!app.ok) {
-    context.print(revokeFailed(app.error), 'warn');
-    return;
-  }
-  const revoked = await revokeToken(account.origin, { app: app.value, token: account.token });
-  if (!revoked.ok) {
-    context.print(revokeFailed(revoked.error), 'warn');
-  }
-}
-
-/** Close every window owned by the account with {@link key}. */
-function closeWindowsOf(context: CommandContext, key: string): void {
-  for (const win of context.windows.windows) {
-    if (win.ref.accountKey === key) {
-      context.dispatchWindows({ type: 'close', id: win.id });
-    }
-  }
-}
-
 /**
- * `logout [n|handle]`: best-effort revoke on the instance, then forget the
- * account, tell the reducer, close the account's windows and say so.
+ * `logout [n|handle] [anyway]`: the account the words name (or the active one)
+ * signs out; the last word `anyway` skips the warning about encrypted history.
  */
-async function logout(query: string | undefined, context: CommandContext): Promise<CommandOutcome> {
+async function logout(words: readonly string[], context: CommandContext): Promise<CommandOutcome> {
+  const confirmed = words.at(-1) === ANYWAY;
+  const query = words[0] === ANYWAY ? undefined : words[0];
   const account = logoutTarget(context, query);
   if (account === null) {
     return noAccount(query, context);
   }
-  await revokeQuietly(account, context);
-  context.stores.accounts.remove(account.key);
-  context.stores.sync.forget(account.key);
-  syncAccounts(context);
-  closeWindowsOf(context, account.key);
-  context.print(t('commands.defs.account.logged_out', { handle: account.handle }));
-  return OK;
+  return await logoutAccount(account, confirmed, context);
 }
 
 /** Read the argument words and do the one thing they ask for. */
 async function handle(args: string, context: CommandContext): Promise<CommandOutcome> {
-  const [word, second] = wordsOf(args);
+  const [word, ...rest] = wordsOf(args);
+  const [second] = rest;
   if (word === undefined || word === 'list') {
     return list(context);
   }
@@ -173,7 +138,7 @@ async function handle(args: string, context: CommandContext): Promise<CommandOut
     return nextAccount(context);
   }
   if (word === 'logout') {
-    return await logout(second, context);
+    return await logout(rest, context);
   }
   return usageError();
 }

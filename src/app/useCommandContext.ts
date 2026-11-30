@@ -32,6 +32,7 @@ import { blocksTyping, parseSequence } from '../keys/chord';
 import { buildKeymap } from '../keys/keymap';
 import { NO_POST_MESSAGE } from '../lib/refusal';
 import { setMatrixPresence } from '../matrix/presenceSetter';
+import { matrixSignOutCalls } from '../matrix/signOut';
 import { startVerify, verifyRefusal } from '../matrix/verifyStarter';
 import { printAction } from '../state/appState';
 import type { Draft } from '../state/draft';
@@ -140,6 +141,7 @@ export function useCommandContext(
     setMatrixPresence: async (accountKey, update) =>
       await setMatrixPresence(refresh, accountKey, update),
     verify: { refusal: verifyRefusal, start: startVerify },
+    matrixSignOut: matrixSignOutCalls(refresh),
     navigate: (url: string) => {
       window.location.assign(url);
     },

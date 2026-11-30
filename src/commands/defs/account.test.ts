@@ -15,7 +15,7 @@ describe('/account', () => {
     expect(command.name).toBe('account');
     expect(command.aliases).toStrictEqual(['acc']);
     expect(command.usage).toBe(
-      '/account [list] | /account switch <n|handle> | /account next | /account logout [n|handle]',
+      '/account [list] | /account switch <n|handle> | /account next | /account logout [n|handle] [anyway]',
     );
     expect(command.summary).toBe('List, switch between and log out of accounts');
     expect(command.bindings).toStrictEqual([

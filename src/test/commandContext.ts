@@ -13,6 +13,7 @@ import { createSyncStore } from '../accounts/syncPrefs';
 import type { Keymap } from '../commands/bindingTypes';
 import type { CommandContext, Registry } from '../commands/types';
 import type { WiredConfig } from '../config/schema';
+import type { MatrixSignOutCalls } from '../lib/matrixSignOut';
 import type { VerifyCalls } from '../lib/verifyStart';
 import { initialAppState } from '../state/appState';
 import { withPendingMedia } from '../state/draft';
@@ -121,6 +122,10 @@ export function fakeCommandContext(overrides: Partial<CommandContext> = {}): Com
         sessionId: 'session-1',
         user: '@lain:wired.example',
       }),
+    },
+    matrixSignOut: {
+      risk: vi.fn<MatrixSignOutCalls['risk']>().mockResolvedValue(false),
+      leave: vi.fn<MatrixSignOutCalls['leave']>().mockResolvedValue(true),
     },
     navigate: vi.fn(),
     page: EXAMPLE_PAGE,

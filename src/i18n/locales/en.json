@@ -150,10 +150,13 @@
       },
       "account": {
         "active": "Active account: @{handle}",
+        "history_options": "Set up recovery first, or sign out anyway with /account logout @{handle} {word}. Doing nothing cancels.",
+        "history_warning": "You will lose access to encrypted messages unless you have set up recovery or have another verified session",
         "logged_out": "Logged out @{handle}",
         "revoke_failed": "Could not revoke the token: {reason}",
+        "store_kept": "The encryption keys of @{handle} were not deleted: another tab is using them",
         "summary": "List, switch between and log out of accounts",
-        "usage": "/account [list] | /account switch '<n|handle>' | /account next | /account logout [n|handle]",
+        "usage": "/account [list] | /account switch '<n|handle>' | /account next | /account logout [n|handle] [anyway]",
         "usage_error": "Usage: {usage}"
       },
       "as": {
