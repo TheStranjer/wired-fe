@@ -50,6 +50,7 @@ import { useStartup } from './useStartup';
 import { useTheme } from './useTheme';
 import { useTrackedMembers } from './useTrackedMembers';
 import { useVerificationWindows } from './useVerificationWindows';
+import { useVerifyDeviceOffer } from './useVerifyDeviceOffer';
 import { useT } from '../i18n/I18nProvider';
 import { usePendingKeys } from '../keys/useGlobalKeys';
 import type { Result } from '../lib/result';
@@ -97,6 +98,7 @@ function useBackgroundWork(state: AppState, ready: boolean): void {
   useMatrixMachines(ready);
   useVerificationWindows();
   useRecoveryOffer();
+  useVerifyDeviceOffer();
   useMatrixSyncs();
   useTrackedMembers();
 }

@@ -616,6 +616,10 @@
         "usage": "/verify [device | @user:server]",
         "usage_error": "Usage: {usage}"
       },
+      "verifysession": {
+        "summary": "Verify this device with your recovery key or another device",
+        "usage": "/verifysession [--in '<placement>']"
+      },
       "vis": {
         "report": "New posts are {visibility} by default",
         "summary": "Show or set the default audience, or post one line with an audience",
@@ -1213,6 +1217,25 @@
       "waiting_confirm": "Waiting for {user} to confirm…",
       "waiting_start": "Waiting for {user}…",
       "window_label": "Device verification"
+    },
+    "verify_device": {
+      "back": "Back",
+      "bad_format": "That is not a recovery key. Check it for typing mistakes.",
+      "checking": "Checking your recovery…",
+      "close": "Close",
+      "error": "This device cannot be verified for this account.",
+      "failed": "This device could not be verified with that key. Try again.",
+      "gone": "This verification window has no account.",
+      "intro": "This device is not verified yet. Verify it to trust your own cross-signing keys and to read your encrypted history.",
+      "key_label": "Recovery key",
+      "no_storage": "Recovery is not set up for this account, so verify this device from another one.",
+      "other_device": "Verify with another device",
+      "ready": "This device is verified.",
+      "unlock": "Unlock",
+      "use_key": "Use your recovery key",
+      "window_label": "Verify this device",
+      "working": "Verifying this device…",
+      "wrong_key": "That recovery key doesn't match"
     }
   },
   "format": {

@@ -28,7 +28,8 @@ export type WindowKind =
   | 'verification'
   | 'matrixAccount'
   | 'recovery'
-  | 'devices';
+  | 'devices'
+  | 'verifyDevice';
 
 /** What a window shows. */
 export type WindowRef = {
