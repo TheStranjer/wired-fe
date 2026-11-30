@@ -74,6 +74,14 @@ describe(useMatrixSyncs, () => {
     expect([...(given?.rooms?.().keys() ?? [])]).toStrictEqual(['!room:wired.example']);
   });
 
+  it('lets the loop decrypt a response, which stays as it is while no machine is open', async () => {
+    const { key } = mount();
+    const given = vi.mocked(startSync).mock.calls[0]?.[2];
+    const synced = response('s1');
+
+    await expect(given?.decrypt?.(key, synced)).resolves.toBe(synced);
+  });
+
   it('starts none while the instance is not known to have Matrix', () => {
     mount(false);
 

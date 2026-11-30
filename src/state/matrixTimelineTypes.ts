@@ -10,8 +10,27 @@ import type { RawEvent } from '../api/schemas/matrix/syncEvents';
 /** The most events one room's timeline keeps; the oldest go first. */
 export const MAX_TIMELINE_EVENTS = 1000;
 
-/** An event of a room, as `/sync` and `/messages` list it; `raw` is there when it came from `/sync`. */
-export type TimelineEvent = Omit<ClientEvent, 'room_id'> & { readonly raw?: RawEvent };
+/**
+ * Why an encrypted event has no clear form: `waiting_key` (the sender's device
+ * has not shared the room key yet), `before_join` (the key only opens later
+ * messages), `untrusted_device` (the sender withheld the key from this device)
+ * or `other` (anything else, or decryption was not tried).
+ */
+export type UtdReason = 'waiting_key' | 'before_join' | 'untrusted_device' | 'other';
+
+/** The shield of a decrypted event: how far the sender's device can be trusted. */
+export type EventTrust = 'none' | 'grey' | 'red';
+
+/**
+ * An event of a room, as `/sync` and `/messages` list it; `raw` is there when
+ * it came from `/sync`. The decryptor (WFE-389) adds `trust` to an event it
+ * opened, and `utd` to an encrypted one it could not.
+ */
+export type TimelineEvent = Omit<ClientEvent, 'room_id'> & {
+  readonly raw?: RawEvent;
+  readonly utd?: UtdReason;
+  readonly trust?: EventTrust;
+};
 
 /** Where an entry stands: the server has it, it is on its way, or sending it failed. */
 type EntryState = 'sent' | 'pending' | 'failed';

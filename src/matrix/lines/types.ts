@@ -4,13 +4,16 @@
  * (decision 15).
  */
 import type { MatrixReaction } from '../../state/matrixReactions';
+import type { EventTrust, UtdReason } from '../../state/matrixTimelineTypes';
 
 /**
  * How a line reads: `text` is `m.text`, `notice` is `m.notice`, `emote` is
  * `m.emote` (its text already starts with `* name `), and `unsupported` is any
  * other msgtype, shown as its `body` under a muted "unsupported message" marker.
+ * `undecryptable` is an encrypted event with no clear form yet (WFE-389).
  */
-export type MatrixLineVariant = 'text' | 'notice' | 'emote' | 'unsupported' | MatrixMediaKind;
+export type MatrixLineVariant =
+  'text' | 'notice' | 'emote' | 'unsupported' | 'undecryptable' | MatrixMediaKind;
 
 /**
  * What a media message holds: `image` is `m.image`, `video` is `m.video`,
@@ -72,6 +75,10 @@ export type MatrixLine = {
   readonly unsafeHtml: string | null;
   /** The event this one replies to, or null. */
   readonly replyTo: string | null;
+  /** Why an `undecryptable` line cannot be read yet; absent on every other line. */
+  readonly undecryptable?: UtdReason;
+  /** How far the sender's device is trusted, for a decrypted line whose shield is not clear; absent otherwise (WFE-389). */
+  readonly trust?: Exclude<EventTrust, 'none'>;
   /** The file of an image, video, audio or file line; absent on every other line. */
   readonly media?: MatrixMedia;
   /** The reactions on the message (WFE-386), counted from the timeline; absent when it has none. */

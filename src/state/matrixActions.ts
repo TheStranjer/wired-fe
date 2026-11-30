@@ -11,6 +11,7 @@
 import type { AppState } from './appState';
 import { type BufferAction, bufferReducer } from './bufferActions';
 import { type MatrixLabelsAction, applyLabels } from './bufferLabels';
+import { type MatrixDecryptedAction, withDecrypted } from './matrixDecrypted';
 import { type MatrixMembersAction, withFullMembers } from './matrixMembersAction';
 import { type MatrixSliceAction, matrixReducer } from './matrixSync';
 import { matrixSyncReducer } from './matrixUnread';
@@ -32,7 +33,11 @@ export type MatrixMentionsAction = {
  * and of a full member list (WFE-390).
  */
 export type MatrixAction =
-  MatrixSliceAction | MatrixMentionsAction | MatrixLabelsAction | MatrixMembersAction;
+  | MatrixSliceAction
+  | MatrixMentionsAction
+  | MatrixLabelsAction
+  | MatrixMembersAction
+  | MatrixDecryptedAction;
 
 /** The action types of {@link MatrixAction}, every one of them by name. */
 const MATRIX_ACTION_TYPES: Record<MatrixAction['type'], true> = {
@@ -43,6 +48,7 @@ const MATRIX_ACTION_TYPES: Record<MatrixAction['type'], true> = {
   matrixFocused: true,
   matrixLabels: true,
   matrixMembers: true,
+  matrixDecrypted: true,
 };
 
 /** Whether this action is one of the Matrix sync loop's, the echoes' or the room routes'. */
@@ -79,6 +85,9 @@ export function matrixActionReducer(state: AppState, action: MatrixAction): AppS
   }
   if (action.type === 'matrixMembers') {
     return withFullMembers(state, action);
+  }
+  if (action.type === 'matrixDecrypted') {
+    return withDecrypted(state, action);
   }
   if (action.type === 'matrixSynced') {
     return matrixSyncReducer(state, action);

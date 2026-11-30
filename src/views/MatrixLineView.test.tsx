@@ -107,6 +107,23 @@ describe(MatrixLineView, () => {
     expect(screen.getByText('body of it')).toBeInTheDocument();
   });
 
+  it.each([
+    [
+      'waiting_key',
+      "[Unable to decrypt this message: waiting for the key from the sender's device]",
+    ],
+    ['before_join', '[Unable to decrypt this message: this message was sent before you joined]'],
+    [
+      'untrusted_device',
+      '[Unable to decrypt this message: your device was not trusted by the sender]',
+    ],
+    ['other', '[Unable to decrypt this message]'],
+  ] as const)('says why an encrypted message cannot be read (%s)', (reason, words) => {
+    view({ variant: 'undecryptable', text: '', undecryptable: reason });
+
+    expect(screen.getByText(words)).toBeInTheDocument();
+  });
+
   it('says in words that a message was deleted instead of showing text', () => {
     view({ redacted: true, text: '' });
 

@@ -83,6 +83,30 @@ describe('the crypto step of the sync loop', () => {
     ]);
   });
 
+  it('decrypts each response after the machine has it, and dispatches the decrypted one', async () => {
+    const { deps, receive, decrypt, dispatch } = fakes([answer('s1')]);
+    const seen: string[] = [];
+    receive.mockImplementation(async () => {
+      seen.push('receive');
+      await Promise.resolve();
+    });
+    const decrypted = response('decrypted');
+    decrypt.mockImplementation(async () => {
+      seen.push('decrypt');
+      return await Promise.resolve(decrypted);
+    });
+
+    const stop = startSync(FAKE_SESSION, dispatch, deps);
+    await settle();
+    stop();
+
+    expect(decrypt).toHaveBeenCalledExactlyOnceWith(FAKE_SESSION.accountKey, response('s1'));
+    expect(seen).toStrictEqual(['receive', 'decrypt']);
+    expect(dispatch).toHaveBeenCalledWith(
+      expect.objectContaining({ type: 'matrixSynced', response: decrypted }),
+    );
+  });
+
   it('drops a response whose step was still running when the loop was stopped', async () => {
     const { deps, receive, dispatch } = fakes([answer('s1')]);
     const first = deferred();
