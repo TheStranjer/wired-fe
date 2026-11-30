@@ -10,6 +10,7 @@
 import { useState } from 'react';
 import type { JSX } from 'react';
 
+import { fileSource, rememberOpened, thumbnailSource } from './encryptedMedia';
 import { MatrixCovered } from './MatrixCovered';
 import { downloadMedia } from './matrixDownload';
 import { MatrixImage } from './MatrixImage';
@@ -42,15 +43,18 @@ function ImageMedia(props: Pick<MatrixLineMediaProps, 'media' | 'accountKey'>): 
   const dispatch = useAppDispatch();
   const t = useT();
   const open = (click: ClickModifiers): void => {
+    rememberOpened(media);
     dispatch(clickOpen(state.settings, matrixMediaOpen(accountKey, media), click));
   };
   const name = media.name === '' ? t('views.matrix_media.image_alt_none') : media.name;
   const { width, height } = fitSize(media.width, media.height, IMAGE_THUMBNAIL);
+  const source = thumbnailSource(media) ?? fileSource(media);
   const image = (
     <MatrixImage
       alt={name}
       height={height}
-      mxc={media.url}
+      mxc={source?.file.url ?? media.url}
+      source={source}
       thumbnail={IMAGE_THUMBNAIL}
       width={width}
     />
@@ -74,7 +78,7 @@ function FileMedia(props: { readonly media: MatrixMedia }): JSX.Element {
   const session = useMatrixMediaSession();
   const locale = useLocale();
   const t = useT();
-  const [status, setStatus] = useState<'idle' | 'busy' | 'failed'>('idle');
+  const [status, setStatus] = useState<'idle' | 'busy' | 'failed' | 'unverified'>('idle');
   const info =
     media.size === null
       ? media.name
@@ -84,8 +88,8 @@ function FileMedia(props: { readonly media: MatrixMedia }): JSX.Element {
         });
   const download = async (): Promise<void> => {
     setStatus('busy');
-    const saved = session !== null && (await downloadMedia(session, media));
-    setStatus(saved ? 'idle' : 'failed');
+    const saved = session === null ? 'failed' : await downloadMedia(session, media);
+    setStatus(saved === 'saved' ? 'idle' : saved);
   };
   return (
     <span className={styles['file']}>
@@ -103,6 +107,9 @@ function FileMedia(props: { readonly media: MatrixMedia }): JSX.Element {
       </button>
       {status === 'failed' ? (
         <span className={styles['note']}>{t('views.matrix_media.failed')}</span>
+      ) : null}
+      {status === 'unverified' ? (
+        <span className={styles['note']}>{t('views.matrix_media.unverified')}</span>
       ) : null}
     </span>
   );

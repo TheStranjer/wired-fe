@@ -35,20 +35,16 @@ type TextRequest = Target &
 
 /**
  * The session of the account and the room, or why a message cannot go there:
- * not loaded, no session, or encrypted when {@link allowEncrypted} is false
- * (attachments do not go to encrypted rooms yet).
+ * not loaded or no session. An encrypted room is no refusal: text and files
+ * both go there encrypted.
  */
 export function checked(
   context: SendContext,
   target: Target,
-  allowEncrypted = false,
 ): Result<{ session: MatrixSession; room: MatrixRoom }, string> {
   const room = context.state.matrix.get(target.accountKey)?.rooms.get(target.roomId);
   if (room === undefined) {
     return err(t('matrix.send_room_unknown'));
-  }
-  if (!allowEncrypted && isEncrypted(room.state)) {
-    return err(t('matrix.send_encryption_not_ready'));
   }
   const deps = depsOf(context);
   const session = matrixSessionFor(deps, target.accountKey);
@@ -61,7 +57,7 @@ export function checked(
  * back. Resolves to the error to show, or null when the homeserver took it.
  */
 export async function sendText(context: SendContext, request: TextRequest): Promise<string | null> {
-  const found = checked(context, request, true);
+  const found = checked(context, request);
   if (!found.ok) {
     return found.error;
   }
@@ -96,7 +92,7 @@ export async function retryText(
   context: SendContext,
   target: Target & { readonly txnId: string },
 ): Promise<string | null> {
-  const found = checked(context, target, true);
+  const found = checked(context, target);
   if (!found.ok) {
     return found.error;
   }

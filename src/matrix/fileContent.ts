@@ -8,17 +8,22 @@
  * the alt text is its `body`, and `filename` keeps the name.
  */
 import { imageThumbnail } from './imageInfo';
+import { placeFile, placedFields } from './placeFile';
 import type { MatrixSession } from './session';
 import { describeApiError } from '../api/errors';
-import { uploadWithin } from '../api/matrix/media';
 import { type Result, err, ok } from '../lib/result';
 
-/** A file on its way into a room: the file, the alt text typed for it (empty means none) and the server's upload limit. */
+/**
+ * A file on its way into a room: the file, the alt text typed for it (empty
+ * means none), the server's upload limit and whether the room is encrypted,
+ * which makes the file go up encrypted and the content carry `file` (WFE-395).
+ */
 export type FileUpload = {
   readonly file: File;
   readonly description: string;
   /** `m.upload.size`; null when the server names none. */
   readonly limit: number | null;
+  readonly encrypted: boolean;
 };
 
 /** The `content` of a message event. */
@@ -42,26 +47,28 @@ function baseInfo(file: File): Record<string, unknown> {
 
 /**
  * Builds the `content` of the message that sends {@link upload}: uploads the
- * file (and the thumbnail of a big image), or the reason one upload failed.
+ * file (and the thumbnail of a big image), encrypted first in an encrypted
+ * room, or the reason one upload failed.
  */
 export async function buildFileContent(
   session: MatrixSession,
   upload: FileUpload,
 ): Promise<Result<Content, string>> {
-  const { file, description, limit } = upload;
-  const sent = await uploadWithin(session, { file, filename: file.name }, limit);
+  const { file, description, limit, encrypted } = upload;
+  const how = { limit, encrypted };
+  const sent = await placeFile(session, { file, filename: file.name }, how);
   if (!sent.ok) {
     return err(describeApiError(sent.error));
   }
   const msgtype = msgtypeOf(file.type);
   const image = msgtype === 'm.image';
   const body = image && description !== '' ? description : file.name;
-  const extra = image ? await imageThumbnail(session, file, limit) : {};
+  const extra = image ? await imageThumbnail(session, file, how) : {};
   return ok({
     msgtype,
     body,
     ...(body === file.name ? {} : { filename: file.name }),
-    url: sent.value,
+    ...placedFields(sent.value, false),
     info: { ...baseInfo(file), ...extra },
   });
 }

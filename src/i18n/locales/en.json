@@ -1610,7 +1610,8 @@
       "loading": "[loading…]",
       "open_full": "Open {name} at full size",
       "play": "[ ▶ play ]",
-      "play_label": "Play {name}"
+      "play_label": "Play {name}",
+      "unverified": "This file could not be verified"
     },
     "matrix_member_list": {
       "label": "Members"

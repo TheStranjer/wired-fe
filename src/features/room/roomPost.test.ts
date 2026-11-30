@@ -1,8 +1,8 @@
 /**
  * Tests for posting into a room window (WFE-388): files go first, one event
  * each, and the text typed with them follows as a separate message; files
- * with no text send no caption, and a refusal of the files (an encrypted
- * room) sends neither. `fetch` is faked.
+ * with no text send no caption, and an encrypted room's files go up encrypted
+ * (WFE-395) while a machine that is not open keeps both from being sent. `fetch` is faked.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -59,15 +59,15 @@ describe(postToRoom, () => {
     expect(calls.filter((call) => call.kind === 'send')).toHaveLength(2);
   });
 
-  it('sends nothing, caption included, to an encrypted room', async () => {
+  it('uploads the files of an encrypted room and sends nothing in plaintext, caption included', async () => {
     const encryption = stateEvent('$e', 'm.room.encryption', { algorithm: 'm.megolm.v1.aes-sha2' });
     const desk = sendDesk(roomSync({ state: [encryption] }));
-    const calls = answerFiles({});
+    const calls = answerFiles({ uploads: [uploaded('a'), uploaded('b')] });
 
     const result = await post(desk, { text: 'secret', files: FILES });
 
     expect(result).toContain("Encryption isn't ready");
-    expect(calls).toStrictEqual([]);
+    expect(calls.map((call) => call.kind)).toStrictEqual(['config', 'upload', 'upload']);
   });
 
   it('sends plain text as before when the draft has no files', async () => {
