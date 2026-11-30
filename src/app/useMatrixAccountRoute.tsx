@@ -16,10 +16,14 @@ import type { JSX } from 'react';
 import { SignInGate } from './SignInGate';
 import { useT } from '../i18n/I18nProvider';
 import { type MatrixAccountRequest, parseMatrixAccountRoute } from '../lib/matrixAccountRoute';
+import { devicesWindowOpen } from '../state/devicesWindow';
 import { matrixAccountWindowOpen } from '../state/matrixAccountWindow';
 import { resolvePlacement } from '../state/placement';
 import { useAppDispatch, useAppState } from '../state/StateContext';
 import { Overlay } from '../ui/Overlay';
+
+/** The account-management action that lists the sessions, which the `devices` window shows (WFE-402). */
+const SESSIONS_LIST = 'org.matrix.sessions_list';
 
 /** Takes an account route out of the address bar and hands its request to {@link open}, when there is one. */
 function openFromHash(open: (request: MatrixAccountRequest) => void): void {
@@ -39,15 +43,19 @@ function OpenWindow(props: {
 }): null {
   const { accountKey, request, onClose } = props;
   const dispatch = useAppDispatch();
-  const placement = resolvePlacement(useAppState().settings, 'matrixAccount', null);
+  const settings = useAppState().settings;
+  const sessions = request.action === SESSIONS_LIST;
+  const placement = resolvePlacement(settings, sessions ? 'devices' : 'matrixAccount', null);
   useEffect(() => {
     dispatch({
       type: 'openPlaced',
-      action: matrixAccountWindowOpen(accountKey, request),
+      action: sessions
+        ? devicesWindowOpen(accountKey)
+        : matrixAccountWindowOpen(accountKey, request),
       placement,
     });
     onClose();
-  }, [dispatch, accountKey, request, placement, onClose]);
+  }, [dispatch, accountKey, request, sessions, placement, onClose]);
   return null;
 }
 

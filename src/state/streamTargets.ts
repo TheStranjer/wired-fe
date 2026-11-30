@@ -158,6 +158,7 @@ const TAKES_UPDATE: Record<WindowKind, TakesUpdate> = {
   verification: TAKES_NOTHING,
   matrixAccount: TAKES_NOTHING,
   recovery: TAKES_NOTHING,
+  devices: TAKES_NOTHING,
 };
 
 /**

@@ -9,13 +9,9 @@ import { setupCrossSigning } from './crossSigning';
 import { crossSigningLine } from './crossSigningLine';
 import { onCrossSigningChange } from './crossSigningStore';
 import { machineFor, machineStateFor } from './machineOwner';
+import { accountPageUrl } from '../../lib/accountPage';
 import { type RefreshDeps, accountOf, printStatus } from '../../state/refreshSession';
 import { matrixSessionFor } from '../session';
-
-/** Where an instance lets its users approve a reset of their cross-signing keys. */
-function accountPage(origin: string): string {
-  return `${origin}/account`;
-}
 
 /**
  * Sets up cross-signing for {@link accountKey}, once per machine. Does nothing
@@ -39,7 +35,7 @@ export function startCrossSigningLines(deps: RefreshDeps): () => void {
   return onCrossSigningChange((accountKey, state) => {
     const account = accountOf(deps, accountKey);
     const handle = account?.handle ?? accountKey;
-    const accountUrl = accountPage(account?.origin ?? '');
+    const accountUrl = accountPageUrl(account?.origin ?? '');
     const line = crossSigningLine(state, { handle, accountUrl });
     if (line !== null) {
       printStatus(deps, line.level, line.text);

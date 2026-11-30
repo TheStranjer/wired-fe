@@ -27,7 +27,8 @@ export type WindowKind =
   | 'roomMembers'
   | 'verification'
   | 'matrixAccount'
-  | 'recovery';
+  | 'recovery'
+  | 'devices';
 
 /** What a window shows. */
 export type WindowRef = {

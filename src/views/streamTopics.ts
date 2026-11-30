@@ -58,6 +58,7 @@ const NEEDS: Record<WindowKind, Needs> = {
   verification: NOTHING,
   matrixAccount: NOTHING,
   recovery: NOTHING,
+  devices: NOTHING,
 };
 
 /** The sources that take no argument, each with the stream that carries it. */

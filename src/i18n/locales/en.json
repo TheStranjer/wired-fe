@@ -263,6 +263,10 @@
         "cleared": "attachments cleared",
         "summary": "Drop every attachment waiting for the next post"
       },
+      "devices": {
+        "summary": "Open the sessions of your Matrix account: verify, rename or sign them out",
+        "usage": "/devices"
+      },
       "display": {
         "cleared": "Display overrides cleared",
         "inherited": "{key} inherited",
@@ -827,6 +831,32 @@
       "replying": "Replying to @{author}: {excerpt}",
       "topic": "composer",
       "topic_as": "composer, posting as @{handle}"
+    },
+    "devices": {
+      "banner": "This session is not verified. Verify it from one of your other sessions.",
+      "banner_verify": "Verify this session",
+      "cancel": "Cancel",
+      "current": "this session",
+      "failed": "Could not load the sessions: {reason}",
+      "last_seen": "last seen {age}",
+      "list_label": "Sessions",
+      "loading": "Loading sessions…",
+      "never_seen": "never seen",
+      "rename": "Rename",
+      "rename_failed": "Could not rename {name}: {reason}",
+      "rename_field": "New name for {name}",
+      "rename_label": "Rename {name}",
+      "save": "Save",
+      "sign_out": "Sign out",
+      "sign_out_elsewhere": "Sign out this session from your account page",
+      "sign_out_failed": "Could not sign out {name}: {reason}",
+      "sign_out_label": "Sign out {name}",
+      "unavailable": "Sessions are not available for this account",
+      "unnamed": "unnamed session",
+      "unverified": "unverified",
+      "verified": "verified",
+      "verify": "Verify",
+      "verify_label": "Verify {name}"
     },
     "dm": {
       "log_label": "dm",

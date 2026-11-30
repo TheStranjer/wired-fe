@@ -34,6 +34,9 @@ const PAGE = window.location.origin;
 /** The line the window shows for an account that has no Matrix identity, which these tests' account has not. */
 const NO_MATRIX = 'This account has no Matrix identity here.';
 
+/** The line the devices window shows for an account that has no Matrix identity. */
+const NO_SESSIONS = 'Sessions are not available for this account';
+
 /** Render the shell at {@link url}. */
 function open(url: string): void {
   window.history.replaceState(null, '', url);
@@ -90,12 +93,23 @@ describe('the Matrix account link', () => {
     signIn();
     open('/');
     await screen.findByText('Present day. Present time.');
-    window.history.replaceState(null, '', '/#/matrix/account?action=org.matrix.sessions_list');
+    window.history.replaceState(null, '', '/#/matrix/account?action=org.matrix.profile');
     fireEvent(window, new HashChangeEvent('hashchange'));
 
     const region = await screen.findByRole('region', { name: 'Matrix account' });
 
     expect(region).toBeInTheDocument();
+  });
+
+  it('opens the devices window for the sessions list', async () => {
+    signIn();
+    open('/matrix/account?action=org.matrix.sessions_list');
+
+    const found = await screen.findByText(NO_SESSIONS);
+
+    expect(found).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Matrix account' })).not.toBeInTheDocument();
+    expect(window.location.hash).toBe('');
   });
 
   it('signs in first when nobody is, then opens the window', async () => {

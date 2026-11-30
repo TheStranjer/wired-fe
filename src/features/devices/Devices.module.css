@@ -1,0 +1,110 @@
+/* The devices window: one bordered row per session, a dim facts line, and a
+   row of buttons dressed like the rest of the desktop. */
+
+.pane {
+  min-width: 0;
+  padding: 0 var(--space);
+}
+
+.notice {
+  margin: 0;
+  color: var(--color-dim);
+}
+
+.error {
+  margin: 0;
+  color: var(--color-error);
+}
+
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space);
+  align-items: center;
+  margin: 0 0 var(--space);
+  border: 1px solid var(--color-border-idle);
+  padding: 0 var(--space);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  margin: 0 0 var(--space);
+  border-bottom: 1px solid var(--color-border-idle);
+}
+
+.info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space);
+}
+
+.name {
+  color: var(--color-fg);
+}
+
+.current {
+  color: var(--color-accent);
+}
+
+.id,
+.seen {
+  color: var(--color-dim);
+}
+
+.verified {
+  color: var(--color-accent);
+}
+
+.unverified {
+  color: var(--color-dim);
+}
+
+.actions,
+.rename {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space);
+}
+
+.field {
+  min-width: 0;
+  border: 1px solid var(--color-border-idle);
+  padding: 0 var(--space);
+  background: transparent;
+  color: var(--color-fg);
+  font: inherit;
+}
+
+.field:focus-visible {
+  outline: var(--border-width-focus) solid var(--color-accent);
+}
+
+.button {
+  border: 1px solid var(--color-border-idle);
+  padding: 0 var(--space);
+  background: transparent;
+  color: var(--color-accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+.button:hover {
+  border-color: var(--color-border-focus);
+}
+
+.button:focus-visible {
+  outline: var(--border-width-focus) solid var(--color-accent);
+}
+
+.link {
+  color: var(--color-accent);
+}
+
+.link:focus-visible {
+  outline: var(--border-width-focus) solid var(--color-accent);
+}
