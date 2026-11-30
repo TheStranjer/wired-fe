@@ -6,7 +6,7 @@
 import * as v from 'valibot';
 
 import { joinPath } from './path';
-import { type MatrixSession, matrixRequest } from './request';
+import { type MatrixCaller, matrixRequest } from './request';
 import { AckSchema } from './shared';
 import type { Result } from '../../lib/result';
 import type { ApiError } from '../errors';
@@ -19,7 +19,7 @@ export type AccountData = Readonly<Record<string, unknown>>;
 
 /** Fetches one account data event's content; one never set is the `M_NOT_FOUND` error. */
 export async function getAccountData(
-  session: MatrixSession,
+  session: MatrixCaller,
   key: AccountDataKey,
   signal?: AbortSignal,
 ): Promise<Result<AccountData, ApiError>> {
@@ -33,7 +33,7 @@ export async function getAccountData(
 
 /** Replaces one account data event's content. */
 export async function setAccountData(
-  session: MatrixSession,
+  session: MatrixCaller,
   update: AccountDataKey & { readonly content: AccountData },
   signal?: AbortSignal,
 ): Promise<Result<undefined, ApiError>> {

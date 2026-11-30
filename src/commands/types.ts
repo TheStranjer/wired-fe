@@ -17,6 +17,7 @@ import type { SyncStore } from '../accounts/syncPrefs';
 import type { Capabilities, Requirement } from '../capabilities/capabilities';
 import type { WiredConfig } from '../config/schema';
 import type { DeviceClass } from '../lib/deviceClass';
+import type { MatrixSignOutCalls } from '../lib/matrixSignOut';
 import type { VerifyCalls } from '../lib/verifyStart';
 import type { AppState } from '../state/appState';
 import type { Draft } from '../state/draft';
@@ -31,7 +32,7 @@ import type { WindowsAction } from '../windows/reducer';
 export type CommandOutcome =
   { readonly ok: true } | { readonly ok: false; readonly message: string };
 
-/** What a post answers: null when sent, why it was not, or `cancelled` at the alt-text review (WFE-294). */
+/** What a post answers: null when sent, why not, or `cancelled` at the alt-text review (WFE-294). */
 export type PostAnswer = string | null | { readonly cancelled: true };
 
 /** How a client message is emphasised in the window it is printed into. */
@@ -41,18 +42,17 @@ export type PrintLevel = 'info' | 'warn' | 'error';
 export type Registry = {
   /** Every command, sorted by name. */
   readonly commands: readonly CommandDefinition[];
-  /** Every name and every alias, mapped to the definition it belongs to. */
+  /** Every name and alias, mapped to its definition. */
   readonly byName: ReadonlyMap<string, CommandDefinition>;
-  /** Commands the active backend cannot do (WFE-172), so typing one says why. */
+  /** Commands the backend cannot do (WFE-172), so typing one says why. */
   readonly hidden?: ReadonlyMap<string, CommandDefinition>;
 };
 
 /**
- * Everything a command may do: talk to the user, read the commands (only those
- * the active backend can do, WFE-172), change windows and app state, post,
- * rewrite the command line, attach media (WFE-126), read key bindings
- * (WFE-130), navigate, and reach the stores and the build configuration. The
- * app builds one per run.
+ * Everything a command may do: talk to the user, read the commands (those the
+ * backend can do, WFE-172), change windows and state, post, rewrite the line,
+ * attach media (WFE-126), read key bindings (WFE-130), navigate, and reach the
+ * stores and the build configuration. The app builds one per run.
  */
 export type CommandContext = {
   /** Print a client message into the active window; no level means `info`. */
@@ -90,12 +90,12 @@ export type CommandContext = {
   };
   /**
    * The gate of every post that may carry the pending media (WFE-290):
-   * {@link draft} with their ids after the reader reviewed the alt text of any
-   * without one and it was sent (`carried`); the reader's cancel of the review
-   * (`cancelled`, WFE-294: a silent stop); or why the alt text was refused.
+   * {@link draft} with their ids once the alt text was reviewed and sent
+   * (`carried`); the reader's cancel (`cancelled`, WFE-294: a silent stop);
+   * or why the alt text was refused.
    */
   readonly carryMedia: (draft: Draft) => Promise<Carried>;
-  /** The keys layer's helpers (WFE-130): chord parsing, the insert-mode guard, the effective keymap. */
+  /** The keys layer's helpers (WFE-130): chord parsing, typing guard, effective keymap. */
   readonly keys: {
     /** Binding text of one or more chords (`w v`) to its canonical sequence; null when unbindable. */
     readonly parseChord: (text: string) => string | null;
@@ -103,10 +103,11 @@ export type CommandContext = {
     readonly blocksTyping: (chord: string) => boolean;
     readonly keymap: Keymap;
   };
-  /** Sets an account's Matrix presence for `/away` and `/back` (WFE-378): null when set, else why not. */
+  /** Sets an account's Matrix presence (`/away`, `/back`, WFE-378): null when set, else why not. */
   readonly setMatrixPresence: PresenceSetter;
   /** The calls of `/verify` (WFE-400). */
   readonly verify: VerifyCalls;
+  readonly matrixSignOut: MatrixSignOutCalls;
   /** Goes to a view by URL, e.g. a hash route (decision 4). */
   readonly navigate: (url: string) => void;
   /** Where the page is right now, for building and comparing URLs. */

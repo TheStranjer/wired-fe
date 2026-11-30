@@ -61,7 +61,12 @@ export function printStatus(deps: RefreshDeps, level: LineLevel, text: string): 
   deps.dispatch(printAction(STATUS_WINDOW_ID, level, text));
 }
 
-/** Mark the account expired and say so, once, in the status window. */
+/**
+ * Mark the account expired and say so, once, in the status window. Expiry
+ * never deletes the account's Matrix crypto store (WFE-394): the user may sign
+ * back in as the same device, and its keys stay valid only while the store is
+ * there. Only a sign-out the user asks for does that (../matrix/signOut).
+ */
 function expire(deps: RefreshDeps, account: StoredAccount): void {
   deps.dispatch({ type: 'accountExpired', accountKey: account.key });
   const text = t('state.session_expired', { handle: account.handle });
