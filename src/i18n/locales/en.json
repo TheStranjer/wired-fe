@@ -1154,6 +1154,10 @@
     "would_block_typing": "/{command}: {chord} would block typing in insert mode"
   },
   "matrix": {
+    "cross_signing_error": "Cross-signing could not be set up for @{handle}",
+    "cross_signing_needs_verification": "@{handle} has cross-signing keys this device does not hold: verify this device from another one, or restore with your recovery key",
+    "cross_signing_ready": "Cross-signing is ready for @{handle}",
+    "cross_signing_reset_required": "The server already has cross-signing keys for @{handle}; replacing them must be approved on your account page: {accountUrl}",
     "crypto_failed": "Encryption could not start for @{handle}",
     "crypto_locked": "Encryption is active in another tab",
     "crypto_open": "Encryption is on for @{handle}",

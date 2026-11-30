@@ -5,14 +5,20 @@
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { ensureCrossSigning } from './crossSigningTrigger';
 import { triggerOutgoing } from './outgoingTrigger';
-import { cryptoStep } from './syncStep';
+import { type CryptoStep, cryptoStep } from './syncStep';
 import { syncCryptoStep } from './syncTrigger';
+import type { SyncResponse } from '../../api/schemas/matrix/sync';
 import { matrixSetup } from '../../test/matrixSession';
 import { statusLines } from '../../test/refreshHarness';
 
 vi.mock(import('./outgoingTrigger'), () => ({ triggerOutgoing: vi.fn() }));
 vi.mock(import('./syncStep'), () => ({ cryptoStep: vi.fn() }));
+vi.mock(import('./crossSigningTrigger'), () => ({
+  ensureCrossSigning: vi.fn(),
+  startCrossSigningLines: vi.fn(),
+}));
 
 /** The hooks {@link syncCryptoStep} gave the step. */
 function hooksGiven(): Parameters<typeof cryptoStep>[0] {
@@ -27,6 +33,19 @@ describe(syncCryptoStep, () => {
   beforeEach(() => {
     vi.mocked(cryptoStep).mockReset();
     vi.mocked(triggerOutgoing).mockReset().mockResolvedValue(undefined);
+  });
+
+  it('sets up cross-signing of the account once its step is done', async () => {
+    const { deps, key } = matrixSetup();
+    const step = vi.fn<CryptoStep>().mockResolvedValue(undefined);
+    vi.mocked(cryptoStep).mockReturnValue(step);
+    vi.mocked(ensureCrossSigning).mockReset().mockResolvedValue(undefined);
+    const response = {} as SyncResponse;
+
+    await syncCryptoStep(deps)(key, response);
+
+    expect(step).toHaveBeenCalledExactlyOnceWith(key, response);
+    expect(ensureCrossSigning).toHaveBeenCalledExactlyOnceWith(deps, key);
   });
 
   it('triggers the outgoing run of the account', async () => {

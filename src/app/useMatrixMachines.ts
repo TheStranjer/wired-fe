@@ -4,12 +4,14 @@
  * that signs out or loses Matrix. Each machine reports itself once in the
  * status window: when it opens, or when another tab holds its store. A machine
  * that opens has its queued requests sent at once (WFE-369). The hook also
- * starts the verification module (WFE-393). Leaving the page closes them all. The machines themselves are owned by
- * ../matrix/crypto/machineOwner.
+ * starts the verification module (WFE-393) and says each cross-signing state
+ * change in the status window (WFE-384). Leaving the page closes them all. The
+ * machines themselves are owned by ../matrix/crypto/machineOwner.
  */
 
 import { useEffect, useRef } from 'react';
 
+import { startCrossSigningLines } from '../matrix/crypto/crossSigningTrigger';
 import { machineIdentities } from '../matrix/crypto/machineIdentities';
 import { machineLine } from '../matrix/crypto/machineLine';
 import { startMachine, startedKeys, stopMachine } from '../matrix/crypto/machineOwner';
@@ -53,6 +55,7 @@ export function useMatrixMachines(ready: boolean): void {
     }
   }, [ready, wanted, dispatch, deps]);
   useEffect(() => startVerification(verificationHost(deps)), [deps]);
+  useEffect(() => startCrossSigningLines(deps), [deps]);
   useEffect(
     () => () => {
       for (const key of startedKeys()) {

@@ -9,6 +9,7 @@ import type { JSX, ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useMatrixMachines } from './useMatrixMachines';
+import { startCrossSigningLines } from '../matrix/crypto/crossSigningTrigger';
 import { startMachine, startedKeys, stopMachine } from '../matrix/crypto/machineOwner';
 import { triggerOutgoing } from '../matrix/crypto/outgoingTrigger';
 import { AppStateProvider, useAppDispatch, useAppState } from '../state/StateContext';
@@ -25,6 +26,10 @@ vi.mock(import('../matrix/crypto/machineOwner'), () => ({
 }));
 
 vi.mock(import('../matrix/crypto/outgoingTrigger'), () => ({ triggerOutgoing: vi.fn() }));
+vi.mock(import('../matrix/crypto/crossSigningTrigger'), () => ({
+  ensureCrossSigning: vi.fn(),
+  startCrossSigningLines: vi.fn(),
+}));
 
 /** The listener the hook gave the owner for the account's machine. */
 function listener(): (state: 'open' | 'lockedElsewhere' | 'failed') => void {
@@ -134,6 +139,20 @@ describe(useMatrixMachines, () => {
     expect(statusLines(view.result.current.state)).toStrictEqual([
       'warn: Encryption could not start for @lain@wired.example',
     ]);
+  });
+
+  it('says the cross-signing changes while mounted, and stops when the page goes', () => {
+    const stop = vi.fn();
+    vi.mocked(startCrossSigningLines).mockReset().mockReturnValue(stop);
+
+    const { view } = mount(true);
+
+    expect(startCrossSigningLines).toHaveBeenCalledExactlyOnceWith(expect.anything());
+    expect(stop).not.toHaveBeenCalled();
+
+    view.unmount();
+
+    expect(stop).toHaveBeenCalledExactlyOnceWith();
   });
 
   it('stops the machine of an account that signs out', () => {
