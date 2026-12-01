@@ -4,7 +4,7 @@
  * after, and who caused it.
  */
 import { textField } from './stateFields';
-import type { MembershipChange, StateContext } from './stateTypes';
+import type { MembershipChange, StateContent, StateContext } from './stateTypes';
 import { t } from '../../i18n/translate';
 import { displayNameFor } from '../../state/matrixMembersNames';
 
@@ -20,12 +20,14 @@ type MemberKind =
   | 'reject'
   | 'rename'
   | 'revoke'
-  | 'unban';
+  | 'unban'
+  | 'unname';
 
 /** A joined member whose profile changed: the name wins over the avatar; null when neither did. */
-function profileKind({ event, prev }: StateContext): 'avatar' | 'rename' | null {
-  if (textField(event.content, 'displayname') !== textField(prev, 'displayname')) {
-    return 'rename';
+function profileKind({ event, prev }: StateContext): 'avatar' | 'rename' | 'unname' | null {
+  const name = textField(event.content, 'displayname');
+  if (name !== textField(prev, 'displayname')) {
+    return name === undefined ? 'unname' : 'rename';
   }
   return textField(event.content, 'avatar_url') === textField(prev, 'avatar_url') ? null : 'avatar';
 }
@@ -69,6 +71,16 @@ function subject({ members, stateKey }: StateContext): string {
   return displayNameFor(members, stateKey);
 }
 
+/** The display name {@link content} holds, else the user id. */
+function nameIn(content: StateContent, stateKey: string): string {
+  return textField(content, 'displayname') ?? stateKey;
+}
+
+/** The name the member had before the event: the earlier display name, else the user id. */
+function oldName({ prev, stateKey }: StateContext): string {
+  return nameIn(prev, stateKey);
+}
+
 /** "{name} was kicked by {by}", with the reason when the event has one. */
 function removal(context: StateContext, kind: 'banned' | 'kicked'): string {
   const values = { name: subject(context), by: context.by };
@@ -91,11 +103,12 @@ const MEMBER_TEXTS: Readonly<Record<MemberKind, (context: StateContext) => strin
   reject: (c) => t('matrix.member_rejected', { name: subject(c) }),
   rename: (c) =>
     t('matrix.member_renamed', {
-      old: textField(c.prev, 'displayname') ?? c.stateKey,
-      name: textField(c.event.content, 'displayname') ?? c.stateKey,
+      old: oldName(c),
+      name: nameIn(c.event.content, c.stateKey),
     }),
   revoke: (c) => t('matrix.member_invite_revoked', { name: subject(c), by: c.by }),
   unban: (c) => t('matrix.member_unbanned', { name: subject(c) }),
+  unname: (c) => t('matrix.member_name_removed', { name: oldName(c) }),
 };
 
 /** The line for an `m.room.member` event, or null when nothing about the membership or profile changed. */
@@ -117,6 +130,7 @@ const MEMBERSHIP_CHANGES: Readonly<Record<MemberKind, MembershipChange | null>> 
   rename: null,
   revoke: null,
   unban: null,
+  unname: null,
 };
 
 /** Whether the event brought the member in or took them out; null for every other change. */
