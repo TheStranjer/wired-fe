@@ -742,6 +742,7 @@
       "bad_room": "{word} is not a Matrix room alias or id (like #room:server or !id:server)",
       "bad_user": "{word} is not a Matrix user id (like @user:server)",
       "forbidden": "The server refused /{command}: {message}",
+      "matrix_not_enabled": "@{handle} has no Matrix session. Type /matrix {enable} to set it up.",
       "no_homeserver": "This account has no Matrix homeserver",
       "not_a_room": "This works only in a Matrix room window",
       "outranked": "You can't /{command} {user}: their power level ({theirs}) is not below yours ({have})",

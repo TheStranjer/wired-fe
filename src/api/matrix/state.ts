@@ -7,14 +7,14 @@ import * as v from 'valibot';
 
 import { type ClientEvent, ClientEventSchema } from './event';
 import { joinPath } from './path';
-import { type MatrixSession, matrixRequest } from './request';
+import { type MatrixCaller, matrixRequest } from './request';
 import { EventIdSchema } from './shared';
 import type { Result } from '../../lib/result';
 import type { ApiError } from '../errors';
 
 /** Fetches every state event of a room (as of when the account left, if it has). */
 export async function getRoomState(
-  session: MatrixSession,
+  session: MatrixCaller,
   roomId: string,
   signal?: AbortSignal,
 ): Promise<Result<readonly ClientEvent[], ApiError>> {
@@ -36,7 +36,7 @@ export type StateOptions = {
 
 /** Sets a state event and returns its event id. */
 export async function setRoomState(
-  session: MatrixSession,
+  session: MatrixCaller,
   options: StateOptions,
   signal?: AbortSignal,
 ): Promise<Result<string, ApiError>> {

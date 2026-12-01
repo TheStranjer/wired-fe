@@ -4,7 +4,7 @@
  * kick, ban and unban. Each answers with nothing on success.
  */
 import { joinPath } from './path';
-import { type MatrixCaller, type MatrixSession, matrixRequest } from './request';
+import { type MatrixCaller, matrixRequest } from './request';
 import { AckSchema } from './shared';
 import type { Result } from '../../lib/result';
 import type { ApiError } from '../errors';
@@ -43,7 +43,7 @@ export async function leaveRoom(
 
 /** Forgets a room the account has left, dropping it from its history. */
 export async function forgetRoom(
-  session: MatrixSession,
+  session: MatrixCaller,
   roomId: string,
   signal?: AbortSignal,
 ): Promise<Result<undefined, ApiError>> {
@@ -59,7 +59,7 @@ export type UserTarget = {
 
 /** The shared call of the four actions that name a user. */
 async function userAction(
-  session: MatrixSession,
+  session: MatrixCaller,
   action: string,
   options: { readonly target: UserTarget; readonly signal: AbortSignal | undefined },
 ): Promise<Result<undefined, ApiError>> {
@@ -73,7 +73,7 @@ async function userAction(
 
 /** Invites a user to a room. */
 export async function inviteUser(
-  session: MatrixSession,
+  session: MatrixCaller,
   target: UserTarget,
   signal?: AbortSignal,
 ): Promise<Result<undefined, ApiError>> {
@@ -82,7 +82,7 @@ export async function inviteUser(
 
 /** Kicks a user out of a room. */
 export async function kickUser(
-  session: MatrixSession,
+  session: MatrixCaller,
   target: UserTarget,
   signal?: AbortSignal,
 ): Promise<Result<undefined, ApiError>> {
@@ -91,7 +91,7 @@ export async function kickUser(
 
 /** Bans a user from a room. */
 export async function banUser(
-  session: MatrixSession,
+  session: MatrixCaller,
   target: UserTarget,
   signal?: AbortSignal,
 ): Promise<Result<undefined, ApiError>> {
@@ -100,7 +100,7 @@ export async function banUser(
 
 /** Lifts a user's ban from a room. */
 export async function unbanUser(
-  session: MatrixSession,
+  session: MatrixCaller,
   target: UserTarget,
   signal?: AbortSignal,
 ): Promise<Result<undefined, ApiError>> {

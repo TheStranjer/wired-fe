@@ -33,6 +33,7 @@ import { buildKeymap } from '../keys/keymap';
 import { NO_POST_MESSAGE } from '../lib/refusal';
 import { restoreNow } from '../matrix/crypto/restoreTrigger';
 import { setMatrixPresence } from '../matrix/presenceSetter';
+import { matrixSessionFor } from '../matrix/session';
 import { matrixSignOutCalls } from '../matrix/signOut';
 import { startVerify, verifyRefusal } from '../matrix/verifyStarter';
 import { printAction } from '../state/appState';
@@ -95,6 +96,17 @@ function posting(
   };
 }
 
+/** The Matrix session and presence calls of the command context, over {@link refresh}. */
+function matrixCalls(
+  refresh: RefreshDeps,
+): Pick<CommandContext, 'matrixSession' | 'setMatrixPresence'> {
+  return {
+    matrixSession: (accountKey) => matrixSessionFor(refresh, accountKey),
+    setMatrixPresence: async (accountKey, update) =>
+      await setMatrixPresence(refresh, accountKey, update),
+  };
+}
+
 /** The verification and key-restore calls of the command context, over {@link refresh}. */
 function verifyCalls(refresh: RefreshDeps): CommandContext['verify'] {
   return {
@@ -149,8 +161,7 @@ export function useCommandContext(
     attachments,
     carryMedia,
     keys: { parseChord: parseSequence, blocksTyping, keymap },
-    setMatrixPresence: async (accountKey, update) =>
-      await setMatrixPresence(refresh, accountKey, update),
+    ...matrixCalls(refresh),
     verify: verifyCalls(refresh),
     matrixSignOut: matrixSignOutCalls(refresh),
     navigate: (url: string) => {

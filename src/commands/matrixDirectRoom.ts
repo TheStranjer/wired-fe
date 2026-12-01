@@ -12,7 +12,7 @@ import type { CommandContext, CommandOutcome } from './types';
 import { type ApiError, describeApiError } from '../api/errors';
 import { getAccountData, setAccountData } from '../api/matrix/accountData';
 import { createRoom } from '../api/matrix/createRoom';
-import type { MatrixSession } from '../api/matrix/request';
+import type { BoundMatrixSession } from '../api/matrix/request';
 import { t } from '../i18n/translate';
 import { directRoomsWith, withDirectRoom } from '../state/matrixDirect';
 
@@ -21,7 +21,7 @@ export type MatrixQuery = {
   readonly accountKey: string;
   readonly userId: string;
   readonly me: string;
-  readonly session: MatrixSession;
+  readonly session: BoundMatrixSession;
 };
 
 /** The state event that makes a new room end-to-end encrypted. */

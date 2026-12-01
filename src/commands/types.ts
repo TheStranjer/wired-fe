@@ -11,9 +11,9 @@
  */
 
 import type { CommandBinding, Keymap } from './bindingTypes';
+import type { CommandStores } from './commandStores';
 import type { PresenceSetter } from './presenceTypes';
-import type { AccountStore } from '../accounts/accountStore';
-import type { SyncStore } from '../accounts/syncPrefs';
+import type { BoundMatrixSession } from '../api/matrix/request';
 import type { Capabilities, Requirement } from '../capabilities/capabilities';
 import type { WiredConfig } from '../config/schema';
 import type { DeviceClass } from '../lib/deviceClass';
@@ -24,7 +24,6 @@ import type { Draft } from '../state/draft';
 import type { Carried } from '../state/mediaReview';
 import type { AppAction } from '../state/reducer';
 import type { SyncRequest } from '../state/syncStatus';
-import type { Store } from '../storage/store';
 import type { WindowsState } from '../windows/model';
 import type { WindowsAction } from '../windows/reducer';
 
@@ -103,6 +102,8 @@ export type CommandContext = {
     readonly blocksTyping: (chord: string) => boolean;
     readonly keymap: Keymap;
   };
+  /** An account's Matrix session, calls refreshed (WFE-408); null without an identity. */
+  readonly matrixSession: (accountKey: string) => BoundMatrixSession | null;
   /** Sets an account's Matrix presence (`/away`, `/back`, WFE-378): null when set, else why not. */
   readonly setMatrixPresence: PresenceSetter;
   /** The calls of `/verify` (WFE-400). */
@@ -125,16 +126,7 @@ export type CommandContext = {
    */
   readonly placedByCaller?: true;
   /** The persisted stores a command may read and write (decision 10). */
-  readonly stores: {
-    readonly apps: Store;
-    readonly login: Store;
-    readonly accounts: AccountStore;
-    readonly settings: Store;
-    /** Which accounts hold the synced desk, local only (decision 17). */
-    readonly sync: SyncStore;
-    /** Per-session store (`sessionStorage`) of the instance profiles detected this session (decision 5). */
-    readonly profiles: Store;
-  };
+  readonly stores: CommandStores;
 };
 
 /** One command, exactly as a file in defs/ exports it. */

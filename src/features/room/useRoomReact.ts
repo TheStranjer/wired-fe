@@ -4,6 +4,7 @@
  * into the window as a client message.
  */
 import { reactInRoom } from './roomReact';
+import { useMatrixSession } from '../../matrix/session';
 import { useAppDispatch, useAppState } from '../../state/StateContext';
 import type { ClickedReaction } from '../../views/MatrixReactions';
 import type { WindowState } from '../../windows/model';
@@ -12,8 +13,9 @@ import type { WindowState } from '../../windows/model';
 export function useRoomReact(win: WindowState): (clicked: ClickedReaction) => void {
   const state = useAppState();
   const dispatch = useAppDispatch();
+  const session = useMatrixSession(win.ref.accountKey);
   return (clicked) => {
-    void reactInRoom(state, win, clicked).then((error) => {
+    void reactInRoom({ state, win, session }, clicked).then((error) => {
       if (error !== null) {
         dispatch({
           type: 'print',

@@ -2,7 +2,7 @@
  * `POST /_matrix/client/v3/createRoom` (client-server API `create_room.yaml`):
  * make a new room.
  */
-import { type MatrixSession, matrixRequest } from './request';
+import { type MatrixCaller, matrixRequest } from './request';
 import { RoomIdSchema } from './shared';
 import type { Result } from '../../lib/result';
 import type { ApiError } from '../errors';
@@ -52,7 +52,7 @@ function createBody(options: CreateRoomOptions): Record<string, unknown> {
 
 /** Creates a room and returns its id. */
 export async function createRoom(
-  session: MatrixSession,
+  session: MatrixCaller,
   options: CreateRoomOptions,
   signal?: AbortSignal,
 ): Promise<Result<string, ApiError>> {

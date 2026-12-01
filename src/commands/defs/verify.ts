@@ -13,7 +13,7 @@
 import { t } from '../../i18n/translate';
 import { parseMatrixUserId } from '../../lib/matrixUserId';
 import type { VerifyRequest } from '../../lib/verifyStart';
-import { matrixMediaSession, matrixUserId } from '../../state/roomWindow';
+import { matrixUserId } from '../../state/roomWindow';
 import { accountByKey, windowAccountKey } from '../../state/selectors';
 import { verificationWindowOpen } from '../../state/verificationWindow';
 import { activeWindow } from '../../windows/model';
@@ -33,7 +33,7 @@ async function userRequest(
   accountKey: string,
   context: CommandContext,
 ): Promise<VerifyRequest | string> {
-  const session = matrixMediaSession(context.state, accountKey);
+  const session = context.matrixSession(accountKey);
   const me = matrixUserId(context.state, accountKey);
   if (session === null || me === '') {
     return t('commands.query.matrix_unavailable');

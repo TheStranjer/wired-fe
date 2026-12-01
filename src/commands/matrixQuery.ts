@@ -10,7 +10,7 @@ import { OK, fail } from './outcome';
 import type { CommandContext, CommandOutcome } from './types';
 import { t } from '../i18n/translate';
 import { parseMatrixUserId } from '../lib/matrixUserId';
-import { matrixMediaSession, matrixUserId, roomOpen } from '../state/roomWindow';
+import { matrixUserId, roomOpen } from '../state/roomWindow';
 import { capabilitiesFor } from '../state/selectors';
 
 /**
@@ -27,7 +27,7 @@ export async function tryMatrixQuery(
   if (user === null || capabilitiesFor(context.state, accountKey)?.matrix === undefined) {
     return null;
   }
-  const session = matrixMediaSession(context.state, accountKey);
+  const session = context.matrixSession(accountKey);
   const me = matrixUserId(context.state, accountKey);
   if (session === null || me === '') {
     return fail(t('commands.query.matrix_unavailable'));
