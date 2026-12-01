@@ -7,7 +7,7 @@
 
 import { stateEvent } from '../../state/matrixRoom';
 import { isDirect } from '../../state/matrixRoomInfo';
-import { roomName } from '../../state/matrixRoomName';
+import { inviteName, roomName } from '../../state/matrixRoomName';
 import type { MatrixAccountState, MatrixInvite } from '../../state/matrixSync';
 import type { MatrixRoom } from '../../state/matrixSyncRoom';
 
@@ -66,7 +66,7 @@ function byActivityThenName(a: RoomRow, b: RoomRow): number {
 function inviteOf(invite: MatrixInvite, me: string): InviteRow {
   return {
     roomId: invite.state.roomId,
-    name: roomName(invite.state, me),
+    name: inviteName(invite.state, me),
     inviter: stateEvent(invite.state, 'm.room.member', me)?.sender ?? '',
   };
 }

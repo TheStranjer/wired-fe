@@ -49,6 +49,26 @@ describe(roomGroups, () => {
     expect(invites.map((row) => row.inviter)).toStrictEqual(['']);
   });
 
+  it('names an invite without a name after its inviter display name', () => {
+    const { invites } = groupsOf({
+      invite: { '!i:x': { inviter: '@alice:x', inviterName: 'Alice' } },
+    });
+
+    expect(invites.map((row) => row.name)).toStrictEqual(['Alice']);
+  });
+
+  it('names an invite without a name or a display name after the inviter localpart', () => {
+    const { invites } = groupsOf({ invite: { '!i:x': { inviter: '@alice:x' } } });
+
+    expect(invites.map((row) => row.name)).toStrictEqual(['alice']);
+  });
+
+  it('keeps "Empty room" for an invite that says neither name nor inviter', () => {
+    const { invites } = groupsOf({ invite: { '!i:x': {} } });
+
+    expect(invites.map((row) => row.name)).toStrictEqual(['Empty room']);
+  });
+
   it('sorts invites by name', () => {
     const { invites } = groupsOf({
       invite: { '!1:x': { name: 'zeta' }, '!2:x': { name: 'alpha' } },

@@ -4,6 +4,7 @@
  * the display name for a room").
  */
 import { type MatrixRoomState, stateEvent, stringField } from './matrixRoom';
+import { parseMatrixUserId } from '../lib/matrixUserId';
 
 /** The `m.room.member` events of the room. */
 function memberEvents(room: MatrixRoomState): readonly { stateKey: string; membership: string }[] {
@@ -43,15 +44,16 @@ function nameUses(room: MatrixRoomState, extra: readonly string[], name: string)
 }
 
 /**
- * The name to show for each of {@link userIds}: the display name, or the user
- * id when there is none. Two members with one display name each get the user
- * id in parentheses after it.
+ * The name to show for each of {@link userIds}: the display name, or the
+ * localpart of the user id (`sam` for `@sam:server`) when there is none, or
+ * the whole id when it is not a Matrix user id. Two members with one display
+ * name each get the user id in parentheses after it.
  */
 export function displayNames(room: MatrixRoomState, userIds: readonly string[]): string[] {
   return userIds.map((userId) => {
     const name = ownName(room, userId);
     if (name === undefined) {
-      return userId;
+      return parseMatrixUserId(userId)?.localpart ?? userId;
     }
     return nameUses(room, userIds, name) > 1 ? `${name} (${userId})` : name;
   });

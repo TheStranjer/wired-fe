@@ -3,7 +3,7 @@
  * a room"): `m.room.name`, then `m.room.canonical_alias`, then the heroes of
  * the summary, then "Empty room".
  */
-import { type MatrixRoomState, stateContent, stringField } from './matrixRoom';
+import { type MatrixRoomState, stateContent, stateEvent, stringField } from './matrixRoom';
 import { displayNames, memberCounts } from './matrixRoomMembers';
 import { t } from '../i18n/translate';
 
@@ -49,4 +49,19 @@ function composedName(room: MatrixRoomState, me: string): string {
 /** The name to show for {@link room} to the user {@link me}. */
 export function roomName(room: MatrixRoomState, me: string): string {
   return explicitName(room) ?? composedName(room, me);
+}
+
+/** The name of the user who sent {@link me}'s invite: a display name from the stripped member event, else the localpart. */
+function inviterName(room: MatrixRoomState, me: string): string | undefined {
+  const inviter = stateEvent(room, 'm.room.member', me)?.sender;
+  return inviter === undefined ? undefined : displayNames(room, [inviter])[0];
+}
+
+/**
+ * The name to show for the invite {@link room} to the user {@link me}: its
+ * name or alias, else the inviter (an invite has no heroes), else the usual
+ * composed name.
+ */
+export function inviteName(room: MatrixRoomState, me: string): string {
+  return explicitName(room) ?? inviterName(room, me) ?? composedName(room, me);
 }
