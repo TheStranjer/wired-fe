@@ -392,6 +392,13 @@
         "not_in_room": "Open a Matrix room first: /members lists the members of the room in the focused window",
         "summary": "List the members of the room in the focused window"
       },
+      "mkroom": {
+        "alias_taken": "Could not create the room: that alias is already taken ({message})",
+        "bad_alias": "{alias} is not an alias localpart (it can't hold #, : or spaces)",
+        "summary": "Create a Matrix room and open its window",
+        "unknown_flag": "Unknown option {flag} for /mkroom",
+        "usage": "/mkroom '<name>' [--public] [--alias '<localpart>'] [--topic '<text>'] [--encrypted] [--version '<v>'] [--invite @user:server…] [--in '<placement>']"
+      },
       "more": {
         "no_older": "No older posts",
         "summary": "Load the next page of older posts"
@@ -615,6 +622,11 @@
         "no_pane": "There is no pane to close on this desktop",
         "summary": "Close the focused pane; its window stays open (unlike /close)"
       },
+      "upgrade": {
+        "confirm": "Upgrading replaces this room with a new one and cannot be undone. Type {line} to go ahead",
+        "summary": "Upgrade the Matrix room of this window to a new room version",
+        "usage": "/upgrade [version] [confirm] [--in '<placement>']"
+      },
       "verify": {
         "summary": "Verify one of your devices, all of them, or another Matrix user",
         "usage": "/verify [device | @user:server]",
@@ -749,7 +761,8 @@
       "power_denied": "You can't /{command} in this room: it needs power level {needed} and you have {have}",
       "topic_is": "Topic: {topic}",
       "topic_none": "This room has no topic",
-      "unavailable": "This room is not available yet"
+      "unavailable": "This room is not available yet",
+      "unsupported_version": "The server does not support that room version ({message})"
     },
     "select_post_first": "Select a post first (j/k) or give a label",
     "sign_in_to_act": "Sign in to do that: this window is read-only. Type /connect to log in.",
