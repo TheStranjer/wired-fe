@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 
 import { anonKey } from './anonAccount';
 import type { AppState } from './appState';
+import { savedDesktops } from './deskSaved';
 import { toSnapshot } from './deskSnapshot';
 import { toSyncSnapshot } from './deskSync';
 import { appReducer } from './reducer';
@@ -78,9 +79,9 @@ describe('toSnapshot with a signed-out window', () => {
     expect(JSON.stringify(synced)).not.toContain('anon:');
   });
 
-  it('is the very desktops when no window is signed out', () => {
+  it('keeps every desktop when no window is signed out, without its focus history', () => {
     const desk = builtDesk();
 
-    expect(toSnapshot(desk, 1).layout.desktops).toBe(desk.layout.desktops);
+    expect(toSnapshot(desk, 1).layout.desktops).toStrictEqual(savedDesktops(desk.layout.desktops));
   });
 });

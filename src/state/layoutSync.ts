@@ -12,8 +12,9 @@
  * 4. Windows shown nowhere stay open as hidden buffers.
  * 5. A window visible on the active desktop does not gather unread.
  */
-import { removeDesktopPane, shownPanes } from '../windows/desktopPanes';
+import { shownPanes } from '../windows/desktopPanes';
 import type { Desktop } from '../windows/desktopPanes';
+import { removeDesktopPane } from '../windows/desktopRemove';
 import {
   activeDesktop,
   focusPane,

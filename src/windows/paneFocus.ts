@@ -4,6 +4,7 @@
  * of `/focus` and `/swap`. Every function hands back the state it was given
  * when nothing applies (an edge, an empty desktop), so the command stays quiet.
  */
+import { withFocus } from './desktopPanes';
 import type { Desktop } from './desktopPanes';
 import { activeDesktop, updateActive } from './desktops';
 import type { DesktopsState } from './desktops';
@@ -100,7 +101,7 @@ export function moveFocus(state: DesktopsState, step: FocusStep): DesktopsState 
   if (target === null || target === desktop.focusedPaneId) {
     return state;
   }
-  return updateActive(state, (current) => ({ ...current, focusedPaneId: target }));
+  return updateActive(state, (current) => withFocus(current, target));
 }
 
 /**
