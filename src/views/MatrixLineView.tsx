@@ -4,7 +4,8 @@
  * head (nick and clock) over the body. The nick is the shared ../ui/Nick, the
  * reader's own accent-coloured; an emote has none, its text already reads
  * `* name body`. The body is ./MatrixLineText (sanitized HTML or plain text),
- * a media message adds ./MatrixLineMedia, and a redacted (with the reason, when
+ * a media message adds ./MatrixLineMedia, on its own left-aligned row under
+ * the line's text whatever its size (WFE-416), and a redacted (with the reason, when
  * the redaction gave one), edited, unsent or unsupported line says so in words.
  * A line carries its short label (`[a3]`, WFE-385) that commands name it by, and
  * a reply opens with the line of the message it answers (./MatrixReplyLine).
@@ -103,7 +104,9 @@ function Body(props: Pick<MatrixLineViewProps, 'line' | 'accountKey'>): JSX.Elem
       <MatrixLineText line={line} />
       <Markers line={line} />
       {line.media === undefined ? null : (
-        <MatrixLineMedia accountKey={accountKey} media={line.media} />
+        <span className={styles['media']}>
+          <MatrixLineMedia accountKey={accountKey} media={line.media} />
+        </span>
       )}
     </span>
   );

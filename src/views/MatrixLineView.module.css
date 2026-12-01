@@ -40,6 +40,14 @@
   white-space: pre-wrap;
 }
 
+/* The media of a line: its own row under the text, flush left, whatever its
+   size, in both densities; nothing floats or flexes a small one to the end. */
+.media {
+  display: block;
+  float: none;
+  text-align: left;
+}
+
 /* The line above a reply: the message it answers, a button that jumps to it. */
 .replyLine {
   border: 0;
