@@ -6,13 +6,16 @@
  */
 import { act, renderHook } from '@testing-library/react';
 import type { JSX, ReactNode } from 'react';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import { useVerifyDeviceOffer } from './useVerifyDeviceOffer';
 import { setCrossSigningState } from '../matrix/crypto/crossSigningStore';
+import { resetOffers } from '../matrix/crypto/offers';
 import { AppStateProvider, useAppDispatch, useAppState } from '../state/StateContext';
+import { verifyDeviceWindowOpen } from '../state/verifyDeviceWindow';
 import { matrixSetup } from '../test/matrixSession';
-import { activeDesktop } from '../windows/desktops';
+import { activeDesktop, focusedWindowId } from '../windows/desktops';
+import { STATUS_WINDOW_ID, windowId } from '../windows/model';
 
 /** Mounts the hook over the state of a lain with Matrix. */
 function mount() {
@@ -44,6 +47,10 @@ function kinds(view: ReturnType<typeof mount>['view']): readonly string[] {
 }
 
 describe(useVerifyDeviceOffer, () => {
+  beforeEach(() => {
+    resetOffers();
+  });
+
   it('opens a float for an account that needs verification', () => {
     const { view, key } = mount();
 
@@ -56,6 +63,46 @@ describe(useVerifyDeviceOffer, () => {
     expect(activeDesktop(state.layout).floats.map((float) => float.windowId)).toStrictEqual([
       win?.id,
     ]);
+  });
+
+  it('opens without taking focus from the window that had it', () => {
+    const { view, key } = mount();
+
+    change(key, 'needsVerification');
+
+    expect(focusedWindowId(view.result.current.state.layout)).toBe(STATUS_WINDOW_ID);
+    expect(view.result.current.state.windows.activeId).toBe(STATUS_WINDOW_ID);
+  });
+
+  it('does not offer again after it was closed, however often it is needed', () => {
+    const { view, key } = mount();
+    change(key, 'needsVerification');
+    const open = verifyDeviceWindowOpen(key);
+    act(() => {
+      view.result.current.dispatch({
+        type: 'windows',
+        action: { type: 'close', id: windowId(open.ref) },
+      });
+    });
+
+    change(key, 'needsVerification');
+
+    expect(kinds(view)).toStrictEqual(['status']);
+  });
+
+  it('is still opened focused by /verifysession after it was closed', () => {
+    const { view, key } = mount();
+    change(key, 'needsVerification');
+    const open = verifyDeviceWindowOpen(key);
+    act(() => {
+      view.result.current.dispatch({
+        type: 'windows',
+        action: { type: 'close', id: windowId(open.ref) },
+      });
+      view.result.current.dispatch({ type: 'openPlaced', action: open, placement: 'float' });
+    });
+
+    expect(focusedWindowId(view.result.current.state.layout)).toBe(windowId(open.ref));
   });
 
   it('places the window as the reader chose for it', () => {

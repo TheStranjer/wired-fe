@@ -137,6 +137,12 @@ describe('the verify-this-device window', () => {
     });
   });
 
+  it('leaves focus alone when it opened in the background', () => {
+    showVerifyDevice(windowKind.Component, true, true);
+
+    expect(screen.getByRole('region', { name: 'Verify this device' })).not.toHaveFocus();
+  });
+
   it('is titled by its window', () => {
     const win: WindowState = {
       id: 'verifyDevice:acct:-',

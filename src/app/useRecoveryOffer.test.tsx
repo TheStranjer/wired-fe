@@ -11,11 +11,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useRecoveryOffer } from './useRecoveryOffer';
 import { setCrossSigningState } from '../matrix/crypto/crossSigningStore';
+import { resetOffers } from '../matrix/crypto/offers';
 import { recoveryStatus } from '../matrix/crypto/recovery';
+import { recoveryWindowOpen } from '../state/recoveryWindow';
 import { AppStateProvider, useAppDispatch, useAppState } from '../state/StateContext';
 import { matrixSetup } from '../test/matrixSession';
 import { statusLines } from '../test/streamHarness';
-import { activeDesktop } from '../windows/desktops';
+import { activeDesktop, focusedWindowId } from '../windows/desktops';
+import { STATUS_WINDOW_ID, windowId } from '../windows/model';
 
 vi.mock(import('../matrix/crypto/recovery'), () => ({ recoveryStatus: vi.fn() }));
 
@@ -51,6 +54,7 @@ function kinds(view: ReturnType<typeof mount>['view']): readonly string[] {
 
 describe(useRecoveryOffer, () => {
   beforeEach(() => {
+    resetOffers();
     vi.mocked(recoveryStatus).mockReset().mockResolvedValue({ kind: 'none' });
   });
 
@@ -70,6 +74,48 @@ describe(useRecoveryOffer, () => {
       expect.objectContaining({ baseUrl: 'https://wired.example' }),
       '@lain:wired.example',
     );
+  });
+
+  it('opens without taking focus from the window that had it', async () => {
+    const { view, key } = mount();
+
+    await change(key, 'ready');
+
+    expect(focusedWindowId(view.result.current.state.layout)).toBe(STATUS_WINDOW_ID);
+    expect(view.result.current.state.windows.activeId).toBe(STATUS_WINDOW_ID);
+  });
+
+  it('does not offer again after Not now, however often it becomes ready', async () => {
+    const { view, key } = mount();
+    await change(key, 'ready');
+    const id = windowId(recoveryWindowOpen(key).ref);
+    act(() => {
+      view.result.current.dispatch({ type: 'windows', action: { type: 'close', id } });
+    });
+
+    await change(key, 'ready');
+    await change(key, 'ready');
+
+    expect(kinds(view)).toStrictEqual(['status']);
+    expect(statusLines(view.result.current.state)).toHaveLength(1);
+  });
+
+  it('is still opened focused by /recovery after it was dismissed', async () => {
+    const { view, key } = mount();
+    await change(key, 'ready');
+    const open = recoveryWindowOpen(key);
+    act(() => {
+      view.result.current.dispatch({
+        type: 'windows',
+        action: { type: 'close', id: windowId(open.ref) },
+      });
+    });
+
+    act(() => {
+      view.result.current.dispatch({ type: 'openPlaced', action: open, placement: 'float' });
+    });
+
+    expect(focusedWindowId(view.result.current.state.layout)).toBe(windowId(open.ref));
   });
 
   it('says so in the status window', async () => {

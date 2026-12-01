@@ -58,4 +58,18 @@ describe('the openPlaced action', () => {
       hidden,
     );
   });
+
+  it('opens a quiet window without moving focus', () => {
+    const state = appReducer(initialAppState(), {
+      type: 'openPlaced',
+      action: RUST,
+      placement: 'float',
+      quiet: true,
+    });
+
+    expect(state.windows.activeId).toBe(STATUS_WINDOW_ID);
+    expect(activeDesktop(state.layout).floats.map((float) => float.windowId)).toStrictEqual([
+      RUST_ID,
+    ]);
+  });
 });
