@@ -22,6 +22,9 @@ const DEFAULT_WAIT_MS = 1000;
 /** What sending needs of the app: its state, its dispatch, the clock and the token refresh. */
 export type SendContext = Pick<PostContext, 'state' | 'dispatch' | 'now' | 'refresh'>;
 
+/** What the token refresh and the live state need, without the clock: all a reaction or a session lookup uses. */
+export type DepsContext = Pick<SendContext, 'state' | 'dispatch' | 'refresh'>;
+
 /** The room a message goes to. */
 export type Target = { readonly accountKey: string; readonly roomId: string };
 
@@ -35,7 +38,7 @@ export type Delivery = Target & {
 };
 
 /** What refreshing a token and reading the live state take, from {@link context}. */
-export function depsOf(context: SendContext): RefreshDeps {
+export function depsOf(context: DepsContext): RefreshDeps {
   const { state, dispatch } = context;
   return context.refresh ?? { refresher: null, dispatch, getState: () => state };
 }

@@ -13,6 +13,7 @@
 import type { CommandBinding, Keymap } from './bindingTypes';
 import type { CommandStores } from './commandStores';
 import type { PresenceSetter } from './presenceTypes';
+import type { ReactionSender } from './reactionTypes';
 import type { BoundMatrixSession } from '../api/matrix/request';
 import type { Capabilities, Requirement } from '../capabilities/capabilities';
 import type { WiredConfig } from '../config/schema';
@@ -104,6 +105,8 @@ export type CommandContext = {
   };
   /** An account's Matrix session, calls refreshed (WFE-408); null without an identity. */
   readonly matrixSession: (accountKey: string) => BoundMatrixSession | null;
+  /** Sends or takes back a Matrix reaction, encrypted in an encrypted room (WFE-411). */
+  readonly toggleMatrixReaction: ReactionSender;
   /** Sets an account's Matrix presence (`/away`, `/back`, WFE-378): null when set, else why not. */
   readonly setMatrixPresence: PresenceSetter;
   /** The calls of `/verify` (WFE-400). */

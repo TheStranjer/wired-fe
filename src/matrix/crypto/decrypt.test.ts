@@ -10,7 +10,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { decryptEvent, isEncrypted, sessionIdOf } from './decrypt';
 import { CRYPTO, clearText, encrypted, failure, fakeMachine } from './decryptFakes';
 import { loadCrypto } from '../../crypto/load';
-import type { TimelineEvent } from '../../state/matrixTimelineTypes';
+import { reactionsByEvent } from '../../state/matrixReactions';
+import { appendSync } from '../../state/matrixTimeline';
+import { EMPTY_TIMELINE, type TimelineEvent } from '../../state/matrixTimelineTypes';
 
 vi.mock(import('../../crypto/load'), () => ({ loadCrypto: vi.fn() }));
 
@@ -37,6 +39,26 @@ describe(decryptEvent, () => {
       trust: { shield: 'none', reason: null },
     });
     expect(event.utd).toBeUndefined();
+  });
+
+  it('opens an encrypted reaction as an m.reaction, which its target counts', async () => {
+    const fake = fakeMachine();
+    const relation = { rel_type: 'm.annotation', event_id: '$a', key: '👍' };
+    fake.outcomes.set('$e', {
+      clear: { type: 'm.reaction', content: { 'm.relates_to': relation } },
+    });
+
+    const event = await decryptEvent(fake.machine, '!room:wired.example', encrypted('$e'));
+    const timeline = appendSync(EMPTY_TIMELINE, {
+      events: [event],
+      limited: false,
+      prevBatch: null,
+    });
+
+    expect(event.type).toBe('m.reaction');
+    expect(reactionsByEvent(timeline, '@lain:wired.example').get('$a')).toStrictEqual([
+      { key: '👍', count: 1, userIds: ['@bob:wired.example'], ownEventId: null },
+    ]);
   });
 
   it('asks the machine for the event as the server sent it, in its room', async () => {

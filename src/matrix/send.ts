@@ -14,7 +14,14 @@
  * function resolves to the error to show, or null.
  */
 import { type MessageText, messageContent } from './sendContent';
-import { type SendContext, type Target, deliver, depsOf, echo } from './sendDelivery';
+import {
+  type DepsContext,
+  type SendContext,
+  type Target,
+  deliver,
+  depsOf,
+  echo,
+} from './sendDelivery';
 import { type MatrixSession, matrixSessionFor } from './session';
 import { newTxnId } from '../api/matrix/txnId';
 import { t } from '../i18n/translate';
@@ -39,7 +46,7 @@ type TextRequest = Target &
  * both go there encrypted.
  */
 export function checked(
-  context: SendContext,
+  context: DepsContext,
   target: Target,
 ): Result<{ session: MatrixSession; room: MatrixRoom }, string> {
   const room = context.state.matrix.get(target.accountKey)?.rooms.get(target.roomId);

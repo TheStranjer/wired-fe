@@ -10,15 +10,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { RoomWindow } from './RoomWindow';
 import { AppStateProvider } from '../../state/StateContext';
 import { homeserver, type Sent } from '../../test/roomCommand';
-import {
-  ME,
-  ROOM_WINDOW,
-  roomDesk,
-  roomSync,
-  stateEvent,
-  textEvent,
-  wireEvent,
-} from '../../test/roomWindow';
+import { ME, ROOM_WINDOW, roomDesk, roomSync, textEvent, wireEvent } from '../../test/roomWindow';
 
 const BOB = '@bob:wired.example';
 
@@ -33,13 +25,10 @@ function reactionCalls(all: readonly Sent[]): Sent[] {
   return all.filter((call) => !call.path.endsWith('/read_markers'));
 }
 
-/** Draws the room window of a desk whose room has {@link state} and {@link timeline}. */
-function show(
-  timeline: readonly Record<string, unknown>[],
-  state: readonly Record<string, unknown>[] = [],
-): void {
+/** Draws the room window of a desk whose room has {@link timeline}. */
+function show(timeline: readonly Record<string, unknown>[]): void {
   render(
-    <AppStateProvider initial={roomDesk(roomSync({ state, timeline }))}>
+    <AppStateProvider initial={roomDesk(roomSync({ timeline }))}>
       <RoomWindow windowId={ROOM_WINDOW} />
     </AppStateProvider>,
   );
@@ -106,18 +95,5 @@ describe('reactions in the room window', () => {
     const printed = await screen.findByText(/No way/u);
 
     expect(printed).toBeInTheDocument();
-  });
-
-  it('refuses to react in an encrypted room and prints why', async () => {
-    const all = homeserver();
-    const encrypted = stateEvent('$e', 'm.room.encryption', { algorithm: 'm.megolm.v1.aes-sha2' });
-    show([textEvent('$1', 'hello'), thumbs('$r1', BOB)], [encrypted]);
-
-    fireEvent.click(screen.getByRole('button', { name: '👍, 1 reaction' }));
-
-    const printed = await screen.findByText(/Encryption isn't ready/u);
-
-    expect(printed).toBeInTheDocument();
-    expect(reactionCalls(all)).toStrictEqual([]);
   });
 });
