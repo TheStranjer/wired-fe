@@ -4,7 +4,9 @@
  * path for JSON — who is asking and for what — and, once the signed-in user
  * has chosen, answers with a bearer-authorised JSON `POST`. The answer to the
  * `POST` is where to send the browser (`redirect_uri`) or, for an out-of-band
- * app, the code itself.
+ * app, the code itself. Both requests skip the HTTP cache (`no-store`): on a
+ * same-origin deployment the JSON `GET` has the page's own URL, and a browser
+ * may answer it from the cached HTML.
  */
 import * as v from 'valibot';
 
@@ -70,7 +72,12 @@ export async function getAuthorizeInfo(
   session: ApiSession,
   query: Readonly<Record<string, string>>,
 ): Promise<Result<AuthorizeInfo, ApiError>> {
-  return sessionRequestData(session, { path: '/oauth/authorize', query, schema: InfoSchema });
+  return sessionRequestData(session, {
+    path: '/oauth/authorize',
+    query,
+    cache: 'no-store',
+    schema: InfoSchema,
+  });
 }
 
 /** Sends the user's decision ({@link body}.approve) under the session's bearer token. */
@@ -82,6 +89,7 @@ export async function postAuthorize(
     path: '/oauth/authorize',
     method: 'POST',
     json: body,
+    cache: 'no-store',
     schema: DecisionSchema,
   });
 }
