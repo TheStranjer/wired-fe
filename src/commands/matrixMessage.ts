@@ -20,7 +20,6 @@ import { newTxnId } from '../api/matrix/txnId';
 import { t } from '../i18n/translate';
 import type { Draft, MatrixRelation } from '../state/draft';
 import { canRedactOthers } from '../state/matrixRoomPower';
-import { matrixMediaSession } from '../state/roomWindow';
 
 /** The message {@link args} names for {@link command}, unless it is gone; null outside a room window. */
 function liveTarget(
@@ -106,7 +105,7 @@ export async function matrixDelete(
     return target;
   }
   const { userId, room, roomId, eventId, label, rest } = target;
-  const session = matrixMediaSession(context.state, target.accountKey);
+  const session = context.matrixSession(target.accountKey);
   if (session === null) {
     return fail(t('commands.room.unavailable'));
   }

@@ -2,26 +2,35 @@
  * A click on a reaction chip of a room window (WFE-386): toggles the reader's
  * own reaction through the account of the window, sending `m.reaction` or
  * redacting the reader's own. An encrypted room is refused, as sending text is,
- * until the encrypted path exists. Resolves to the error to show, or null.
+ * until the encrypted path exists. The call goes through the account's bound
+ * Matrix session (WFE-408), so an expired token is refreshed. Resolves to the
+ * error to show, or null.
  */
 
 import { describeApiError } from '../../api/errors';
 import { toggleReaction } from '../../api/matrix/reactions';
+import type { BoundMatrixSession } from '../../api/matrix/request';
 import { t } from '../../i18n/translate';
 import type { AppState } from '../../state/appState';
 import { isEncrypted } from '../../state/matrixRoomInfo';
-import { matrixMediaSession, roomOf } from '../../state/roomWindow';
+import { roomOf } from '../../state/roomWindow';
 import type { ClickedReaction } from '../../views/MatrixReactions';
 import type { WindowState } from '../../windows/model';
 
-/** Toggles {@link clicked} in the room of window {@link win}; the error to show, or null when the homeserver took it. */
+/** The window a reaction was clicked in, the state it shows and the session of its account. */
+export type ReactionSite = {
+  readonly state: AppState;
+  readonly win: WindowState;
+  readonly session: BoundMatrixSession | null;
+};
+
+/** Toggles {@link clicked} in the room of {@link site}'s window; the error to show, or null when the homeserver took it. */
 export async function reactInRoom(
-  state: AppState,
-  win: WindowState,
+  site: ReactionSite,
   clicked: ClickedReaction,
 ): Promise<string | null> {
+  const { state, win, session } = site;
   const room = roomOf(state, win);
-  const session = matrixMediaSession(state, win.ref.accountKey);
   if (room === null || session === null) {
     return t('commands.room.unavailable');
   }

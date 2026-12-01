@@ -1,25 +1,26 @@
 /**
  * Who a Matrix room command acts as (WFE-372, decision 6): the account of the
  * focused window (the active account for windows with none), with the
- * homeserver connection its calls go through. Nothing is guessed: no account,
- * or an account whose instance has no `matrix` capability, is one refusal, so
- * `/join`, `/part` and the rest only say what they do.
+ * session its calls go through (the account's bound Matrix session, so an
+ * expired token is refreshed, WFE-408). Nothing is guessed: no account, an
+ * instance without the `matrix` capability, or an account without a Matrix
+ * identity is one refusal, the last telling the user to run `/matrix enable`,
+ * so `/join`, `/part` and the rest only say what they do.
  */
 
 import { NOT_LOGGED_IN, fail } from './outcome';
 import type { CommandContext, CommandOutcome } from './types';
-import type { MatrixSession } from '../api/matrix/request';
+import type { BoundMatrixSession } from '../api/matrix/request';
 import { requireFeature } from '../capabilities/requireFeature';
 import { t } from '../i18n/translate';
-import { type Result, err, errorOr, ok } from '../lib/result';
-import { matrixMediaSession } from '../state/roomWindow';
+import { type Result, err, ok } from '../lib/result';
 import { accountByKey, windowAccountKey } from '../state/selectors';
 import { activeWindow } from '../windows/model';
 
 /** The account a room command acts as and how to reach its homeserver. */
 type MatrixActor = {
   readonly accountKey: string;
-  readonly session: MatrixSession;
+  readonly session: BoundMatrixSession;
 };
 
 /** The acting account of the focused window, or the refusal to give. */
@@ -29,10 +30,18 @@ export function resolveActor(context: CommandContext): Result<MatrixActor, Comma
   if (account === null) {
     return err(NOT_LOGGED_IN);
   }
-  const session = matrixMediaSession(state, account.key);
+  const gate = requireFeature(context, account.key, 'matrix');
+  if (!gate.ok) {
+    return err(fail(gate.error));
+  }
+  if (account.matrix === null) {
+    return err(
+      fail(t('commands.room.matrix_not_enabled', { handle: account.handle, enable: 'enable' })),
+    );
+  }
+  const session = context.matrixSession(account.key);
   if (session === null) {
-    const gate = requireFeature(context, account.key, 'matrix');
-    return err(fail(errorOr(gate, t('commands.room.no_homeserver'))));
+    return err(fail(t('commands.room.no_homeserver')));
   }
   return ok({ accountKey: account.key, session });
 }

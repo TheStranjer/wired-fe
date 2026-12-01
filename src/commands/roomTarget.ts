@@ -6,11 +6,11 @@
  */
 
 import type { CommandContext } from './types';
-import type { MatrixSession } from '../api/matrix/request';
+import type { BoundMatrixSession } from '../api/matrix/request';
 import { t } from '../i18n/translate';
 import { type Result, err, ok } from '../lib/result';
 import type { MatrixRoom } from '../state/matrixSyncRoom';
-import { matrixMediaSession, matrixUserId, roomOf } from '../state/roomWindow';
+import { matrixUserId, roomOf } from '../state/roomWindow';
 import { activeWindow } from '../windows/model';
 
 /** The room a command acts on, who acts, and how to reach the homeserver. */
@@ -19,7 +19,7 @@ export type RoomTarget = {
   readonly room: MatrixRoom;
   /** The acting account's Matrix user id. */
   readonly userId: string;
-  readonly session: MatrixSession;
+  readonly session: BoundMatrixSession;
 };
 
 /** The room of the focused window, or why there is none. */
@@ -30,7 +30,7 @@ export function resolveRoomTarget(context: CommandContext): Result<RoomTarget, s
     return err(t('commands.room.not_a_room'));
   }
   const room = roomOf(state, win);
-  const session = matrixMediaSession(state, win.ref.accountKey);
+  const session = win.ref.accountKey === null ? null : context.matrixSession(win.ref.accountKey);
   const userId = matrixUserId(state, win.ref.accountKey);
   if (room === null || session === null || userId === '') {
     return err(t('commands.room.unavailable'));

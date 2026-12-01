@@ -7,6 +7,7 @@
  */
 import { vi } from 'vitest';
 
+import { fakeMatrixSession } from './fakeMatrixSession';
 import { TEST_DATE } from './fixtures';
 import { createAccountStore } from '../accounts/accountStore';
 import { createSyncStore } from '../accounts/syncPrefs';
@@ -114,6 +115,7 @@ export function fakeCommandContext(overrides: Partial<CommandContext> = {}): Com
         draft: withPendingMedia(draft, attachments.pending),
       }),
     keys: INERT_KEYS,
+    matrixSession: (accountKey) => fakeMatrixSession(overrides.state ?? state, accountKey),
     setMatrixPresence: vi.fn<CommandContext['setMatrixPresence']>().mockResolvedValue(null),
     verify: {
       refusal: vi.fn<VerifyCalls['refusal']>().mockReturnValue(null),
