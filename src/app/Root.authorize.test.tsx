@@ -17,6 +17,7 @@ import { Root } from './Root';
 import { appStores } from './stores';
 import { AppStateProvider } from '../state/StateContext';
 import { mockAuthorize } from '../test/authorizeServer';
+import { matrixAbsent } from '../test/matrixAbsent';
 import { mockRegistration } from '../test/registrationServer';
 import { server } from '../test/server';
 
@@ -63,6 +64,7 @@ function signIn(): void {
 describe('the app authorization', () => {
   beforeEach(() => {
     // First in line, so the specific handlers a test adds win over it.
+    matrixAbsent();
     server.use(http.get(`${PAGE}/api/*`, () => HttpResponse.json([])));
   });
 

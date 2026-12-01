@@ -22,12 +22,14 @@ The `connect-src` of the CSP (decision 3) already allows the instance origin. A 
 
 ### 2.2 Sign-in
 
-There is one sign-in. The OAuth flow of decision 8 asks for two more scopes when the backend has the `matrix` capability:
+There is one sign-in, and it has two ways in: the OAuth code flow of decision 8 and the password login of the authorization overlay (`passwordLogin`, `src/accounts/passwordLogin.ts`, which is how a same-origin build signs in). Both ask for two more scopes when the backend has the `matrix` capability:
 
 - `urn:matrix:client:api:*`
 - `urn:matrix:client:device:<deviceId>`
 
 `<deviceId>` is a fresh random id made at each sign-in (`createDeviceId`, `src/accounts/deviceId.ts`): 10 characters from A–Z and 0–9, drawn with `crypto.getRandomValues`. Both scopes go into the app registration (`POST /api/v1/apps`), the authorize request and the token exchange; `scopesFor` (`src/api/oauthScopes.ts`) builds the string, and only when `caps.matrix` is present. `/connect` detects the capability afresh, and the pending login keeps the base URL and the device id. The cached app is marked when it was registered with the Matrix scopes; a cached app registered without them is registered again when a login asks for Matrix.
+
+The password login detects the capability itself (`detectMatrix`, in `loginForAuthorize`), makes its own device id, registers or reuses the app with the Matrix scopes, sends `scopesFor(deviceId)` in the `password` grant and binds the account with the same `bindMatrix` before storing it; the password still goes only into that one token request. A login on an instance without the capability asks for the base scopes and calls nothing Matrix.
 
 After the token arrives, `whoami` (`src/api/matrix/whoami.ts`) is asked at the homeserver base URL. When it answers and names the device id of this sign-in, the account record stores `matrix: { userId, deviceId }`. When it fails or names another device, the account keeps its fedi session, `matrix` stays `null`, and one info line says Matrix is unavailable for that account (`bindMatrix`, `src/accounts/matrixBinding.ts`). A stored account record without the field (one written before Matrix sign-in existed) reads as `matrix: null`.
 

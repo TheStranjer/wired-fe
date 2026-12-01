@@ -5,13 +5,21 @@
  * resolved from what they typed or refused before any request, and an account
  * that comes of a login joins the session.
  */
+import { HttpResponse, http } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
 
 import { type LoginEnv, accountAt, loginForAuthorize, requestOrigin } from './authorizeLogin';
 import { createAccountStore } from '../accounts/accountStore';
+import { type MatrixCapability, detectMatrix } from '../capabilities/matrix';
 import { createStore } from '../storage/store';
 import { memoryBackend } from '../test/memoryBackend';
 import { ORIGIN, mockRegistration } from '../test/registrationServer';
+import { server } from '../test/server';
+
+/** Detection has its own tests; here an instance has Matrix only when a test says so. */
+vi.mock(import('../capabilities/matrix'), () => ({
+  detectMatrix: vi.fn().mockResolvedValue(null),
+}));
 
 /** The origin the page is on. */
 const PAGE = window.location.origin;
@@ -159,5 +167,39 @@ describe(loginForAuthorize, () => {
 
     expect(outcome.kind).toBe('error');
     expect(dispatch).not.toHaveBeenCalled();
+  });
+
+  it('asks for Matrix when the instance has it, and prints the line when it cannot be bound', async () => {
+    mockRegistration({ appToken: { body: { access_token: 'user-token' } } }, PAGE);
+    server.use(
+      http.get(`${PAGE}/_matrix/client/v3/account/whoami`, () =>
+        HttpResponse.json({ errcode: 'M_UNKNOWN' }, { status: 500 }),
+      ),
+    );
+    const capability: MatrixCapability = {
+      baseUrl: PAGE,
+      versions: ['v1.11'],
+      unstableFeatures: {},
+    };
+    vi.mocked(detectMatrix).mockResolvedValueOnce(capability);
+    const { env, accounts, dispatch } = makeEnv({});
+
+    const outcome = await loginForAuthorize(
+      { instance: '', username: 'lain', password: 'pw' },
+      env,
+    );
+
+    expect(detectMatrix).toHaveBeenCalledWith(PAGE);
+    expect(outcome).toMatchObject({
+      kind: 'ok',
+      notice: expect.stringContaining('Matrix') as unknown,
+    });
+    expect(accounts.list()[0]?.matrix).toBeNull();
+    expect(dispatch).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'print',
+        text: expect.stringContaining('Matrix') as unknown,
+      }),
+    );
   });
 });

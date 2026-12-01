@@ -51,6 +51,22 @@ describe(requestPasswordToken, () => {
     });
   });
 
+  it('asks for the scope it is given', async () => {
+    server.use(
+      http.post(`${ORIGIN}/oauth/token`, async ({ request }) => {
+        const payload: unknown = await request.json();
+
+        expect(payload).toMatchObject({ scope: 'read urn:matrix:client:api:*' });
+
+        return HttpResponse.json({ access_token: 'user-token' });
+      }),
+    );
+
+    await expect(
+      requestPasswordToken(ORIGIN, { ...PARAMS, scope: 'read urn:matrix:client:api:*' }),
+    ).resolves.toMatchObject({ ok: true });
+  });
+
   it('returns the http error of refused credentials', async () => {
     server.use(
       http.post(`${ORIGIN}/oauth/token`, () =>

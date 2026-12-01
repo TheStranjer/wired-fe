@@ -172,8 +172,7 @@ export async function revokeToken(
 
 /**
  * Trades a username and password for an access token (the `password` grant)
- * on behalf of the registered {@link params.app}. The password goes into this
- * one request body and nowhere else.
+ * of the registered {@link params.app}; the password goes into this one body.
  */
 export async function requestPasswordToken(
   origin: string,
@@ -181,6 +180,7 @@ export async function requestPasswordToken(
     readonly app: AppCredentials;
     readonly username: string;
     readonly password: string;
+    readonly scope?: string;
   },
 ): Promise<Result<Token, ApiError>> {
   return requestData({
@@ -193,7 +193,7 @@ export async function requestPasswordToken(
       password: params.password,
       client_id: params.app.client_id,
       client_secret: params.app.client_secret,
-      scope: OAUTH_SCOPES,
+      scope: params.scope ?? OAUTH_SCOPES,
     },
     schema: TokenSchema,
   });
