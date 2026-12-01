@@ -111,3 +111,43 @@ describe('reactions in roomItems', () => {
     expect(items[0]).not.toHaveProperty('reactions');
   });
 });
+
+/** The member event {@link id} of {@link userId} with {@link content}. */
+function member(
+  id: string,
+  userId: string,
+  content: Record<string, unknown>,
+): Record<string, unknown> {
+  return { ...wireEvent(id, 'm.room.member', content), state_key: userId };
+}
+
+describe('state lines from the history of the timeline', () => {
+  const sue = '@sue:wired.example';
+
+  it('reads a rename without prev_content as a rename, not a second join', () => {
+    const items = roomItems(
+      roomAfter(
+        member('$a', sue, { membership: 'join', displayname: 'Sue' }),
+        member('$b', sue, { membership: 'join', displayname: 'Sue Synapse' }),
+      ),
+      ME,
+    );
+
+    expect(items).toMatchObject([
+      { text: '* Sue Synapse joined' },
+      { text: '* Sue changed their display name to Sue Synapse' },
+    ]);
+  });
+
+  it('uses the prev_content the server sent over the history', () => {
+    const items = roomItems(
+      roomAfter({
+        ...member('$a', sue, { membership: 'join', displayname: 'Sue Synapse' }),
+        unsigned: { prev_content: { membership: 'join', displayname: 'Sue' } },
+      }),
+      ME,
+    );
+
+    expect(items).toMatchObject([{ text: '* Sue changed their display name to Sue Synapse' }]);
+  });
+});

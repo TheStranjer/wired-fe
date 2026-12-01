@@ -95,19 +95,30 @@ describe('membership lines: kicks and bans', () => {
 describe('membership lines: profile changes', () => {
   const join = { membership: 'join' };
 
-  it('reads a new display name as "known as"', () => {
+  it('reads a new display name as a rename, not a second join', () => {
     expect(memberLine({ ...join, displayname: 'Eiri K' }, { ...join, displayname: 'Eiri' })).toBe(
-      '* Eiri is now known as Eiri K',
+      '* Eiri changed their display name to Eiri K',
     );
   });
 
-  it('falls back to the user id for a name that was added or removed', () => {
+  it('falls back to the user id for a name that was added', () => {
     expect(memberLine({ ...join, displayname: 'Eiri' }, join)).toBe(
-      `* ${EIRI} is now known as Eiri`,
+      `* ${EIRI} changed their display name to Eiri`,
     );
+  });
+
+  it('reads a removed display name', () => {
     expect(memberLine(join, { ...join, displayname: 'Eiri' })).toBe(
-      `* Eiri is now known as ${EIRI}`,
+      '* Eiri removed their display name',
     );
+  });
+
+  it('makes a rename or a removed name no change to the roster', () => {
+    const rename = stateEvent('m.room.member', { ...join, displayname: 'K' }, { stateKey: EIRI });
+
+    expect(
+      toStateLine(rename, { ...join, displayname: 'Eiri' }, MEMBERS)?.membershipChange,
+    ).toBeNull();
   });
 
   it('reads a new avatar', () => {
@@ -122,7 +133,7 @@ describe('membership lines: profile changes', () => {
         { ...join, displayname: 'New', avatar_url: 'mxc://a/b' },
         { ...join, displayname: 'Old' },
       ),
-    ).toBe('* Old is now known as New');
+    ).toBe('* Old changed their display name to New');
   });
 
   it('says nothing when the profile is the same', () => {

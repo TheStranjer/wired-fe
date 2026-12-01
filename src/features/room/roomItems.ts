@@ -7,6 +7,7 @@
 
 import { applyEdit } from '../../matrix/lines/applyEdit';
 import { replacedId } from '../../matrix/lines/content';
+import { priorContents } from '../../matrix/lines/stateReplay';
 import type { MatrixStateLine } from '../../matrix/lines/stateTypes';
 import { toLine } from '../../matrix/lines/toLine';
 import { toStateLine } from '../../matrix/lines/toStateLine';
@@ -75,13 +76,14 @@ export function roomItems(room: MatrixRoom, me: string): readonly RoomItem[] {
   const messages = messageLines(entries, room, me);
   const reactions = reactionsByEvent(room.timeline, me);
   const encrypted = isEncrypted(room.state);
+  const prior = priorContents(entries.map((entry) => entry.event));
   return entries.flatMap((entry): readonly RoomItem[] => {
     const { event } = entry;
     const message = messages.get(event.event_id);
     if (message !== undefined) {
       return [withEncryption(withReactions(message, reactions), encrypted)];
     }
-    const state = toStateLine(event, event.unsigned?.prev_content, room.members);
+    const state = toStateLine(event, prior.get(event.event_id), room.members);
     return state === null ? [] : [state];
   });
 }

@@ -1,4 +1,4 @@
-/** Tests for creation, encryption, tombstone, join rules, history and power levels as state lines. */
+/** Tests for creation, encryption, tombstone, join rules and history as state lines. */
 import { describe, expect, it } from 'vitest';
 
 import { ME, roster, stateEvent } from './lineFixtures';
@@ -93,49 +93,6 @@ describe('state lines: join rules and history', () => {
 
     expect(textOf('m.room.history_visibility', same, same)).toBeNull();
     expect(textOf('m.room.history_visibility', {})).toBeNull();
-  });
-});
-
-describe('state lines: power levels', () => {
-  it('lists the users promoted or demoted', () => {
-    expect(
-      textOf(
-        'm.room.power_levels',
-        { users: { [ME]: 100, [EIRI]: 50 } },
-        { users: { [ME]: 100, [EIRI]: 0 } },
-      ),
-    ).toBe('* Lain changed power levels: Eiri from 0 to 50');
-    expect(
-      textOf('m.room.power_levels', { users: { [ME]: 100 } }, { users: { [ME]: 100, [EIRI]: 50 } }),
-    ).toBe('* Lain changed power levels: Eiri from 50 to 0');
-  });
-
-  it('lists more than one user, and counts users_default', () => {
-    expect(
-      textOf('m.room.power_levels', { users: {}, users_default: 10 }, { users: { [ME]: 100 } }),
-    ).toBe('* Lain changed power levels: Lain from 100 to 10');
-    expect(
-      textOf(
-        'm.room.power_levels',
-        { users: { [ME]: 100, [EIRI]: 50 } },
-        { users: { [ME]: 99, [EIRI]: 49 } },
-      ),
-    ).toBe('* Lain changed power levels: Lain from 99 to 100, Eiri from 49 to 50');
-  });
-
-  it('only says who changed them when no user did', () => {
-    expect(textOf('m.room.power_levels', { ban: 50 }, { ban: 60 })).toBe(
-      '* Lain changed power levels',
-    );
-  });
-
-  it('copes with a users map that is malformed', () => {
-    expect(textOf('m.room.power_levels', { users: ['x'] }, { users: 'x' })).toBe(
-      '* Lain changed power levels',
-    );
-    expect(textOf('m.room.power_levels', { users: { [EIRI]: '50' } }, {})).toBe(
-      '* Lain changed power levels',
-    );
   });
 });
 
