@@ -169,6 +169,13 @@ describe('the recovery window', () => {
     });
   });
 
+  it('leaves focus alone when it opened in the background', async () => {
+    showRecovery(windowKind.Component, true, true);
+    await screen.findByRole('button', { name: 'Set up recovery' });
+
+    expect(screen.getByRole('region', { name: 'Recovery' })).not.toHaveFocus();
+  });
+
   it('is titled by its window', () => {
     const win: WindowState = {
       id: 'recovery:acct:-',

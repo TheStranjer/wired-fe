@@ -16,13 +16,20 @@ import { VerifyDeviceBody } from './VerifyDeviceBody';
 import { useT } from '../../i18n/I18nProvider';
 import { useAppDispatch, useAppState } from '../../state/StateContext';
 
-/** The window's frame: it takes focus when {@link props.stage} changes. */
-function Frame(props: { readonly stage: string; readonly children: ReactNode }): JSX.Element {
+/** The window's frame: while its window is the focused one, it takes focus when it becomes so and when {@link props.stage} changes; an offer that opened in the background leaves focus alone (WFE-409). */
+function Frame(props: {
+  readonly stage: string;
+  readonly windowId: string;
+  readonly children: ReactNode;
+}): JSX.Element {
   const t = useT();
   const rootRef = useRef<HTMLElement>(null);
+  const focused = useAppState().windows.activeId === props.windowId;
   useEffect(() => {
-    rootRef.current?.focus();
-  }, [props.stage]);
+    if (focused) {
+      rootRef.current?.focus();
+    }
+  }, [props.stage, focused]);
   return (
     <section
       ref={rootRef}
@@ -43,7 +50,7 @@ function Pane(props: {
 }): JSX.Element {
   const verify = useVerifyDevice(props.accountKey, props.windowId);
   return (
-    <Frame stage={verify.view.kind}>
+    <Frame stage={verify.view.kind} windowId={props.windowId}>
       <VerifyDeviceBody verify={verify} close={props.close} />
     </Frame>
   );
@@ -60,7 +67,7 @@ export function VerifyDeviceWindow({ windowId }: { readonly windowId: string }):
   };
   if (accountKey === undefined || accountKey === null) {
     return (
-      <Frame stage="gone">
+      <Frame stage="gone" windowId={windowId}>
         <p className={styles['line']}>{t('features.verify_device.gone')}</p>
         <Actions buttons={[{ label: 'features.verify_device.close', onPress: close }]} />
       </Frame>

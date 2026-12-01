@@ -24,14 +24,15 @@ function Probe(): JSX.Element {
   return <p role="note">{kinds.join(' ')}</p>;
 }
 
-/** Renders {@link Component} for lain's recovery window; {@link detected} false leaves her instance without Matrix. Returns the account key. */
-export function showRecovery(Component: WindowComponent, detected = true): string {
+/** Renders {@link Component} for lain's recovery window; {@link detected} false leaves her instance without Matrix, {@link quiet} opens it the way an offer does, without focus. Returns the account key. */
+export function showRecovery(Component: WindowComponent, detected = true, quiet = false): string {
   const { deps, key } = matrixSetup(detected);
   const open = recoveryWindowOpen(key);
   const state = appReducer(deps.getState(), {
     type: 'openPlaced',
     action: open,
     placement: 'float',
+    quiet,
   });
   render(
     <I18nProvider>

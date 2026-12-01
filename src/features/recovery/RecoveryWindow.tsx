@@ -16,13 +16,20 @@ import { useRecovery } from './useRecovery';
 import { useT } from '../../i18n/I18nProvider';
 import { useAppDispatch, useAppState } from '../../state/StateContext';
 
-/** The window's frame: it takes focus when {@link props.stage} changes. */
-function Frame(props: { readonly stage: string; readonly children: ReactNode }): JSX.Element {
+/** The window's frame: while its window is the focused one, it takes focus when it becomes so and when {@link props.stage} changes; an offer that opened in the background leaves focus alone (WFE-409). */
+function Frame(props: {
+  readonly stage: string;
+  readonly windowId: string;
+  readonly children: ReactNode;
+}): JSX.Element {
   const t = useT();
   const rootRef = useRef<HTMLElement>(null);
+  const focused = useAppState().windows.activeId === props.windowId;
   useEffect(() => {
-    rootRef.current?.focus();
-  }, [props.stage]);
+    if (focused) {
+      rootRef.current?.focus();
+    }
+  }, [props.stage, focused]);
   return (
     <section
       ref={rootRef}
@@ -36,10 +43,14 @@ function Frame(props: { readonly stage: string; readonly children: ReactNode }):
 }
 
 /** The window of {@link props.accountKey}'s recovery. */
-function Pane(props: { readonly accountKey: string; readonly close: () => void }): JSX.Element {
+function Pane(props: {
+  readonly accountKey: string;
+  readonly windowId: string;
+  readonly close: () => void;
+}): JSX.Element {
   const recovery = useRecovery(props.accountKey);
   return (
-    <Frame stage={recovery.view.kind}>
+    <Frame stage={recovery.view.kind} windowId={props.windowId}>
       <RecoveryBody recovery={recovery} close={props.close} />
     </Frame>
   );
@@ -56,11 +67,11 @@ export function RecoveryWindow({ windowId }: { readonly windowId: string }): JSX
   };
   if (accountKey === undefined || accountKey === null) {
     return (
-      <Frame stage="gone">
+      <Frame stage="gone" windowId={windowId}>
         <p className={styles['line']}>{t('features.recovery.gone')}</p>
         <Actions buttons={[{ label: 'features.recovery.close', onPress: close }]} />
       </Frame>
     );
   }
-  return <Pane accountKey={accountKey} close={close} />;
+  return <Pane accountKey={accountKey} windowId={windowId} close={close} />;
 }
