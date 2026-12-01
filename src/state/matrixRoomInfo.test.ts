@@ -7,10 +7,11 @@ import {
   isDirect,
   isEncrypted,
   joinRule,
+  predecessor,
   tombstone,
   topic,
 } from './matrixRoomInfo';
-import { roomWith, stateOf } from '../test/matrixRoom';
+import { CREATOR, roomWith, stateOf } from '../test/matrixRoom';
 
 describe(topic, () => {
   it('is the topic text', () => {
@@ -119,7 +120,11 @@ describe(tombstone, () => {
       stateOf('m.room.tombstone', { body: 'Moved', replacement_room: '!new:example.org' }),
     );
 
-    expect(tombstone(room)).toStrictEqual({ body: 'Moved', replacementRoom: '!new:example.org' });
+    expect(tombstone(room)).toStrictEqual({
+      body: 'Moved',
+      replacementRoom: '!new:example.org',
+      sender: CREATOR,
+    });
   });
 
   it('has an empty message when the event has none', () => {
@@ -131,6 +136,23 @@ describe(tombstone, () => {
   it('is null when the room was not replaced, or the event names no room', () => {
     expect(tombstone(roomWith())).toBeNull();
     expect(tombstone(roomWith(stateOf('m.room.tombstone', { body: 'x' })))).toBeNull();
+  });
+});
+
+describe(predecessor, () => {
+  it('is the room id of the create event predecessor', () => {
+    const room = roomWith(
+      stateOf('m.room.create', { predecessor: { room_id: '!old:example.org', event_id: '$e' } }),
+    );
+
+    expect(predecessor(room)).toBe('!old:example.org');
+  });
+
+  it('is null when the room continues none', () => {
+    expect(predecessor(roomWith())).toBeNull();
+    expect(predecessor(roomWith(stateOf('m.room.create', {})))).toBeNull();
+    expect(predecessor(roomWith(stateOf('m.room.create', { predecessor: 'x' })))).toBeNull();
+    expect(predecessor(roomWith(stateOf('m.room.create', { predecessor: {} })))).toBeNull();
   });
 });
 

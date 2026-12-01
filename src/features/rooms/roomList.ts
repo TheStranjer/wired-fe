@@ -6,7 +6,7 @@
  */
 
 import { stateEvent } from '../../state/matrixRoom';
-import { isDirect } from '../../state/matrixRoomInfo';
+import { isDirect, tombstone } from '../../state/matrixRoomInfo';
 import { inviteName, roomName } from '../../state/matrixRoomName';
 import type { MatrixAccountState, MatrixInvite } from '../../state/matrixSync';
 import type { MatrixRoom } from '../../state/matrixSyncRoom';
@@ -19,6 +19,8 @@ export type RoomRow = {
   readonly unread: number;
   /** Whether something unread mentions the user (`highlight_count` above 0). */
   readonly highlight: boolean;
+  /** Whether the room was upgraded to another room the account has not joined (WFE-412). */
+  readonly replaced: boolean;
   /** When the newest event of the room happened (`origin_server_ts`); 0 for a room with none. */
   readonly activity: number;
 };
@@ -45,6 +47,17 @@ function activityOf(room: MatrixRoom): number {
   return entry?.event.origin_server_ts ?? 0;
 }
 
+/** The room {@link room} was replaced by; null when it was not replaced. */
+function replacementOf(room: MatrixRoom): string | null {
+  return tombstone(room.state)?.replacementRoom ?? null;
+}
+
+/** Whether {@link room} was replaced by a room that is among {@link rooms}, the ones the account has joined. */
+function superseded(room: MatrixRoom, rooms: ReadonlyMap<string, MatrixRoom>): boolean {
+  const next = replacementOf(room);
+  return next !== null && rooms.has(next);
+}
+
 /** The row of a joined room, named for {@link me}. */
 function rowOf(room: MatrixRoom, me: string): RoomRow {
   return {
@@ -52,6 +65,7 @@ function rowOf(room: MatrixRoom, me: string): RoomRow {
     name: roomName(room.state, me),
     unread: room.notificationCount,
     highlight: room.highlightCount > 0,
+    replaced: replacementOf(room) !== null,
     activity: activityOf(room),
   };
 }
@@ -88,11 +102,13 @@ const NO_ACCOUNT: MatrixAccountState = {
 /**
  * The groups of {@link account} as {@link me} sees them: invites by name,
  * direct messages (the rooms `m.direct` lists) and every other room by
- * activity then name. No account yet has no rows.
+ * activity then name. No account yet has no rows. A room that was replaced
+ * (WFE-412) is hidden once the account has joined its replacement, and
+ * otherwise listed with `replaced` set.
  */
 export function roomGroups(account: MatrixAccountState | undefined, me: string): RoomGroups {
   const { rooms, invites, direct } = account ?? NO_ACCOUNT;
-  const joined = [...rooms.values()];
+  const joined = [...rooms.values()].filter((room) => !superseded(room, rooms));
   const isDm = (room: MatrixRoom): boolean => isDirect(room.state, direct);
   return {
     invites: [...invites.values()]

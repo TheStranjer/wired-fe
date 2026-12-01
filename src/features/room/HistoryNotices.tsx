@@ -25,7 +25,7 @@ export type NoticeProps = {
 };
 
 /** One client line, stamped when it first shows. */
-export function NoticeLine(props: {
+function NoticeLine(props: {
   readonly clockFormat: ClockFormat;
   readonly level: 'info' | 'error';
   readonly text: string;
@@ -33,6 +33,14 @@ export function NoticeLine(props: {
   const [date] = useState(() => new Date());
   return (
     <SystemLine clockFormat={props.clockFormat} date={date} level={props.level} text={props.text} />
+  );
+}
+
+/** The one line a room shows until `/sync` has delivered it. */
+export function LoadingLine(props: { readonly clockFormat: ClockFormat }): JSX.Element {
+  const t = useT();
+  return (
+    <NoticeLine clockFormat={props.clockFormat} level="info" text={t('features.room.loading')} />
   );
 }
 

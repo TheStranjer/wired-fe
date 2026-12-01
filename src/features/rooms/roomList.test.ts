@@ -117,4 +117,32 @@ describe(roomGroups, () => {
 
     expect(direct.map((row) => row.name)).toStrictEqual(['ben', 'amy']);
   });
+
+  it('hides a room that was replaced by a room the account has joined', () => {
+    const { rooms } = groupsOf({
+      join: { '!old:x': { name: 'QA two', replacedBy: '!new:x' }, '!new:x': { name: 'QA two' } },
+    });
+
+    expect(rooms.map((row) => row.roomId)).toStrictEqual(['!new:x']);
+  });
+
+  it('hides a replaced direct message the same way', () => {
+    const { direct } = groupsOf({
+      join: { '!old:x': { name: 'amy', replacedBy: '!new:x' }, '!new:x': { name: 'amy' } },
+      direct: ['!old:x', '!new:x'],
+    });
+
+    expect(direct.map((row) => row.roomId)).toStrictEqual(['!new:x']);
+  });
+
+  it('marks a replaced room whose replacement the account has not joined', () => {
+    const { rooms } = groupsOf({
+      join: { '!old:x': { name: 'QA two', replacedBy: '!new:x' }, '!b:x': { name: 'other' } },
+    });
+
+    expect(Object.fromEntries(rooms.map((row) => [row.roomId, row.replaced]))).toStrictEqual({
+      '!old:x': true,
+      '!b:x': false,
+    });
+  });
 });

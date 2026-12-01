@@ -7,7 +7,9 @@
  * Over the log sit the action bar (./RoomActions) and the room's member count
  * (./MemberCount), which opens its members window (WFE-379), and, when a
  * member of an encrypted room changed identity, a warning (./IdentityWarning,
- * WFE-401). Its messages carry
+ * WFE-401). A room that was upgraded says so in a notice that joins its
+ * successor (./ReplacedNotice, WFE-412), and one that continues an older room
+ * starts with a line that opens it (./PredecessorLine). Its messages carry
  * short labels (./useRoomLabels), a reply links to the message it answers and
  * its reactions are chips under it (./useRoomReact, WFE-386). What is typed at
  * the command line is sent into the room (./roomPost). Scrolling to the top of
@@ -25,6 +27,8 @@ import type { JSX } from 'react';
 
 import { IdentityWarning } from './IdentityWarning';
 import { MemberCount } from './MemberCount';
+import { olderRoom } from './olderRoom';
+import { ReplacedNotice } from './ReplacedNotice';
 import { RoomActions } from './RoomActions';
 import { roomContent, type RoomContent } from './roomContent';
 import { RoomLines, type RoomLinesProps } from './RoomLines';
@@ -94,6 +98,7 @@ function RoomScroll({ win, room, content, name }: RoomScrollProps): JSX.Element 
         gap={marks.gap}
         labels={buffer.labels}
         left={leftRoom(state, win)}
+        older={olderRoom(state, win)}
         onLoad={history.load}
         onReact={onReact}
         printed={buffer.lines}
@@ -120,6 +125,7 @@ function RoomLog({ win }: { readonly win: WindowState }): JSX.Element {
       <div className={styles['room']}>
         <RoomActions win={win} />
         {loaded === null ? null : <MemberCount room={loaded.room} target={loaded.target} />}
+        {room === null ? null : <ReplacedNotice room={room} windowId={win.id} />}
         {room === null ? null : <IdentityWarning accountKey={accountKey} room={room} />}
         <div className={styles['log']}>
           <RoomScroll content={content} name={name} room={room} win={win} />

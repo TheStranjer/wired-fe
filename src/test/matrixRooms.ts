@@ -21,6 +21,8 @@ type RoomSpec = {
   readonly at?: number;
   readonly unread?: number;
   readonly highlight?: number;
+  /** The room its tombstone names as its replacement; no tombstone when absent. */
+  readonly replacedBy?: string;
 };
 
 /** What a test says of an invite. */
@@ -63,15 +65,31 @@ function messageAt(at: number): Record<string, unknown> {
   };
 }
 
+/** A tombstone state event that names {@link replacement} as the new room. */
+function tombstoneEvent(replacement: string): Record<string, unknown> {
+  return {
+    event_id: '$tombstone',
+    type: 'm.room.tombstone',
+    sender: '@bob:wired.example',
+    state_key: '',
+    origin_server_ts: 1,
+    content: { body: 'Moved', replacement_room: replacement },
+  };
+}
+
+/** The state events of {@link spec}: its name and its tombstone, when it has them. */
+function joinedState(spec: RoomSpec): Record<string, unknown>[] {
+  const named =
+    spec.name === undefined
+      ? []
+      : [{ ...nameEvent(spec.name, '@bob:wired.example'), origin_server_ts: 1 }];
+  return spec.replacedBy === undefined ? named : [...named, tombstoneEvent(spec.replacedBy)];
+}
+
 /** The `rooms.join` entry of {@link spec}. */
 function joinedEntry(spec: RoomSpec): Record<string, unknown> {
   return {
-    state: {
-      events:
-        spec.name === undefined
-          ? []
-          : [{ ...nameEvent(spec.name, '@bob:wired.example'), origin_server_ts: 1 }],
-    },
+    state: { events: joinedState(spec) },
     timeline: { events: spec.at === undefined ? [] : [messageAt(spec.at)] },
     unread_notifications: {
       notification_count: spec.unread ?? 0,
