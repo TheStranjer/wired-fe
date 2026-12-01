@@ -15,6 +15,7 @@ import { appStores } from './stores';
 import { readPendingLogin, savePendingLogin } from '../accounts/pendingLogin';
 import { AppStateProvider } from '../state/StateContext';
 import { mockAuthorize } from '../test/authorizeServer';
+import { matrixAbsent } from '../test/matrixAbsent';
 import { mockRegistration } from '../test/registrationServer';
 import { server } from '../test/server';
 
@@ -86,6 +87,7 @@ async function ownLogin(): Promise<ReturnType<typeof mockAuthorize>> {
 
 describe('WiredFE’s own login through the authorization overlay', () => {
   beforeEach(() => {
+    matrixAbsent();
     server.use(http.get(`${PAGE}/api/*`, () => HttpResponse.json([])));
     beginConnect();
   });
