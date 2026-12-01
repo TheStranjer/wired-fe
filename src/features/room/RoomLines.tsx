@@ -13,20 +13,21 @@
 import type { JSX } from 'react';
 
 import { FocusedLine } from './FocusedLine';
-import { GapNotice, NoticeLine, TopNotice, type NoticeProps } from './HistoryNotices';
+import { GapNotice, LoadingLine, TopNotice, type NoticeProps } from './HistoryNotices';
 import { LeftLine } from './LeftLine';
+import type { OlderRoom } from './olderRoom';
+import { PredecessorLine } from './PredecessorLine';
 import { isStateLine, replyOf, type RoomItem } from './roomItems';
+import { RoomStateLine } from './RoomStateLine';
 import styles from './RoomWindow.module.css';
 import type { SeenBy } from './seenBy';
 import { SeenByMark } from './SeenByMark';
 import { useT } from '../../i18n/I18nProvider';
-import type { ClockFormat } from '../../lib/time';
 import type { Buffer } from '../../state/buffer';
 import type { Density } from '../../state/settings';
 import { LineView } from '../../views/LineView';
 import { MatrixLineView } from '../../views/MatrixLineView';
 import type { ClickedReaction } from '../../views/MatrixReactions';
-import { MatrixStateLineView } from '../../views/MatrixStateLineView';
 import { labelForId, type LabelBook } from '../../windows/labels';
 
 /** What {@link RoomLines} draws. */
@@ -50,6 +51,8 @@ export type RoomLinesProps = NoticeProps & {
   readonly focus: string | null;
   /** The room's id and name when the account has left it (WFE-382); null otherwise. */
   readonly left: { readonly roomId: string; readonly name: string } | null;
+  /** The older room this room continues and the account is in (WFE-412); null for none. */
+  readonly older: OlderRoom | null;
   /** The window's label book: the short label of each message (WFE-385). */
   readonly labels: LabelBook;
   /** Called with the reaction chip clicked (WFE-386). */
@@ -65,14 +68,6 @@ function lineDomId(windowId: string, eventId: string): string {
 function NewDivider(): JSX.Element {
   const t = useT();
   return <div className={styles['divider']}>{t('features.room.new_since')}</div>;
-}
-
-/** The one line a room shows until `/sync` has delivered it. */
-function LoadingLine(props: { readonly clockFormat: ClockFormat }): JSX.Element {
-  const t = useT();
-  return (
-    <NoticeLine clockFormat={props.clockFormat} level="info" text={t('features.room.loading')} />
-  );
 }
 
 /** What {@link ItemView} needs besides the line: the window's settings and the lines a reply may answer. */
@@ -91,7 +86,7 @@ function ItemView(props: ItemViewProps): JSX.Element {
     document.getElementById(lineDomId(windowId, eventId))?.scrollIntoView({ block: 'center' });
   };
   return isStateLine(item) ? (
-    <MatrixStateLineView clockFormat={clockFormat} line={item} />
+    <RoomStateLine clockFormat={clockFormat} line={item} windowId={windowId} />
   ) : (
     <MatrixLineView
       accountKey={accountKey}
@@ -177,7 +172,7 @@ function TimelineLines(
 
 /** The log's lines. */
 export function RoomLines(props: RoomLinesProps): JSX.Element {
-  const { windowId, accountKey, items, gap, clockFormat, printed, left } = props;
+  const { windowId, accountKey, items, gap, clockFormat, printed, left, older } = props;
   return (
     <>
       {items === null && left === null ? <LoadingLine clockFormat={clockFormat} /> : null}
@@ -190,6 +185,7 @@ export function RoomLines(props: RoomLinesProps): JSX.Element {
         />
       )}
       <TopNotice {...props} />
+      {older === null ? null : <PredecessorLine clockFormat={clockFormat} older={older} />}
       {gap ? <GapNotice {...props} /> : null}
       {items === null ? null : <TimelineLines {...props} items={items} />}
       {printed.map((line) => (

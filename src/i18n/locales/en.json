@@ -1051,6 +1051,9 @@
     "room": {
       "actions": "Room actions",
       "beginning": "Beginning of the room",
+      "continued": "Continued from an older room",
+      "continued_open": "[ open ]",
+      "continued_open_label": "Open the older room",
       "encrypted": "🔒 encrypted",
       "encrypted_topic": "🔒 {topic}",
       "gap": "Load the skipped messages",
@@ -1065,6 +1068,10 @@
       "loading_older": "Loading earlier messages…",
       "members": "{count, plural, one {# member} other {# members}}",
       "new_since": "New since you were here",
+      "post_replaced": "This room was replaced, so nothing was sent. Join {room} instead.",
+      "replaced": "This room has been replaced",
+      "replaced_join": "[ join the new room ]",
+      "replaced_join_label": "Join the new room",
       "retry": "Retry",
       "seen_by": "seen by {count}",
       "typing_many": "several people are typing…",
@@ -1093,8 +1100,9 @@
       "join_failed": "Could not join {name}: {reason}",
       "leave_failed": "Could not decline {name}: {reason}",
       "no_session": "No Matrix session for this account.",
+      "replaced": "(replaced)",
       "rooms": "Rooms",
-      "row_label": "{name}{unread, plural, =0 {} other {, # unread}}{highlight, select, yes {, mentions you} other {}}"
+      "row_label": "{name}{replaced, select, yes {, replaced} other {}}{unread, plural, =0 {} other {, # unread}}{highlight, select, yes {, mentions you} other {}}"
     },
     "route": {
       "follow_hint": "Type /follow to follow @{acct}",

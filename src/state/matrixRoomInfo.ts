@@ -1,10 +1,11 @@
 /**
  * What the UI shows and asks of a Matrix room besides its name and power
- * levels: topic, avatar, join rule, encryption, direct-message flag and
- * tombstone, each read from one state event (spec: `m.room.topic`,
+ * levels: topic, avatar, join rule, encryption, direct-message flag,
+ * tombstone and predecessor, each read from one state event (spec: `m.room.topic`,
  * `m.room.avatar`, `m.room.join_rules`, `m.room.encryption`, `m.room.tombstone`).
  */
-import { type MatrixRoomState, stateContent, stringField } from './matrixRoom';
+import { type MatrixRoomState, stateContent, stateEvent, stringField } from './matrixRoom';
+import { isRecord } from '../lib/guards';
 
 /** A join rule of `m.room.join_rules`. */
 type JoinRule = 'public' | 'knock' | 'invite' | 'private' | 'restricted' | 'knock_restricted';
@@ -35,8 +36,13 @@ type EncryptionSettings = {
   readonly rotationPeriodMsgs: number;
 };
 
-/** The room a room was replaced by, and the server's message about it. */
-type Tombstone = { readonly body: string; readonly replacementRoom: string };
+/** The room a room was replaced by, the server's message about it and who sent the tombstone. */
+type Tombstone = {
+  readonly body: string;
+  readonly replacementRoom: string;
+  /** The Matrix user id that upgraded the room. */
+  readonly sender: string;
+};
 
 /** The topic, when the room has a non-empty one. */
 export function topic(room: MatrixRoomState): string | null {
@@ -86,11 +92,17 @@ export function isDirect(room: MatrixRoomState, directRoomIds: ReadonlySet<strin
 
 /** The tombstone, when the room was replaced by an upgrade. */
 export function tombstone(room: MatrixRoomState): Tombstone | null {
-  const content = stateContent(room, 'm.room.tombstone');
-  const replacementRoom = stringField(content, 'replacement_room');
-  return replacementRoom === undefined
+  const event = stateEvent(room, 'm.room.tombstone');
+  const replacementRoom = stringField(event?.content, 'replacement_room');
+  return event === undefined || replacementRoom === undefined
     ? null
-    : { body: stringField(content, 'body') ?? '', replacementRoom };
+    : { body: stringField(event.content, 'body') ?? '', replacementRoom, sender: event.sender };
+}
+
+/** The room this one continues, from `predecessor.room_id` of `m.room.create`; null when it continues none. */
+export function predecessor(room: MatrixRoomState): string | null {
+  const old = stateContent(room, 'm.room.create')?.['predecessor'];
+  return stringField(isRecord(old) ? old : undefined, 'room_id') ?? null;
 }
 
 /** How much history a room shows its members (`m.room.history_visibility`). */

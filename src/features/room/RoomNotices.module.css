@@ -1,0 +1,30 @@
+/* The notices of a replaced or continued room (WFE-412): the header notice of
+   a room that was upgraded, and the dim first line of the room that continues
+   an older one. Buttons dressed as text; the words carry the meaning. */
+
+.replaced {
+  display: flex;
+  gap: var(--space);
+  padding: 0 var(--space);
+  color: var(--color-dim);
+}
+
+.continued {
+  display: flex;
+  gap: var(--space);
+  align-items: baseline;
+  color: var(--color-dim);
+}
+
+.button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--color-accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+.button:focus-visible {
+  outline: 1px solid var(--color-accent);
+}

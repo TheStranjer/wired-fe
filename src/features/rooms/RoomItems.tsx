@@ -46,6 +46,7 @@ export function RoomItem(props: {
     name: row.name,
     unread: row.unread,
     highlight: row.highlight ? 'yes' : 'no',
+    replaced: row.replaced ? 'yes' : 'no',
   });
   return (
     <li className={styles['item']}>
@@ -57,6 +58,7 @@ export function RoomItem(props: {
         type="button"
       >
         <span className={styles['name']}>{row.name}</span>
+        {row.replaced && <span className={styles['dim']}>{t('features.rooms.replaced')}</span>}
         <Marks row={row} />
       </button>
     </li>

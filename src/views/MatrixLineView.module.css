@@ -66,3 +66,22 @@
 .replyLine:focus-visible {
   outline: 1px solid var(--color-accent);
 }
+
+/* The text of a tombstone line, a button that joins the new room. */
+.stateButton {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.stateButton:hover {
+  color: var(--color-accent);
+}
+
+.stateButton:focus-visible {
+  outline: 1px solid var(--color-accent);
+}
