@@ -10,9 +10,9 @@ import {
   dockDesktopPane,
   floatDesktopPane,
   insertDesktopPane,
-  removeDesktopPane,
   splitDesktop,
 } from './desktopPanes';
+import { removeDesktopPane } from './desktopRemove';
 import { addFloat } from './floats';
 
 describe(floatDesktopPane, () => {

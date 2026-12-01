@@ -6,6 +6,7 @@
 import * as v from 'valibot';
 import { describe, expect, it } from 'vitest';
 
+import { savedDesktops } from './deskSaved';
 import { DeskSnapshotSchema } from './deskSchema';
 import type { DeskSnapshot } from './deskSchema';
 import { fromSnapshot, toSnapshot } from './deskSnapshot';
@@ -68,7 +69,10 @@ describe(fromSnapshot, () => {
     const restored = fromSnapshot(saved(), desk.accounts);
 
     expect(restored.windows).toStrictEqual(desk.windows);
-    expect(restored.layout).toStrictEqual(desk.layout);
+    expect(restored.layout).toStrictEqual({
+      ...desk.layout,
+      desktops: savedDesktops(desk.layout.desktops),
+    });
   });
 
   it('keeps each window title and display overrides', () => {

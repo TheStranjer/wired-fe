@@ -7,16 +7,18 @@
  * unread counts and scroll positions are never saved. Pure; never throws.
  */
 import { isAnonWindow } from './anonAccount';
+import { UNSAVED_KINDS, savedDesktops } from './deskSaved';
 import { DESK_VERSION } from './deskSchema';
 import type { DeskSnapshot } from './deskSchema';
 import type { StoredAccount } from '../accounts/accountStore';
-import { findPlaced, removeDesktopPane, shownPanes } from '../windows/desktopPanes';
+import { findPlaced, shownPanes } from '../windows/desktopPanes';
 import type { Desktop } from '../windows/desktopPanes';
+import { removeDesktopPane } from '../windows/desktopRemove';
 import { focusedWindowId, initialDesktops } from '../windows/desktops';
 import type { DesktopsState } from '../windows/desktops';
 import { clampRect } from '../windows/floats';
 import { STATUS_WINDOW_ID, initialWindowsState, withActive } from '../windows/model';
-import type { DisplayOverrides, WindowKind, WindowState, WindowsState } from '../windows/model';
+import type { DisplayOverrides, WindowState, WindowsState } from '../windows/model';
 
 /** The two halves of the app state a desk is made of. */
 export type DeskState = {
@@ -44,15 +46,6 @@ function withoutAnonPanes(
   );
 }
 
-/** The kinds left out of the saved desk: a room's member list is rebuilt from the room (WFE-379), a verification's session lives in memory only (WFE-399), a Matrix account screen answers one link (WFE-356), and the recovery key a setup shows once lives in memory only (WFE-392), and so does the verify-this-device offer, which the account's cross-signing state decides afresh (WFE-396). */
-const UNSAVED_KINDS: readonly WindowKind[] = [
-  'roomMembers',
-  'verification',
-  'matrixAccount',
-  'recovery',
-  'verifyDevice',
-];
-
 /**
  * The snapshot of {@link state} taken at {@link now} (ms since the epoch).
  * Signed-out windows (./anonAccount) and the panes showing them are not part
@@ -76,7 +69,7 @@ export function toSnapshot(state: DeskState, now: number): DeskSnapshot {
       .filter((win) => win.id !== STATUS_WINDOW_ID && !anonIds.has(win.id))
       .map(({ id, title, ref, display }) => ({ id, title, ref, display })),
     layout: {
-      desktops: withoutAnonPanes(state.layout, anonIds),
+      desktops: savedDesktops(withoutAnonPanes(state.layout, anonIds)),
       active: state.layout.active,
       nextPaneSeq: state.layout.nextPaneSeq,
     },

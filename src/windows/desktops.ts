@@ -16,10 +16,10 @@ import {
   focusedWindow,
   insertDesktopPane,
   isEmptyDesktop,
-  removeDesktopPane,
   splitDesktop,
 } from './desktopPanes';
 import type { Desktop } from './desktopPanes';
+import { removeDesktopPane } from './desktopRemove';
 import type { DropEdge } from './dropZone';
 import { singlePane } from './splitTree';
 import type { SplitDir } from './splitTree';
