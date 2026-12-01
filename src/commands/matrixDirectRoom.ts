@@ -25,7 +25,7 @@ export type MatrixQuery = {
 };
 
 /** The state event that makes a new room end-to-end encrypted. */
-const ENCRYPTION = {
+export const ENCRYPTION = {
   type: 'm.room.encryption',
   state_key: '',
   content: { algorithm: 'm.megolm.v1.aes-sha2' },
