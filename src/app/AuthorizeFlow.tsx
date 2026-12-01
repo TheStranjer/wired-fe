@@ -4,18 +4,21 @@
  * first (./SignInGate), and the request waits in this component's props until
  * it succeeds; then the authorization box takes over as that account. WiredFE's
  * own login request (WFE-177, `ownRequest.ts`) has no box: once signed in it
- * just ends.
+ * just ends, unless it asks for Matrix the account lacks (WFE-407,
+ * `asksNewMatrix.ts`), when it is approved with the account's token.
  */
 
 import { useEffect, useMemo, useState } from 'react';
 import type { JSX } from 'react';
 
+import { asksNewMatrix } from './asksNewMatrix';
 import { navigateTo } from './navigate';
+import { OwnApproval } from './OwnApproval';
 import { isOwnRequest } from './ownRequest';
 import { SignInGate } from './SignInGate';
 import { appStores } from './stores';
 import type { StoredAccount } from '../accounts/accountStore';
-import { clearPendingLogin } from '../accounts/pendingLogin';
+import { clearPendingLogin, readPendingLogin } from '../accounts/pendingLogin';
 import { AuthorizeBox } from '../features/authorize/AuthorizeBox';
 
 /** The request being authorized and what closing it means. */
@@ -54,18 +57,30 @@ function OwnLogin(props: { readonly onClose: () => void }): null {
   return null;
 }
 
+/** What the request is: another app's, WiredFE's own, or its own asking for Matrix the account lacks (WFE-407). */
+type Kind = 'other' | 'own' | 'ownMatrix';
+
+/** Tell {@link Kind} of the request apart, once. */
+function kindOf(query: FlowProps['query'], account: StoredAccount): Kind {
+  const { apps, login } = appStores();
+  const now = new Date().getTime();
+  if (!isOwnRequest(query, account.origin, { apps, login, page: window.location, now })) {
+    return 'other';
+  }
+  return asksNewMatrix(query, account, readPendingLogin(login, now)) ? 'ownMatrix' : 'own';
+}
+
 /** The consent box for another app's request; none for WiredFE's own login (WFE-177). */
 function Resolved(props: FlowProps & { readonly account: StoredAccount }): JSX.Element {
-  const { apps, login } = appStores();
-  const [own] = useState(() =>
-    isOwnRequest(props.query, props.account.origin, {
-      apps,
-      login,
-      page: window.location,
-      now: new Date().getTime(),
-    }),
-  );
-  return own ? <OwnLogin onClose={props.onClose} /> : <SignedIn {...props} />;
+  const [kind] = useState(() => kindOf(props.query, props.account));
+  switch (kind) {
+    case 'other':
+      return <SignedIn {...props} />;
+    case 'own':
+      return <OwnLogin onClose={props.onClose} />;
+    case 'ownMatrix':
+      return <OwnApproval {...props} />;
+  }
 }
 
 /** The login, then the authorization of {@link props}.query. */

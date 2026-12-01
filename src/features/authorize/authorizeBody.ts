@@ -7,10 +7,13 @@
 
 import type { AuthorizeBody, AuthorizeInfo } from '../../api/endpoints/authorize';
 
+/** What the body falls back on when the query leaves a part out: the instance's own reading of the request. */
+type AuthorizeFallback = Pick<AuthorizeInfo, 'redirectUri' | 'scopes' | 'state'>;
+
 /** The optional parameters of the body: the state and the PKCE pair, each left out when absent or empty. */
 function optionalParts(
   query: Readonly<Record<string, string>>,
-  info: AuthorizeInfo,
+  info: AuthorizeFallback,
 ): Pick<AuthorizeBody, 'state' | 'code_challenge' | 'code_challenge_method'> {
   const state = query['state'] ?? info.state ?? '';
   const challenge = query['code_challenge'] ?? '';
@@ -30,7 +33,7 @@ function optionalParts(
  */
 export function authorizeBody(
   query: Readonly<Record<string, string>>,
-  info: AuthorizeInfo,
+  info: AuthorizeFallback,
   approve: boolean,
 ): AuthorizeBody {
   return {
