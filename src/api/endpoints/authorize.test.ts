@@ -4,12 +4,32 @@
  * the bearer token and the JSON body, a `redirect_uri` or a `code` answer is
  * told apart, and refusals arrive as the shared http errors.
  */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { getAuthorizeInfo, postAuthorize } from './authorize';
 import { ORIGIN, QUERY, mockAuthorize } from '../../test/authorizeServer';
 
 const SESSION = { origin: ORIGIN, token: 'user-token' };
+
+describe('authorize requests and the HTTP cache', () => {
+  it('issues the info GET and the decision POST with cache no-store', async () => {
+    mockAuthorize();
+    const fetchSpy = vi.spyOn(globalThis, 'fetch');
+
+    await getAuthorizeInfo(SESSION, QUERY);
+    await postAuthorize(SESSION, {
+      client_id: 'client-1',
+      redirect_uri: 'https://cool.example/cb',
+      scope: 'read',
+      approve: true,
+    });
+
+    expect(fetchSpy.mock.calls.map(([, init]) => [init?.method, init?.cache])).toStrictEqual([
+      ['GET', 'no-store'],
+      ['POST', 'no-store'],
+    ]);
+  });
+});
 
 describe(getAuthorizeInfo, () => {
   it('sends the query as JSON and maps the answer', async () => {

@@ -5,7 +5,7 @@
  */
 import { HttpResponse, http } from 'msw';
 import * as v from 'valibot';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { type ApiSession, sessionRequest, sessionRequestData, sessionRequestPage } from './session';
 import { err, ok } from '../lib/result';
@@ -48,6 +48,20 @@ describe(sessionRequest, () => {
     const result = await sessionRequest(session, { path: PATH, schema: profileSchema });
 
     expect(result).toStrictEqual(ok({ data: PROFILE, link: null }));
+  });
+
+  it('sends no fetch cache mode unless the caller asks for one', async () => {
+    server.use(http.get(`${ORIGIN}${PATH}`, () => HttpResponse.json(PROFILE)));
+    const fetchSpy = vi.spyOn(globalThis, 'fetch');
+    const session: ApiSession = { origin: ORIGIN, token: 'secret' };
+
+    await sessionRequest(session, { path: PATH, schema: profileSchema });
+    await sessionRequest(session, { path: PATH, cache: 'no-store', schema: profileSchema });
+
+    expect(fetchSpy.mock.calls.map(([, init]) => init?.cache)).toStrictEqual([
+      undefined,
+      'no-store',
+    ]);
   });
 
   it('forwards the remaining request options unchanged', async () => {

@@ -34,6 +34,8 @@ export type RequestOptions<T> = {
   readonly form?: FormData;
   /** Extra request headers, e.g. `Idempotency-Key`; the built-in headers (`Accept`, `Accept-Language`, `Authorization`, `Content-Type`) win a clash. */
   readonly headers?: Readonly<Record<string, string>>;
+  /** The fetch cache mode, e.g. `no-store`; the browser's default when omitted. */
+  readonly cache?: RequestCache;
   /** A signal that cancels the request, yielding the `aborted` error. */
   readonly signal?: AbortSignal | undefined;
   /** The schema the response body is validated against. */
@@ -77,6 +79,7 @@ function requestInit<T>(options: RequestOptions<T>): RequestInit {
     method: options.method ?? 'GET',
     headers: requestHeaders(options),
     ...(body === undefined ? {} : { body }),
+    ...(options.cache === undefined ? {} : { cache: options.cache }),
     ...(options.signal === undefined ? {} : { signal: options.signal }),
   };
 }
