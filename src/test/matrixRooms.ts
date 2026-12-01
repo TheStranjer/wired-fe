@@ -25,9 +25,12 @@ type RoomSpec = {
 
 /** What a test says of an invite. */
 type InviteSpec = {
-  readonly name: string;
+  /** The room's name; the invite carries no name event when absent. */
+  readonly name?: string;
   /** Who invited the user; the invite carries no member event when absent. */
   readonly inviter?: string;
+  /** The display name in the inviter's own stripped member event; no such event when absent. */
+  readonly inviterName?: string;
 };
 
 /** What one test sync brings. */
@@ -86,9 +89,21 @@ function invitedEntry(spec: InviteSpec): Record<string, unknown> {
     state_key: IDENTITY.userId,
     content: { membership: 'invite' },
   };
+  const named = spec.name === undefined ? [] : [nameEvent(spec.name, sender)];
+  const inviterEvent =
+    spec.inviterName === undefined
+      ? []
+      : [
+          {
+            type: 'm.room.member',
+            sender,
+            state_key: sender,
+            content: { membership: 'join', displayname: spec.inviterName },
+          },
+        ];
   return {
     invite_state: {
-      events: [nameEvent(spec.name, sender), ...(spec.inviter === undefined ? [] : [member])],
+      events: [...named, ...inviterEvent, ...(spec.inviter === undefined ? [] : [member])],
     },
   };
 }

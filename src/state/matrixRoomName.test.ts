@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { withSummary } from './matrixRoom';
-import { roomName } from './matrixRoomName';
+import { type StateEventInput, withSummary } from './matrixRoom';
+import { inviteName, roomName } from './matrixRoomName';
 import { installFakeLocale } from '../test/i18n';
 import { memberOf, roomWith, stateOf } from '../test/matrixRoom';
 
@@ -72,13 +72,19 @@ describe('roomName: heroes', () => {
     expect(roomName(sized([ME, ALICE], 2), ME)).toBe('Alice');
   });
 
-  it('falls back to the user id of a hero with no member event or display name', () => {
+  it('falls back to the localpart of a hero with no member event or display name', () => {
     const room = withSummary(roomWith(memberOf(ALICE, 'join')), {
       heroes: [ALICE, '@ghost:example.org'],
       joinedMemberCount: 3,
     });
 
-    expect(roomName(room, ME)).toBe('@alice:example.org and @ghost:example.org');
+    expect(roomName(room, ME)).toBe('alice and ghost');
+  });
+
+  it('falls back to the whole id of a hero that is not a Matrix user id', () => {
+    const room = withSummary(roomWith(), { heroes: ['ghost'], joinedMemberCount: 2 });
+
+    expect(roomName(room, ME)).toBe('ghost');
   });
 
   it('counts a hero whose member event names no membership toward a shared name', () => {
@@ -126,7 +132,7 @@ describe('roomName: heroes', () => {
       { heroes: [ALICE, BOB] },
     );
 
-    expect(roomName(room, ME)).toBe('Alice and @bob:example.org');
+    expect(roomName(room, ME)).toBe('Alice and bob');
   });
 
   it('words the name in the language in use', () => {
@@ -171,5 +177,39 @@ describe('roomName: empty room', () => {
     });
 
     expect(roomName(room, ME)).toBe('Empty room (was Alice and Bob)');
+  });
+});
+
+describe(inviteName, () => {
+  const invitedBy = (sender: string): StateEventInput => ({
+    type: 'm.room.member',
+    state_key: ME,
+    sender,
+    content: { membership: 'invite' },
+  });
+
+  it('names an invite after its inviter display name', () => {
+    expect(inviteName(roomWith(invitedBy(ALICE), memberOf(ALICE, 'join', 'Alice')), ME)).toBe(
+      'Alice',
+    );
+  });
+
+  it('names an invite after the inviter localpart without a display name', () => {
+    expect(inviteName(roomWith(invitedBy(ALICE)), ME)).toBe('alice');
+  });
+
+  it('keeps the name or alias of an invite', () => {
+    const named = roomWith(invitedBy(ALICE), stateOf('m.room.name', { name: 'Lobby' }));
+    const aliased = roomWith(
+      invitedBy(ALICE),
+      stateOf('m.room.canonical_alias', { alias: '#lobby:example.org' }),
+    );
+
+    expect(inviteName(named, ME)).toBe('Lobby');
+    expect(inviteName(aliased, ME)).toBe('#lobby:example.org');
+  });
+
+  it('is "Empty room" when the invite does not say who sent it', () => {
+    expect(inviteName(roomWith(), ME)).toBe('Empty room');
   });
 });

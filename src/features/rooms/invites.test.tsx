@@ -84,6 +84,19 @@ describe('accepting an invite', () => {
       screen.getByText('Could not join secret: No Matrix session for this account.'),
     ).toBeVisible();
   });
+
+  it('names an unnamed invite after its inviter in the failure line', () => {
+    const unnamed = {
+      invite: { '!i:wired.example': { inviter: '@eve:wired.example', inviterName: 'Eve' } },
+    };
+    renderDesk(roomsDesk(unnamed, false));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Accept the invite to Eve' }));
+
+    expect(
+      screen.getByText('Could not join Eve: No Matrix session for this account.'),
+    ).toBeVisible();
+  });
 });
 
 describe('declining an invite', () => {
