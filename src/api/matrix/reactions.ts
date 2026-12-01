@@ -20,6 +20,11 @@ export type ReactionToggle = {
   readonly ownReactionId: string | null;
 };
 
+/** The content of an `m.reaction` that puts {@link key} on the event {@link eventId}. */
+export function annotationContent(eventId: string, key: string): Record<string, unknown> {
+  return { 'm.relates_to': { rel_type: 'm.annotation', event_id: eventId, key } };
+}
+
 /**
  * Toggles the viewer's reaction: with no own reaction it sends `m.reaction`
  * and resolves to the new event's id; with one, it redacts that event and
@@ -33,6 +38,6 @@ export async function toggleReaction(
   if (ownReactionId !== null) {
     return await redactEvent(session, { roomId, eventId: ownReactionId, txnId: newTxnId() });
   }
-  const content = { 'm.relates_to': { rel_type: 'm.annotation', event_id: eventId, key } };
+  const content = annotationContent(eventId, key);
   return await sendEvent(session, { roomId, type: 'm.reaction', txnId: newTxnId(), content });
 }

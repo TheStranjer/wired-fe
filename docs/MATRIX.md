@@ -198,7 +198,7 @@ WiredFE shows and sends Matrix reactions (WFE-386, client-server API `event_anno
 - **Labels.** The messages of a room window carry the short labels of 2.13 (`[a3]`), so `/react a3 👍` can name one.
 - **Chips.** `MatrixReactions` (`src/views`) draws a chip under the line, the fedi `ReactionChip` inside a toggle button (`aria-pressed` for the reader's own). A click sends `m.reaction`, or redacts the reader's own reaction event (`toggleReaction`, `src/api/matrix/reactions.ts`; `reactInRoom`, `src/features/room`). The `☺` button opens the emoji picker and runs `/react <label> <emoji>` through the line runner.
 - **Commands.** In a room window `/react <label> <emoji>` sends the reaction (nothing is sent when the reader already has it) and `/unreact <label> <emoji>` redacts it (`src/commands/matrixReaction.ts`). Elsewhere both stay the fedi commands.
-- **Encrypted rooms** are refused, as sending text is, until the encrypted path exists. A failure prints one line into the window.
+- **Encrypted rooms** (WFE-411). A new reaction goes through `toggleRoomReaction` (`src/matrix/sendReaction.ts`): in an encrypted room it is encrypted as an `m.reaction` event by the same path as text (`encryptForRoom`, `src/matrix/crypto/roomEncrypt.ts`: claim, share the room key, encrypt) and sent as `m.room.encrypted`, with the `m.relates_to` also copied into the cleartext content (`withClearRelation`) so servers can aggregate. Another tab holding the machine refuses with the `matrix.crypto_locked` line. Taking a reaction back is a redaction, which is never encrypted. A reaction that arrives encrypted is decrypted like any event, and `reactionsByEvent` counts it by its decrypted type, `m.reaction`. A failure prints one line into the window.
 
 ### 2.15 Read state
 

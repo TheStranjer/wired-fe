@@ -1,27 +1,23 @@
 /**
  * A click on a reaction chip of a room window (WFE-386): toggles the reader's
  * own reaction through the account of the window, sending `m.reaction` or
- * redacting the reader's own. An encrypted room is refused, as sending text is,
- * until the encrypted path exists. The call goes through the account's bound
- * Matrix session (WFE-408), so an expired token is refreshed. Resolves to the
- * error to show, or null.
+ * redacting the reader's own. In an encrypted room the reaction goes out
+ * encrypted, as text does (src/matrix/sendReaction, WFE-411). The call goes
+ * through the account's bound Matrix session (WFE-408), so an expired token is
+ * refreshed. Resolves to the error to show, or null.
  */
 
-import { describeApiError } from '../../api/errors';
-import { toggleReaction } from '../../api/matrix/reactions';
-import type { BoundMatrixSession } from '../../api/matrix/request';
 import { t } from '../../i18n/translate';
-import type { AppState } from '../../state/appState';
-import { isEncrypted } from '../../state/matrixRoomInfo';
+import type { DepsContext } from '../../matrix/sendDelivery';
+import { toggleRoomReaction } from '../../matrix/sendReaction';
 import { roomOf } from '../../state/roomWindow';
 import type { ClickedReaction } from '../../views/MatrixReactions';
 import type { WindowState } from '../../windows/model';
 
-/** The window a reaction was clicked in, the state it shows and the session of its account. */
+/** The window a reaction was clicked in and what sending from it needs. */
 export type ReactionSite = {
-  readonly state: AppState;
+  readonly context: DepsContext;
   readonly win: WindowState;
-  readonly session: BoundMatrixSession | null;
 };
 
 /** Toggles {@link clicked} in the room of {@link site}'s window; the error to show, or null when the homeserver took it. */
@@ -29,20 +25,17 @@ export async function reactInRoom(
   site: ReactionSite,
   clicked: ClickedReaction,
 ): Promise<string | null> {
-  const { state, win, session } = site;
-  const room = roomOf(state, win);
-  if (room === null || session === null) {
+  const { context, win } = site;
+  const room = roomOf(context.state, win);
+  const { accountKey } = win.ref;
+  if (accountKey === null || room === null) {
     return t('commands.room.unavailable');
   }
-  if (isEncrypted(room.state)) {
-    return t('matrix.send_encryption_not_ready');
-  }
   const { eventId, key, ownEventId } = clicked;
-  const sent = await toggleReaction(session, {
+  return await toggleRoomReaction(context, accountKey, {
     roomId: room.state.roomId,
     eventId,
     key,
     ownReactionId: ownEventId,
   });
-  return sent.ok ? null : describeApiError(sent.error);
 }

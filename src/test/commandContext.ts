@@ -8,6 +8,7 @@
 import { vi } from 'vitest';
 
 import { fakeMatrixSession } from './fakeMatrixSession';
+import { fakeReactionSender } from './fakeReactionSender';
 import { TEST_DATE } from './fixtures';
 import { createAccountStore } from '../accounts/accountStore';
 import { createSyncStore } from '../accounts/syncPrefs';
@@ -116,6 +117,7 @@ export function fakeCommandContext(overrides: Partial<CommandContext> = {}): Com
       }),
     keys: INERT_KEYS,
     matrixSession: (accountKey) => fakeMatrixSession(overrides.state ?? state, accountKey),
+    toggleMatrixReaction: fakeReactionSender(overrides.state ?? state),
     setMatrixPresence: vi.fn<CommandContext['setMatrixPresence']>().mockResolvedValue(null),
     verify: {
       refusal: vi.fn<VerifyCalls['refusal']>().mockReturnValue(null),

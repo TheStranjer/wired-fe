@@ -10,6 +10,7 @@
  * Megolm rotation (`rotation_period_ms`, `rotation_period_msgs`) is given its
  * settings from the room's `m.room.encryption` event.
  */
+import { withClearRelation } from './clearRelation';
 import { machineFor, machineStateFor } from './machineOwner';
 import { deliverRequest, describeFailure } from './outgoingDeliver';
 import { type Settings, recipients, settingsFor, userIds } from './roomKeySettings';
@@ -32,6 +33,8 @@ export type EncryptJob = {
   readonly accountKey: string;
   readonly roomId: string;
   readonly content: Readonly<Record<string, unknown>>;
+  /** The event type of the plaintext; `m.room.message` when absent. */
+  readonly type?: string;
 };
 
 /** Sends {@link requests} at once and waits for all; the words of the first failure, or null. */
@@ -78,7 +81,9 @@ async function claimShareEncrypt(run: Run): Promise<Result<string, string>> {
     return failed(shared);
   }
   const text = JSON.stringify(job.content);
-  return ok(await machine.encryptRoomEvent(new lib.RoomId(job.roomId), 'm.room.message', text));
+  const type = job.type ?? 'm.room.message';
+  const encrypted = await machine.encryptRoomEvent(new lib.RoomId(job.roomId), type, text);
+  return ok(withClearRelation(encrypted, job.content));
 }
 
 /** The room with its full member list, or null when that cannot be had. */
@@ -123,7 +128,8 @@ async function openMachine(accountKey: string): Promise<Result<OlmMachine, strin
 }
 
 /**
- * Encrypts {@link job}'s content as an `m.room.message` for its room: shares the
+ * Encrypts {@link job}'s content as an event of its type (`m.room.message` by
+ * default) for its room, `m.relates_to` also in the clear: shares the
  * room key first when a device lacks it. Resolves to the JSON text of the
  * `m.room.encrypted` content, or the words of why it could not. One message of
  * a room at a time; never rejects.

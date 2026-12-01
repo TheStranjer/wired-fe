@@ -15,6 +15,7 @@ import { activeWindow } from '../windows/model';
 
 /** The room a command acts on, who acts, and how to reach the homeserver. */
 export type RoomTarget = {
+  readonly accountKey: string;
   readonly roomId: string;
   readonly room: MatrixRoom;
   /** The acting account's Matrix user id. */
@@ -30,10 +31,11 @@ export function resolveRoomTarget(context: CommandContext): Result<RoomTarget, s
     return err(t('commands.room.not_a_room'));
   }
   const room = roomOf(state, win);
-  const session = win.ref.accountKey === null ? null : context.matrixSession(win.ref.accountKey);
-  const userId = matrixUserId(state, win.ref.accountKey);
-  if (room === null || session === null || userId === '') {
+  const { accountKey } = win.ref;
+  const session = accountKey === null ? null : context.matrixSession(accountKey);
+  const userId = matrixUserId(state, accountKey);
+  if (accountKey === null || room === null || session === null || userId === '') {
     return err(t('commands.room.unavailable'));
   }
-  return ok({ roomId: room.state.roomId, room, userId, session });
+  return ok({ accountKey, roomId: room.state.roomId, room, userId, session });
 }

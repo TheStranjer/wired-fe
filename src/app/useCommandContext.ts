@@ -33,6 +33,7 @@ import { buildKeymap } from '../keys/keymap';
 import { NO_POST_MESSAGE } from '../lib/refusal';
 import { restoreNow } from '../matrix/crypto/restoreTrigger';
 import { setMatrixPresence } from '../matrix/presenceSetter';
+import { toggleRoomReaction } from '../matrix/sendReaction';
 import { matrixSessionFor } from '../matrix/session';
 import { matrixSignOutCalls } from '../matrix/signOut';
 import { startVerify, verifyRefusal } from '../matrix/verifyStarter';
@@ -96,14 +97,17 @@ function posting(
   };
 }
 
-/** The Matrix session and presence calls of the command context, over {@link refresh}. */
+/** The Matrix session, presence and reaction calls of the command context, over {@link refresh} and {@link send}. */
 function matrixCalls(
   refresh: RefreshDeps,
-): Pick<CommandContext, 'matrixSession' | 'setMatrixPresence'> {
+  send: PostContext,
+): Pick<CommandContext, 'matrixSession' | 'setMatrixPresence' | 'toggleMatrixReaction'> {
   return {
     matrixSession: (accountKey) => matrixSessionFor(refresh, accountKey),
     setMatrixPresence: async (accountKey, update) =>
       await setMatrixPresence(refresh, accountKey, update),
+    toggleMatrixReaction: async (accountKey, toggle) =>
+      await toggleRoomReaction(send, accountKey, toggle),
   };
 }
 
@@ -134,6 +138,7 @@ export function useCommandContext(
   const dispatch = useAppDispatch();
   const active = activeWindow(state.windows);
   const refresh = useRefreshDeps();
+  const postContext = buildPostContext(state, dispatch, refresh);
   const now = (): Date => new Date();
   const registry = useAvailableRegistry();
   const overrides = state.settings.keyOverrides;
@@ -155,13 +160,13 @@ export function useCommandContext(
     state,
     dispatch,
     now,
-    post: posting(active, buildPostContext(state, dispatch, refresh), { attachments, carryMedia }),
+    post: posting(active, postContext, { attachments, carryMedia }),
     setInput,
     line,
     attachments,
     carryMedia,
     keys: { parseChord: parseSequence, blocksTyping, keymap },
-    ...matrixCalls(refresh),
+    ...matrixCalls(refresh, postContext),
     verify: verifyCalls(refresh),
     matrixSignOut: matrixSignOutCalls(refresh),
     navigate: (url: string) => {

@@ -5,19 +5,17 @@
  * `/react` sends it, once per key: a reaction the reader already has is not
  * sent again. `/unreact` redacts the reader's own reaction event. The
  * counting of the timeline (src/state/matrixReactions) says which reactions
- * are the reader's. An encrypted room is refused, as sending text is.
+ * are the reader's. In an encrypted room the reaction goes out encrypted, as
+ * text does (src/matrix/sendReaction, WFE-411).
  */
 
 import { OK, fail } from './outcome';
 import { type RoomTarget, resolveRoomTarget } from './roomTarget';
 import type { CommandContext, CommandOutcome } from './types';
 import { splitFirstWord } from './words';
-import { describeApiError } from '../api/errors';
-import { toggleReaction } from '../api/matrix/reactions';
 import { t } from '../i18n/translate';
 import { type Result, err, ok } from '../lib/result';
 import { ownReactionId, reactionsByEvent } from '../state/matrixReactions';
-import { isEncrypted } from '../state/matrixRoomInfo';
 import { activeBuffer } from '../state/selectors';
 import { idForLabel } from '../windows/labels';
 
@@ -41,7 +39,12 @@ function parse(args: string, context: CommandContext, kind: Kind): Result<Parsed
 }
 
 /** Sends or takes back the reaction of {@link parsed} in {@link target}'s room; the error to show, or null. */
-async function apply(kind: Kind, target: RoomTarget, parsed: Parsed): Promise<string | null> {
+async function apply(
+  kind: Kind,
+  site: { readonly context: CommandContext; readonly target: RoomTarget },
+  parsed: Parsed,
+): Promise<string | null> {
+  const { context, target } = site;
   const { eventId, key, label } = parsed;
   const reactions = reactionsByEvent(target.room.timeline, target.userId).get(eventId);
   const own = ownReactionId(reactions, key);
@@ -51,9 +54,13 @@ async function apply(kind: Kind, target: RoomTarget, parsed: Parsed): Promise<st
   if (kind === 'unreact' && own === null) {
     return t('commands.reaction_matrix_none', { emoji: key, label });
   }
-  const { roomId, session } = target;
-  const done = await toggleReaction(session, { roomId, eventId, key, ownReactionId: own });
-  return done.ok ? null : describeApiError(done.error);
+  const { accountKey, roomId } = target;
+  return await context.toggleMatrixReaction(accountKey, {
+    roomId,
+    eventId,
+    key,
+    ownReactionId: own,
+  });
 }
 
 /** Run `/react` or `/unreact` over {@link args} in the focused room window. */
@@ -70,10 +77,7 @@ export async function runMatrixReaction(
   if (!parsed.ok) {
     return fail(parsed.error);
   }
-  if (isEncrypted(target.value.room.state)) {
-    return fail(t('matrix.send_encryption_not_ready'));
-  }
-  const error = await apply(kind, target.value, parsed.value);
+  const error = await apply(kind, { context, target: target.value }, parsed.value);
   if (error !== null) {
     return fail(error);
   }

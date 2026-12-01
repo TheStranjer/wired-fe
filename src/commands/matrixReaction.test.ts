@@ -1,17 +1,20 @@
 /**
  * Tests for `/react` and `/unreact` in a Matrix room window (WFE-386): a label
  * and an emoji send an `m.reaction` once per key, `/unreact` redacts the
- * reader's own reaction event, and a bad line, an unknown label, an encrypted
- * room and a server refusal each say so.
+ * reader's own reaction event, an encrypted room is handed to the context's
+ * sender (WFE-411), and a bad line, an unknown label and a refusal each say so.
  */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { command as react } from './defs/react';
 import { command as unreact } from './defs/unreact';
+import type { CommandContext } from './types';
 import { appReducer } from '../state/reducer';
 import { contextOn, homeserver } from '../test/roomCommand';
 import {
+  ACCOUNT,
   ME,
+  ROOM_ID,
   ROOM_WINDOW,
   roomDesk,
   roomSync,
@@ -95,25 +98,36 @@ describe('/react in a Matrix room', () => {
     expect(outcome).toStrictEqual({ ok: false, message: 'No post z9 here' });
   });
 
-  it('refuses an encrypted room and sends nothing', async () => {
-    const sent = homeserver();
+  it('hands the reaction to the context sender in an encrypted room, which sends it encrypted', async () => {
     const encrypted = stateEvent('$e', 'm.room.encryption', { algorithm: 'm.megolm.v1.aes-sha2' });
     const state = appReducer(
       roomDesk(roomSync({ state: [encrypted], timeline: [textEvent('$1', 'hi')] })),
-      {
-        type: 'matrixLabels',
-        windowId: ROOM_WINDOW,
-        ids: ['$1'],
-      },
+      { type: 'matrixLabels', windowId: ROOM_WINDOW, ids: ['$1'] },
     );
+    const { context, print } = contextOn(state);
+    const toggleMatrixReaction = vi.fn<CommandContext['toggleMatrixReaction']>();
+    toggleMatrixReaction.mockResolvedValue(null);
 
-    const outcome = await react.run('a0 👍', contextOn(state).context);
+    const outcome = await react.run('a0 👍', { ...context, toggleMatrixReaction });
 
-    expect(outcome).toStrictEqual({
-      ok: false,
-      message: "Encryption isn't ready, so nothing was sent to this encrypted room",
+    expect(outcome).toStrictEqual({ ok: true });
+    expect(toggleMatrixReaction).toHaveBeenCalledExactlyOnceWith(ACCOUNT.key, {
+      roomId: ROOM_ID,
+      eventId: '$1',
+      key: '👍',
+      ownReactionId: null,
     });
-    expect(sent).toStrictEqual([]);
+    expect(print).toHaveBeenCalledExactlyOnceWith('👍 reacted to [a0]');
+  });
+
+  it('prints the words of the sender when it refuses, as another tab holding the machine', async () => {
+    const { context } = labelled();
+    const toggleMatrixReaction = vi.fn<CommandContext['toggleMatrixReaction']>();
+    toggleMatrixReaction.mockResolvedValue('Encryption is active in another tab');
+
+    const outcome = await react.run('a0 👍', { ...context, toggleMatrixReaction });
+
+    expect(outcome).toStrictEqual({ ok: false, message: 'Encryption is active in another tab' });
   });
 
   it('is refused while the room has not been delivered by sync', async () => {
