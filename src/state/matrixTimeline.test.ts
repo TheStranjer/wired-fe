@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { appendSync, prependHistory } from './matrixTimeline';
+import { addLocalEcho } from './matrixTimelineEcho';
 import { message, messages } from './matrixTimelineFixtures';
 import { EMPTY_TIMELINE, MAX_TIMELINE_EVENTS } from './matrixTimelineTypes';
 
@@ -19,6 +20,14 @@ describe(appendSync, () => {
     expect(two.events).toStrictEqual(['$a', '$b', '$c']);
     expect(two.byId.get('$b')).toMatchObject({ state: 'sent', redacted: false, txnId: null });
     expect(two.gapBefore).toBeNull();
+  });
+
+  it('puts new events after the synced ones and before a local echo', () => {
+    const one = appendSync(EMPTY_TIMELINE, { ...NOT_LIMITED, events: messages('$a') });
+    const echoed = addLocalEcho(one, 't1', message('$x'));
+    const two = appendSync(echoed, { ...NOT_LIMITED, events: messages('$b', '$c') });
+
+    expect(two.events).toStrictEqual(['$a', '$b', '$c', 'local:t1']);
   });
 
   it('ignores an event it already holds', () => {

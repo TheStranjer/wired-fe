@@ -40,11 +40,15 @@ export type RoomGroups = {
   readonly rooms: readonly RoomRow[];
 };
 
-/** The `origin_server_ts` of the room's newest timeline entry; 0 when it has none. */
+/**
+ * The later `origin_server_ts` of the room's last entry and its newest synced
+ * one (a failed echo stays last however old it gets); 0 when it has none.
+ */
 function activityOf(room: MatrixRoom): number {
-  const newest = room.timeline.events.at(-1);
-  const entry = newest === undefined ? undefined : room.timeline.byId.get(newest);
-  return entry?.event.origin_server_ts ?? 0;
+  const { events, byId } = room.timeline;
+  const sent = events.findLast((id) => byId.get(id)?.state === 'sent');
+  const times = [events.at(-1), sent].map((id) => byId.get(id ?? '')?.event.origin_server_ts ?? 0);
+  return Math.max(...times);
 }
 
 /** The room {@link room} was replaced by; null when it was not replaced. */
