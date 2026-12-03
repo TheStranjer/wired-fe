@@ -2,7 +2,8 @@
  * The ways events reach a room's timeline: new ones from `/sync`, and older
  * ones from `/messages`, either before the oldest event held or into a gap.
  * All de-duplicate by `event_id`. New events go in the server's order above
- * the local echoes, which stay at the bottom until the server confirms them.
+ * the local echoes, which stay at the bottom until the server confirms them:
+ * a copy with the echo's `unsigned.transaction_id` does that from any of them.
  */
 import { confirmLocalEcho } from './matrixTimelineEcho';
 import { applyRedaction } from './matrixTimelineEdit';
@@ -32,13 +33,13 @@ function push(timeline: MatrixTimeline, event: TimelineEvent): MatrixTimeline {
   return event.type === 'm.room.redaction' ? applyRedaction(added, event) : added;
 }
 
-/** The timeline with `event` after its newest synced event, unless it is already there. */
+/**
+ * The timeline with `event` after its newest synced event, unless it is already
+ * there. Either way, the echo it answers is dropped.
+ */
 function append(timeline: MatrixTimeline, event: TimelineEvent): MatrixTimeline {
-  if (timeline.byId.has(event.event_id)) {
-    return timeline;
-  }
   const confirmed = confirmLocalEcho(timeline, event);
-  return confirmed === timeline ? push(timeline, event) : confirmed;
+  return confirmed.byId.has(event.event_id) ? confirmed : push(confirmed, event);
 }
 
 /**
@@ -46,7 +47,8 @@ function append(timeline: MatrixTimeline, event: TimelineEvent): MatrixTimeline 
  * skipped events: the old ones stay and `gapBefore` records the token that
  * pages the gap. On a timeline with no events there is no gap, and the token
  * becomes the `backToken`. A synced event that answers an echo replaces it,
- * where the server's order puts it; one already held is ignored.
+ * where the server's order puts it; one already held is not added again, but
+ * still drops the echo it answers.
  */
 export function appendSync(timeline: MatrixTimeline, batch: SyncTimeline): MatrixTimeline {
   const token = batch.prevBatch ?? null;
@@ -66,7 +68,8 @@ export function appendSync(timeline: MatrixTimeline, batch: SyncTimeline): Matri
  * Adds a page of older events from `/messages` (`dir=b`, so `chunk` runs newest
  * first) before the oldest one held. It stops at the first event already held:
  * the rest is known. `end` becomes the `backToken`, null when the room starts
- * there. Pages that would pass the cap are cut to fit, keeping the newest.
+ * there. Pages that would pass the cap are cut to fit, keeping the newest. An
+ * added event drops the echo it answers and keeps its own place.
  */
 export function prependHistory(
   timeline: MatrixTimeline,
@@ -81,12 +84,12 @@ export function prependHistory(
   for (const event of older) {
     byId.set(event.event_id, sentEntry(event));
   }
-  return {
+  return older.reduce(confirmLocalEcho, {
     ...timeline,
     events: [...older.map((event) => event.event_id), ...timeline.events],
     byId,
     backToken: older.length < fresh.length ? timeline.backToken : end,
-  };
+  });
 }
 
 /** Where the events of the gap go: before its anchor, else at the end. */
@@ -100,7 +103,8 @@ function gapIndex(timeline: MatrixTimeline): number {
  * runs newest first) before the first event after the gap. It stops at the
  * first event already held: the gap is closed there. The gap stays open, with
  * `end` as its token, only while the page was whole, had events, met nothing
- * known and has an `end`; a page cut to fit the cap closes it too.
+ * known and has an `end`; a page cut to fit the cap closes it too. An added
+ * event drops the echo it answers and keeps its own place.
  */
 export function fillGap(
   timeline: MatrixTimeline,
@@ -118,7 +122,7 @@ export function fillGap(
   const at = gapIndex(timeline);
   const oldest = older[0];
   const open = oldest !== undefined && known < 0 && end !== null && older.length === fresh.length;
-  return {
+  return older.reduce(confirmLocalEcho, {
     ...timeline,
     events: [
       ...timeline.events.slice(0, at),
@@ -128,5 +132,5 @@ export function fillGap(
     byId,
     gapBefore: open ? end : null,
     gapAnchor: open ? oldest.event_id : null,
-  };
+  });
 }
