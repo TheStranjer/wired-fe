@@ -33,6 +33,8 @@ type InviteSpec = {
   readonly inviter?: string;
   /** The display name in the inviter's own stripped member event; no such event when absent. */
   readonly inviterName?: string;
+  /** `is_direct` in the user's member event; the content has none when absent. */
+  readonly isDirect?: boolean;
 };
 
 /** What one test sync brings. */
@@ -105,7 +107,10 @@ function invitedEntry(spec: InviteSpec): Record<string, unknown> {
     type: 'm.room.member',
     sender,
     state_key: IDENTITY.userId,
-    content: { membership: 'invite' },
+    content: {
+      membership: 'invite',
+      ...(spec.isDirect === undefined ? {} : { is_direct: spec.isDirect }),
+    },
   };
   const named = spec.name === undefined ? [] : [nameEvent(spec.name, sender)];
   const inviterEvent =

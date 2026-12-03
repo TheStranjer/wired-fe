@@ -5,6 +5,7 @@
  * newest event, then by name. Pure, so it is tested without a DOM.
  */
 
+import { directInviter } from '../../state/matrixDirect';
 import { stateEvent } from '../../state/matrixRoom';
 import { isDirect, tombstone } from '../../state/matrixRoomInfo';
 import { inviteName, roomName } from '../../state/matrixRoomName';
@@ -31,6 +32,8 @@ export type InviteRow = {
   readonly name: string;
   /** Who invited the user (a Matrix user id); empty when the invite does not say. */
   readonly inviter: string;
+  /** Whether the invite is to a direct chat (`is_direct` on the user's own member event). */
+  readonly isDirect: boolean;
 };
 
 /** The three groups of the list. */
@@ -80,12 +83,13 @@ function byActivityThenName(a: RoomRow, b: RoomRow): number {
   return newer === 0 ? a.name.localeCompare(b.name) : newer;
 }
 
-/** The row of an invite: its name and who sent it (the sender of the user's own member event). */
+/** The row of an invite: its name, who sent it and whether it is direct (from the user's own member event). */
 function inviteOf(invite: MatrixInvite, me: string): InviteRow {
   return {
     roomId: invite.state.roomId,
     name: inviteName(invite.state, me),
     inviter: stateEvent(invite.state, 'm.room.member', me)?.sender ?? '',
+    isDirect: directInviter(invite.state, me) !== null,
   };
 }
 

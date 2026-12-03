@@ -4,6 +4,7 @@
  * only needs the set of room ids. `/sync` sends the event whole whenever it
  * changes, so the newest one in a response replaces what was known.
  */
+import { type MatrixRoomState, stateEvent } from './matrixRoom';
 import type { SyncEvent } from '../api/schemas/matrix/syncEvents';
 
 /** A set of room ids with nothing in it. */
@@ -65,4 +66,14 @@ export function withDirectRoom(
   roomId: string,
 ): Readonly<Record<string, unknown>> {
   return { ...content, [userId]: [...directRoomsWith(content, userId), roomId] };
+}
+
+/**
+ * Who invited {@link me} to a direct chat: the sender of their own member event
+ * in the invite state {@link room} when its content says `is_direct: true`;
+ * null for any other invite.
+ */
+export function directInviter(room: MatrixRoomState, me: string): string | null {
+  const member = stateEvent(room, 'm.room.member', me);
+  return member?.content['is_direct'] === true ? member.sender : null;
 }
