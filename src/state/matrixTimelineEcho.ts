@@ -1,11 +1,13 @@
 /**
  * Local echo: an event the user sends shows at once as a pending entry, then
  * the server's copy (its `unsigned.transaction_id` is the txn id the client
- * sent) takes its place, or sending fails and the echo stays, marked, for a
- * retry.
+ * sent) replaces it, or sending fails and the echo stays, marked, for a
+ * retry. Echoes, pending or failed, stay below every synced event, in their
+ * own order: only the server's copy has a place in the server's order.
  */
 import {
   capTimeline,
+  insertSynced,
   localEchoId,
   type MatrixTimeline,
   sentEntry,
@@ -48,10 +50,10 @@ export function addLocalEcho(
 }
 
 /**
- * Replaces the echo that `event.unsigned.transaction_id` names with the
- * server's copy, in the echo's place (or drops the echo when the timeline
- * holds the server's copy already). Any other event leaves the timeline as it
- * was.
+ * Removes the echo that `event.unsigned.transaction_id` names and adds the
+ * server's copy after the newest synced event, above the echoes still waiting
+ * (or only removes the echo when the timeline holds the server's copy
+ * already). Any other event leaves the timeline as it was.
  */
 export function confirmLocalEcho(timeline: MatrixTimeline, event: TimelineEvent): MatrixTimeline {
   const txnId = event.unsigned?.transaction_id;
@@ -67,12 +69,8 @@ export function confirmLocalEcho(timeline: MatrixTimeline, event: TimelineEvent)
   }
   const pendingByTxn = new Map(timeline.pendingByTxn);
   pendingByTxn.delete(txnId);
-  const events = timeline.events.flatMap((id) => {
-    if (id !== echoId) {
-      return [id];
-    }
-    return held ? [] : [event.event_id];
-  });
+  const rest = timeline.events.filter((id) => id !== echoId);
+  const events = held ? rest : insertSynced(rest, byId, event.event_id);
   return { ...timeline, events, byId, pendingByTxn };
 }
 

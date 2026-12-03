@@ -4,13 +4,14 @@
  * alert, until the reader verifies the member again or accepts the new
  * identity. It comes from the Olm machine's view of each member's identity
  * (`src/matrix/crypto/identityChange`) and is read again when the members or
- * the newest event change. Nothing for a room that is not encrypted, or when
+ * the newest confirmed event change. Nothing for a room that is not encrypted, or when
  * the machine is not open.
  */
 
 import { useEffect, useState } from 'react';
 import type { JSX } from 'react';
 
+import { newestSentEventId } from './newestEvent';
 import styles from './RoomWindow.module.css';
 import { useT } from '../../i18n/I18nProvider';
 import { identityChanged } from '../../matrix/crypto/identityChange';
@@ -26,7 +27,7 @@ function membersKey(room: MatrixRoom): string {
 /** Whether a joined member of {@link room} changed identity, as the machine of {@link accountKey} says. */
 function useIdentityChanged(accountKey: string | null, room: MatrixRoom): boolean {
   const key = membersKey(room);
-  const newest = room.timeline.events.at(-1);
+  const newest = newestSentEventId(room);
   const [changed, setChanged] = useState(false);
   useEffect(() => {
     if (accountKey === null || key === '') {

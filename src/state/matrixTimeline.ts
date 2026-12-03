@@ -1,12 +1,14 @@
 /**
  * The ways events reach a room's timeline: new ones from `/sync`, and older
  * ones from `/messages`, either before the oldest event held or into a gap.
- * All de-duplicate by `event_id`.
+ * All de-duplicate by `event_id`. New events go in the server's order above
+ * the local echoes, which stay at the bottom until the server confirms them.
  */
 import { confirmLocalEcho } from './matrixTimelineEcho';
 import { applyRedaction } from './matrixTimelineEdit';
 import {
   capTimeline,
+  insertSynced,
   MAX_TIMELINE_EVENTS,
   type MatrixTimeline,
   sentEntry,
@@ -20,17 +22,17 @@ export type SyncTimeline = {
   readonly prevBatch: string | null | undefined;
 };
 
-/** The timeline with `event` after its newest event; a redaction also strips the event it removes. */
+/** The timeline with `event` after its newest synced event; a redaction also strips the event it removes. */
 function push(timeline: MatrixTimeline, event: TimelineEvent): MatrixTimeline {
   const added = {
     ...timeline,
-    events: [...timeline.events, event.event_id],
+    events: insertSynced(timeline.events, timeline.byId, event.event_id),
     byId: new Map(timeline.byId).set(event.event_id, sentEntry(event)),
   };
   return event.type === 'm.room.redaction' ? applyRedaction(added, event) : added;
 }
 
-/** The timeline with `event` after its newest event, unless it is already there. */
+/** The timeline with `event` after its newest synced event, unless it is already there. */
 function append(timeline: MatrixTimeline, event: TimelineEvent): MatrixTimeline {
   if (timeline.byId.has(event.event_id)) {
     return timeline;
@@ -43,8 +45,8 @@ function append(timeline: MatrixTimeline, event: TimelineEvent): MatrixTimeline 
  * Adds a `/sync` batch of new events. A `limited` batch with a `prevBatch`
  * skipped events: the old ones stay and `gapBefore` records the token that
  * pages the gap. On a timeline with no events there is no gap, and the token
- * becomes the `backToken`. A synced event that answers an echo replaces it in
- * place; one already held is ignored.
+ * becomes the `backToken`. A synced event that answers an echo replaces it,
+ * where the server's order puts it; one already held is ignored.
  */
 export function appendSync(timeline: MatrixTimeline, batch: SyncTimeline): MatrixTimeline {
   const token = batch.prevBatch ?? null;

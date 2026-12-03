@@ -1,7 +1,8 @@
 /**
  * The shape of one Matrix room's timeline (pure state, no I/O) and the few
- * helpers every transition shares: the empty timeline, the 1,000-event cap and
- * the id an unsent local echo goes by. The transitions live in
+ * helpers every transition shares: the empty timeline, the 1,000-event cap,
+ * the id an unsent local echo goes by and where a synced event goes among the
+ * echoes. The transitions live in
  * `matrixTimeline.ts`, `matrixTimelineEcho.ts` and `matrixTimelineEdit.ts`.
  */
 import type { ClientEvent } from '../api/matrix/event';
@@ -73,7 +74,7 @@ export type TimelineEntry = {
 
 /** One room's timeline. */
 export type MatrixTimeline = {
-  /** Entry ids, oldest first. */
+  /** Entry ids, oldest first; new synced events go before the echoes. */
   readonly events: readonly string[];
   readonly byId: ReadonlyMap<string, TimelineEntry>;
   /** Transaction id to the id of the echo that has not been confirmed. */
@@ -113,28 +114,40 @@ export function withEntry(timeline: MatrixTimeline, entry: TimelineEntry): Matri
 }
 
 /**
- * `timeline` cut to {@link MAX_TIMELINE_EVENTS}: the oldest entries go, and
- * `token` (when there is one) becomes the `backToken` that pages them back.
+ * `events` with the synced event `id` before the first echo (an entry that is
+ * not `sent`), or at the end when there is none: what the server has not
+ * ordered yet stays below what it has.
+ */
+export function insertSynced(
+  events: readonly string[],
+  byId: MatrixTimeline['byId'],
+  id: string,
+): readonly string[] {
+  const echo = events.findIndex((other) => byId.get(other)?.state !== 'sent');
+  const at = echo < 0 ? events.length : echo;
+  return [...events.slice(0, at), id, ...events.slice(at)];
+}
+
+/**
+ * `timeline` cut to {@link MAX_TIMELINE_EVENTS}: the oldest synced entries go
+ * (never an echo, pending or failed), and `token` (when there is one) becomes
+ * the `backToken` that pages them back.
  */
 export function capTimeline(timeline: MatrixTimeline, token: string | null): MatrixTimeline {
   const extra = timeline.events.length - MAX_TIMELINE_EVENTS;
   if (extra <= 0) {
     return timeline;
   }
+  const sent = timeline.events.filter((id) => timeline.byId.get(id)?.state === 'sent');
+  const dropped = new Set(sent.slice(0, extra));
   const byId = new Map(timeline.byId);
-  const pendingByTxn = new Map(timeline.pendingByTxn);
-  for (const id of timeline.events.slice(0, extra)) {
-    const txnId = byId.get(id)?.txnId;
-    if (typeof txnId === 'string') {
-      pendingByTxn.delete(txnId);
-    }
+  for (const id of dropped) {
     byId.delete(id);
   }
   return {
     ...timeline,
-    events: timeline.events.slice(extra),
+    events: timeline.events.filter((id) => !dropped.has(id)),
     byId,
-    pendingByTxn,
     backToken: token ?? timeline.backToken,
   };
 }

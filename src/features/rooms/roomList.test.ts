@@ -109,6 +109,25 @@ describe(roomGroups, () => {
     expect(rooms.map((row) => row.name)).toStrictEqual(['new', 'alpha', 'beta', 'old', 'silent']);
   });
 
+  it('counts a synced event that is newer than the echo below it', () => {
+    const join = { '!a:x': { name: 'echoed', at: 30 }, '!b:x': { name: 'other', at: 20 } };
+    const synced = appReducer(initialAppState(), syncedRooms(ACCOUNT, { join }));
+    const event = { type: 'm.room.message', sender: ME, origin_server_ts: 10, content: {} };
+    const state = appReducer(synced, {
+      type: 'matrixEcho',
+      accountKey: ACCOUNT,
+      roomId: '!a:x',
+      change: { kind: 'add', txnId: 't', event },
+    });
+
+    const { rooms } = roomGroups(state.matrix.get(ACCOUNT), ME);
+
+    expect(rooms.map((row) => [row.name, row.activity])).toStrictEqual([
+      ['echoed', 30],
+      ['other', 20],
+    ]);
+  });
+
   it('sorts the direct messages the same way', () => {
     const { direct } = groupsOf({
       join: { '!a:x': { name: 'amy', at: 1 }, '!b:x': { name: 'ben', at: 2 } },
