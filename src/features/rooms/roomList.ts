@@ -101,6 +101,8 @@ const NO_ACCOUNT: MatrixAccountState = {
   direct: new Set<string>(),
   presence: new Map(),
   focus: new Map(),
+  pending: new Set<string>(),
+  awaitingFirstSync: false,
 };
 
 /**

@@ -29,8 +29,9 @@ export type MatrixMentionsAction = {
 /**
  * Every action of the Matrix sync loop, of a message the user sends (a local
  * echo, WFE-371), of a page of room history (WFE-370), of the room routes
- * (WFE-375: `matrixFocused`), of a room window naming its messages (WFE-385)
- * and of a full member list (WFE-390).
+ * (WFE-375: `matrixFocused`), of a room just joined or created (WFE-420), of a
+ * room window naming its messages (WFE-385) and of a full member list
+ * (WFE-390).
  */
 export type MatrixAction =
   | MatrixSliceAction
@@ -46,6 +47,7 @@ const MATRIX_ACTION_TYPES: Record<MatrixAction['type'], true> = {
   matrixMentions: true,
   matrixPaged: true,
   matrixFocused: true,
+  matrixAwaited: true,
   matrixLabels: true,
   matrixMembers: true,
   matrixDecrypted: true,

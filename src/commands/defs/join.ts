@@ -12,6 +12,7 @@ import type { MatrixError } from '../../api/matrix/error';
 import { joinRoom } from '../../api/matrix/join';
 import type { MessageKey } from '../../i18n/messages';
 import { t } from '../../i18n/translate';
+import { roomAwaited } from '../../state/matrixPending';
 import { joinedRoom } from '../../state/matrixRoomAlias';
 import { roomWindowOpen } from '../../state/roomsWindow';
 import { resolveActor } from '../matrixActor';
@@ -44,6 +45,12 @@ function show(context: CommandContext, accountKey: string, roomId: string): Comm
   return OK;
 }
 
+/** {@link show} for a room just joined, which `/sync` has yet to bring. */
+function showJoined(context: CommandContext, accountKey: string, roomId: string): CommandOutcome {
+  context.dispatch(roomAwaited(accountKey, roomId));
+  return show(context, accountKey, roomId);
+}
+
 /** Join the room the line names, unless the account is in it, and open its window. */
 async function handle(args: string, context: CommandContext): Promise<CommandOutcome> {
   const parsed = parseJoinArgs(args, t('commands.defs.join.usage'));
@@ -62,7 +69,7 @@ async function handle(args: string, context: CommandContext): Promise<CommandOut
   }
   const answer = await joinRoom(session, { roomIdOrAlias: room, via });
   return answer.ok
-    ? show(context, accountKey, answer.value)
+    ? showJoined(context, accountKey, answer.value)
     : fail(describeFailure(room, answer.error));
 }
 
