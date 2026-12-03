@@ -40,7 +40,18 @@ describe(roomGroups, () => {
   it('names an invite and says who invited the user', () => {
     const { invites } = groupsOf({ invite: { '!i:x': { name: 'secret', inviter: '@eve:x' } } });
 
-    expect(invites).toStrictEqual([{ roomId: '!i:x', name: 'secret', inviter: '@eve:x' }]);
+    expect(invites).toStrictEqual([
+      { roomId: '!i:x', name: 'secret', inviter: '@eve:x', isDirect: false },
+    ]);
+  });
+
+  it.each([
+    [true, true],
+    [false, false],
+  ])('reads is_direct %s of the user member event as isDirect %s', (said, expected) => {
+    const { invites } = groupsOf({ invite: { '!i:x': { inviter: '@eve:x', isDirect: said } } });
+
+    expect(invites.map((row) => row.isDirect)).toStrictEqual([expected]);
   });
 
   it('leaves the inviter empty when the invite does not say', () => {

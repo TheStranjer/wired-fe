@@ -17,9 +17,10 @@ import { type Result, err, ok } from '../lib/result';
 import { accountByKey, windowAccountKey } from '../state/selectors';
 import { activeWindow } from '../windows/model';
 
-/** The account a room command acts as and how to reach its homeserver. */
-type MatrixActor = {
+/** The account a room command acts as, its Matrix user id and how to reach its homeserver. */
+export type MatrixActor = {
   readonly accountKey: string;
+  readonly userId: string;
   readonly session: BoundMatrixSession;
 };
 
@@ -34,7 +35,7 @@ export function resolveActor(context: CommandContext): Result<MatrixActor, Comma
   if (!gate.ok) {
     return err(fail(gate.error));
   }
-  if (account.matrix === null) {
+  if (account.matrix === null || account.matrix === undefined) {
     return err(
       fail(t('commands.room.matrix_not_enabled', { handle: account.handle, enable: 'enable' })),
     );
@@ -43,5 +44,5 @@ export function resolveActor(context: CommandContext): Result<MatrixActor, Comma
   if (session === null) {
     return err(fail(t('commands.room.no_homeserver')));
   }
-  return ok({ accountKey: account.key, session });
+  return ok({ accountKey: account.key, userId: account.matrix.userId, session });
 }

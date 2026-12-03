@@ -343,6 +343,7 @@
         "usage": "/invite @user:server"
       },
       "join": {
+        "direct_failed": "Joined {name}, but could not record it as a direct chat: {reason}",
         "forbidden": "Could not join {room}: the server refused ({message})",
         "not_found": "Could not join {room}: no such room or alias ({message})",
         "summary": "Join a Matrix room and open its window",
@@ -1109,6 +1110,7 @@
       "decline": "[ decline ]",
       "decline_label": "Decline the invite to {name}",
       "direct": "Direct messages",
+      "direct_failed": "Joined {name}, but could not record it as a direct chat: {reason}",
       "empty": "No rooms yet. Join one or accept an invite.",
       "invited_by": "invited by {inviter}",
       "invites": "Invites",
