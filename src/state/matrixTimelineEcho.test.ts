@@ -1,7 +1,7 @@
 /** Tests for local echo: add, confirm by transaction id, fail and retry. */
 import { describe, expect, it } from 'vitest';
 
-import { appendSync } from './matrixTimeline';
+import { appendSync, fillGap, prependHistory } from './matrixTimeline';
 import { addLocalEcho, confirmLocalEcho, failLocalEcho } from './matrixTimelineEcho';
 import { message, messages } from './matrixTimelineFixtures';
 import { EMPTY_TIMELINE, MAX_TIMELINE_EVENTS } from './matrixTimelineTypes';
@@ -116,5 +116,47 @@ describe('local echo', () => {
     expect(next.events.at(-1)).toBe('local:t1');
     expect(next.byId.has('$e0')).toBe(false);
     expect(next.pendingByTxn.get('t1')).toBe('local:t1');
+  });
+});
+
+describe('an echo whose server copy comes from /messages', () => {
+  const base = appendSync(EMPTY_TIMELINE, { ...NOT_LIMITED, events: messages('$a') });
+  const gapped = appendSync(base, { limited: true, prevBatch: 'p5', events: messages('$z') });
+  const echoed = addLocalEcho(gapped, 't1', DRAFT);
+  const synced = { ...NOT_LIMITED, events: [message('$real', 't1')] };
+
+  it('is dropped by a gap fill, the copy taking its place in history', () => {
+    const filled = fillGap(echoed, [message('$c'), message('$real', 't1')], 'p6');
+    const next = appendSync(filled, synced);
+
+    expect(filled.events).toStrictEqual(['$a', '$real', '$c', '$z']);
+    expect(filled.pendingByTxn.size).toBe(0);
+    expect(filled.byId.has('local:t1')).toBe(false);
+    expect(next.events).toStrictEqual(filled.events);
+    expect(next.byId.size).toBe(4);
+  });
+
+  it('is dropped by /sync when the gap fill brought the copy without a txn id', () => {
+    const filled = fillGap(echoed, messages('$real'), 'p6');
+    const next = appendSync(filled, synced);
+
+    expect(filled.events).toStrictEqual(['$a', '$real', '$z', 'local:t1']);
+    expect(next.events).toStrictEqual(['$a', '$real', '$z']);
+    expect(next.pendingByTxn.size).toBe(0);
+    expect(next.byId.size).toBe(3);
+  });
+
+  it('is dropped by a page of older history', () => {
+    const next = prependHistory(echoed, [message('$real', 't1')], null);
+
+    expect(next.events).toStrictEqual(['$real', '$a', '$z']);
+    expect(next.pendingByTxn.size).toBe(0);
+    expect(next.byId.has('local:t1')).toBe(false);
+  });
+
+  it('changes nothing when /sync repeats a held event and there is no echo', () => {
+    const held = appendSync(base, { ...NOT_LIMITED, events: [message('$a', 't1')] });
+
+    expect(held).toStrictEqual(base);
   });
 });
