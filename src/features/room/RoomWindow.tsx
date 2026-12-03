@@ -16,8 +16,9 @@
  * the log, `/more` and the gap marker load older events and fill gaps
  * (WFE-370, ./useRoomHistory). A restored window whose room `/sync` has
  * answered without (the account left it) says so and offers to join again
- * (./LeftLine, WFE-382). The room is marked read while the window is on
- * screen, focused and scrolled to the newest line (./useReadMarkers, WFE-377),
+ * (./LeftLine, WFE-382); a room just joined or created shows the loading line
+ * until `/sync` brings it (WFE-420). The room is marked read while the window
+ * is on screen, focused and scrolled to the newest line (./useReadMarkers, WFE-377),
  * and the log shows where the reader left off and who has seen their last
  * message.
  */
@@ -53,13 +54,16 @@ import { Scrollback } from '../../ui/Scrollback';
 import { MatrixMediaProvider } from '../../views/MatrixMediaContext';
 import type { WindowState } from '../../windows/model';
 
-/** The room {@link win} shows when the account's `/sync` has answered without it; null while it is joined or `/sync` has not answered. */
+/** The room {@link win} shows when the account's `/sync` has answered without it; null while it is joined, just joined (WFE-420) or `/sync` has not answered. */
 function leftRoom(state: AppState, win: WindowState): RoomLinesProps['left'] {
   const { accountKey, target } = win.ref;
-  const synced = accountKey !== null && state.matrix.has(accountKey);
-  return synced && target !== null && roomOf(state, win) === null
-    ? { roomId: target, name: win.title }
-    : null;
+  const account = accountKey === null ? undefined : state.matrix.get(accountKey);
+  if (account === undefined || account.awaitingFirstSync || target === null) {
+    return null;
+  }
+  return account.pending.has(target) || roomOf(state, win) !== null
+    ? null
+    : { roomId: target, name: win.title };
 }
 
 /** What {@link RoomScroll} draws: the window, its room and what the log shows of it. */

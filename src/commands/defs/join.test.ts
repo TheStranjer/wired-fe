@@ -11,6 +11,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { command } from './join';
 import { type AppState, initialAppState } from '../../state/appState';
+import { roomAwaited } from '../../state/matrixPending';
 import { appReducer } from '../../state/reducer';
 import { roomWindowOpen } from '../../state/roomsWindow';
 import { fakeCommandContext } from '../../test/commandContext';
@@ -53,6 +54,16 @@ describe('/join', () => {
     expect(command.requires).toBe('matrix');
   });
 
+  it('awaits the room it joined before opening its window', async () => {
+    joinServer(200, { room_id: NEW_ROOM });
+    const context = contextOf(desk());
+
+    await command.run('#new:wired.example', context);
+
+    expect(context.dispatch).toHaveBeenCalledExactlyOnceWith(roomAwaited(ACCOUNT.key, NEW_ROOM));
+    expect(context.dispatch).toHaveBeenCalledBefore(vi.mocked(context.dispatchWindows));
+  });
+
   it('joins a room by its alias and opens its window', async () => {
     const urls = joinServer(200, { room_id: NEW_ROOM });
     const context = contextOf(desk());
@@ -88,6 +99,7 @@ describe('/join', () => {
     await command.run(ROOM_ID, context);
 
     expect(urls).toStrictEqual([]);
+    expect(context.dispatch).not.toHaveBeenCalled();
     expect(context.dispatchWindows).toHaveBeenCalledTimes(2);
     expect(context.dispatchWindows).toHaveBeenLastCalledWith(
       roomWindowOpen(ACCOUNT.key, ROOM_ID, ROOM_ID),
@@ -100,7 +112,7 @@ describe('/join', () => {
 
     await command.run('#new:wired.example --in float', context);
 
-    expect(context.dispatch).toHaveBeenCalledExactlyOnceWith({
+    expect(context.dispatch).toHaveBeenLastCalledWith({
       type: 'openPlaced',
       action: roomWindowOpen(ACCOUNT.key, NEW_ROOM, NEW_ROOM),
       placement: 'float',
@@ -118,6 +130,7 @@ describe('/join', () => {
     const outcome = await command.run('#new:wired.example', context);
 
     expect(outcome).toStrictEqual({ ok: false, message });
+    expect(context.dispatch).not.toHaveBeenCalled();
     expect(context.dispatchWindows).not.toHaveBeenCalled();
   });
 

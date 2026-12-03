@@ -8,6 +8,7 @@ import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
 
 import { command } from './upgrade';
+import { roomAwaited } from '../../state/matrixPending';
 import { roomWindowOpen } from '../../state/roomsWindow';
 import { CREATED_BY_ME, levels, roomContext } from '../../test/roomCommand';
 import { ACCOUNT, ME } from '../../test/roomWindow';
@@ -81,6 +82,7 @@ describe('/upgrade', () => {
     expect(context.dispatchWindows).toHaveBeenCalledExactlyOnceWith(
       roomWindowOpen(ACCOUNT.key, NEW_ROOM, NEW_ROOM),
     );
+    expect(context.dispatch).toHaveBeenCalledExactlyOnceWith(roomAwaited(ACCOUNT.key, NEW_ROOM));
   });
 
   it("upgrades to the server's default version without one", async () => {
@@ -101,7 +103,7 @@ describe('/upgrade', () => {
 
     await command.run('confirm --in float', context);
 
-    expect(context.dispatch).toHaveBeenCalledExactlyOnceWith({
+    expect(context.dispatch).toHaveBeenLastCalledWith({
       type: 'openPlaced',
       action: roomWindowOpen(ACCOUNT.key, NEW_ROOM, NEW_ROOM),
       placement: 'float',

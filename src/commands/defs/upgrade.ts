@@ -14,6 +14,7 @@ import { getDefaultRoomVersion } from '../../api/matrix/roomVersions';
 import { upgradeRoom } from '../../api/matrix/upgrade';
 import { t } from '../../i18n/translate';
 import { type Result, ok } from '../../lib/result';
+import { roomAwaited } from '../../state/matrixPending';
 import { sendRefusal } from '../../state/matrixRoomPower';
 import { roomWindowOpen } from '../../state/roomsWindow';
 import { placedRun } from '../openWindowRun';
@@ -56,6 +57,7 @@ async function upgrade(
   if (!answer.ok) {
     return fail(describeFailure(answer.error));
   }
+  context.dispatch(roomAwaited(accountKey, answer.value));
   context.dispatchWindows(roomWindowOpen(accountKey, answer.value, answer.value));
   return OK;
 }

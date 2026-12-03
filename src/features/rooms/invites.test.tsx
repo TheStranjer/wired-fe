@@ -31,13 +31,26 @@ function Alerts(): JSX.Element {
   );
 }
 
-/** Renders the rooms window of {@link desk} with the alerts beside it. */
+/** The ids of the rooms the account of {@link accountKey} awaits. */
+function Awaited({ accountKey }: { readonly accountKey: string }): JSX.Element {
+  const pending = useAppState().matrix.get(accountKey)?.pending ?? [];
+  return (
+    <ul aria-label="awaited">
+      {[...pending].map((roomId) => (
+        <li key={roomId}>{roomId}</li>
+      ))}
+    </ul>
+  );
+}
+
+/** Renders the rooms window of {@link desk} with the alerts and awaited rooms beside it. */
 function renderDesk(desk: RoomsDesk): void {
   const { Component } = windowKind;
   render(
     <AppStateProvider initial={desk.state}>
       <Component windowId={desk.windowId} />
       <Alerts />
+      <Awaited accountKey={desk.accountKey} />
     </AppStateProvider>,
   );
 }
@@ -58,6 +71,17 @@ describe('accepting an invite', () => {
       path: '/_matrix/client/v3/join/!i%3Awired.example',
       authorization: 'Bearer token-1',
     });
+  });
+
+  it('awaits the room until /sync brings it', async () => {
+    recordCalls(ORIGIN, () => HttpResponse.json({ room_id: '!i:wired.example' }));
+    renderDesk(roomsDesk(INVITE));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Accept the invite to secret' }));
+
+    const awaited = await screen.findByText('!i:wired.example');
+
+    expect(awaited).toBeVisible();
   });
 
   it('prints the refusal when the homeserver says no', async () => {

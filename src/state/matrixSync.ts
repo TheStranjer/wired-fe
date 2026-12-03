@@ -8,14 +8,14 @@
  * key counts, `account_data`) go to the listeners of `src/matrix/syncEvents`
  * and never enter app state.
  */
-import { applyContext } from './matrixContext';
 import { NO_DIRECT_ROOMS, directRoomsAfter, sendsDirect } from './matrixDirect';
 import { type MatrixEchoAction, withEchoChange } from './matrixEcho';
+import { type MatrixFocusedAction, applyFocus } from './matrixFocus';
 import { type MatrixPagedAction, applyPage } from './matrixPaging';
+import { type MatrixAwaitedAction, pendingAfter, withAwaited } from './matrixPending';
 import { applyPresenceEvents, type MatrixPresenceMap } from './matrixPresence';
 import { applyStateEvents, createMatrixRoom, type MatrixRoomState } from './matrixRoom';
 import { type MatrixRoom, applyJoinedRoom, emptyRoom } from './matrixSyncRoom';
-import type { EventContext } from '../api/matrix/context';
 import type { SyncResponse } from '../api/schemas/matrix/sync';
 
 /** A room the user is invited to: what the stripped `invite_state` says of it. */
@@ -33,6 +33,10 @@ export type MatrixAccountState = {
   readonly presence: MatrixPresenceMap;
   /** The event a hash route pointed each room's window at (WFE-375), by room id: it is highlighted. */
   readonly focus: ReadonlyMap<string, string>;
+  /** The rooms just joined or created that `/sync` has yet to list (WFE-420). */
+  readonly pending: ReadonlySet<string>;
+  /** Whether only a join made this entry: `/sync` has not answered yet. */
+  readonly awaitingFirstSync: boolean;
 };
 
 /** An account with no rooms and no presence. */
@@ -42,6 +46,8 @@ const NO_MATRIX_ACCOUNT: MatrixAccountState = {
   direct: NO_DIRECT_ROOMS,
   presence: new Map(),
   focus: new Map(),
+  pending: new Set(),
+  awaitingFirstSync: false,
 };
 
 /** One `/sync` response arrived for an account. */
@@ -51,22 +57,11 @@ export type MatrixSyncedAction = {
   readonly response: SyncResponse;
 };
 
-/**
- * A hash route pointed a room's window at one event (WFE-375): it is the
- * room's highlighted event, and the events `context` holds around it, when it
- * was fetched, join the room's timeline.
- */
-type MatrixFocusedAction = {
-  readonly type: 'matrixFocused';
-  readonly accountKey: string;
-  readonly roomId: string;
-  readonly eventId: string;
-  readonly context: EventContext | null;
-};
+/** The actions that can make an account's entry: a response, a focused event or an awaited room. */
+type EntryAction = MatrixSyncedAction | MatrixFocusedAction | MatrixAwaitedAction;
 
-/** Every action of the `matrix` slice: a sync response, a local echo (WFE-371), a page of history (WFE-370) or a focused event. */
-export type MatrixSliceAction =
-  MatrixSyncedAction | MatrixEchoAction | MatrixPagedAction | MatrixFocusedAction;
+/** Every action of the `matrix` slice: those, a local echo (WFE-371) or a page of history (WFE-370). */
+export type MatrixSliceAction = EntryAction | MatrixEchoAction | MatrixPagedAction;
 
 /** The part of the app state this slice owns. */
 type MatrixSlice = { readonly matrix: ReadonlyMap<string, MatrixAccountState> };
@@ -114,6 +109,8 @@ function applyResponse(account: MatrixAccountState, response: SyncResponse): Mat
     invites: invitesAfter(account.invites, response),
     direct: directRoomsAfter(account.direct, response.account_data.events),
     presence: applyPresenceEvents(account.presence, response.presence.events),
+    pending: pendingAfter(account.pending, response),
+    awaitingFirstSync: false,
   };
 }
 
@@ -142,34 +139,31 @@ function withRoomChange<S extends MatrixSlice>(
   return { ...state, matrix: new Map(state.matrix).set(action.accountKey, { ...account, rooms }) };
 }
 
-/**
- * The account with room {@link roomId}'s event {@link eventId} highlighted and
- * {@link context}, when there is one, merged into the room: a room `/sync` has
- * not delivered yet starts from the empty room, which the sync then fills.
- */
-function applyFocus(
-  account: MatrixAccountState,
-  focus: {
-    readonly roomId: string;
-    readonly eventId: string;
-    readonly context: EventContext | null;
-  },
+/** The account's entry (its first when {@link known} is not there) with {@link action} applied. */
+function entryAfter(
+  known: MatrixAccountState | undefined,
+  action: EntryAction,
 ): MatrixAccountState {
-  const { roomId, eventId, context } = focus;
-  const rooms = new Map(account.rooms);
-  if (context !== null) {
-    rooms.set(roomId, applyContext(rooms.get(roomId) ?? emptyRoom(roomId), context));
+  const account = known ?? NO_MATRIX_ACCOUNT;
+  switch (action.type) {
+    case 'matrixSynced':
+      return applyResponse(account, action.response);
+    case 'matrixFocused':
+      return applyFocus(account, action);
+    case 'matrixAwaited':
+      return withAwaited(account, action.roomId, known === undefined);
   }
-  return { ...account, rooms, focus: new Map(account.focus).set(roomId, eventId) };
 }
 
 /**
- * The state with a `matrixSynced`, `matrixEcho`, `matrixPaged` or
- * `matrixFocused` action applied. An account's first response always makes its
- * entry, even an empty one, so an entry means "`/sync` has answered" (a
- * restored room window tells a room not yet synced from one the user left by
- * it); later, the same state when a response names no room, presence or
- * `m.direct`, or an echo or a page names a room that is not known.
+ * The state with a `matrixSynced`, `matrixEcho`, `matrixPaged`,
+ * `matrixFocused` or `matrixAwaited` action applied. An account's first
+ * response always makes its entry, even an empty one, so an entry means
+ * "`/sync` has answered" unless `awaitingFirstSync` says otherwise (a restored
+ * room window tells a room not yet synced from one the user left by it);
+ * later, the same state when a response names no room, presence or `m.direct`,
+ * an awaited room is already there, or an echo or a page names a room that is
+ * not known.
  */
 export function matrixReducer<S extends MatrixSlice>(state: S, action: MatrixSliceAction): S {
   if (action.type === 'matrixEcho') {
@@ -179,13 +173,12 @@ export function matrixReducer<S extends MatrixSlice>(state: S, action: MatrixSli
     return withRoomChange(state, action, (room) => applyPage(room, action));
   }
   const known = state.matrix.get(action.accountKey);
-  if (action.type === 'matrixSynced' && known !== undefined && !touchesAccount(action.response)) {
+  const answered = known?.awaitingFirstSync === false;
+  if (action.type === 'matrixSynced' && answered && !touchesAccount(action.response)) {
     return state;
   }
-  const account = known ?? NO_MATRIX_ACCOUNT;
-  const next =
-    action.type === 'matrixSynced'
-      ? applyResponse(account, action.response)
-      : applyFocus(account, action);
-  return { ...state, matrix: new Map(state.matrix).set(action.accountKey, next) };
+  const next = entryAfter(known, action);
+  return next === known
+    ? state
+    : { ...state, matrix: new Map(state.matrix).set(action.accountKey, next) };
 }

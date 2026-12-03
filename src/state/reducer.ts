@@ -95,6 +95,7 @@ const SMALL_ACTION_TYPES: Record<SmallAction['type'], true> = {
   matrixEcho: true,
   matrixPaged: true,
   matrixFocused: true,
+  matrixAwaited: true,
   matrixLabels: true,
   matrixMembers: true,
   matrixDecrypted: true,

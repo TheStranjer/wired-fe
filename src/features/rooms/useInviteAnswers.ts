@@ -2,8 +2,9 @@
  * Answering an invite from the rooms window (WFE-368): Accept joins the room
  * and Decline leaves it, both as the window's account through its Matrix
  * session. What changes shows up by itself: the next `/sync` moves the invite
- * out of the invites and, on a join, the room into the list. A call that
- * fails, or an account with no session, prints an error line in the status
+ * out of the invites and, on a join, the room into the list; until then a
+ * joined room is awaited (WFE-420), so its window does not read as left. A call
+ * that fails, or an account with no session, prints an error line in the status
  * window instead.
  */
 
@@ -18,24 +19,28 @@ import type { MessageKey } from '../../i18n/messages';
 import type { Result } from '../../lib/result';
 import { type MatrixSession, useMatrixSession } from '../../matrix/session';
 import { printAction } from '../../state/appState';
+import { roomAwaited } from '../../state/matrixPending';
 import { useAppDispatch } from '../../state/StateContext';
 import { STATUS_WINDOW_ID } from '../../windows/model';
 
-/** What answers an invite: one call about a room, and the message that says it failed. */
+/** What answers an invite: one call about a room, whether it joins it, and the message that says it failed. */
 type Answer = {
   readonly call: (session: MatrixSession, roomId: string) => Promise<Result<unknown, ApiError>>;
+  readonly joins: boolean;
   readonly failed: MessageKey;
 };
 
 /** Accepting: join the room by its id. */
 const ACCEPT: Answer = {
   call: async (session, roomId) => await joinRoom(session, { roomIdOrAlias: roomId }),
+  joins: true,
   failed: 'features.rooms.join_failed',
 };
 
 /** Declining: leave the room, which turns the invite down. */
 const DECLINE: Answer = {
   call: async (session, roomId) => await leaveRoom(session, { roomId }),
+  joins: false,
   failed: 'features.rooms.leave_failed',
 };
 
@@ -63,6 +68,8 @@ function useAnswer(accountKey: string | null, answer: Answer): (invite: InviteRo
       void answer.call(session, invite.roomId).then((result) => {
         if (!result.ok) {
           report(describeApiError(result.error));
+        } else if (answer.joins) {
+          dispatch(roomAwaited(session.accountKey, invite.roomId));
         }
       });
     },

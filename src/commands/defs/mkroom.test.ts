@@ -5,10 +5,11 @@
  * window does, and the refusals of a bad line and an instance without Matrix.
  */
 import { HttpResponse, http } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { command } from './mkroom';
 import { type AppState, initialAppState } from '../../state/appState';
+import { roomAwaited } from '../../state/matrixPending';
 import { appReducer } from '../../state/reducer';
 import { roomWindowOpen } from '../../state/roomsWindow';
 import { fakeCommandContext } from '../../test/commandContext';
@@ -74,6 +75,8 @@ describe('/mkroom', () => {
     expect(context.dispatchWindows).toHaveBeenCalledExactlyOnceWith(
       roomWindowOpen(ACCOUNT.key, NEW_ROOM, NEW_ROOM),
     );
+    expect(context.dispatch).toHaveBeenCalledExactlyOnceWith(roomAwaited(ACCOUNT.key, NEW_ROOM));
+    expect(context.dispatch).toHaveBeenCalledBefore(vi.mocked(context.dispatchWindows));
   });
 
   it('makes a public_chat room without encryption for --public', async () => {
@@ -129,7 +132,7 @@ describe('/mkroom', () => {
 
     await command.run('lobby --in float', context);
 
-    expect(context.dispatch).toHaveBeenCalledExactlyOnceWith({
+    expect(context.dispatch).toHaveBeenLastCalledWith({
       type: 'openPlaced',
       action: roomWindowOpen(ACCOUNT.key, NEW_ROOM, NEW_ROOM),
       placement: 'float',
@@ -146,6 +149,7 @@ describe('/mkroom', () => {
       ok: false,
       message: 'Could not create the room: that alias is already taken (Room alias already taken)',
     });
+    expect(context.dispatch).not.toHaveBeenCalled();
     expect(context.dispatchWindows).not.toHaveBeenCalled();
   });
 

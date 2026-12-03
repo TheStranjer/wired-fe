@@ -13,6 +13,7 @@
 import { type ApiError, describeApiError } from '../../api/errors';
 import { type CreateRoomOptions, createRoom } from '../../api/matrix/createRoom';
 import { t } from '../../i18n/translate';
+import { roomAwaited } from '../../state/matrixPending';
 import { roomWindowOpen } from '../../state/roomsWindow';
 import { resolveActor } from '../matrixActor';
 import { ENCRYPTION } from '../matrixDirectRoom';
@@ -63,6 +64,7 @@ async function handle(args: string, context: CommandContext): Promise<CommandOut
   if (!made.ok) {
     return fail(describeFailure(made.error));
   }
+  context.dispatch(roomAwaited(actor.value.accountKey, made.value));
   context.dispatchWindows(roomWindowOpen(actor.value.accountKey, made.value, made.value));
   return OK;
 }
