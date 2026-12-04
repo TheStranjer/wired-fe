@@ -126,6 +126,12 @@ describe('/mkroom', () => {
     });
   });
 
+  it('adds up repeated --invite users, each once', async () => {
+    const body = await bodyOf('R --invite @a:x --invite @b:y @a:x');
+
+    expect(body).toMatchObject({ invite: ['@a:x', '@b:y'] });
+  });
+
   it('places the window as --in says', async () => {
     homeserver(200, { room_id: NEW_ROOM });
     const context = contextOf();

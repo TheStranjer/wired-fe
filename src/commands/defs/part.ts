@@ -1,8 +1,9 @@
 /**
- * `/part [reason]` (alias `/leave`; WFE-372, decision 6): leave the Matrix
- * room of the focused room window and close that window. Anywhere else the
- * room is named, `/part <#alias|!id> [reason]`: an alias must be one of a
- * room the account is in, an id may also be an invite to turn down. Any
+ * `/part` (alias `/leave`; WFE-372, decision 6): leave a Matrix room. When the
+ * first word is a room alias or id, `/part <#alias|!id> [reason]` leaves that
+ * room, whatever window is focused: an alias must be one of a room the account
+ * is in, an id may also be an invite to turn down. Otherwise `/part [reason]`
+ * in a room window leaves its room, the whole line being the reason. Any
  * window that shows the room closes. The server's refusal prints one line.
  * It exists only for an account whose instance has the `matrix` capability.
  */
@@ -16,7 +17,7 @@ import { activeWindow, windowId } from '../../windows/model';
 import type { WindowState } from '../../windows/model';
 import { resolveActor } from '../matrixActor';
 import { OK, fail } from '../outcome';
-import { parsePartArgs } from '../roomNameArgs';
+import { isRoomName, parsePartArgs } from '../roomNameArgs';
 import { describeRoomFailure } from '../roomRefusal';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
 
@@ -29,18 +30,33 @@ function focusedRoom(win: WindowState, reason: string): Leaving | null {
   return roomId === null ? null : { roomId, reason, name: win.title };
 }
 
-/** The id of the room {@link room} names for {@link accountKey}: an id as it is, an alias by the rooms it is in. */
-function roomIdOf(state: AppState, accountKey: string, room: string): string | null {
-  return room.startsWith('!') ? room : (joinedRoom(state, accountKey, room)?.state.roomId ?? null);
+/** Whether {@link accountKey} has joined room {@link roomId}, is invited to it, or awaits it from `/sync`. */
+function holdsRoom(state: AppState, accountKey: string, roomId: string): boolean {
+  const account = state.matrix.get(accountKey);
+  const held = [account?.rooms, account?.invites, account?.pending];
+  return held.some((ids) => ids?.has(roomId) === true);
 }
 
-/** Which room {@link args} leave: the focused room window's, or the one the line names. */
+/**
+ * The id of the room {@link room} names for {@link accountKey}, an id or an
+ * alias of a joined room; null when the account is not in it.
+ */
+function roomIdOf(state: AppState, accountKey: string, room: string): string | null {
+  if (!room.startsWith('!')) {
+    return joinedRoom(state, accountKey, room)?.state.roomId ?? null;
+  }
+  return holdsRoom(state, accountKey, room) ? room : null;
+}
+
+/** Which room {@link args} leave: the one the line names, else the focused room window's. */
 function whatToLeave(
   args: string,
   context: CommandContext,
   accountKey: string,
 ): Result<Leaving, string> {
-  const focused = focusedRoom(activeWindow(context.windows), args.trim());
+  const line = args.trim();
+  const [first = ''] = line.split(/\s+/u);
+  const focused = isRoomName(first) ? null : focusedRoom(activeWindow(context.windows), line);
   if (focused !== null) {
     return ok(focused);
   }
