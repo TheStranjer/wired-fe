@@ -3,16 +3,20 @@
  * `wired-crypto-<account key>`, taken with `ifAvailable` so a tab never waits
  * for another, and the machine opened and closed inside it. The lock is
  * released when the hold is released or when opening fails; the owner
- * (./machineOwner) keeps one hold per account.
+ * (./machineOwner) keeps one hold per account. A store left by an earlier
+ * device of the account is deleted and opened afresh (WFE-422).
  */
-import { type OlmMachine, closeMachine, openMachine } from '../../crypto/machine';
+import { type OlmMachine, closeMachine, deleteStore, openMachine } from '../../crypto/machine';
 import { hashString } from '../../lib/hashString';
 
 /** What the machine of an account is doing. */
-export type MachineState = 'opening' | SettledState;
+export type MachineState = 'opening' | Exclude<SettledState, 'reset'>;
 
-/** The states a hold ends in: what a listener is told. */
-export type SettledState = 'open' | 'lockedElsewhere' | 'failed';
+/**
+ * What a listener is told: the states a hold ends in, and `reset`, heard just
+ * before `open` when the store of an earlier device was removed first.
+ */
+export type SettledState = 'open' | 'reset' | 'lockedElsewhere' | 'failed';
 
 /** Who an account is on its homeserver: all a machine is opened from. */
 export type MachineIdentity = {
@@ -55,28 +59,55 @@ type Hold = {
   readonly notify: (state: SettledState) => void;
 };
 
-/** Moves the entry to {@link state} and tells the listener, unless the hold was stopped. */
-function settle(hold: Hold, state: SettledState): void {
-  const { entry } = hold;
-  entry.state = state;
-  if (!entry.stopped) {
+/** True when the library refused a store because its account is another device's. */
+export function isOtherDeviceStore(error: unknown): boolean {
+  return (
+    error instanceof Error && error.message.includes("doesn't match the account in the constructor")
+  );
+}
+
+/** Tells the listener {@link state}, unless the hold was stopped. */
+function announce(hold: Hold, state: SettledState): void {
+  if (!hold.entry.stopped) {
     hold.notify(state);
   }
 }
 
+/** Moves the entry to {@link state} and tells the listener. */
+function settle(hold: Hold, state: Exclude<SettledState, 'reset'>): void {
+  const { entry } = hold;
+  entry.state = state;
+  announce(hold, state);
+}
+
+/**
+ * Opens the machine of the hold. A store that belongs to an earlier device is
+ * deleted, once, and opened again; the caller must hold the account's lock.
+ */
+async function openOrReset(hold: Hold): Promise<OlmMachine> {
+  const { accountKey, userId, deviceId } = hold.identity;
+  const options = { userId, deviceId, storeName: storeNameFor(accountKey) };
+  try {
+    return await openMachine(options);
+  } catch (error: unknown) {
+    if (!isOtherDeviceStore(error)) {
+      throw error;
+    }
+  }
+  await deleteStore(options.storeName);
+  const machine = await openMachine(options);
+  announce(hold, 'reset');
+  return machine;
+}
+
 /** The machine of the hold, or null when the hold was stopped or the machine would not open. */
 async function openHeld(hold: Hold): Promise<OlmMachine | null> {
-  const { identity } = hold;
   if (hold.entry.stopped) {
-    hold.refused(new Error(lockName(identity.accountKey)));
+    hold.refused(new Error(lockName(hold.identity.accountKey)));
     return null;
   }
   try {
-    return await openMachine({
-      userId: identity.userId,
-      deviceId: identity.deviceId,
-      storeName: storeNameFor(identity.accountKey),
-    });
+    return await openOrReset(hold);
   } catch (error: unknown) {
     hold.refused(error);
     settle(hold, 'failed');
