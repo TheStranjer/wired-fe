@@ -22,7 +22,7 @@ describe(reportMissing, () => {
     expect(heard).toHaveBeenCalledExactlyOnceWith(SCOPE, 'S1');
   });
 
-  it.each(['before_join', 'untrusted_device', 'other'] as const)('says nothing for %s', (utd) => {
+  it.each(['later_key', 'untrusted_device', 'other'] as const)('says nothing for %s', (utd) => {
     const heard = vi.fn();
     const stop = onMissingSession(heard);
 

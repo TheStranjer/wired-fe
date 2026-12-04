@@ -96,7 +96,7 @@ describe(decryptEvent, () => {
     [
       'a message index before the key starts',
       failure(CRYPTO.DecryptionErrorCode.UnknownMessageIndex),
-      'before_join',
+      'later_key',
     ],
     [
       'a key the sender withheld as unverified',

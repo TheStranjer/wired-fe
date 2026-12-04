@@ -55,7 +55,7 @@ function reasonOf(crypto: CryptoModule, error: unknown): UtdReason {
     case crypto.DecryptionErrorCode.MissingRoomKey:
       return 'waiting_key';
     case crypto.DecryptionErrorCode.UnknownMessageIndex:
-      return 'before_join';
+      return 'later_key';
     default:
       return 'other';
   }

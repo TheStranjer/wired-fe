@@ -13,11 +13,11 @@ export const MAX_TIMELINE_EVENTS = 1000;
 
 /**
  * Why an encrypted event has no clear form: `waiting_key` (the sender's device
- * has not shared the room key yet), `before_join` (the key only opens later
- * messages), `untrusted_device` (the sender withheld the key from this device)
- * or `other` (anything else, or decryption was not tried).
+ * has not shared the room key yet), `later_key` (the key this device holds only
+ * opens later messages), `untrusted_device` (the sender withheld the key from
+ * this device) or `other` (anything else, or decryption was not tried).
  */
-export type UtdReason = 'waiting_key' | 'before_join' | 'untrusted_device' | 'other';
+export type UtdReason = 'waiting_key' | 'later_key' | 'untrusted_device' | 'other';
 
 /** The colour of a decrypted event's shield: `none` is clear, `grey` a low warning, `red` an important one. */
 type Shield = 'none' | 'grey' | 'red';

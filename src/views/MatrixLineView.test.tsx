@@ -112,7 +112,10 @@ describe(MatrixLineView, () => {
       'waiting_key',
       "[Unable to decrypt this message: waiting for the key from the sender's device]",
     ],
-    ['before_join', '[Unable to decrypt this message: this message was sent before you joined]'],
+    [
+      'later_key',
+      '[Unable to decrypt this message: the key this device received only opens later messages]',
+    ],
     [
       'untrusted_device',
       '[Unable to decrypt this message: your device was not trusted by the sender]',

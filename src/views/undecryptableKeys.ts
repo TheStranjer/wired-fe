@@ -10,7 +10,7 @@ import type { UtdReason } from '../state/matrixTimelineTypes';
 /** The catalog key of the words for each reason an event cannot be decrypted. */
 export const UNDECRYPTABLE_KEYS: Readonly<Record<UtdReason, MessageKey>> = {
   waiting_key: 'views.matrix_line.undecryptable_waiting_key',
-  before_join: 'views.matrix_line.undecryptable_before_join',
+  later_key: 'views.matrix_line.undecryptable_later_key',
   untrusted_device: 'views.matrix_line.undecryptable_untrusted_device',
   other: 'views.matrix_line.undecryptable_other',
 };

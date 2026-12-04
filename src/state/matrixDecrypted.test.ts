@@ -67,12 +67,12 @@ describe('the matrixDecrypted action', () => {
     const shut: TimelineEvent = {
       ...opened('$1', ''),
       type: 'm.room.encrypted',
-      utd: 'before_join',
+      utd: 'later_key',
     };
 
     const next = appReducer(desk(), action([shut]));
 
-    expect(syncedRoom(next).timeline.byId.get('$1')?.event).toMatchObject({ utd: 'before_join' });
+    expect(syncedRoom(next).timeline.byId.get('$1')?.event).toMatchObject({ utd: 'later_key' });
   });
 
   it('changes nothing for an event the timeline does not hold', () => {
