@@ -17,7 +17,10 @@ import { type RefreshDeps, accountOf, printStatus } from '../../state/refreshSes
 import { capabilitiesFor } from '../../state/selectors';
 
 /** Says in the status window that requests of {@link handle} did not get through. */
-function reporter(deps: RefreshDeps, handle: string): (failure: OutgoingFailure) => void {
+export function statusReporter(
+  deps: RefreshDeps,
+  handle: string,
+): (failure: OutgoingFailure) => void {
   return (failure) => {
     const text = t('matrix.crypto_send_failed', { handle, reason: describeFailure(failure) });
     printStatus(deps, 'warn', text);
@@ -42,7 +45,7 @@ export async function triggerOutgoing(
     return;
   }
   const session = { baseUrl, token: account.token };
-  const report = reporter(deps, account.handle);
+  const report = statusReporter(deps, account.handle);
   await sendRequests({ machine, session }, direct, report);
   await processOutgoing(machine, session, report);
 }

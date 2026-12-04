@@ -24,7 +24,11 @@ vi.mock(import('./machineOwner'), () => ({
   machineFor: vi.fn(),
   machineStateFor: vi.fn(),
 }));
-vi.mock(import('./tracking'), () => ({ ensureFullMembers: vi.fn(), trackMembers: vi.fn() }));
+vi.mock(import('./tracking'), async (original) => ({
+  ...(await original()),
+  ensureFullMembers: vi.fn(),
+  trackMembers: vi.fn(),
+}));
 
 /** The job of encrypting for {@link roomId} as lain. */
 function job(roomId: string): Parameters<typeof encryptForRoom>[1] {

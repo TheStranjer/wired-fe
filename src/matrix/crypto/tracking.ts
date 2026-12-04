@@ -9,6 +9,7 @@
  * sync in (a room that just turned encrypted, or a member who just joined,
  * shows up there); {@link ensureFullMembers} loads the whole roster of a room
  * whose list is partial (lazy loading) before anything is encrypted for it.
+ * {@link handOverUsers} also serves the sharing of a room key (WFE-424).
  */
 import { machineFor } from './machineOwner';
 import { triggerOutgoing } from './outgoingTrigger';
@@ -58,14 +59,6 @@ function encryptedMembers(rooms: ReadonlyMap<string, MatrixRoom>): ReadonlySet<s
   return ids;
 }
 
-/** The users of {@link userIds} the machine was not handed yet, now marked as handed. */
-function claim(machine: OlmMachine, userIds: Iterable<string>): string[] {
-  const known = trackedBy(machine);
-  const fresh = [...new Set(userIds)].filter((id) => !known.has(id));
-  fresh.forEach((id) => known.add(id));
-  return fresh;
-}
-
 /** A machine and the account it belongs to. */
 type Owner = { readonly accountKey: string; readonly machine: OlmMachine };
 
@@ -93,6 +86,22 @@ async function libraryIds(ids: readonly string[]): Promise<LibraryId[]> {
 }
 
 /**
+ * Hands {@link users} to `updateTrackedUsers` and marks them handed, so a sync
+ * does not hand them over again. A failure takes the new marks back and rejects.
+ */
+export async function handOverUsers(machine: OlmMachine, users: readonly string[]): Promise<void> {
+  const known = trackedBy(machine);
+  const fresh = users.filter((id) => !known.has(id));
+  fresh.forEach((id) => known.add(id));
+  try {
+    await machine.updateTrackedUsers(await libraryIds(users));
+  } catch (error: unknown) {
+    fresh.forEach((id) => known.delete(id));
+    throw error;
+  }
+}
+
+/**
  * Hands the users of {@link userIds} that the account's machine was not handed
  * yet to `updateTrackedUsers`, then sends the key queries it queued. Nothing
  * happens without an open machine or without a new user. A failure is said
@@ -107,14 +116,14 @@ async function trackUsers(
   if (machine === null) {
     return;
   }
-  const fresh = claim(machine, userIds);
+  const known = trackedBy(machine);
+  const fresh = [...new Set(userIds)].filter((id) => !known.has(id));
   if (fresh.length === 0) {
     return;
   }
   try {
-    await machine.updateTrackedUsers(await libraryIds(fresh));
+    await handOverUsers(machine, fresh);
   } catch (error: unknown) {
-    fresh.forEach((id) => trackedBy(machine).delete(id));
     complain(deps, { accountKey, machine }, error);
     return;
   }
