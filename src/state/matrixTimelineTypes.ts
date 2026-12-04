@@ -79,6 +79,11 @@ export type MatrixTimeline = {
   readonly byId: ReadonlyMap<string, TimelineEntry>;
   /** Transaction id to the id of the echo that has not been confirmed. */
   readonly pendingByTxn: ReadonlyMap<string, string>;
+  /**
+   * The event id the homeserver gave a sent echo to its transaction id, until
+   * the server's copy confirms the echo: a copy without `transaction_id` still does.
+   */
+  readonly sentEvents: ReadonlyMap<string, string>;
   /** Events were skipped before the newest run: the token to page the gap with, or null. */
   readonly gapBefore: string | null;
   /**
@@ -95,6 +100,7 @@ export const EMPTY_TIMELINE: MatrixTimeline = {
   events: [],
   byId: new Map(),
   pendingByTxn: new Map(),
+  sentEvents: new Map(),
   gapBefore: null,
   gapAnchor: null,
   backToken: null,
@@ -141,7 +147,8 @@ export function insertSynced(
 /**
  * `timeline` cut to {@link MAX_TIMELINE_EVENTS}: the oldest synced entries go
  * (never an echo, pending or failed), and `token` (when there is one) becomes
- * the `backToken` that pages them back.
+ * the `backToken` that pages them back. Every echo stays, so `pendingByTxn`
+ * and `sentEvents` stay as they are.
  */
 export function capTimeline(timeline: MatrixTimeline, token: string | null): MatrixTimeline {
   const extra = timeline.events.length - MAX_TIMELINE_EVENTS;

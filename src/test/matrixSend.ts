@@ -15,6 +15,7 @@ import {
   textEvent,
 } from './roomWindow';
 import type { AppState } from '../state/appState';
+import type { MatrixEchoAction } from '../state/matrixEcho';
 import type { MatrixTimeline } from '../state/matrixTimelineTypes';
 import { type AppAction, appReducer } from '../state/reducer';
 import type { PostContext } from '../state/windowKind';
@@ -58,6 +59,24 @@ export function sendDesk(sync: RoomSync): SendDesk {
   };
 }
 
+/** What {@link recordEchoes} gives: a context to send with, and the echo changes it dispatched so far. */
+type EchoRecord = {
+  readonly context: ReturnType<SendDesk['context']>;
+  readonly changes: readonly MatrixEchoAction['change'][];
+};
+
+/** The context of {@link desk}, recording every echo change it dispatches, in order, before applying it. */
+export function recordEchoes(desk: SendDesk): EchoRecord {
+  const changes: MatrixEchoAction['change'][] = [];
+  const dispatch = (action: AppAction): void => {
+    if (action.type === 'matrixEcho') {
+      changes.push(action.change);
+    }
+    desk.dispatch(action);
+  };
+  return { context: { ...desk.context(), dispatch }, changes };
+}
+
 /** One request the fake homeserver saw. */
 export type SeenSend = { readonly method: string; readonly path: string; readonly body: unknown };
 
@@ -93,9 +112,9 @@ export function txnOf(call: Pick<SeenSend, 'path'> | undefined): string {
 /** The room every send goes to, as the target of a send. */
 export const TARGET = { accountKey: ACCOUNT.key, roomId: ROOM_ID };
 
-/** The homeserver taking a message. */
-export function sent(): Response {
-  return Response.json({ event_id: '$sent' });
+/** The homeserver taking a message as {@link eventId}. */
+export function sent(eventId = '$sent'): Response {
+  return Response.json({ event_id: eventId });
 }
 
 /** The homeserver's `M_LIMIT_EXCEEDED`, asking to wait {@link retryAfterMs} when it says. */

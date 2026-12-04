@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { sendFiles } from './sendFiles';
 import { answerFiles, fileOf, limitOf, uploaded } from '../test/matrixFiles';
-import { TARGET, broken, sendDesk, sent, txnOf } from '../test/matrixSend';
+import { TARGET, broken, recordEchoes, sendDesk, sent, txnOf } from '../test/matrixSend';
 import { roomSync, stateEvent } from '../test/roomWindow';
 
 /** The `PUT .../send` calls among {@link calls}. */
@@ -107,6 +107,36 @@ describe(sendFiles, () => {
       { state: 'pending', event: { content: { msgtype: 'm.file', body: 'one.bin' } } },
       { state: 'pending', event: { content: { msgtype: 'm.file', body: 'two.bin' } } },
     ]);
+  });
+
+  it('records the event id each send answered with on its echo, and only fails one that was refused', async () => {
+    const desk = sendDesk(roomSync({}));
+    const calls = answerFiles({
+      uploads: [uploaded('a'), uploaded('b')],
+      sends: [sent('$one'), broken()],
+    });
+    const { context, changes } = recordEchoes(desk);
+
+    await sendFiles(context, {
+      ...TARGET,
+      files: [
+        { file: fileOf('one.bin', ''), description: '' },
+        { file: fileOf('two.bin', ''), description: '' },
+      ],
+    });
+    const [first, second] = sends(calls).map((call) => txnOf(call));
+
+    expect(changes.map((change) => change.kind)).toStrictEqual([
+      'add',
+      'add',
+      'add',
+      'sent',
+      'add',
+      'fail',
+    ]);
+    expect(changes[3]).toStrictEqual({ kind: 'sent', txnId: first, eventId: '$one' });
+    expect(changes[5]).toMatchObject({ kind: 'fail', txnId: second });
+    expect(desk.timeline().sentEvents).toStrictEqual(new Map([['$one', first]]));
   });
 
   it('refuses a room that has not loaded before anything goes up', async () => {

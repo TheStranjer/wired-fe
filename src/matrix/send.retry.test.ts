@@ -1,13 +1,22 @@
 /**
  * Tests for sending a failed message again (WFE-371): `retryText` uses the
  * same transaction id, so the server de-duplicates; the echo is pending
- * meanwhile and failed again when the retry fails; there is nothing to send
+ * meanwhile, records the event id when the retry goes through, and is failed
+ * again when the retry fails; there is nothing to send
  * for an unknown or not failed transaction; a room that is not loaded is refused.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { retryText, sendText } from './send';
-import { TARGET, answerSends, broken, sendDesk, sent, txnOf } from '../test/matrixSend';
+import {
+  TARGET,
+  answerSends,
+  broken,
+  recordEchoes,
+  sendDesk,
+  sent,
+  txnOf,
+} from '../test/matrixSend';
 import { roomSync, stateEvent } from '../test/roomWindow';
 
 describe(retryText, () => {
@@ -27,6 +36,22 @@ describe(retryText, () => {
     expect(seen).toHaveLength(2);
     expect(txnOf(seen[1])).toBe(txnId);
     expect(seen[1]?.body).toStrictEqual(seen[0]?.body);
+  });
+
+  it('records the event id of a retry that goes through, under the same transaction id', async () => {
+    const desk = sendDesk(roomSync({}));
+    const seen = answerSends(broken(), sent('$again'));
+    await sendText(desk.context(), { ...TARGET, text: 'hello', msgtype: 'm.text' });
+    const txnId = txnOf(seen[0]);
+    const { context, changes } = recordEchoes(desk);
+
+    await retryText(context, { ...TARGET, txnId });
+
+    expect(changes).toMatchObject([
+      { kind: 'add', txnId },
+      { kind: 'sent', txnId, eventId: '$again' },
+    ]);
+    expect(desk.timeline().sentEvents.get('$again')).toBe(txnId);
   });
 
   it('shows the same echo pending again, not a second one', async () => {
