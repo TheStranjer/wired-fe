@@ -18,7 +18,7 @@ function encrypted(content: Readonly<Record<string, unknown>> = {}): TimelineEve
 }
 
 describe('the line of an encrypted event', () => {
-  it.each(['waiting_key', 'before_join', 'untrusted_device', 'other'] as const)(
+  it.each(['waiting_key', 'later_key', 'untrusted_device', 'other'] as const)(
     'is an undecryptable line with the reason %s',
     (reason) => {
       const line = toLine(sent({ ...encrypted(), utd: reason }), MEMBERS, ME);

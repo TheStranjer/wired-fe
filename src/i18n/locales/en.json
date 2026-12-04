@@ -1647,7 +1647,7 @@
       "shield_unsigned_device": "Encrypted by a device its owner has not verified",
       "shield_unverified_identity": "Encrypted by someone whose identity you haven't verified",
       "shield_verification_violation": "Encrypted by someone whose verified identity has changed",
-      "undecryptable_before_join": "[Unable to decrypt this message: this message was sent before you joined]",
+      "undecryptable_later_key": "[Unable to decrypt this message: the key this device received only opens later messages]",
       "undecryptable_other": "[Unable to decrypt this message]",
       "undecryptable_untrusted_device": "[Unable to decrypt this message: your device was not trusted by the sender]",
       "undecryptable_waiting_key": "[Unable to decrypt this message: waiting for the key from the sender's device]",
