@@ -26,7 +26,11 @@ vi.mock(import('./crypto/machineOwner'), () => ({
   machineFor: vi.fn(),
   machineStateFor: vi.fn(),
 }));
-vi.mock(import('./crypto/tracking'), () => ({ ensureFullMembers: vi.fn(), trackMembers: vi.fn() }));
+vi.mock(import('./crypto/tracking'), async (original) => ({
+  ...(await original()),
+  ensureFullMembers: vi.fn(),
+  trackMembers: vi.fn(),
+}));
 
 /** Sends {@link text} from {@link desk}. */
 async function send(desk: SendDesk, text = 'hello'): Promise<string | null> {

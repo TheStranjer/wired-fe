@@ -26,7 +26,11 @@ vi.mock(import('./crypto/machineOwner'), () => ({
   machineFor: vi.fn(),
   machineStateFor: vi.fn(),
 }));
-vi.mock(import('./crypto/tracking'), () => ({ ensureFullMembers: vi.fn(), trackMembers: vi.fn() }));
+vi.mock(import('./crypto/tracking'), async (original) => ({
+  ...(await original()),
+  ensureFullMembers: vi.fn(),
+  trackMembers: vi.fn(),
+}));
 
 const RELATION = { rel_type: 'm.annotation', event_id: '$1', key: '👍' };
 const TOGGLE = { roomId: TARGET.roomId, eventId: '$1', key: '👍', ownReactionId: null };

@@ -30,7 +30,11 @@ vi.mock(import('./crypto/machineOwner'), () => ({
   machineFor: vi.fn(),
   machineStateFor: vi.fn(),
 }));
-vi.mock(import('./crypto/tracking'), () => ({ ensureFullMembers: vi.fn(), trackMembers: vi.fn() }));
+vi.mock(import('./crypto/tracking'), async (original) => ({
+  ...(await original()),
+  ensureFullMembers: vi.fn(),
+  trackMembers: vi.fn(),
+}));
 
 /** The content the first encrypted event of {@link seen} carried. */
 function contentOf(seen: Seen): Record<string, unknown> {

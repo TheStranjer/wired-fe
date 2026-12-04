@@ -8,6 +8,7 @@ import { vi } from 'vitest';
 
 import { machineFor } from './crypto/machineOwner';
 import { ensureFullMembers } from './crypto/tracking';
+import { type DeviceBehaviour, deviceLists } from './deviceListFakes';
 import type { OlmMachine } from '../crypto/machine';
 
 /** The calls and requests in the order they happened. */
@@ -44,13 +45,16 @@ export const FAKE_LIB = {
 
 /** What a fake machine did, besides the {@link Log}. */
 export type Seen = {
+  readonly tracked: string[][];
+  /** The users whose devices the machine knew at each claim and share. */
+  readonly known: string[][];
   readonly claimed: string[][];
   readonly shared: { users: string[]; settings: SeenSettings }[];
   readonly encrypted: { type: string; text: string }[];
 };
 
 /** How a fake machine behaves; by default every call works. */
-export type Behaviour = {
+export type Behaviour = DeviceBehaviour & {
   /** Awaited at the start of every share; lets a test hold a send in the middle. */
   readonly beforeShare?: () => Promise<void>;
   /** Makes the claim return nothing, as when every device has a session. */
@@ -64,13 +68,18 @@ export function fakeMachine(
   log: Log,
   behaviour: Behaviour = {},
 ): { machine: OlmMachine; seen: Seen } {
-  const seen: Seen = { claimed: [], shared: [], encrypted: [] };
+  const seen: Seen = { tracked: [], known: [], claimed: [], shared: [], encrypted: [] };
   const ids = (users: Id[]): string[] => users.map((user) => user.value);
+  const devices = deviceLists(log, behaviour, seen);
   const machine = {
+    updateTrackedUsers: devices.updateTrackedUsers,
+    outgoingRequests: devices.outgoingRequests,
+    markRequestAsSent: devices.markRequestAsSent,
     getMissingSessions: async (users: Id[]) => {
       await Promise.resolve();
       log.push('claim');
       seen.claimed.push(ids(users));
+      devices.note(ids(users));
       return behaviour.noClaim === true ? null : { id: 'claim-1', type: 2, body: '{"timeout":1}' };
     },
     shareRoomKey: async (_room: Id, users: Id[], settings: SeenSettings) => {
@@ -80,6 +89,7 @@ export function fakeMachine(
         throw new Error('no key to share');
       }
       seen.shared.push({ users: ids(users), settings });
+      devices.note(ids(users));
       return [
         {
           id: 'to-1',
@@ -95,10 +105,6 @@ export function fakeMachine(
       log.push('encrypt');
       seen.encrypted.push({ type, text });
       return '{"algorithm":"m.megolm.v1.aes-sha2","ciphertext":"X"}';
-    },
-    markRequestAsSent: async (id: string) => {
-      await Promise.resolve();
-      log.push(`mark ${id}`);
     },
   } as unknown as OlmMachine;
   return { machine, seen };
