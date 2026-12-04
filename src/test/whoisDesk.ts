@@ -53,20 +53,32 @@ export function whoisDesk(level: number, membership = 'join'): AppState {
 /** The id of the second room {@link withLobby} delivers. */
 const LOBBY_ID = '!lobby:wired.example';
 
-/** {@link base} after `/sync` delivered a second room, "a lobby", that bob has joined too. */
-export function withLobby(base: AppState): AppState {
-  const room = {
-    state: {
-      events: [
-        stateEvent('$ln', 'm.room.name', { name: 'a lobby' }),
-        memberEvent(ME, 'join', 'Lain'),
-        memberEvent(BOB, 'join', 'Bob'),
-      ],
-    },
-  };
+/** {@link base} after `/sync` delivered the room {@link roomId} with the state {@link events}, joined by lain and bob. */
+function withBobsRoom(
+  base: AppState,
+  roomId: string,
+  events: readonly Record<string, unknown>[],
+): AppState {
+  const members = [memberEvent(ME, 'join', 'Lain'), memberEvent(BOB, 'join', 'Bob')];
   const response = v.parse(SyncResponseSchema, {
     next_batch: 's2',
-    rooms: { join: { [LOBBY_ID]: room } },
+    rooms: { join: { [roomId]: { state: { events: [...events, ...members] } } } },
   });
   return appReducer(base, { type: 'matrixSynced', accountKey: ACCOUNT.key, response });
+}
+
+/** {@link base} after `/sync` delivered a second room, "a lobby", that bob has joined too. */
+export function withLobby(base: AppState): AppState {
+  return withBobsRoom(base, LOBBY_ID, [stateEvent('$ln', 'm.room.name', { name: 'a lobby' })]);
+}
+
+/** The id of the room {@link withUpgraded} delivers. */
+export const OLD_ID = '!old:wired.example';
+
+/** {@link base} after `/sync` delivered an old "the wired", joined by bob, whose tombstone names {@link replacement}. */
+export function withUpgraded(base: AppState, replacement: string): AppState {
+  return withBobsRoom(base, OLD_ID, [
+    stateEvent('$on', 'm.room.name', { name: 'the wired' }),
+    stateEvent('$ot', 'm.room.tombstone', { replacement_room: replacement }),
+  ]);
 }

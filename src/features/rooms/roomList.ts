@@ -7,7 +7,7 @@
 
 import { directInviter } from '../../state/matrixDirect';
 import { stateEvent } from '../../state/matrixRoom';
-import { isDirect, tombstone } from '../../state/matrixRoomInfo';
+import { isDirect, replacementOf, superseded } from '../../state/matrixRoomInfo';
 import { inviteName, roomName } from '../../state/matrixRoomName';
 import type { MatrixAccountState, MatrixInvite } from '../../state/matrixSync';
 import type { MatrixRoom } from '../../state/matrixSyncRoom';
@@ -52,17 +52,6 @@ function activityOf(room: MatrixRoom): number {
   const sent = events.findLast((id) => byId.get(id)?.state === 'sent');
   const times = [events.at(-1), sent].map((id) => byId.get(id ?? '')?.event.origin_server_ts ?? 0);
   return Math.max(...times);
-}
-
-/** The room {@link room} was replaced by; null when it was not replaced. */
-function replacementOf(room: MatrixRoom): string | null {
-  return tombstone(room.state)?.replacementRoom ?? null;
-}
-
-/** Whether {@link room} was replaced by a room that is among {@link rooms}, the ones the account has joined. */
-function superseded(room: MatrixRoom, rooms: ReadonlyMap<string, MatrixRoom>): boolean {
-  const next = replacementOf(room);
-  return next !== null && rooms.has(next);
 }
 
 /** The row of a joined room, named for {@link me}. */
