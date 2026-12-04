@@ -90,6 +90,42 @@ describe(applyMemberEvents, () => {
 
     expect(members.byUserId.size).toBe(0);
   });
+
+  it.each(['leave', 'ban'])('keeps the name and avatar through a bare %s', (membership) => {
+    const members = applyMemberEvents(emptyMembers(), [
+      member('@a:x', 'join', { displayname: 'Alice', avatar_url: 'mxc://x/a' }),
+      member('@a:x', membership, { reason: 'bye', displayname: '' }),
+    ]);
+
+    expect(members.byUserId.get('@a:x')).toStrictEqual({
+      membership,
+      displayName: 'Alice',
+      avatarUrl: 'mxc://x/a',
+    });
+  });
+
+  it('takes the name and avatar a departure carries', () => {
+    const members = applyMemberEvents(emptyMembers(), [
+      member('@a:x', 'join', { displayname: 'Alice', avatar_url: 'mxc://x/a' }),
+      member('@a:x', 'leave', { displayname: 'Alicia', avatar_url: 'mxc://x/b' }),
+    ]);
+
+    expect(members.byUserId.get('@a:x')).toStrictEqual({
+      membership: 'leave',
+      displayName: 'Alicia',
+      avatarUrl: 'mxc://x/b',
+    });
+  });
+
+  it.each(['join', 'invite'])('takes only its own content on a %s', (membership) => {
+    const members = applyMemberEvents(emptyMembers(), [
+      member('@a:x', 'join', { displayname: 'Alice', avatar_url: 'mxc://x/a' }),
+      member('@a:x', 'leave'),
+      member('@a:x', membership),
+    ]);
+
+    expect(members.byUserId.get('@a:x')).toStrictEqual({ membership });
+  });
 });
 
 describe(markComplete, () => {
