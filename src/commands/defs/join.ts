@@ -1,5 +1,5 @@
 /**
- * `/join <#alias:server | !roomid:server> [via server…]` (WFE-372, decision 6,
+ * `/join <#alias:server | !roomid[:server]> [via server…]` (WFE-372, decision 6,
  * decision 13): join a Matrix room and open its window, placed as `--in`, the
  * `room` kind's setting or the default say. A room the account is already in
  * is only opened. `M_FORBIDDEN`, `M_NOT_FOUND` and `M_UNKNOWN` each print one

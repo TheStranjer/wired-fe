@@ -21,6 +21,20 @@ describe(parseJoinArgs, () => {
     });
   });
 
+  it('reads a room version 12 id, which names no server', () => {
+    const room = '!QtykxKocfZaZOUrTwp9Ga5EtKn2xbbKHq9TYmFbQKcg';
+
+    expect(parseJoinArgs(room, USAGE)).toStrictEqual({ ok: true, value: { room, via: [] } });
+    expect(parseJoinArgs(`${room} via example.org`, USAGE)).toStrictEqual({
+      ok: true,
+      value: { room, via: ['example.org'] },
+    });
+  });
+
+  it.each(['!', '!:wired.example', '!abc:', '#', '#room:'])('refuses %j', (word) => {
+    expect(parseJoinArgs(word, USAGE).ok).toBe(false);
+  });
+
   it('reads the servers after via, in any case of the word', () => {
     expect(parseJoinArgs('!abc:wired.example VIA one.example two.example', USAGE)).toStrictEqual({
       ok: true,
@@ -54,6 +68,17 @@ describe(parsePartArgs, () => {
     expect(parsePartArgs('!abc:wired.example  see you  later ', USAGE)).toStrictEqual({
       ok: true,
       value: { room: '!abc:wired.example', reason: 'see you  later' },
+    });
+  });
+
+  it('reads a room version 12 id with and without a reason', () => {
+    expect(parsePartArgs('!opaque', USAGE)).toStrictEqual({
+      ok: true,
+      value: { room: '!opaque', reason: '' },
+    });
+    expect(parsePartArgs('!opaque so long', USAGE)).toStrictEqual({
+      ok: true,
+      value: { room: '!opaque', reason: 'so long' },
     });
   });
 

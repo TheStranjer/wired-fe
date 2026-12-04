@@ -2,8 +2,8 @@
  * The arguments of `/mkroom` (WFE-413): the name of the room, then flags.
  * `--public` and `--encrypted` take nothing; `--alias`, `--version` take one
  * word; `--topic` takes the words up to the next flag; `--invite` takes one or
- * more Matrix user ids. A word with spaces is quoted, as everywhere on the
- * command line (./tokenize).
+ * more Matrix user ids and adds up when repeated. A word with spaces is
+ * quoted, as everywhere on the command line (./tokenize).
  */
 
 import { tokenize } from './tokenize';
@@ -102,14 +102,22 @@ function group(tokens: readonly string[]): { head: readonly string[]; groups: re
   return { head: tokens.slice(0, split), groups };
 }
 
-/** {@link spec} with {@link flag}'s words applied, or the line that refuses them. */
+/**
+ * {@link spec} with {@link flag}'s words applied, or the line that refuses
+ * them. A repeated flag replaces what it said before, except `--invite`, which
+ * adds the users not yet listed.
+ */
 function apply(spec: RoomSpec, flag: Group, usage: string): Result<RoomSpec, string> {
   const reader = FLAGS.get(flag.flag);
   if (reader === undefined) {
     return err(t('commands.defs.mkroom.unknown_flag', { flag: flag.flag }));
   }
   const change = reader(flag.values, usage);
-  return change.ok ? ok({ ...spec, ...change.value }) : change;
+  if (!change.ok) {
+    return change;
+  }
+  const invite = [...new Set([...spec.invite, ...(change.value.invite ?? [])])];
+  return ok({ ...spec, ...change.value, invite });
 }
 
 /** {@link args} as the room to make; refused with {@link usage} when the name is missing or a flag is misused. */
