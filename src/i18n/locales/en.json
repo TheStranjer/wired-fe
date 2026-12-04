@@ -1302,6 +1302,7 @@
     "crypto_locked": "Encryption is active in another tab",
     "crypto_open": "Encryption is on for @{handle}",
     "crypto_send_failed": "Encryption requests of @{handle} could not be sent: {reason}",
+    "crypto_store_reset": "Encryption keys from an earlier sign-in of @{handle} were removed; this device starts fresh (restore from your recovery key to read older messages)",
     "member_avatar": "{name} changed their avatar",
     "member_banned": "{name} was banned by {by}",
     "member_banned_reason": "{name} was banned by {by}: {reason}",
