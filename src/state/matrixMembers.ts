@@ -58,7 +58,23 @@ function memberOf(content: MemberEvent['content']): MatrixMember | null {
   };
 }
 
-/** Applies `m.room.member` events in order; later events win, other events are ignored. */
+/**
+ * The member that `next` replaces `previous` with. A departure (`leave` or
+ * `ban`) keeps the name and avatar the member last had where its own content
+ * carries none; any other membership stands as sent.
+ */
+function succeeding(previous: MatrixMember | undefined, next: MatrixMember): MatrixMember {
+  const departed = next.membership === 'leave' || next.membership === 'ban';
+  return departed ? { ...previous, ...next } : next;
+}
+
+/**
+ * Applies `m.room.member` events in order; later events win, other events are
+ * ignored. A `join` or `invite` takes its own content, so one without a name
+ * clears it. A `leave` or `ban`, often sent by someone else with no profile in
+ * it, keeps the previous name and avatar, so the departed member's lines do not
+ * fall back to the user id.
+ */
 export function applyMemberEvents(
   members: MatrixMembers,
   events: readonly MemberEvent[],
@@ -67,7 +83,7 @@ export function applyMemberEvents(
   for (const event of events) {
     const member = event.type === 'm.room.member' ? memberOf(event.content) : null;
     if (member !== null && event.state_key !== undefined && event.state_key !== '') {
-      byUserId.set(event.state_key, member);
+      byUserId.set(event.state_key, succeeding(byUserId.get(event.state_key), member));
     }
   }
   return { byUserId, complete: members.complete };

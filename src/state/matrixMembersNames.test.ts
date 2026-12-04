@@ -56,6 +56,31 @@ describe(displayNameFor, () => {
     expect(displayNameFor(members, '@a:x')).toBe('Alice');
   });
 
+  it.each(['leave', 'ban'])('keeps the name of a member after a nameless %s', (membership) => {
+    const members = room(['@sam:x', 'join', 'Sam'], ['@sam:x', membership]);
+
+    expect(displayNameFor(members, '@sam:x')).toBe('Sam');
+    expect(members.byUserId.get('@sam:x')?.membership).toBe(membership);
+  });
+
+  it('shows the name a leave carries', () => {
+    const members = room(['@sam:x', 'join', 'Sam'], ['@sam:x', 'leave', 'Samuel']);
+
+    expect(displayNameFor(members, '@sam:x')).toBe('Samuel');
+  });
+
+  it('shows the user id after a rejoin without a name', () => {
+    const members = room(['@sam:x', 'join', 'Sam'], ['@sam:x', 'leave'], ['@sam:x', 'join']);
+
+    expect(displayNameFor(members, '@sam:x')).toBe('@sam:x');
+  });
+
+  it('does not disambiguate a joined member against a departed one', () => {
+    const members = room(['@sam:x', 'join', 'Sam'], ['@sam:x', 'leave'], ['@b:y', 'join', 'Sam']);
+
+    expect(displayNameFor(members, '@b:y')).toBe('Sam');
+  });
+
   it('adds the user id to a name shaped like a user id', () => {
     const members = room(['@a:x', 'join', '@bob:example.org']);
 
