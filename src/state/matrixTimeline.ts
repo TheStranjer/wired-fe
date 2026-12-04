@@ -3,7 +3,8 @@
  * ones from `/messages`, either before the oldest event held or into a gap.
  * All de-duplicate by `event_id`. New events go in the server's order above
  * the local echoes, which stay at the bottom until the server confirms them:
- * a copy with the echo's `unsigned.transaction_id` does that from any of them.
+ * a copy with the echo's `unsigned.transaction_id`, or with the event id its
+ * send was given, does that from any of them.
  */
 import { confirmLocalEcho } from './matrixTimelineEcho';
 import { applyRedaction } from './matrixTimelineEdit';

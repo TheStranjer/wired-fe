@@ -1,4 +1,8 @@
-/** Tests for local echo: add, confirm by transaction id, fail and retry. */
+/**
+ * Tests for local echo: add, confirm by transaction id, fail and retry. The
+ * confirmation by the event id a send was given is in
+ * matrixTimelineEcho.sent.test.ts.
+ */
 import { describe, expect, it } from 'vitest';
 
 import { appendSync, fillGap, prependHistory } from './matrixTimeline';

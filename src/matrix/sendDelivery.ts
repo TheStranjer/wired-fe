@@ -3,7 +3,8 @@
  * under a transaction id, one automatic retry after a rate limit, and for an
  * encrypted room the room key shared and the content encrypted first
  * (./crypto/roomEncrypt) so `m.room.encrypted` goes out in place of the
- * plaintext. A failure marks the echo failed and resolves to its reason.
+ * plaintext. Success records the event id the homeserver gave on the echo
+ * (WFE-426); a failure marks the echo failed and resolves to its reason.
  */
 import { ENCRYPTED_TYPE, encryptForRoom } from './crypto/roomEncrypt';
 import type { MatrixSession } from './session';
@@ -91,8 +92,24 @@ export function markFailed(context: SendContext, delivery: Delivery, reason: str
 }
 
 /**
+ * Records that the homeserver took {@link delivery}'s transaction as
+ * {@link eventId}, so a copy that comes without its txn id still confirms the echo.
+ */
+function markSent(context: SendContext, delivery: Delivery, eventId: string): null {
+  const { accountKey, roomId, txnId } = delivery;
+  context.dispatch({
+    type: 'matrixEcho',
+    accountKey,
+    roomId,
+    change: { kind: 'sent', txnId, eventId },
+  });
+  return null;
+}
+
+/**
  * Sends {@link delivery}, encrypted first when its room is, and once more after
- * the wait of a rate limit; a failure marks its echo failed.
+ * the wait of a rate limit; success records the event id on its echo, a
+ * failure marks its echo failed.
  */
 export async function deliver(context: SendContext, delivery: Delivery): Promise<string | null> {
   const body = await encryptedBody(context, delivery);
@@ -105,7 +122,9 @@ export async function deliver(context: SendContext, delivery: Delivery): Promise
     await pause(wait);
     sent = await attempt(delivery, body.value);
   }
-  return sent.ok ? null : markFailed(context, delivery, describeApiError(sent.error));
+  return sent.ok
+    ? markSent(context, delivery, sent.value)
+    : markFailed(context, delivery, describeApiError(sent.error));
 }
 
 /** Shows {@link content} as a pending echo of {@link delivery}'s transaction, from the account. */

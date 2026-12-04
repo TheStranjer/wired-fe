@@ -1,6 +1,6 @@
 /**
  * Tests for the `matrixEcho` action (WFE-371): an echo added to a synced room,
- * the same echo failed, and an action for a room or an account the state does
+ * the same echo failed, an echo's event id recorded (WFE-426), and an action for a room or an account the state does
  * not know leaving the state as it was.
  */
 import { describe, expect, it } from 'vitest';
@@ -40,6 +40,23 @@ describe('the matrixEcho action', () => {
     const entry = failed.matrix.get(ACCOUNT.key)?.rooms.get(ROOM_ID)?.timeline.byId.get('local:t');
 
     expect(entry).toMatchObject({ state: 'failed', failure: 'no', txnId: 't' });
+  });
+
+  it('records the event id the homeserver gave an echo, which stays pending', () => {
+    const state = roomDesk(roomSync({}));
+
+    const added = appReducer(
+      state,
+      echo(ACCOUNT.key, ROOM_ID, { kind: 'add', txnId: 't', event: EVENT }),
+    );
+    const sent = appReducer(
+      added,
+      echo(ACCOUNT.key, ROOM_ID, { kind: 'sent', txnId: 't', eventId: '$t' }),
+    );
+    const timeline = sent.matrix.get(ACCOUNT.key)?.rooms.get(ROOM_ID)?.timeline;
+
+    expect(timeline?.sentEvents.get('$t')).toBe('t');
+    expect(timeline?.byId.get('local:t')?.state).toBe('pending');
   });
 
   it('leaves the state alone for a room or an account it does not know', () => {

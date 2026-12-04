@@ -1,16 +1,24 @@
 /**
  * Tests for sending a text message into a Matrix room (WFE-371): the echo
- * shown at once and replaced when `/sync` confirms it, a failure marked on the
- * echo, `m.emote`, Markdown as HTML, and the refusals (an encrypted room, a
+ * shown at once and replaced when `/sync` confirms it, by its txn id or by the
+ * event id the `PUT` answered with (WFE-426), a failure marked on the echo, `m.emote`, Markdown as HTML, and the refusals (an encrypted room, a
  * room not loaded, no session). `fetch` is faked. The rate limit is in
  * send.limit.test.ts and the retry in send.retry.test.ts.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { sendText } from './send';
-import { TARGET, answerSends, broken, sendDesk, sent, txnOf } from '../test/matrixSend';
+import {
+  TARGET,
+  answerSends,
+  broken,
+  recordEchoes,
+  sendDesk,
+  sent,
+  txnOf,
+} from '../test/matrixSend';
 import { MATRIX_PROFILE } from '../test/matrixSession';
-import { ACCOUNT, roomSync, stateEvent } from '../test/roomWindow';
+import { ACCOUNT, roomSync, roomSynced, stateEvent, textEvent } from '../test/roomWindow';
 
 /** The path of a send in the test room, with the transaction id left to the caller. */
 const SEND_PATH = '/_matrix/client/v3/rooms/!room%3Awired.example/send/m.room.message/';
@@ -56,13 +64,35 @@ describe(sendText, () => {
     expect(desk.timeline().byId.get('$1')?.state).toBe('sent');
   });
 
+  it('records the event id the PUT answered with, so a /sync copy without a txn id replaces the echo', async () => {
+    const desk = sendDesk(roomSync({}));
+    const seen = answerSends(sent('$put'));
+    const { context, changes } = recordEchoes(desk);
+    await sendText(context, { ...TARGET, text: 'hello', msgtype: 'm.text' });
+    const txnId = txnOf(seen[0]);
+
+    expect(changes.map((change) => change.kind)).toStrictEqual(['add', 'sent']);
+    expect(changes[1]).toStrictEqual({ kind: 'sent', txnId, eventId: '$put' });
+    expect(desk.timeline().events).toStrictEqual([`local:${txnId}`]);
+
+    desk.dispatch(roomSynced(roomSync({ timeline: [textEvent('$put', 'hello')] })));
+
+    expect(desk.timeline()).toMatchObject({
+      events: ['$put'],
+      pendingByTxn: new Map(),
+      sentEvents: new Map(),
+    });
+  });
+
   it('marks the echo failed when the send fails, and says why', async () => {
     const desk = sendDesk(roomSync({}));
     answerSends(broken());
+    const { context, changes } = recordEchoes(desk);
 
-    const result = await sendText(desk.context(), { ...TARGET, text: 'hello', msgtype: 'm.text' });
+    const result = await sendText(context, { ...TARGET, text: 'hello', msgtype: 'm.text' });
 
     expect(result).toContain('the wired is down');
+    expect(changes.map((change) => change.kind)).toStrictEqual(['add', 'fail']);
     expect([...desk.timeline().byId.values()]).toMatchObject([
       { state: 'failed', failure: result },
     ]);
