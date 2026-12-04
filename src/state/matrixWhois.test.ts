@@ -19,7 +19,7 @@ import {
 import { appReducer } from './reducer';
 import { presenceAction } from '../test/roomMembersDesk';
 import { ACCOUNT, ME, ROOM_ID, ROOM_WINDOW, roomDesk } from '../test/roomWindow';
-import { BOB, whoisDesk, withLobby } from '../test/whoisDesk';
+import { BOB, OLD_ID, whoisDesk, withLobby, withUpgraded } from '../test/whoisDesk';
 
 describe(isMatrixUserId, () => {
   it.each(['@bob:wired.example', '@bob:localhost:8448', '@b.o_b=1:[::1]:8448'])(
@@ -73,6 +73,22 @@ describe(sharedRooms, () => {
     ]);
   });
 
+  it('leaves out an upgraded room once the account has joined its replacement', () => {
+    const state = withUpgraded(whoisDesk(0), ROOM_ID);
+
+    expect(sharedRooms(state, ACCOUNT.key, BOB)).toStrictEqual([
+      { roomId: ROOM_ID, name: 'the wired' },
+    ]);
+  });
+
+  it('keeps an upgraded room whose replacement the account has not joined', () => {
+    const state = withUpgraded(whoisDesk(0, 'leave'), '!next:wired.example');
+
+    expect(sharedRooms(state, ACCOUNT.key, BOB)).toStrictEqual([
+      { roomId: OLD_ID, name: 'the wired' },
+    ]);
+  });
+
   it('leaves out the rooms the user only was invited to, and rooms of nobody', () => {
     expect(sharedRooms(whoisDesk(0, 'invite'), ACCOUNT.key, BOB)).toStrictEqual([]);
     expect(sharedRooms(whoisDesk(0), ACCOUNT.key, '@nobody:wired.example')).toStrictEqual([]);
@@ -88,7 +104,7 @@ describe(presenceOf, () => {
   it('gives what /sync said, and null when it said nothing or there is no account', () => {
     const state = appReducer(whoisDesk(0), presenceAction(BOB, 'online'));
 
-    expect(presenceOf(state, ACCOUNT.key, BOB)).toBe('online');
+    expect(presenceOf(state, ACCOUNT.key, BOB)).toStrictEqual({ state: 'online' });
     expect(presenceOf(state, ACCOUNT.key, ME)).toBeNull();
     expect(presenceOf(state, null, BOB)).toBeNull();
     expect(presenceOf(roomDesk(), ACCOUNT.key, BOB)).toBeNull();

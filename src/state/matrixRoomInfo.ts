@@ -2,9 +2,11 @@
  * What the UI shows and asks of a Matrix room besides its name and power
  * levels: topic, avatar, join rule, encryption, direct-message flag,
  * tombstone and predecessor, each read from one state event (spec: `m.room.topic`,
- * `m.room.avatar`, `m.room.join_rules`, `m.room.encryption`, `m.room.tombstone`).
+ * `m.room.avatar`, `m.room.join_rules`, `m.room.encryption`, `m.room.tombstone`),
+ * and which joined rooms an upgrade has superseded.
  */
 import { type MatrixRoomState, stateContent, stateEvent, stringField } from './matrixRoom';
+import type { MatrixRoom } from './matrixSyncRoom';
 import { isRecord } from '../lib/guards';
 
 /** A join rule of `m.room.join_rules`. */
@@ -97,6 +99,17 @@ export function tombstone(room: MatrixRoomState): Tombstone | null {
   return event === undefined || replacementRoom === undefined
     ? null
     : { body: stringField(event.content, 'body') ?? '', replacementRoom, sender: event.sender };
+}
+
+/** The room {@link room} was replaced by; null when it was not replaced. */
+export function replacementOf(room: MatrixRoom): string | null {
+  return tombstone(room.state)?.replacementRoom ?? null;
+}
+
+/** Whether {@link room} was replaced by a room that is among {@link rooms}, the ones the account has joined. */
+export function superseded(room: MatrixRoom, rooms: ReadonlyMap<string, MatrixRoom>): boolean {
+  const next = replacementOf(room);
+  return next !== null && rooms.has(next);
 }
 
 /** The room this one continues, from `predecessor.room_id` of `m.room.create`; null when it continues none. */

@@ -10,10 +10,12 @@
 import type { AppState } from './appState';
 import { memberActions } from './matrixMemberActions';
 import type { MemberAction } from './matrixMemberActions';
+import type { MatrixPresence } from './matrixPresence';
+import { superseded } from './matrixRoomInfo';
 import { roomName } from './matrixRoomName';
+import type { MatrixRoom } from './matrixSyncRoom';
 import type { OpenAction } from './placement';
 import { matrixUserId } from './roomWindow';
-import type { PresenceState } from '../api/matrix/presence';
 
 /** `@local:server`: the local part holds no colon, at sign or space; the server may hold a port. */
 const MATRIX_USER_ID = /^@[^\s:@]+:\S+$/u;
@@ -60,16 +62,23 @@ export function whoisTargetOf(state: AppState, windowId: string): WhoisTarget | 
 /** A room two users share, named as the viewer sees it. */
 export type SharedRoom = { readonly roomId: string; readonly name: string };
 
-/** The joined rooms of {@link accountKey} that {@link userId} has joined too, by name. */
+/**
+ * The joined rooms of {@link accountKey} that {@link userId} has joined too, by
+ * name; a room upgraded to one the account has joined is left out.
+ */
 export function sharedRooms(
   state: AppState,
   accountKey: string | null,
   userId: string,
 ): readonly SharedRoom[] {
   const me = matrixUserId(state, accountKey);
-  const rooms = accountKey === null ? undefined : state.matrix.get(accountKey)?.rooms;
-  return [...(rooms ?? [])]
-    .filter(([, room]) => room.members.byUserId.get(userId)?.membership === 'join')
+  const joined = accountKey === null ? undefined : state.matrix.get(accountKey)?.rooms;
+  const rooms = joined ?? new Map<string, MatrixRoom>();
+  return [...rooms]
+    .filter(
+      ([, room]) =>
+        room.members.byUserId.get(userId)?.membership === 'join' && !superseded(room, rooms),
+    )
     .map(([roomId, room]) => ({ roomId, name: roomName(room.state, me) }))
     .sort((a, b) => a.name.localeCompare(b.name));
 }
@@ -79,9 +88,9 @@ export function presenceOf(
   state: AppState,
   accountKey: string | null,
   userId: string,
-): PresenceState | null {
+): MatrixPresence | null {
   const account = accountKey === null ? undefined : state.matrix.get(accountKey);
-  return account?.presence.get(userId)?.state ?? null;
+  return account?.presence.get(userId) ?? null;
 }
 
 /**

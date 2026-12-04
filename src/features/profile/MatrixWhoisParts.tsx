@@ -7,21 +7,24 @@
 import type { JSX } from 'react';
 
 import styles from './MatrixWhois.module.css';
-import type { PresenceState } from '../../api/matrix/presence';
 import { useT } from '../../i18n/I18nProvider';
+import type { MatrixPresence } from '../../state/matrixPresence';
 import type { SharedRoom } from '../../state/matrixWhois';
 
-/** The presence line: the state in words, or that it is not known. */
-export function PresenceLine(props: { readonly presence: PresenceState | null }): JSX.Element {
+/** The presence line: the state in words and the user's status message, or that it is not known. */
+export function PresenceLine(props: { readonly presence: MatrixPresence | null }): JSX.Element {
   const t = useT();
   const { presence } = props;
-  return (
-    <p className={styles['line']}>
-      {presence === null
-        ? t('features.profile.presence_unknown')
-        : t('features.profile.presence', { state: presence })}
-    </p>
-  );
+  const words = (): string => {
+    if (presence === null) {
+      return t('features.profile.presence_unknown');
+    }
+    const { state, statusMsg: status = '' } = presence;
+    return status === ''
+      ? t('features.profile.presence', { state })
+      : t('features.profile.presence_with_status', { state, status });
+  };
+  return <p className={styles['line']}>{words()}</p>;
 }
 
 /** The rooms {@link rooms} the viewer shares with the user, or a line saying there are none. */

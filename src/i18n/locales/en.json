@@ -1024,6 +1024,7 @@
       "no_shared_rooms": "No rooms in common",
       "presence": "Presence: {state, select, online {online} unavailable {away} other {offline}}",
       "presence_unknown": "Presence: unknown",
+      "presence_with_status": "Presence: {state, select, online {online} unavailable {away} other {offline}} — {status}",
       "shared_rooms": "Rooms you share",
       "verify": "Verify"
     },
