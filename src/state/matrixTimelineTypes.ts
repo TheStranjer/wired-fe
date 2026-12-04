@@ -81,7 +81,10 @@ export type MatrixTimeline = {
   readonly pendingByTxn: ReadonlyMap<string, string>;
   /** Events were skipped before the newest run: the token to page the gap with, or null. */
   readonly gapBefore: string | null;
-  /** The id of the first event after the gap, where the events that fill it go; null with no gap or no event after it. */
+  /**
+   * The id of the first event after the gap, where the events that fill it go: the first of the limited batch,
+   * held before it or not. Null with no gap or no event after it; the fill then follows the last synced event.
+   */
   readonly gapAnchor: string | null;
   /** The token to page back before the oldest event with, or null when there is nothing older. */
   readonly backToken: string | null;
@@ -114,17 +117,24 @@ export function withEntry(timeline: MatrixTimeline, entry: TimelineEntry): Matri
 }
 
 /**
- * `events` with the synced event `id` before the first echo (an entry that is
- * not `sent`), or at the end when there is none: what the server has not
- * ordered yet stays below what it has.
+ * Where the synced events of `events` end: the index of the first echo (an
+ * entry that is not `sent`), or the length when there is none.
+ */
+export function syncedEnd(events: readonly string[], byId: MatrixTimeline['byId']): number {
+  const echo = events.findIndex((id) => byId.get(id)?.state !== 'sent');
+  return echo < 0 ? events.length : echo;
+}
+
+/**
+ * `events` with the synced event `id` before the first echo, or at the end when
+ * there is none: what the server has not ordered yet stays below what it has.
  */
 export function insertSynced(
   events: readonly string[],
   byId: MatrixTimeline['byId'],
   id: string,
 ): readonly string[] {
-  const echo = events.findIndex((other) => byId.get(other)?.state !== 'sent');
-  const at = echo < 0 ? events.length : echo;
+  const at = syncedEnd(events, byId);
   return [...events.slice(0, at), id, ...events.slice(at)];
 }
 
