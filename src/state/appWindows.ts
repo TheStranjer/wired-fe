@@ -1,7 +1,8 @@
 /**
- * The window and layout transitions of the app state (AGENTS.md "Layout":
- * src/state is the pure app state): a window action brings the buffers back in
- * line with the list, a layout action lets the active window follow focus.
+ * The window and layout transitions of the core reducer (./appState): a window
+ * action brings the buffers back in line with the list, a layout action lets
+ * the active window follow focus; each answers the state it was handed when the
+ * action changes nothing.
  */
 
 import { syncBuffers } from './appReducer';
