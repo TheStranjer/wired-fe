@@ -30,7 +30,7 @@ const RelationshipListSchema: v.GenericSchema<unknown, readonly Relationship[]> 
 /** What {@link accountStatuses} asks for besides the account: a page, and filters. */
 type StatusesOptions = {
   /** The page to fetch; omitted when undefined. */
-  readonly page?: PageRequest;
+  readonly page?: PageRequest | undefined;
   /** True sends `exclude_replies=true`; false or undefined omits the parameter. */
   readonly excludeReplies?: boolean;
   /** True sends `pinned=true`; false or undefined omits the parameter. */

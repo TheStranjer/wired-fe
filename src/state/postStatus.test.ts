@@ -11,6 +11,7 @@ import { HttpResponse, http } from 'msw';
 import { describe, expect, it, vi, type Mock } from 'vitest';
 
 import { type AppState, coreReducer, initialAppState } from './appState';
+import { publishedAction } from './catchUpSignal';
 import { postStatus } from './postStatus';
 import { type AppAction, appReducer } from './reducer';
 import { bufferFor } from './selectors';
@@ -71,7 +72,7 @@ function contextFor(state: AppState): {
 
 /** The one reducer ask {@link dispatch} recorded, failing when it recorded none. */
 function onlyAsk(dispatch: Mock<PostContext['dispatch']>): AppAction {
-  const [call] = dispatch.mock.calls;
+  const call = dispatch.mock.calls.find(([action]) => action.type === 'statuses');
   if (call === undefined) {
     throw new Error('postStatus asked the reducer for nothing');
   }
@@ -133,7 +134,8 @@ describe(postStatus, () => {
     });
 
     expect(message).toBeNull();
-    expect(dispatch).toHaveBeenCalledTimes(1);
+    expect(dispatch).toHaveBeenCalledTimes(2);
+    expect(dispatch).toHaveBeenCalledWith(publishedAction(ACCOUNT.key));
   });
 
   it('sends the audience, spoiler and reply target the draft names', async () => {

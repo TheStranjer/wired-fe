@@ -17,6 +17,7 @@ import { createStatus } from '../../api/endpoints/statusWrite';
 import { describeApiError } from '../../api/errors';
 import type { Status } from '../../api/schemas/status';
 import { t } from '../../i18n/translate';
+import { publishedAction } from '../../state/catchUpSignal';
 import { statusesAction } from '../../state/pageActions';
 import { sessionFor } from '../../state/selectors';
 import type { WindowState } from '../../windows/model';
@@ -102,6 +103,7 @@ async function handle(args: string, context: CommandContext): Promise<CommandOut
   }
   context.print(`-> *${mention}* ${text}`);
   addToDmWindow(context, mention, created.value);
+  context.dispatch(publishedAction(context.state.activeAccountKey));
   return OK;
 }
 

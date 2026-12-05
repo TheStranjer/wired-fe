@@ -19,6 +19,7 @@ import { findAccount } from '../../accounts/findAccount';
 import { createStatus } from '../../api/endpoints/statusWrite';
 import { describeApiError } from '../../api/errors';
 import { t } from '../../i18n/translate';
+import { publishedAction } from '../../state/catchUpSignal';
 import { asCommand } from '../asCommands';
 import { editProfileAs } from '../editProfile';
 import { followListAs } from '../followListRun';
@@ -60,6 +61,7 @@ async function postAs(
   if (!created.ok) {
     return fail(describeApiError(created.error));
   }
+  context.dispatch(publishedAction(account.key));
   context.print(t('commands.defs.as.posted', { handle: account.handle }));
   return OK;
 }

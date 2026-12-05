@@ -13,6 +13,7 @@
 import type { JSX } from 'react';
 
 import { useFeed } from './useFeed';
+import { useUndrawnFeedCatchUp } from './useFeedCatchUp';
 import { useT } from '../../i18n/I18nProvider';
 import { t } from '../../i18n/translate';
 import { postAccountless } from '../../state/postAccountless';
@@ -25,6 +26,12 @@ function FeedWindow({ windowId }: { readonly windowId: string }): JSX.Element {
   useFeed(windowId);
   const label = useT()('features.feed.log_label');
   return <BufferView label={label} windowId={windowId} />;
+}
+
+/** The feed window's catch-up while no pane draws it. */
+function FeedCatchUp({ windowId }: { readonly windowId: string }): null {
+  useUndrawnFeedCatchUp(windowId);
+  return null;
 }
 
 /** The self-registered definition src/app/windowKinds.ts collects. */
@@ -40,5 +47,6 @@ export const windowKind: WindowKindDefinition = {
         });
   },
   Component: FeedWindow,
+  CatchUp: FeedCatchUp,
   onPost: postAccountless,
 };

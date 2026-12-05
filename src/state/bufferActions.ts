@@ -14,7 +14,7 @@
 import { putBuffer } from './appReducer';
 import type { AppState } from './appState';
 import type { Buffer, BufferLoad } from './buffer';
-import { askForOlder, askToCatchUp } from './bufferAsks';
+import { askForOlder, askToCatchUp, type CatchUpAction } from './bufferAsks';
 import { deleteStatus, editStatus } from './bufferFeed';
 import { addNotificationsAs } from './bufferNotifications';
 import { addStatusesAs, type Where } from './bufferPosts';
@@ -55,7 +55,7 @@ export type BufferAction =
       readonly exhausted?: boolean;
     }
   | { readonly type: 'requestOlder'; readonly windowId: string }
-  | { readonly type: 'catchUp'; readonly windowId: string };
+  | CatchUpAction;
 
 /** A fetched page arriving in one window. */
 type PageAction = Extract<BufferAction, { readonly where: Where }>;
@@ -117,7 +117,7 @@ function applyInWindow(state: AppState, action: WindowAction): AppState {
     case 'requestOlder':
       return applyToBuffer(state, action, askForOlder);
     case 'catchUp':
-      return applyToBuffer(state, action, askToCatchUp);
+      return applyToBuffer(state, action, (buffer) => askToCatchUp(buffer, action.sources));
   }
 }
 
