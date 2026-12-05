@@ -20,6 +20,7 @@ const NO_POSTS: readonly WindowKind[] = [
   'requests',
   'listens',
   'drafts',
+  'lists',
 ];
 
 /** Whether {@link win} renders posts, so the display menu applies to it. */

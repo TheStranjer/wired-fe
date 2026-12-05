@@ -46,6 +46,8 @@ const VIEWS: ReadonlyMap<string, View> = new Map<string, View>([
   ['profile', { command: 'whois', arity: 'optional' }],
   ['thread', { command: 'thread', arity: 'optional' }],
   ['feed', { command: 'feed', arity: 'required', subcommand: 'open' }],
+  ['list', { command: 'list', arity: 'required', subcommand: 'open' }],
+  ['lists', { command: 'lists', arity: 'none' }],
 ]);
 
 /** The view word for an existing window, which takes its number. */
