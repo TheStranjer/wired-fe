@@ -47,6 +47,8 @@ export type MenuButtonProps = {
   readonly onSelect: (id: string) => void;
   /** The rows of the second level that row `id` opens, or null when it opens none. */
   readonly drill?: (id: string) => readonly MenuItem[] | null;
+  /** Called when a click or a key opens the closed menu, e.g. to read its rows. */
+  readonly onOpen?: () => void;
 };
 
 /** The open list of the dropdown `menu`, remounted (and so refocused) when its level changes. */
@@ -69,9 +71,9 @@ function OpenMenu(props: {
 }
 
 /** A click on the button: opens on the first enabled row, or closes. */
-function toggle(menu: Dropdown, items: readonly MenuItem[]): void {
+function toggle(menu: Dropdown, items: readonly MenuItem[], open: (index: number) => void): void {
   if (menu.active === null) {
-    menu.setActive(firstEnabled(items));
+    open(firstEnabled(items));
   } else {
     menu.dismiss();
   }
@@ -88,6 +90,12 @@ export function MenuButton(props: MenuButtonProps): JSX.Element {
   const { active } = menu;
   const rootRef = useOutsideDismiss(active !== null, menu.dismiss);
   const menuId = useId();
+  const open = (index: number): void => {
+    if (active === null) {
+      props.onOpen?.();
+    }
+    menu.setActive(index);
+  };
 
   return (
     <div className={styles['root']} ref={rootRef}>
@@ -99,11 +107,11 @@ export function MenuButton(props: MenuButtonProps): JSX.Element {
         className={props.buttonClassName ?? styles['button']}
         disabled={props.disabled === true}
         onClick={() => {
-          toggle(menu, items);
+          toggle(menu, items, open);
           focusButton();
         }}
         onKeyDown={(event) => {
-          onButtonKey(event, items, menu.setActive);
+          onButtonKey(event, items, open);
         }}
         ref={buttonRef}
         title={title}

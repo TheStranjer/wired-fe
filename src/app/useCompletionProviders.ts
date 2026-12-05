@@ -8,7 +8,9 @@
  * (its keys and their values), `/desktop` and `/mvd` arguments, `/focus` and
  * `/swap` directions, and the view names after `/vsplit` and `/split` are
  * offered ahead of everything else, as are the subcommands, feed names and
- * sources after `/feed`; the listed instances after `/connect` (WFE-307). The post labels of the active window (WFE-301) come
+ * sources after `/feed`; the listed instances after `/connect` (WFE-307);
+ * the subcommands and list titles after `/list`, the lists being read when a
+ * line first asks for them. The post labels of the active window (WFE-301) come
  * before all of them, so the argument of a command that takes a post prefers
  * a label, and a `[` word completes to one anywhere on the line. The languages
  * after `/lang` complete too (WFE-310), and the filter words after
@@ -30,6 +32,7 @@ import { directionProvider } from '../commands/directionWords';
 import { displayProvider } from '../commands/displayWords';
 import { feedProvider } from '../commands/feedWords';
 import { languageProvider } from '../commands/languageWords';
+import { listLineAccount, listProvider } from '../commands/listWords';
 import { notificationProvider } from '../commands/notificationWords';
 import { postTargetWords } from '../commands/postTargets';
 import { viewProvider } from '../commands/viewProvider';
@@ -48,15 +51,19 @@ import {
 import { labelProvider } from '../views/labelProvider';
 import { withoutReactionWords } from '../views/reactionProviders';
 import { useCustomEmojis } from '../views/useCustomEmojis';
+import { useLists } from '../views/useLists';
 
 /**
  * The providers for the active account, in the order they are asked; the
  * handle provider also offers what the instance's search found
- * ({@link searched}, ./useHandleSearch).
+ * ({@link searched}, ./useHandleSearch). {@link line} is the command line as
+ * typed, which says whether lists are wanted.
  */
-export function useCompletionProviders(searched: HandleSearch): readonly Provider[] {
+export function useCompletionProviders(searched: HandleSearch, line: string): readonly Provider[] {
   useLocale();
   const state = useAppState();
+  const listsOf = listLineAccount(state, line);
+  useLists(listsOf, listsOf !== null);
   const registry = useAvailableRegistry();
   const emojis = useCustomEmojis(state.activeAccountKey);
   const capabilities = capabilitiesFor(state, state.activeAccountKey);
@@ -83,6 +90,7 @@ export function useCompletionProviders(searched: HandleSearch): readonly Provide
         viewProvider(),
         connectProvider(buildConfig.instances),
         feedProvider(state),
+        listProvider(state),
         commandProvider(registry, keymap),
         ...seen,
       ]

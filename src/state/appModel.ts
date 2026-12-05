@@ -9,6 +9,7 @@ import type { Buffer } from './buffer';
 import type { DraftSlices } from './draftSlices';
 import type { FilterSlice } from './filterState';
 import type { FollowOutcomes } from './followRequests';
+import type { ListsSlice } from './lists';
 import type { ReportRequest } from './report';
 import type { Settings } from './settings';
 import type { SyncStatus } from './syncStatus';
@@ -27,7 +28,8 @@ export type InputModeState = 'insert' | 'navigation';
 
 /** Everything the shell renders, as one value. */
 export type AppState = DraftSlices &
-  FilterSlice & {
+  FilterSlice &
+  ListsSlice & {
     /** The numbered windows and which one is shown (src/windows). */
     readonly windows: WindowsState;
     /** The desktops: split trees of panes and floats, one active (src/windows). */

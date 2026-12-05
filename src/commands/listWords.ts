@@ -1,0 +1,75 @@
+/**
+ * Tab completion for `/list` (also behind `/as <who>`): the first argument
+ * completes to a subcommand or a list title (`/list <title>` opens it), and
+ * the list argument of `open`, `rename`, `delete`, `add` and `remove` to a
+ * list title. A title of several words completes from whatever of it is typed.
+ * The titles are the ones the app has read for the account the line acts as.
+ */
+import type { Provider } from './complete';
+import { LIST_SUBCOMMANDS } from './listContext';
+import { findAccount } from '../accounts/findAccount';
+import { compareWords, wordsOf } from '../lib/words';
+import type { AppState } from '../state/appState';
+
+/** A `/list` line with at least one argument started: the `/as` account, then what precedes the word. */
+const LIST_LINE = /^\s*(?:\/as\s+(\S+)\s+)?\/list\s+(.*)$/iu;
+
+/** The subcommands whose first argument names a list. */
+const LIST_ARGUMENT = ['open', 'rename', 'delete', 'add', 'remove'];
+
+/** The key of the account a `/list` line acts as; null for any other line or nobody. */
+export function listLineAccount(state: AppState, line: string): string | null {
+  const found = LIST_LINE.exec(line);
+  if (found === null) {
+    return null;
+  }
+  const who = found[1];
+  return who === undefined
+    ? state.activeAccountKey
+    : (findAccount(state.accounts, who)?.key ?? null);
+}
+
+/**
+ * The titles that go on from `typed + word`, each cut down to what replaces
+ * {@link word}: {@link typed} is the part of the title already on the line.
+ */
+function titles(word: string, typed: string, lists: readonly string[]): readonly string[] {
+  const wanted = `${typed}${word}`.toLowerCase();
+  return lists
+    .filter((title) => title.toLowerCase().startsWith(wanted))
+    .map((title) => title.slice(typed.length));
+}
+
+/** What {@link word} may complete to after the arguments {@link done}, unsorted. */
+function wordsFor(word: string, done: string, lists: readonly string[]): readonly string[] {
+  const [sub = '', ...rest] = wordsOf(done);
+  if (LIST_ARGUMENT.includes(sub.toLowerCase())) {
+    return titles(word, rest.map((each) => `${each} `).join(''), lists);
+  }
+  const typed = done === '' ? '' : `${wordsOf(done).join(' ')} `;
+  const subs = LIST_SUBCOMMANDS.filter(
+    (name) => done === '' && name.startsWith(word.toLowerCase()),
+  );
+  return [...subs, ...titles(word, typed, lists)];
+}
+
+/** The provider for the words after `/list`, over the lists {@link state} holds. */
+export function listProvider(state: AppState): Provider {
+  return {
+    accepts: (word, isFirstWord, line) =>
+      !isFirstWord && !word.startsWith('@') && LIST_LINE.test(line ?? ''),
+    candidates: (word, before = '') => {
+      const done = LIST_LINE.exec(before)?.[2];
+      if (done === undefined) {
+        return [];
+      }
+      const lists = state.lists.get(listLineAccount(state, before) ?? '') ?? [];
+      return wordsFor(
+        word,
+        done,
+        lists.map((list) => list.title),
+      ).toSorted(compareWords);
+    },
+    bare: true,
+  };
+}
