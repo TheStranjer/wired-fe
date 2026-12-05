@@ -1,5 +1,5 @@
 /**
- * Tests for the card's `☺` button (WFE-265): where the registry's react line
+ * Tests for the card's react button (WFE-265): where the registry's react line
  * opens the picker a click opens the emoji picker and hands no line on, a
  * choice is reported with whether it takes the viewer's reaction back, the
  * picker closes and gives focus back to the button, and a line that only
@@ -49,13 +49,14 @@ function renderBar(overrides: Partial<PostActionsProps> = {}): Spies {
       own={false}
       picker={picker}
       reactions={[{ name: '😀', count: 1, me: true, url: null }]}
+      visibility="public"
       {...overrides}
     />,
   );
   return spies;
 }
 
-/** The `☺` button. */
+/** The react button. */
 function reactButton(): HTMLElement {
   return screen.getByRole('button', { name: 'React to post a3' });
 }

@@ -1057,6 +1057,7 @@
       "boost": "Boost post {label}",
       "favourite": "Favourite post {label}",
       "group": "Actions for post {label}",
+      "quote": "Quote post {label}",
       "sign_in": "Sign in to use this action"
     },
     "post_actions_more": {
@@ -1068,7 +1069,6 @@
       "mute": "Mute author",
       "open": "Open in browser",
       "pin": "Pin",
-      "quote": "Quote",
       "thread": "Open thread",
       "unpin": "Unpin"
     },

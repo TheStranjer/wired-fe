@@ -11,7 +11,7 @@
  * focused; what a selection means is the caller's.
  */
 import { useId, useRef } from 'react';
-import type { JSX } from 'react';
+import type { JSX, ReactNode } from 'react';
 
 import styles from './MenuButton.module.css';
 import { onButtonKey } from './menuKeys';
@@ -30,8 +30,10 @@ export type MenuButtonProps = {
   readonly label: string;
   /** The tooltip of the button, e.g. what it does, its command and keys (WFE-312); none when absent. */
   readonly title?: string;
-  /** The visible text of the button, e.g. `◫▾`. */
-  readonly glyph: string;
+  /** What the button shows, e.g. `◫▾` or an icon. */
+  readonly glyph: ReactNode;
+  /** A class that replaces the button's own look, for a menu inside a styled bar. */
+  readonly buttonClassName?: string | undefined;
   /** The menu's rows, top to bottom. */
   readonly items: readonly MenuItem[];
   /** Called with the chosen row's id; the menu closes right after. */
@@ -78,7 +80,7 @@ export function MenuButton(props: MenuButtonProps): JSX.Element {
         aria-expanded={active !== null}
         aria-haspopup="menu"
         aria-label={label}
-        className={styles['button']}
+        className={props.buttonClassName ?? styles['button']}
         onClick={() => {
           if (active === null) {
             menu.setActive(firstEnabled(items));
