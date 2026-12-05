@@ -458,6 +458,14 @@
         "unread": "({count, plural, one {{count} 未読} other {{count} 未読}})",
         "usage": "/win '<number>' | /win 次へ | /win 前へ | /win 移動 '<number>' | /win 一覧",
         "usage_error": "使用量: {usage}"
+      },
+      "followers": {
+        "summary": "アカウントをフォローしているユーザーを一覧表示する",
+        "usage": "/followers [ラベル | @user@host]"
+      },
+      "following": {
+        "summary": "アカウントがフォローしているユーザーを一覧表示してください",
+        "usage": "/フォロー中 [label | @user@host]"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# ペイン} other {# ペイン}}",
@@ -528,7 +536,8 @@
     "view_no_argument": "{word} は引数を取りません。",
     "view_unknown": "不明なビュー: {view}",
     "view_win_number": "win はウィンドウ番号を受け取ります",
-    "sign_in_to_act": "その操作を行うにはサインインしてください: このウィンドウは読み取り専用です。ログインするには /connect と入力してください。"
+    "sign_in_to_act": "その操作を行うにはサインインしてください: このウィンドウは読み取り専用です。ログインするには /connect と入力してください。",
+    "follow_list_usage": "使用法: {usage}"
   },
   "accounts": {
     "login_expired": "ログインの有効期限が切れたか、ここでログインが開始されていません。再度お試しください。",
@@ -858,6 +867,12 @@
       "log_label": "スレッド",
       "nothing_to_answer": "このウィンドウには返信するものがありません",
       "sign_in_to_reply": "返信するにはサインインしてください。ログインするには /connect と入力してください。"
+    },
+    "follows": {
+      "hidden": "@{handle}がこのリストを非表示にしています。",
+      "log_label": "リストをフォロー",
+      "no_followers": "フォロワーがいません。",
+      "no_following": "誰もフォローしていません。"
     }
   },
   "format": {
@@ -870,7 +885,10 @@
     "reply_to": "投稿{label}に返信する",
     "reply_to_counted": "投稿 {label} に返信する ({count, plural, one {# 件の返信} other {# 件の返信}})",
     "vote_count": "{count, plural, one {#票} other {#票}}",
-    "whois_counts": "投稿 {posts, number} · フォロー中 {following, number} · フォロワー {followers, number} · 登録日 {joined}"
+    "whois_followers": "フォロワー {count, number}",
+    "whois_following": "フォロー中 {count, number}",
+    "whois_joined": "{joined}が参加しました",
+    "whois_posts": "投稿 {count, number}"
   },
   "keys": {
     "already_bound": "/{command}: {chord} は既に {line} に割り当てられています",
@@ -927,7 +945,9 @@
     "sync_paused": "同期が一時停止しました: デスクは同期するには大きすぎます（隠しウィンドウ、空のデスクトップ、追加のキー上書きを除いても {size} KiB を超えています）；ここに保存されています",
     "sync_too_large": "同期: サーバーはそのデスクが保存できないほど大きいと言っています",
     "sync_trimmed": "同期: デスクが大きいため、サーバー上のコピーは {dropped} を省きます。こちらの端末はそれらを保持します。",
-    "sync_unsupported": "同期: サーバーに設定ストアがありません; 同期が停止しました"
+    "sync_unsupported": "同期: サーバーに設定ストアがありません; 同期が停止しました",
+    "followers_title": "フォロワー · @{handle}",
+    "following_title": "フォロー中 · @{handle}"
   },
   "ui": {
     "account_picker_dialog": {
@@ -1102,7 +1122,9 @@
       "following": "あなたは彼らをフォローしています。",
       "muted": "ミュート",
       "verified": "確認済み",
-      "verified_title": "確認済みのリンク"
+      "verified_title": "確認済みのリンク",
+      "show_followers": "@{handle}の{count, plural, one {# フォロワー} other {# フォロワー}}を表示",
+      "show_following": "表示 {count, plural, one {# アカウント} other {# アカウント}} の後に @{handle}"
     },
     "link_card": {
       "label": "リンク: {title}, {provider}"

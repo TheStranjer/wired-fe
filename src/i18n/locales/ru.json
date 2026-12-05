@@ -458,6 +458,14 @@
         "unread": "({count, plural, one {{count} непрочитанное} other {{count} непрочитанных}})",
         "usage": "/win '<number>' | /win следующий | /win предыдущий | /win переместить '<number>' | /win список",
         "usage_error": "Использование: {usage}"
+      },
+      "followers": {
+        "summary": "Показать, кто подписан на аккаунт",
+        "usage": "/followers [метка | @user@host]"
+      },
+      "following": {
+        "summary": "Перечислите, на кого подписан аккаунт",
+        "usage": "/подписки [label | @user@host]"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# панель} other {# панелей}}",
@@ -528,7 +536,8 @@
     "view_no_argument": "{word} не принимает аргументов.",
     "view_unknown": "Неизвестное представление: {view}",
     "view_win_number": "win принимает номер окна",
-    "sign_in_to_act": "Войдите, чтобы сделать это: это окно доступно только для чтения. Введите /connect, чтобы войти."
+    "sign_in_to_act": "Войдите, чтобы сделать это: это окно доступно только для чтения. Введите /connect, чтобы войти.",
+    "follow_list_usage": "Использование: {usage}"
   },
   "accounts": {
     "login_expired": "Вход истёк или не был начат здесь. Попробуйте ещё раз.",
@@ -858,6 +867,12 @@
       "log_label": "тема",
       "nothing_to_answer": "В этом окне нечего отвечать",
       "sign_in_to_reply": "Войдите, чтобы ответить. Введите /connect, чтобы войти."
+    },
+    "follows": {
+      "hidden": "@{handle} скрывает этот список.",
+      "log_label": "Подписаться на список",
+      "no_followers": "Нет подписчиков.",
+      "no_following": "Не подписан ни на кого."
     }
   },
   "format": {
@@ -870,7 +885,10 @@
     "reply_to": "Ответить на сообщение {label}",
     "reply_to_counted": "Ответить на публикацию {label} ({count, plural, one {# ответ} other {# ответов}})",
     "vote_count": "{count, plural, one {# голос} other {# голосов}}",
-    "whois_counts": "постов {posts, number} · подписки {following, number} · подписчики {followers, number} · на сайте с {joined}"
+    "whois_followers": "подписчики {count, number}",
+    "whois_following": "подписки {count, number}",
+    "whois_joined": "присоединился {joined}",
+    "whois_posts": "публикации {count, number}"
   },
   "keys": {
     "already_bound": "/{command}: {chord} уже назначен на {line}",
@@ -927,7 +945,9 @@
     "sync_paused": "Синхронизация приостановлена: рабочий стол слишком большой для синхронизации (более {size} KiB даже без скрытых окон, пустых рабочих столов и дополнительных переопределений клавиш); он сохранён здесь",
     "sync_too_large": "Синхронизация: сервер сообщает, что рабочий стол слишком велик для сохранения",
     "sync_trimmed": "Синхронизация: стол большой, поэтому копия на сервере пропускает {dropped}; это устройство сохраняет их.",
-    "sync_unsupported": "Синхронизация: на сервере нет хранилища настроек; синхронизация остановлена"
+    "sync_unsupported": "Синхронизация: на сервере нет хранилища настроек; синхронизация остановлена",
+    "followers_title": "подписчики · @{handle}",
+    "following_title": "подписан(а) · @{handle}"
   },
   "ui": {
     "account_picker_dialog": {
@@ -1102,7 +1122,9 @@
       "following": "Вы следите за ними.",
       "muted": "заглушён",
       "verified": "подтверждено",
-      "verified_title": "проверенная ссылка"
+      "verified_title": "проверенная ссылка",
+      "show_followers": "Показать {count, plural, one {# подписчик} other {# подписчиков}} пользователя @{handle}",
+      "show_following": "Показать {count, plural, one {# аккаунт} other {# аккаунтов}} затем @{handle}"
     },
     "link_card": {
       "label": "Ссылка: {title}, {provider}"

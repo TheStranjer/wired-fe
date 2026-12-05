@@ -458,6 +458,14 @@
         "unread": "({count, plural, one {{count} sin leer} other {{count} sin leer}})",
         "usage": "/win '<number>' | /win siguiente | /win anterior | /win mover '<number>' | /win lista",
         "usage_error": "Uso: {usage}"
+      },
+      "followers": {
+        "summary": "Lista quién sigue una cuenta",
+        "usage": "/followers [etiqueta | @user@host]"
+      },
+      "following": {
+        "summary": "Enumera a quién sigue una cuenta",
+        "usage": "/siguiendo [label | @user@host]"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# panel} other {# paneles}}",
@@ -528,7 +536,8 @@
     "view_no_argument": "{word} no toma argumentos.",
     "view_unknown": "Vista desconocida: {view}",
     "view_win_number": "win toma un número de ventana",
-    "sign_in_to_act": "Inicia sesión para hacer eso: esta ventana es de solo lectura. Escribe /connect para iniciar sesión."
+    "sign_in_to_act": "Inicia sesión para hacer eso: esta ventana es de solo lectura. Escribe /connect para iniciar sesión.",
+    "follow_list_usage": "Uso: {usage}"
   },
   "accounts": {
     "login_expired": "El inicio de sesión expiró o no se inició aquí. Vuelve a intentarlo.",
@@ -858,6 +867,12 @@
       "log_label": "hilo",
       "nothing_to_answer": "No hay nada que responder en esta ventana",
       "sign_in_to_reply": "Inicia sesión para responder. Escribe /connect para iniciar sesión."
+    },
+    "follows": {
+      "hidden": "@{handle} oculta esta lista.",
+      "log_label": "Seguir la lista",
+      "no_followers": "Sin seguidores.",
+      "no_following": "No sigue a nadie."
     }
   },
   "format": {
@@ -870,7 +885,10 @@
     "reply_to": "Responder a la publicación {label}",
     "reply_to_counted": "Responder a la publicación {label} ({count, plural, one {# respuesta} other {# respuestas}})",
     "vote_count": "{count, plural, one {# voto} other {# votos}}",
-    "whois_counts": "publicaciones {posts, number} · siguiendo {following, number} · seguidores {followers, number} · se unió {joined}"
+    "whois_followers": "seguidores {count, number}",
+    "whois_following": "siguiendo {count, number}",
+    "whois_joined": "se unió {joined}",
+    "whois_posts": "publicaciones {count, number}"
   },
   "keys": {
     "already_bound": "/{command}: {chord} ya está asignado a {line}",
@@ -927,7 +945,9 @@
     "sync_paused": "Sincronización pausada: el escritorio es demasiado grande para sincronizar (más de {size} KiB incluso sin ventanas ocultas, escritorios vacíos y anulaciones de teclas adicionales); se conserva aquí",
     "sync_too_large": "Sincronización: el servidor dice que el escritorio es demasiado grande para almacenar",
     "sync_trimmed": "Sincronización: el escritorio es grande, por lo que la copia en el servidor omite {dropped}; este dispositivo los conserva.",
-    "sync_unsupported": "Sincronización: el servidor no tiene un almacén de configuración; la sincronización se detuvo"
+    "sync_unsupported": "Sincronización: el servidor no tiene un almacén de configuración; la sincronización se detuvo",
+    "followers_title": "seguidores · @{handle}",
+    "following_title": "siguiendo · @{handle}"
   },
   "ui": {
     "account_picker_dialog": {
@@ -1102,7 +1122,9 @@
       "following": "Los sigues.",
       "muted": "silenciado",
       "verified": "verificado",
-      "verified_title": "enlace verificado"
+      "verified_title": "enlace verificado",
+      "show_followers": "Mostrar {count, plural, one {# seguidor} other {# seguidores}} de @{handle}",
+      "show_following": "Mostrar {count, plural, one {# cuenta} other {# cuentas}} seguido de @{handle}"
     },
     "link_card": {
       "label": "Enlace: {title}, {provider}"

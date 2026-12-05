@@ -458,6 +458,14 @@
         "unread": "({count, plural, one {{count} ungelesen} other {{count} ungelesen}})",
         "usage": "/win '<number>' | /win nächste | /win vorherige | /win verschiebe '<number>' | /win liste",
         "usage_error": "Nutzung: {usage}"
+      },
+      "followers": {
+        "summary": "Auflisten, wer einem Konto folgt",
+        "usage": "/followers [Bezeichnung | @user@host]"
+      },
+      "following": {
+        "summary": "Liste auf, wem ein Konto folgt",
+        "usage": "/folgend [label | @user@host]"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# Bereich} other {# Bereiche}}",
@@ -528,7 +536,8 @@
     "view_no_argument": "{word} nimmt keine Argumente an.",
     "view_unknown": "Unbekannte Ansicht: {view}",
     "view_win_number": "win nimmt eine Fensternummer an",
-    "sign_in_to_act": "Melden Sie sich an, um das zu tun: Dieses Fenster ist schreibgeschützt. Geben Sie /connect ein, um sich anzumelden."
+    "sign_in_to_act": "Melden Sie sich an, um das zu tun: Dieses Fenster ist schreibgeschützt. Geben Sie /connect ein, um sich anzumelden.",
+    "follow_list_usage": "Verwendung: {usage}"
   },
   "accounts": {
     "login_expired": "Die Anmeldung ist abgelaufen oder wurde hier nicht gestartet. Bitte versuchen Sie es erneut.",
@@ -858,6 +867,12 @@
       "log_label": "Thema",
       "nothing_to_answer": "In diesem Fenster gibt es nichts zu beantworten",
       "sign_in_to_reply": "Melden Sie sich an, um zu antworten. Geben Sie /connect ein, um sich anzumelden."
+    },
+    "follows": {
+      "hidden": "@{handle} versteckt diese Liste.",
+      "log_label": "Liste abonnieren",
+      "no_followers": "Keine Follower.",
+      "no_following": "Folgt niemandem."
     }
   },
   "format": {
@@ -870,7 +885,10 @@
     "reply_to": "Auf Beitrag {label} antworten",
     "reply_to_counted": "Auf Beitrag {label} antworten ({count, plural, one {# Antwort} other {# Antworten}})",
     "vote_count": "{count, plural, one {# Stimme} other {# Stimmen}}",
-    "whois_counts": "Beiträge {posts, number} · folgt {following, number} · Follower {followers, number} · beigetreten {joined}"
+    "whois_followers": "Abonnenten {count, number}",
+    "whois_following": "Folgt {count, number}",
+    "whois_joined": "{joined} ist beigetreten",
+    "whois_posts": "Beiträge {count, number}"
   },
   "keys": {
     "already_bound": "/{command}: {chord} ist bereits an {line} gebunden",
@@ -927,7 +945,9 @@
     "sync_paused": "Synchronisation pausiert: Der Schreibtisch ist zu groß zum Synchronisieren (über {size} KiB selbst ohne versteckte Fenster, leere Desktops und zusätzliche Tastenüberschreibungen); er wird hier aufbewahrt",
     "sync_too_large": "Sync: Der Server meldet, dass der Schreibtisch zu groß ist, um gespeichert zu werden",
     "sync_trimmed": "Synchronisierung: der Schreibtisch ist groß, deshalb lässt die Kopie auf dem Server {dropped} weg; dieses Gerät bewahrt sie.",
-    "sync_unsupported": "Synchronisierung: Der Server hat keinen Einstellungs-Speicher; die Synchronisierung wurde gestoppt"
+    "sync_unsupported": "Synchronisierung: Der Server hat keinen Einstellungs-Speicher; die Synchronisierung wurde gestoppt",
+    "followers_title": "Follower · @{handle}",
+    "following_title": "folgt · @{handle}"
   },
   "ui": {
     "account_picker_dialog": {
@@ -1102,7 +1122,9 @@
       "following": "Du folgst ihnen.",
       "muted": "stumm",
       "verified": "verifiziert",
-      "verified_title": "verifizierter Link"
+      "verified_title": "verifizierter Link",
+      "show_followers": "Zeige {count, plural, one {# Follower} other {# Follower}} von @{handle}",
+      "show_following": "Zeige {count, plural, one {# Konto} other {# Konten}} gefolgt von @{handle}"
     },
     "link_card": {
       "label": "Link: {title}, {provider}"

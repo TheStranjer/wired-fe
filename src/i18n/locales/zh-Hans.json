@@ -458,6 +458,14 @@
         "unread": "({count, plural, one {{count} 未读} other {{count} 未读}})",
         "usage": "/win '<number>' | /win 下一个 | /win 上一个 | /win 移动 '<number>' | /win 列表",
         "usage_error": "使用量: {usage}"
+      },
+      "followers": {
+        "summary": "列出关注该账户的人",
+        "usage": "/followers [标签 | @user@host]"
+      },
+      "following": {
+        "summary": "列出某个账号关注的人",
+        "usage": "/关注中 [label | @user@host]"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# 窗格} other {# 窗格}}",
@@ -528,7 +536,8 @@
     "view_no_argument": "{word} 不接受参数。",
     "view_unknown": "未知视图: {view}",
     "view_win_number": "win 接受一个窗口编号",
-    "sign_in_to_act": "请登录以执行该操作: 此窗口为只读。输入 /connect 以登录。"
+    "sign_in_to_act": "请登录以执行该操作: 此窗口为只读。输入 /connect 以登录。",
+    "follow_list_usage": "用法: {usage}"
   },
   "accounts": {
     "login_expired": "登录已过期或未在此处启动。请重试。",
@@ -858,6 +867,12 @@
       "log_label": "主题",
       "nothing_to_answer": "此窗口没有可回复的内容",
       "sign_in_to_reply": "登录以回复。输入 /connect 以登录。"
+    },
+    "follows": {
+      "hidden": "@{handle} 隐藏此列表。",
+      "log_label": "关注列表",
+      "no_followers": "没有关注者。",
+      "no_following": "未关注任何人。"
     }
   },
   "format": {
@@ -870,7 +885,10 @@
     "reply_to": "回复帖子 {label}",
     "reply_to_counted": "回复帖子 {label} ({count, plural, one {# 条回复} other {# 条回复}})",
     "vote_count": "{count, plural, one {#票} other {#票}}",
-    "whois_counts": "帖子 {posts, number} · 关注 {following, number} · 关注者 {followers, number} · 加入于 {joined}"
+    "whois_followers": "粉丝 {count, number}",
+    "whois_following": "关注中 {count, number}",
+    "whois_joined": "{joined} 已加入",
+    "whois_posts": "帖子 {count, number}"
   },
   "keys": {
     "already_bound": "/{command}: {chord} 已经绑定到 {line}",
@@ -927,7 +945,9 @@
     "sync_paused": "同步已暂停：桌面过大，无法同步（即使没有隐藏窗口、空桌面和额外的按键覆盖，也超过 {size} KiB）；它保留在此处",
     "sync_too_large": "同步：服务器表示该桌面太大，无法存储",
     "sync_trimmed": "同步：桌面很大，所以服务器上的副本省略了 {dropped}；此设备会保留它们。",
-    "sync_unsupported": "同步：服务器没有设置存储；已停止同步"
+    "sync_unsupported": "同步：服务器没有设置存储；已停止同步",
+    "followers_title": "粉丝 · @{handle}",
+    "following_title": "关注中 · @{handle}"
   },
   "ui": {
     "account_picker_dialog": {
@@ -1102,7 +1122,9 @@
       "following": "你关注他们。",
       "muted": "已静音",
       "verified": "已验证",
-      "verified_title": "已验证的链接"
+      "verified_title": "已验证的链接",
+      "show_followers": "显示 @{handle} 的 {count, plural, one {# 位关注者} other {# 位关注者}}",
+      "show_following": "显示 {count, plural, one {# 个账户} other {# 个账户}}，随后是 @{handle}"
     },
     "link_card": {
       "label": "链接: {title}, {provider}"
