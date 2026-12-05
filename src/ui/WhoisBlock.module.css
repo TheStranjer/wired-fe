@@ -15,6 +15,12 @@
   color: var(--color-accent);
 }
 
+/* The bio and field values in a card window (`bodyFont`, decision 16). */
+.content {
+  font-family: var(--font-content);
+  line-height: var(--line-height-content);
+}
+
 .verified {
   color: var(--color-ok);
 }

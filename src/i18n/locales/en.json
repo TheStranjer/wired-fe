@@ -908,6 +908,7 @@
     "posting_set_global": "posts as @{handle} (global default)",
     "session_expired": "Session expired for @{handle}. Type /connect to log in again.",
     "setting_avatars": "Show author avatars on posts",
+    "setting_body_font": "The font of post bodies and bios; everything else stays monospace",
     "setting_clock_format": "How timestamps print: 24-hour or 12-hour",
     "setting_default_visibility": "The audience new posts aim at by default",
     "setting_density": "How posts render: as cards or as IRC lines",

@@ -5,8 +5,8 @@
  * the account any feed, or the settings, post as (WFE-281).
  */
 
-import { mergedSettings } from './appReducer';
 import { dropAccount } from './feeds';
+import { mergedSettings } from './mergedSettings';
 import type { Settings } from './settings';
 import type { StoredAccount } from '../accounts/accountStore';
 

@@ -44,7 +44,7 @@ import { useRouteOverlays } from './useRouteOverlays';
 import { useSettingsPersistence } from './useSettingsPersistence';
 import { useShellModals } from './useShellModals';
 import { useStartup } from './useStartup';
-import { useTheme } from './useTheme';
+import { useBodyFont, useTheme } from './useTheme';
 import { useT } from '../i18n/I18nProvider';
 import { usePendingKeys } from '../keys/useGlobalKeys';
 import type { Result } from '../lib/result';
@@ -70,6 +70,7 @@ function useStateMirrors(state: AppState, ready: boolean): void {
   useDeskPersistence(state, deskSource(), ready && state.accounts.length > 0);
   useDeskSync(ready);
   useTheme(state.settings.theme, state.settings.effects);
+  useBodyFont(state.settings.bodyFont);
   useDocumentTitle(state.windows);
 }
 

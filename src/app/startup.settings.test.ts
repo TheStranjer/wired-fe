@@ -22,6 +22,7 @@ const NOW = new Date('2026-11-15T09:00:00.000Z');
 /** A session that had turned every knob before it left. */
 const CHOSEN: Settings = {
   avatars: false,
+  bodyFont: 'prose',
   clockFormat: '12h',
   defaultVisibility: 'unlisted',
   density: 'lines',

@@ -1,10 +1,9 @@
 /**
  * The whole application as one immutable value, and the reducer that moves it
- * (AGENTS.md "Layout": src/state is the pure app state). Windows and their
- * scrollbacks, the accounts, what their instances turned out to be, the
- * keyboard's mode and the settings sit in one place so a command, a hotkey and
- * a click ask for one transition. Every case returns the state it was handed
- * when the action changes nothing; the pieces live in ./appReducer.
+ * (AGENTS.md "Layout": src/state is the pure app state). All the shell draws
+ * sits in one place, so a command, a hotkey and a click ask for one
+ * transition. Every case returns the state it was handed when the action
+ * changes nothing; the pieces live in ./appReducer and ./mergedSettings.
  */
 
 import { type AccountPick, withoutLonelyPick } from './accountPick';
@@ -13,7 +12,6 @@ import { withPrintedAlert } from './appPrint';
 import type { PrintLine } from './appPrint';
 import {
   clearedBuffers,
-  mergedSettings,
   putProfile,
   replacing,
   syncBuffers,
@@ -23,6 +21,7 @@ import {
 import type { Buffer, LineLevel } from './buffer';
 import type { ComposerFields, ComposerMedia } from './draft';
 import { applyLayoutAction, applyWindowsAction } from './layoutSync';
+import { mergedSettings } from './mergedSettings';
 import { DEFAULT_SETTINGS, type Settings } from './settings';
 import { dropSignedOut } from './signedOut';
 import { INITIAL_SYNC, type SyncStatus } from './syncStatus';

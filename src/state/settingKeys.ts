@@ -7,7 +7,14 @@
  */
 
 import { PLACEMENTS } from './placement';
-import { CLOCK_FORMATS, DENSITIES, type Settings, THEMES, VISIBILITIES } from './settings';
+import {
+  BODY_FONTS,
+  CLOCK_FORMATS,
+  DENSITIES,
+  type Settings,
+  THEMES,
+  VISIBILITIES,
+} from './settings';
 import { literals } from '../i18n/messages';
 import { t } from '../i18n/translate';
 
@@ -36,6 +43,14 @@ export const SETTING_KEYS: readonly SettingKey[] = [
     kind: 'boolean',
     get description(): string {
       return t('state.setting_avatars');
+    },
+  },
+  {
+    key: 'bodyFont',
+    kind: 'enum',
+    values: BODY_FONTS,
+    get description(): string {
+      return t('state.setting_body_font');
     },
   },
   {
