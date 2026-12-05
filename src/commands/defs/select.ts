@@ -4,13 +4,14 @@
  * next/prev step one line towards the newest or the oldest, first/last jump to
  * an end, none clears the selection, and a label puts the selection on the
  * line that shows that post: the post's own line, or the notification line
- * holding it. The reducer owns every move; this command reads the buffer only
+ * holding it. A follow request's label selects its line. The reducer owns every move; this command reads the buffer only
  * to turn a label into the line key the `select` action asks for.
  */
 
 import { t } from '../../i18n/translate';
 import type { Buffer, LineData } from '../../state/buffer';
 import { statusForLabel, statusOfLine } from '../../state/bufferSelection';
+import { requestForLabel } from '../../state/followRequestLines';
 import { activeBuffer } from '../../state/selectors';
 import { activeWindow } from '../../windows/model';
 import type { CommandBinding } from '../bindingTypes';
@@ -56,8 +57,8 @@ function lineShowing(buffer: Buffer, id: string): LineData | undefined {
 function selectLabel(context: CommandContext, windowId: string, label: string): CommandOutcome {
   const buffer = activeBuffer(context.state);
   const status = statusForLabel(buffer, label);
-  const line = status === null ? undefined : lineShowing(buffer, status.id);
-  if (line === undefined) {
+  const line = status === null ? requestForLabel(buffer, label) : lineShowing(buffer, status.id);
+  if (line === undefined || line === null) {
     return fail(t('commands.defs.select.no_post', { label }));
   }
   context.dispatch({ type: 'select', windowId, key: line.key });

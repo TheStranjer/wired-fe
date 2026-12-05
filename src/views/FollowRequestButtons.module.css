@@ -1,0 +1,26 @@
+/* The Accept and Reject buttons of a follow request, and the dim word that
+   replaces them once it is answered. */
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space);
+}
+
+.button {
+  border: var(--border-width) solid var(--color-accent);
+  padding: 0 var(--space);
+  background: transparent;
+  color: var(--color-fg);
+  font: inherit;
+  cursor: pointer;
+}
+
+.button:focus-visible {
+  outline: 1px solid var(--color-dim);
+}
+
+.outcome {
+  margin: 0;
+  color: var(--color-dim);
+}
