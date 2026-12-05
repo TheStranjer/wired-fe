@@ -54,6 +54,7 @@ import { LineRunnerProvider } from '../views/LineRunnerContext';
 import { PostActionsProvider } from '../views/PostActionsContext';
 import { useComposerDrafts } from '../views/useComposerDrafts';
 import { useFilters } from '../views/useFilters';
+import { usePostLanguagePreferences } from '../views/usePostLanguagePreferences';
 import { useStreams } from '../views/useStreams';
 import { STATUS_WINDOW_ID } from '../windows/model';
 
@@ -88,13 +89,14 @@ function useLoadFailures(): void {
   }, [dispatch]);
 }
 
-/** Mirrors the state out, keeps drafts and streams, and keeps capabilities and filters fresh. */
+/** Mirrors the state out, keeps drafts and streams, and keeps capabilities, filters and posting languages fresh. */
 function useBackgroundWork(state: AppState, ready: boolean): void {
   useStateMirrors(state, ready);
   useComposerDrafts();
   useStreams();
   useRedetect(ready);
   useFilters(ready, appStores().profiles);
+  usePostLanguagePreferences(ready);
 }
 
 /** The shell regions, filled from the app state above it. */

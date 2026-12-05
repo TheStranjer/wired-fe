@@ -72,7 +72,7 @@ describe('/compose', () => {
   it('declares its name, alias, grammar and hotkeys', () => {
     expect(command.name).toBe('compose');
     expect(command.aliases).toStrictEqual(['c', 'composer']);
-    expect(command.usage).toBe('/compose [text] [--at <time>] [--in <placement>]');
+    expect(command.usage).toBe('/compose [text] [--at <time>] [--in <placement>] [--lang <code>]');
     expect(command.summary).toBe('Open a composer window');
     expect(command.bindings).toStrictEqual([
       { mode: 'insert', chord: 'Ctrl+e', args: '' },

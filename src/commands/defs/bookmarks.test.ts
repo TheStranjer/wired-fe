@@ -108,8 +108,8 @@ describe('/bookmarks', () => {
     await as.run('bob //bookmarks', context);
 
     expect(sent).toStrictEqual([
-      { status: '/unknown', visibility: 'public' },
-      { status: '//bookmarks', visibility: 'public' },
+      { status: '/unknown', visibility: 'public', language: 'en' },
+      { status: '//bookmarks', visibility: 'public', language: 'en' },
     ]);
     expect(context.dispatchWindows).not.toHaveBeenCalled();
   });

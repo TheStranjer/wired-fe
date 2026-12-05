@@ -114,6 +114,7 @@ describe(ThreadInput, () => {
       {
         status: 'hello thread',
         visibility: 'public',
+        language: 'en',
         in_reply_to_id: '5',
       },
     ]);
@@ -131,7 +132,9 @@ describe(ThreadInput, () => {
       expect(field()).toHaveValue('');
     });
 
-    expect(bodies).toStrictEqual([{ status: '/hi', visibility: 'public', in_reply_to_id: '5' }]);
+    expect(bodies).toStrictEqual([
+      { status: '/hi', visibility: 'public', language: 'en', in_reply_to_id: '5' },
+    ]);
     expect(runner).not.toHaveBeenCalled();
   });
 

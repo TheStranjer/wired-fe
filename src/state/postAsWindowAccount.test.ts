@@ -55,7 +55,7 @@ describe(postAsWindowAccount, () => {
     const run = await runKindPost(KIND, { state: SIGNED, win, origin: ORIGIN }, 'sup');
 
     expect(run.result).toBeNull();
-    expect(run.bodies).toStrictEqual([{ status: 'sup', visibility: 'public' }]);
+    expect(run.bodies).toStrictEqual([{ status: 'sup', visibility: 'public', language: 'en' }]);
     expect(run.dispatch).toHaveBeenCalledTimes(1);
     expect(run.dispatch).toHaveBeenCalledWith(
       expect.objectContaining({
