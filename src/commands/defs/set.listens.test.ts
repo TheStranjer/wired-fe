@@ -52,3 +52,17 @@ describe('/set listens', () => {
     expect(context.print).toHaveBeenCalledWith('listens = off');
   });
 });
+
+describe('/set listenSources', () => {
+  it('stops listen lines naming their app', async () => {
+    const context = session();
+
+    await command.run('listenSources off', context);
+
+    expect(context.dispatch).toHaveBeenCalledWith({
+      type: 'settings',
+      settings: { listenSources: false },
+    });
+    expect(context.print).toHaveBeenCalledWith('listenSources = off');
+  });
+});

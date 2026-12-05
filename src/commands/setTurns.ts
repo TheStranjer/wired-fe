@@ -26,7 +26,7 @@ function isOneOf<T extends string>(values: readonly T[], raw: string): raw is T 
 }
 
 /** The listed keys whose value is a switch. */
-type BooleanKey = 'avatars' | 'effects' | 'expandMedia' | 'images' | 'listens';
+type BooleanKey = 'avatars' | 'effects' | 'expandMedia' | 'images' | 'listenSources' | 'listens';
 
 /** The listed keys whose value is one of a few words. */
 type EnumKey = Exclude<SettingKey['key'], BooleanKey | 'listenMaxAge'>;
@@ -42,6 +42,8 @@ function booleanPatch(key: BooleanKey, value: boolean): Partial<Settings> {
       return { expandMedia: value };
     case 'images':
       return { images: value };
+    case 'listenSources':
+      return { listenSources: value };
     case 'listens':
       return { listens: value };
   }
@@ -81,7 +83,14 @@ const ENUM_TURNS: Readonly<Record<EnumKey, Choose>> = {
 
 /** Whether {@link key} is one of the on/off knobs. */
 function isBooleanKey(key: SettingKey['key']): key is BooleanKey {
-  const keys: readonly string[] = ['avatars', 'effects', 'expandMedia', 'images', 'listens'];
+  const keys: readonly string[] = [
+    'avatars',
+    'effects',
+    'expandMedia',
+    'images',
+    'listenSources',
+    'listens',
+  ];
   return keys.includes(key);
 }
 

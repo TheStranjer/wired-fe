@@ -22,6 +22,7 @@ const LINES = [
   '  expandMedia = off  — Media behind a content warning starts open',
   '  images = on  — Show attachments inline instead of [IMG …] lines',
   '  listenMaxAge = 2d  — The oldest listen a card shows: 30m, 5h or 2d',
+  '  listenSources = on  — Show which app a listen was played in',
   '  listens = on  — Show an author’s latest listen on their cards',
   '  openIn = here  — Where new windows open: here, vsplit, split, float or hidden',
   '  replyIn = split  — Where a reply composer opens: here, vsplit, split, float or hidden',
@@ -73,8 +74,9 @@ describe('/set listing', () => {
       [LINES[9]],
       [LINES[10]],
       [LINES[11]],
+      [LINES[12]],
       ['  theme = lain  — The colors the shell is painted in'],
-      [LINES[13]],
+      [LINES[14]],
     ]);
   });
 

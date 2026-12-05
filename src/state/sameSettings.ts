@@ -13,6 +13,7 @@ function sameLook(a: Settings, b: Settings): boolean {
     a.density === b.density &&
     a.images === b.images &&
     a.listenMaxAge === b.listenMaxAge &&
+    a.listenSources === b.listenSources &&
     a.listens === b.listens &&
     a.theme === b.theme &&
     a.timestamps === b.timestamps

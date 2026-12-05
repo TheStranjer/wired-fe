@@ -32,6 +32,7 @@ describe('the scrobble schema', () => {
       album: 'Twilight',
       lengthMs: 203000,
       externalLink: 'https://music.example/tracks/duvet',
+      source: null,
       createdAt: '2026-12-01T21:14:05.000Z',
     });
   });
@@ -55,6 +56,7 @@ describe('the scrobble schema', () => {
       album: null,
       lengthMs: 180000,
       externalLink: 'https://music.example/tracks/cyberia-mix',
+      source: null,
       createdAt: '2026-12-02T08:30:00.000Z',
     });
   });
@@ -72,7 +74,17 @@ describe('the scrobble schema', () => {
       album: null,
       lengthMs: null,
       externalLink: null,
+      source: null,
     });
+  });
+
+  it.each([
+    ['Spotify', 'Spotify'],
+    [null, null],
+    ['', null],
+    ['  ', null],
+  ])('reads the source %j as %j', (source, expected) => {
+    expect(parse({ ...BARE, source }).source).toBe(expected);
   });
 
   it.each(['id', 'account', 'title', 'created_at'])('refuses a listen without %s', (key) => {

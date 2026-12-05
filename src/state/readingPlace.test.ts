@@ -82,6 +82,7 @@ describe(entryIdsOf, () => {
           album: null,
           lengthMs: null,
           externalLink: null,
+          source: null,
         },
       },
       { kind: 'post', key: 'a', accountKey: null, status: status('7', { reblog: status('3') }) },

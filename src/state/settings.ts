@@ -17,6 +17,7 @@ import * as v from 'valibot';
 
 import type { Feeds } from './feeds';
 import { FeedsSchema } from './feedSchema';
+import { KeyOverrideSchema } from './keyOverrideSchema';
 import { DEFAULT_LISTEN_MAX_AGE, type ListenMaxAge, ListenMaxAgeSchema } from './listenAge';
 import { type KindPlacements, PLACEMENTS, type Placement, kindPlacements } from './placement';
 import type { Visibility } from '../api/schemas/status';
@@ -60,6 +61,8 @@ export type Settings = {
   readonly language: Locale | null;
   /** The oldest listen a card still shows (decision 23). */
   readonly listenMaxAge: ListenMaxAge;
+  /** Whether listen lines name the app a track was played in (decision 23). */
+  readonly listenSources: boolean;
   /** Whether cards show their author's latest listen (decision 23). */
   readonly listens: boolean;
   /** Where a newly opened window goes unless its kind or `--in` says otherwise (decision 13). */
@@ -92,6 +95,7 @@ export const DEFAULT_SETTINGS: Settings = {
   keyOverrides: [],
   language: null,
   listenMaxAge: DEFAULT_LISTEN_MAX_AGE,
+  listenSources: true,
   listens: true,
   openIn: 'here',
   openInByKind: {},
@@ -126,13 +130,6 @@ export const TIMESTAMP_STYLES = ['age', 'clock'] as const satisfies readonly Tim
 /** The faces content can be set in, the default first (decision 16). */
 export const BODY_FONTS = ['mono', 'prose'] as const satisfies readonly BodyFont[];
 
-/** One stored key override, as the reader's own bindings come back from storage. */
-const KeyOverrideSchema = v.object({
-  mode: v.picklist(['insert', 'navigation']),
-  chord: v.string(),
-  line: v.nullable(v.string()),
-});
-
 /** Stored settings: every field optional on input, every default filled on read. */
 export const SettingsSchema: v.GenericSchema<unknown, Settings> = v.object({
   avatars: v.optional(v.boolean(), DEFAULT_SETTINGS.avatars),
@@ -147,6 +144,7 @@ export const SettingsSchema: v.GenericSchema<unknown, Settings> = v.object({
   keyOverrides: v.optional(v.array(KeyOverrideSchema), DEFAULT_SETTINGS.keyOverrides),
   language: v.pipe(v.optional(v.nullable(v.string()), null), v.transform(knownLanguage)),
   listenMaxAge: v.optional(ListenMaxAgeSchema, DEFAULT_LISTEN_MAX_AGE),
+  listenSources: v.optional(v.boolean(), DEFAULT_SETTINGS.listenSources),
   listens: v.optional(v.boolean(), DEFAULT_SETTINGS.listens),
   openIn: v.optional(v.picklist(PLACEMENTS), DEFAULT_SETTINGS.openIn),
   openInByKind: v.pipe(
