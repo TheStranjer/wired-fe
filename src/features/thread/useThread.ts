@@ -100,5 +100,10 @@ async function catchUpThread(job: OneShotJob): Promise<void> {
  */
 export function useThread(windowId: string): void {
   useOneShotLoad(windowId, runThread);
+  useThreadCatchUp(windowId);
+}
+
+/** Only the catch-up of {@link useThread}, also for a window no pane draws. */
+export function useThreadCatchUp(windowId: string): void {
   useOneShotCatchUp(windowId, catchUpThread);
 }
