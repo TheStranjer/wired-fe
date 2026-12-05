@@ -7,13 +7,23 @@
  */
 
 import { ListensWindow } from './ListensWindow';
+import { useListensCatchUp } from './useListens';
 import { postAsWindowAccount } from '../../state/postAsWindowAccount';
+import { useAppState } from '../../state/StateContext';
 import type { WindowKindDefinition } from '../../state/windowKind';
+
+/** The listens window's catch-up while no pane draws it. */
+function ListensCatchUp({ windowId }: { readonly windowId: string }): null {
+  const win = useAppState().windows.windows.find((candidate) => candidate.id === windowId);
+  useListensCatchUp(windowId, win?.ref.target ?? '');
+  return null;
+}
 
 /** The self-registered definition src/app/windowKinds.ts collects. */
 export const windowKind: WindowKindDefinition = {
   kind: 'listens',
   topic: (window) => window.title,
   Component: ListensWindow,
+  CatchUp: ListensCatchUp,
   onPost: postAsWindowAccount,
 };

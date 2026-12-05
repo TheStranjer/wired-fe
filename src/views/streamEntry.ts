@@ -4,7 +4,8 @@
  * where it stands — not yet up, live, or down with the polling fallback
  * (./pollFallback) running. What it reports is printed once per change in the
  * status window; what it delivers goes through `streamActions` against the
- * newest state and is dispatched.
+ * newest state and is dispatched. A stream that was up, went down and came
+ * back is reported, so the account's windows catch up (decision 21).
  */
 
 import { type Scheduler, startPollFallback } from './pollFallback';
@@ -15,6 +16,7 @@ import type { ConnectStream, StreamConnection, StreamSubscription } from '../api
 import { t } from '../i18n/translate';
 import { printAction } from '../state/appState';
 import type { LineLevel } from '../state/buffer';
+import { signalAction } from '../state/catchUpSignal';
 import type { RefreshDeps } from '../state/refreshSession';
 import { sessionFor } from '../state/selectors';
 import { streamActions } from '../state/streamActions';
@@ -40,6 +42,7 @@ export class StreamEntry implements Joined {
   readonly subs = new Map<string, StreamSubscription>();
   readonly connection: StreamConnection;
   private phase: Phase = 'connecting';
+  private wasLive = false;
   private stopPolling: (() => void) | null = null;
   private readonly env: StreamEnv;
   private readonly account: StoredAccount;
@@ -86,6 +89,15 @@ export class StreamEntry implements Joined {
     this.stopPolling = null;
   }
 
+  /** After a drop, ask for what was missed; the first open of a session has missed nothing. */
+  private reconnected(): void {
+    if (this.wasLive) {
+      const signal = { kind: 'streamReconnected', account: this.account.key } as const;
+      this.env.refresh.dispatch(signalAction(signal));
+    }
+    this.wasLive = true;
+  }
+
   /** The stream came up: say so once, and end the fallback if there was one. */
   private opened(): void {
     if (this.phase === 'live') {
@@ -95,6 +107,7 @@ export class StreamEntry implements Joined {
     this.phase = 'live';
     this.endPolling();
     this.say('info', t(key, { handle: this.account.handle }));
+    this.reconnected();
   }
 
   /** The stream went down: say so once, and start polling. */

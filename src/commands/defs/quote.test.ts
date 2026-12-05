@@ -15,6 +15,7 @@ import { describe, expect, it } from 'vitest';
 
 import { command } from './quote';
 import { capabilitiesOn } from '../../capabilities/testCapabilities';
+import { publishedAction } from '../../state/catchUpSignal';
 import { status } from '../../test/fixtures';
 import {
   BOOST,
@@ -107,7 +108,7 @@ describe('/quote', () => {
 
       expect(outcome).toStrictEqual({ ok: true });
       expect(calls).toStrictEqual([createCarried(quoteBody('hello'))]);
-      expect(context.dispatch).not.toHaveBeenCalled();
+      expect(context.dispatch).toHaveBeenCalledExactlyOnceWith(publishedAction(HOME.accountKey));
       expect(context.print).toHaveBeenCalledWith('❝ quoted [a0]');
     }
   });

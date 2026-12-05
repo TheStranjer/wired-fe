@@ -13,6 +13,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { windowKind } from './windowKind';
 import { bookmarksWindowOpen } from '../../state/bookmarksWindow';
 import { statusUpdatedAction } from '../../state/bufferBroadcast';
+import { publishedAction } from '../../state/catchUpSignal';
 import { appReducer } from '../../state/reducer';
 import type { AppAction } from '../../state/reducer';
 import type { Density } from '../../state/settings';
@@ -172,8 +173,9 @@ describe('the bookmarks window kind', () => {
     });
 
     expect(refusal).toBeNull();
-    expect(dispatch).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ type: 'print', windowId: WINDOW }),
-    );
+    expect(dispatch.mock.calls).toStrictEqual([
+      [publishedAction(LAIN.key)],
+      [expect.objectContaining({ type: 'print', windowId: WINDOW })],
+    ]);
   });
 });
