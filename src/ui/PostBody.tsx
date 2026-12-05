@@ -1,6 +1,7 @@
 /**
- * The body of one post row: the plain markup, or a `[CW:]` button followed by
- * the markup once revealed. Purely presentational (AGENTS.md "Layout"): which
+ * The body of one post row or card: the plain markup, or a content-warning
+ * button followed by the markup once revealed. The button reads `[CW: …]` in a
+ * row; on a card it is the warning behind a pixel glyph (decision 20). Purely presentational (AGENTS.md "Layout"): which
  * warning the row carries comes from its props, and pressing the button is
  * {@link PostRow}'s `onToggleReveal` — holding the reveal in app state is the
  * state layer's job. While hidden the content is not rendered at all.
@@ -8,6 +9,7 @@
 import type { JSX } from 'react';
 
 import type { EmojiRef } from './emojify';
+import { Glyph } from './Glyph';
 import styles from './PostBody.module.css';
 import { RemoteHtml } from './RemoteHtml';
 import { useT } from '../i18n/I18nProvider';
@@ -22,19 +24,46 @@ export type PostBodyProps = {
   readonly hasQuoteCard: boolean;
   /** The content warning text; the empty string means there is none. */
   readonly spoilerText: string;
+  /** Whether the body is drawn on a card rather than in a row. */
+  readonly card?: boolean;
   /** Whether a warned body is shown; meaningless without a warning. */
   readonly revealed: boolean;
   /** Called when the content-warning button is pressed. */
   readonly onToggleReveal: () => void;
 };
 
+/** The warning button: `[CW: …]` text in a row, a glyph and the warning on a card. */
+function Warning(
+  props: Pick<PostBodyProps, 'card' | 'spoilerText' | 'revealed' | 'onToggleReveal'>,
+): JSX.Element {
+  const { card = false, spoilerText: text, revealed, onToggleReveal } = props;
+  const t = useT();
+  return (
+    <button
+      aria-expanded={revealed}
+      aria-label={card ? t('ui.post_body.content_warning_label', { text }) : undefined}
+      className={styles[card ? 'cardSpoiler' : 'spoiler']}
+      onClick={onToggleReveal}
+      type="button"
+    >
+      {card ? (
+        <>
+          <Glyph name="contentWarning" />
+          <span>{t('ui.post_body.content_warning_card', { text })}</span>
+        </>
+      ) : (
+        t('ui.post_body.content_warning', { text })
+      )}
+    </button>
+  );
+}
+
 /**
- * The row's body: plain markup, or a `[CW:]` button followed by the markup
- * once revealed. While hidden the content is not rendered at all.
+ * The body: plain markup, or the warning button followed by the markup once
+ * revealed. While hidden the content is not rendered at all.
  */
 export function PostBody(props: PostBodyProps): JSX.Element {
-  const { contentHtml, emojis, hasQuoteCard, spoilerText, revealed, onToggleReveal } = props;
-  const t = useT();
+  const { contentHtml, emojis, hasQuoteCard, spoilerText, revealed } = props;
 
   const body = (
     <RemoteHtml dropQuoteFallback={hasQuoteCard} emojis={emojis} html={contentHtml} inline />
@@ -44,14 +73,7 @@ export function PostBody(props: PostBodyProps): JSX.Element {
   }
   return (
     <>
-      <button
-        aria-expanded={revealed}
-        className={styles['spoiler']}
-        onClick={onToggleReveal}
-        type="button"
-      >
-        {t('ui.post_body.content_warning', { text: spoilerText })}
-      </button>
+      <Warning {...props} />
       {revealed ? <> {body}</> : undefined}
     </>
   );

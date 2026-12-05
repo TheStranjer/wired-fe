@@ -52,7 +52,7 @@ describe('PostCard double-click', () => {
     const onPop = vi.fn<() => void>();
     renderCard({ onPop, spoilerText: 'spoilers' });
 
-    fireEvent.doubleClick(screen.getByRole('button', { name: '[CW: spoilers]' }));
+    fireEvent.doubleClick(screen.getByRole('button', { name: 'Content warning: spoilers' }));
 
     expect(onPop).not.toHaveBeenCalled();
   });

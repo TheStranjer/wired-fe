@@ -1,7 +1,7 @@
 /**
  * Favourites, boosts or reactions on one post as one card (decision 15,
  * ../state/notificationGroups): the newest three actors' small avatars (when
- * the window shows avatars), the glyph, the newest actor and how many others,
+ * the window shows avatars), the icon, the newest actor and how many others,
  * the newest member's time and post excerpt, and a "show all" button listing
  * everyone. Every avatar, handle and listed actor opens that profile. Which
  * groups stand open is the buffer's `revealed` set, under the group's key.
@@ -11,7 +11,7 @@ import type { JSX } from 'react';
 import { openActor, withoutActor } from './notificationActor';
 import { ActorButton, Excerpt } from './NotificationCard';
 import styles from './NotificationCard.module.css';
-import { GLYPHS } from './notificationCardWords';
+import { NotificationIcon } from './NotificationIcon';
 import { viewerFor } from './postLineProps';
 import { viaFor } from './via';
 import { fullHandle } from '../accounts/handle';
@@ -98,7 +98,7 @@ function Faces({ actors }: { readonly actors: readonly Actor[] }): JSX.Element {
   );
 }
 
-/** The glyph, then the newest actor (a button) and how many others did what. */
+/** The icon, then the newest actor (a button) and how many others did what. */
 function Sentence(props: {
   readonly group: NotificationGroup;
   readonly actors: Actors;
@@ -110,9 +110,7 @@ function Sentence(props: {
   const rest = withoutActor(sentence, name);
   return (
     <>
-      <span aria-hidden="true" className={styles['glyph']}>
-        {newest.notification.emoji ?? GLYPHS[did]}
-      </span>
+      <NotificationIcon emoji={newest.notification.emoji} kind={did} />
       <span className={styles['text']}>
         {rest === null ? (
           sentence

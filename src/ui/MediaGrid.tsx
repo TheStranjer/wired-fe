@@ -3,7 +3,7 @@
  * card's full width, two to four in a two-column grid, and past four the first
  * four with a `+N` button over the last that shows the rest. A post marked
  * sensitive, or one whose body is still behind its content warning, hides the
- * whole grid behind a solid `[ SENSITIVE — show ]` block and renders nothing
+ * whole grid behind a solid cover ({@link SensitiveLabel}) and renders nothing
  * from the remote server until it is opened. `autoExpand` — the `expandMedia`
  * setting — opens the cover of a post that is not sensitive. Which covers and
  * descriptions are open is this component's own state, like {@link MediaList}'s.
@@ -20,6 +20,7 @@ import type { OpenMedia } from './mediaClick';
 import styles from './MediaGrid.module.css';
 import type { MediaItem } from './MediaList';
 import { MediaTile, describedBy } from './MediaTile';
+import { SensitiveLabel } from './SensitiveLabel';
 import { useT } from '../i18n/I18nProvider';
 
 /** How many tiles show before the rest hide behind `+N`. */
@@ -62,8 +63,13 @@ function Descriptions(props: {
 function Cover(props: { readonly onShow: () => void }): JSX.Element {
   const t = useT();
   return (
-    <button className={styles['cover']} onClick={props.onShow} type="button">
-      {t('ui.media_grid.sensitive_show')}
+    <button
+      aria-label={t('ui.media_grid.sensitive_show')}
+      className={styles['cover']}
+      onClick={props.onShow}
+      type="button"
+    >
+      <SensitiveLabel />
     </button>
   );
 }

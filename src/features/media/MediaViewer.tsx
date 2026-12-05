@@ -2,7 +2,7 @@
  * The body of a media window once its post has loaded (WFE-263): attachment
  * `n` of the post at full size, fitted to the pane, with its description and
  * `n/N` under it and the step and open-original buttons beside them. A post
- * marked sensitive opens behind the same `[ SENSITIVE — show ]` cover the
+ * marked sensitive opens behind the same cover the
  * card's media grid uses, until the reader opens it; stepping keeps it open.
  * An attachment the post no longer has (it was edited since) is said so.
  */
@@ -17,6 +17,7 @@ import { useT } from '../../i18n/I18nProvider';
 import { mediaStep } from '../../state/mediaWindow';
 import { useAppDispatch } from '../../state/StateContext';
 import { describedBy } from '../../ui/MediaTile';
+import { SensitiveLabel } from '../../ui/SensitiveLabel';
 import { mediaItem } from '../../views/mediaView';
 import type { WindowState } from '../../windows/model';
 
@@ -32,8 +33,13 @@ type ViewerProps = {
 function Cover(props: { readonly onShow: () => void }): JSX.Element {
   const t = useT();
   return (
-    <button className={styles['cover']} onClick={props.onShow} type="button">
-      {t('features.media.sensitive_cover')}
+    <button
+      aria-label={t('features.media.sensitive_cover')}
+      className={styles['cover']}
+      onClick={props.onShow}
+      type="button"
+    >
+      <SensitiveLabel />
     </button>
   );
 }

@@ -1,8 +1,9 @@
 /* A notification as a card (decision 15). Everything but a mention or quote is
-   one compact line: a small avatar, a glyph, who did what, the clock and a dim
+   one compact line: a small avatar, an icon, who did what, the clock and a dim
    one-line excerpt of the post. A mention or quote puts the same header line
-   above the post's own card. The glyph is decorative; the words carry the
-   meaning. */
+   above the post's own card. The icon is decorative; the words carry the
+   meaning. A pixel glyph rests in the idle icon colour; a favourite's or a
+   boost's takes the focus colour, like a pressed toggle (decision 20). */
 
 .compact {
   margin-block-end: var(--space);
@@ -20,9 +21,19 @@
   margin-block-end: 0;
 }
 
-.glyph {
+.mark {
   flex: none;
   color: var(--color-accent);
+}
+
+.glyph {
+  flex: none;
+  color: var(--color-icon-idle);
+}
+
+.pressed {
+  flex: none;
+  color: var(--color-border-focus);
 }
 
 .text {

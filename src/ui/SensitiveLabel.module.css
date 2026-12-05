@@ -1,0 +1,12 @@
+/* The glyph and word of a sensitive-media cover, centred as one line. The glyph
+   rests in the idle icon colour (decision 20); the word takes the cover's. */
+
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space);
+}
+
+.label > svg {
+  color: var(--color-icon-idle);
+}
