@@ -13,6 +13,7 @@
 
 import { isAnonKey } from './anonAccount';
 import { printAction } from './appState';
+import { publishedAction } from './catchUpSignal';
 import { type Draft, draftToNewStatus } from './draft';
 import { statusesAction } from './pageActions';
 import { withFreshToken } from './refreshSession';
@@ -57,8 +58,12 @@ export async function postStatus(
   return null;
 }
 
-/** A scheduled answer joins the account's open scheduled window (decision 25). */
-function keepScheduled(
+/**
+ * What a create sets off: a post is reported, so the account's home catches up
+ * (decision 21); a scheduled one is no post yet and only joins the account's
+ * open scheduled window (decision 25).
+ */
+function reportCreated(
   dispatch: PostContext['dispatch'],
   accountKey: string,
   created: CreatedStatus,
@@ -66,14 +71,17 @@ function keepScheduled(
   if (created.kind === 'scheduled') {
     const change = { kind: 'put', item: created.scheduled } as const;
     dispatch({ type: 'scheduled', accountKey, change });
+    return;
   }
+  dispatch(publishedAction(accountKey));
 }
 
 /**
  * Creates the status for {@link accountKey} and hands it back without adding it
  * to any scrollback — what a window that shows no posts (the composer) needs.
- * A draft with a time answers a scheduled status instead (decision 25), which
- * is no post yet: it only joins the account's open scheduled window. The error is the message to print: no session at all, or whatever
+ * A draft with a time answers a scheduled status instead (decision 25). What
+ * either answer sets off is {@link reportCreated}'s. The error is the message to
+ * print: no session at all, or whatever
  * {@link describeApiError} says of a failed create.
  */
 export async function createPost(
@@ -100,6 +108,6 @@ export async function createPost(
   if (!created.ok) {
     return err(describeApiError(created.error));
   }
-  keepScheduled(dispatch, account.key, created.value);
+  reportCreated(dispatch, account.key, created.value);
   return created;
 }

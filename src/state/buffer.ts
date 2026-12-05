@@ -8,6 +8,7 @@
  * given, so the app reducer can compose these freely.
  */
 
+import type { BufferAsks } from './bufferAsks';
 import type { FeedData } from './feedItem';
 import type { FollowData } from './followItem';
 import type { PageCursor } from '../api/pagination';
@@ -83,7 +84,7 @@ export type LineData = SystemLineData | PostLineData | NotificationLineData | Li
 export type BufferLoad = 'idle' | 'loading' | 'loaded' | 'error';
 
 /** One window's scrollback as pure state. */
-export type Buffer = {
+export type Buffer = BufferAsks & {
   /** The lines, oldest first; never more than SCROLLBACK_LIMIT of them. */
   readonly lines: readonly LineData[];
   /** The window's post labels (src/windows/labels); the buffer carries the book. */
@@ -97,10 +98,6 @@ export type Buffer = {
   readonly olderCursor: PageCursor | null;
   /** Whether the older end of the history is reached. */
   readonly exhausted: boolean;
-  /** Bumped to ask the window to load older items; kept until handled. */
-  readonly olderRequests: number;
-  /** Bumped to ask the window to fetch what is newer than it shows (decision 21). */
-  readonly catchUps: number;
   /** A feed window's merged items (those held back included) and its sources' paging; absent elsewhere. */
   readonly feed?: FeedData;
   /** A follows window's accounts; absent elsewhere. */
