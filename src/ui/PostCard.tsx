@@ -80,6 +80,7 @@ function CardContent(props: PostCardProps): JSX.Element {
     <>
       <div className={styles['body']}>
         <PostBody
+          card
           contentHtml={props.contentHtml}
           emojis={props.emojis}
           hasQuoteCard={quote !== null}

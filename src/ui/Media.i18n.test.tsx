@@ -41,6 +41,7 @@ function renderFake(ui: JSX.Element): void {
         placeholder: 'XX ({kind} {number}/{total} {description})',
         sensitive: 'XX hidden',
       },
+      sensitive_label: { word: 'XX touchy' },
       media_tile: {
         alt: 'XXALT',
         alt_label: 'XX alt text of {number}',
@@ -61,7 +62,7 @@ describe('the media components of src/ui in another language', () => {
   it('words the cover of a sensitive grid from the catalog', () => {
     renderFake(grid(images(1), true));
 
-    expect(screen.getByRole('button', { name: 'XX reveal' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'XX reveal' })).toHaveTextContent('XX touchy');
   });
 
   it('words the +N button, the ALT badge and the open description from the catalog', () => {

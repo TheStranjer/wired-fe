@@ -75,4 +75,22 @@ describe(PostBody, () => {
       'https://example.org/cat.png',
     );
   });
+
+  it('names a card’s warning button after the warning, without brackets', () => {
+    const { view, onToggleReveal } = renderBody({ card: true, spoilerText: 'lain spoilers' });
+
+    const button = screen.getByRole('button', { name: 'Content warning: lain spoilers' });
+    fireEvent.click(button);
+
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+    expect(button.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
+    expect(view.container.textContent).toBe('lain spoilers');
+    expect(onToggleReveal).toHaveBeenCalledTimes(1);
+  });
+
+  it('marks a revealed card warning expanded', () => {
+    renderBody({ card: true, spoilerText: 'lain spoilers', revealed: true });
+
+    expect(screen.getByRole('button')).toHaveAttribute('aria-expanded', 'true');
+  });
 });

@@ -1,8 +1,9 @@
 /* The content-warning button: text-coloured warning amber with no button
    chrome, so it reads as the `[CW:]` marker it is, not a control borrowed
-   from a toolbar. */
+   from a toolbar. A card's button leads with a pixel glyph (decision 20). */
 
-.spoiler {
+.spoiler,
+.cardSpoiler {
   border: 0;
   padding: 0;
   background: transparent;
@@ -12,6 +13,18 @@
   cursor: pointer;
 }
 
-.spoiler:focus-visible {
+.cardSpoiler {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space);
+  text-align: start;
+}
+
+.cardSpoiler > svg {
+  color: var(--color-icon-idle);
+}
+
+.spoiler:focus-visible,
+.cardSpoiler:focus-visible {
   outline: 1px solid var(--color-warn);
 }

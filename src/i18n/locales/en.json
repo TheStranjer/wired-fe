@@ -1223,7 +1223,9 @@
       "post": "Post {label} by {handle}"
     },
     "post_body": {
-      "content_warning": "[CW: {text}]"
+      "content_warning": "[CW: {text}]",
+      "content_warning_card": "{text}",
+      "content_warning_label": "Content warning: {text}"
     },
     "post_card_parts": {
       "reply_to": "↳ re {label}"
@@ -1249,6 +1251,9 @@
     },
     "react_button": {
       "label": "React to post {label}"
+    },
+    "sensitive_label": {
+      "word": "sensitive"
     },
     "status_line": {
       "close_desktop": "Close desktop {number}",

@@ -152,6 +152,12 @@ const SETTINGS: Record<'cards' | 'lines', Settings> = {
   lines: LINE_SETTINGS,
 };
 
+/** The accessible name of the warning button in each density. */
+const WARNING: Record<'cards' | 'lines', string> = {
+  cards: 'Content warning: lain spoilers',
+  lines: '[CW: lain spoilers]',
+};
+
 describe.each(['cards', 'lines'] as const)('LineView %s selection', (density) => {
   it('selects the post whose label is clicked', () => {
     renderLines(seeded(SETTINGS[density]));
@@ -183,7 +189,7 @@ describe.each(['cards', 'lines'] as const)('LineView %s selection', (density) =>
 
     expect(screen.queryByText('the fourth wall')).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: '[CW: lain spoilers]' }));
+    fireEvent.click(screen.getByRole('button', { name: WARNING[density] }));
 
     expect(screen.getByText('the fourth wall')).toBeInTheDocument();
   });
@@ -203,7 +209,7 @@ describe.each(['cards', 'lines'] as const)('LineView %s double-click', (density)
     const run = vi.fn<PostActions['run']>();
     renderLines(seeded(SETTINGS[density]), { linesFor: () => ({}), run });
 
-    fireEvent.doubleClick(screen.getByRole('button', { name: '[CW: lain spoilers]' }));
+    fireEvent.doubleClick(screen.getByRole('button', { name: WARNING[density] }));
 
     expect(run).not.toHaveBeenCalled();
   });
