@@ -79,7 +79,7 @@ describe('sending media from the composer window', () => {
     expect(calls).toStrictEqual(['put m1', 'post']);
     expect(bodies).toStrictEqual([
       { description: 'a grey cat' },
-      { status: 'look', visibility: 'public', media_ids: ['m1'] },
+      { status: 'look', visibility: 'public', language: 'en', media_ids: ['m1'] },
     ]);
     expect(screen.queryByRole('list', { name: 'Attachments' })).toBeNull();
   });
@@ -148,7 +148,9 @@ describe('sending media from the composer window', () => {
 
     await screen.findByText(/Posted as/u);
 
-    expect(bodies).toStrictEqual([{ status: 'look', visibility: 'public', media_ids: ['m1'] }]);
+    expect(bodies).toStrictEqual([
+      { status: 'look', visibility: 'public', language: 'en', media_ids: ['m1'] },
+    ]);
   });
 
   it('stops at a refused description, shows why and keeps the draft and the line', async () => {

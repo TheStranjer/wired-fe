@@ -9,6 +9,7 @@
  */
 
 import type { Status } from '../../api/schemas/status';
+import { twoLetterCode } from '../../lib/languageCode';
 import type { Buffer } from '../../state/buffer';
 import type { Draft } from '../../state/draft';
 import { postStatus } from '../../state/postStatus';
@@ -41,11 +42,13 @@ function withMention(draft: Draft, mention: string): string {
 
 /** {@link draft} as the window says it: mentioning, direct, answering the thread. */
 function directDraft(draft: Draft, mention: string, replyTo: Status | null): Draft {
+  const language = draft.language ?? twoLetterCode(replyTo?.language);
   return {
     ...draft,
     text: withMention(draft, mention),
     visibility: 'direct',
     ...(replyTo === null ? {} : { inReplyToId: replyTo.id }),
+    ...(language === null ? {} : { language }),
   };
 }
 

@@ -57,6 +57,11 @@
   color: var(--color-bg);
 }
 
+.problem {
+  margin: 0;
+  color: var(--color-error);
+}
+
 .actions {
   display: flex;
   gap: calc(var(--space) * 2);
