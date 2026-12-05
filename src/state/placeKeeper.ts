@@ -7,7 +7,7 @@ import { readMarkers } from './placeMarkers';
 import { createPlaceOutbox, type OutboxDeps } from './placeOutbox';
 import { keepsMarker, newerPlace, type PlaceTarget } from './readingPlace';
 import { compareIds } from '../lib/compareIds';
-import type { PlaceStore } from '../lib/placeTimeline';
+import type { FeedPlace, PlaceStore } from '../lib/placeTimeline';
 
 /** What the keeper needs: local storage on top of what the server writes need. */
 type KeeperDeps = OutboxDeps & { readonly store: PlaceStore };
@@ -18,6 +18,10 @@ export type PlaceKeeper = {
   readonly advance: (target: PlaceTarget, id: string) => void;
   /** The place to restore: the newer of the server's marker and the local one. */
   readonly read: (target: PlaceTarget) => Promise<string | undefined>;
+  /** The reader has seen up to `place` in the feed; an older moment than the stored one is ignored. */
+  readonly advanceFeed: (feedId: string, place: FeedPlace) => void;
+  /** The feed's own place, kept in this browser only. */
+  readonly readFeed: (feedId: string) => FeedPlace | undefined;
   readonly isRestored: (windowId: string) => boolean;
   readonly markRestored: (windowId: string) => void;
   /** The page is being left: write to the server now. */
@@ -50,6 +54,13 @@ export function createPlaceKeeper(deps: KeeperDeps): PlaceKeeper {
       outbox.learn(accountKey, server ?? {});
       return newerPlace(server?.[timeline], store.get(accountKey, timeline));
     },
+    advanceFeed: (feedId, place) => {
+      const stored = store.getFeed(feedId);
+      if (stored === undefined || place.at >= stored.at) {
+        store.setFeed(feedId, place);
+      }
+    },
+    readFeed: store.getFeed,
     isRestored: (windowId) => restored.has(windowId),
     markRestored: (windowId) => {
       restored.add(windowId);

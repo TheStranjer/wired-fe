@@ -213,3 +213,20 @@ describe(createPlaceKeeper, () => {
     expect(keeper.isRestored('other')).toBe(false);
   });
 });
+
+describe('the place of a feed', () => {
+  const place = (id: string, at: number) => ({ id, accountKey: ACCOUNT.key, source: 'local', at });
+
+  it('only moves forward in time', () => {
+    const { keeper } = keeping();
+
+    keeper.advanceFeed('f1', place('b', 2));
+    keeper.advanceFeed('f1', place('a', 1));
+
+    expect(keeper.readFeed('f1')).toStrictEqual(place('b', 2));
+
+    keeper.advanceFeed('f1', place('c', 3));
+
+    expect(keeper.readFeed('f1')).toStrictEqual(place('c', 3));
+  });
+});

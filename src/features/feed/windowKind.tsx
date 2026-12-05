@@ -7,24 +7,35 @@
  * posting account resolves (WFE-285). A feed window belongs to no account, so
  * plain text typed in it posts as the feed's posting account
  * (src/state/postAccountless): the feed's default, the global one, the only
- * account, or the one the reader picks in the account picker (WFE-284).
+ * account, or the one the reader picks in the account picker (WFE-284). It
+ * keeps the reading place of its sources and its own (decision 22).
  */
 
 import type { JSX } from 'react';
 
 import { useFeed } from './useFeed';
+import { useFeedReadingPlace } from './useFeedReadingPlace';
 import { useT } from '../../i18n/I18nProvider';
 import { t } from '../../i18n/translate';
+import { feedEntryMark } from '../../state/feedReadingPlace';
 import { postAccountless } from '../../state/postAccountless';
 import { postingAccount } from '../../state/postingAccount';
 import type { WindowKindDefinition } from '../../state/windowKind';
 import { BufferView } from '../../views/BufferView';
 
-/** The feed window: its buffer's lines, kept full by the feed's sources. */
-function FeedWindow({ windowId }: { readonly windowId: string }): JSX.Element {
+/** One feed window's lines, kept full by the feed's sources. */
+function FeedLines({ windowId }: { readonly windowId: string }): JSX.Element {
   useFeed(windowId);
   const label = useT()('features.feed.log_label');
-  return <BufferView label={label} windowId={windowId} />;
+  const tracking = useFeedReadingPlace(windowId);
+  return (
+    <BufferView label={label} markOf={feedEntryMark} tracking={tracking} windowId={windowId} />
+  );
+}
+
+/** The feed window; keyed, so no window inherits another's reading place work. */
+function FeedWindow({ windowId }: { readonly windowId: string }): JSX.Element {
+  return <FeedLines key={windowId} windowId={windowId} />;
 }
 
 /** The self-registered definition src/app/windowKinds.ts collects. */

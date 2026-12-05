@@ -13,7 +13,7 @@ import type { ScrollHandle, ScrollTracking } from './useScrollTracking';
 function tracked() {
   const handle = createRef<ScrollHandle>();
   const onSeen = vi.fn<ScrollTracking['onSeen']>();
-  const view = { bottomEntry: () => 'b', offsetFromBottom: () => -300 };
+  const view = { visibleEntries: () => ['a', 'b'], offsetFromBottom: () => -300 };
   return { handle, onSeen, tracking: { handle, onSeen, view } };
 }
 
@@ -38,7 +38,7 @@ function sized(element: HTMLElement, scrollTop: number): void {
 }
 
 describe('a tracked scrollback', () => {
-  it('reports lines it follows, with the entry at the bottom', () => {
+  it('reports lines it follows, with the entries in view', () => {
     const { onSeen, tracking } = tracked();
     const view = render(log(tracking, 'a'));
 
@@ -46,7 +46,7 @@ describe('a tracked scrollback', () => {
     view.rerender(log(tracking, 'a', 'b'));
 
     expect(onSeen.mock.calls.map(([cause]) => cause)).toStrictEqual(['follow', 'follow']);
-    expect(onSeen.mock.calls[0]?.[1]()).toBe('b');
+    expect(onSeen.mock.calls[0]?.[1]()).toStrictEqual(['a', 'b']);
   });
 
   it('follows a last line whose entry id changes under the same key', () => {

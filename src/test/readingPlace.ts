@@ -67,25 +67,25 @@ export function manualAfter(): ManualAfter {
 
 /** An entry view the test answers. */
 type FakeEntryView = {
-  /** What the view reports as the bottom entry. */
-  readonly seen: { bottom: string | null };
+  /** What the view reports as fully visible: `above`, then the bottom entry. */
+  readonly seen: { above: readonly string[]; bottom: string | null };
   /** The entries it was asked to show. */
   readonly scrolledTo: string[];
   readonly view: {
-    readonly bottomEntry: () => string | null;
+    readonly visibleEntries: () => readonly string[];
     readonly offsetFromBottom: (scroller: HTMLElement, id: string) => number;
   };
 };
 
 /** A fresh {@link FakeEntryView} seeing nothing. */
 export function fakeEntryView(): FakeEntryView {
-  const seen: { bottom: string | null } = { bottom: null };
+  const seen: FakeEntryView['seen'] = { above: [], bottom: null };
   const scrolledTo: string[] = [];
   return {
     seen,
     scrolledTo,
     view: {
-      bottomEntry: () => seen.bottom,
+      visibleEntries: () => (seen.bottom === null ? seen.above : [...seen.above, seen.bottom]),
       offsetFromBottom: (_scroller, id) => {
         scrolledTo.push(id);
         return 0;
