@@ -1,6 +1,7 @@
 /**
  * The open list of a {@link MenuButton}: a `role="menu"` of buttons, one per
- * item, with the focused item the only one in the tab order. Focus follows
+ * item, with the focused item the only one in the tab order. It opens above its
+ * button when there is no room under it (./useFlipAbove). Focus follows
  * `active`; the keys and the open state belong to the button that renders it.
  */
 import { useEffect, useRef } from 'react';
@@ -11,6 +12,7 @@ import styles from './MenuButton.module.css';
 import { onMenuKey } from './menuKeys';
 import type { MenuControls } from './menuKeys';
 import type { MenuItem } from './menuNav';
+import { useFlipAbove } from './useFlipAbove';
 
 /** What the list shows and reports. */
 export type MenuListProps = {
@@ -87,6 +89,7 @@ function MenuRow(props: {
 export function MenuList(props: MenuListProps): JSX.Element {
   const { controls, active } = props;
   const menuRef = useRef<HTMLDivElement | null>(null);
+  useFlipAbove(menuRef);
 
   useEffect(() => {
     const row = menuRef.current?.children.item(active) ?? menuRef.current;

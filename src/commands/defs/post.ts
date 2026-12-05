@@ -1,27 +1,32 @@
 /**
- * `/post [--at <time>] <text>` (decisions 6 and 24): post through the
- * focused window, as typing the text there would, and with `--at` schedule it
- * for that time instead. The window's kind decides what posting means, so a
- * thread schedules a reply and a composer takes the text and the time into its
+ * `/post [--at <time>] [--lang <code>] <text>` (decisions 6 and 25): post
+ * through the focused window, as typing the text there would; with `--at`
+ * schedule it for that time instead, and with `--lang` name its language
+ * (WFE-467). The window's kind decides what posting means, so a thread
+ * schedules a reply and a composer takes the text, time and language into its
  * fields.
  */
 
 import { t } from '../../i18n/translate';
-import { splitAt } from '../atFlag';
 import { fail, postOutcome } from '../outcome';
+import { splitPostFlags } from '../postFlags';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
 
-/** Read the time, then post what is left. */
+/** Read the flags, then post what is left. */
 async function handle(args: string, context: CommandContext): Promise<CommandOutcome> {
-  const timed = splitAt(args, context);
-  if (!timed.ok) {
-    return fail(timed.error);
+  const flags = splitPostFlags(args, context);
+  if (!flags.ok) {
+    return fail(flags.error);
   }
-  const { rest: text, at } = timed.value;
+  const { rest: text, at, language } = flags.value;
   if (text === '' && context.attachments.pending.length === 0) {
     return fail(t('commands.defs.post.usage_error', { usage: t('commands.defs.post.usage') }));
   }
-  const draft = { text, ...(at === null ? {} : { scheduledAt: at }) };
+  const draft = {
+    text,
+    ...(at === null ? {} : { scheduledAt: at }),
+    ...(language === undefined ? {} : { language }),
+  };
   return postOutcome(await context.post(draft));
 }
 

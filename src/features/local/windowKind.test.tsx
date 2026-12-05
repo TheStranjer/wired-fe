@@ -136,7 +136,7 @@ describe('the local window kind', () => {
       http.post(CREATE_URL, async ({ request }) => {
         const sent: unknown = await request.json();
 
-        expect(sent).toStrictEqual({ status: 'hello lain', visibility: 'public' });
+        expect(sent).toStrictEqual({ status: 'hello lain', visibility: 'public', language: 'en' });
 
         return HttpResponse.json(CREATED);
       }),
