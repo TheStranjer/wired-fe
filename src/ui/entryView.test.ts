@@ -23,15 +23,18 @@ function scroller(): HTMLElement {
 }
 
 describe('the DOM entry view', () => {
-  it('reports the bottom-most fully visible entry', () => {
-    expect(DOM_ENTRY_VIEW.bottomEntry(scroller())).toBe('b');
+  it('reports the fully visible entries, top to bottom', () => {
+    const element = scroller();
+    element.prepend(entry('0', 100, 105));
+
+    expect(DOM_ENTRY_VIEW.visibleEntries(element)).toStrictEqual(['0', 'b']);
   });
 
   it('reports none when no entry is fully visible', () => {
     const element = laidOut(document.createElement('div'), 100, 200);
     element.append(entry('tall', 0, 300));
 
-    expect(DOM_ENTRY_VIEW.bottomEntry(element)).toBeNull();
+    expect(DOM_ENTRY_VIEW.visibleEntries(element)).toStrictEqual([]);
   });
 
   it('measures how far an entry is from the bottom', () => {

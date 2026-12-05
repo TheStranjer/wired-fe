@@ -22,8 +22,8 @@ export type ScrollTracking = {
   /** Filled with the {@link ScrollHandle} while the scrollback is mounted. */
   readonly handle: Ref<ScrollHandle>;
   readonly view: EntryView;
-  /** Called with a way to ask, later, which entry is at the bottom. */
-  readonly onSeen: (cause: SeenCause, bottomEntry: () => string | null) => void;
+  /** Called with a way to ask, later, which entries are fully visible, top to bottom. */
+  readonly onSeen: (cause: SeenCause, visibleEntries: () => readonly string[]) => void;
 };
 
 /** What the scrollback reports to. */
@@ -40,7 +40,7 @@ function report(
   cause: SeenCause,
   element: HTMLElement,
 ): void {
-  tracking?.onSeen(cause, () => tracking.view.bottomEntry(element));
+  tracking?.onSeen(cause, () => tracking.view.visibleEntries(element));
 }
 
 /**

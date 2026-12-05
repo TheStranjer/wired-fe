@@ -2,13 +2,14 @@
  * The reading places of one browser session (decision 22): a place only moves
  * forward, is stored locally at once and queued for the server
  * (./placeOutbox), and each window is restored once. Listeners hear the
- * notifications place advance, here and on the server (the unread counts).
+ * notifications place advance, here and on the server (the unread counts). A
+ * feed's own place is kept in this browser only.
  */
 import { readMarkers } from './placeMarkers';
 import { createPlaceOutbox, type OutboxDeps } from './placeOutbox';
 import { keepsMarker, newerPlace, type PlaceTarget } from './readingPlace';
 import { compareIds } from '../lib/compareIds';
-import type { PlaceStore } from '../lib/placeTimeline';
+import type { FeedPlace, PlaceStore } from '../lib/placeTimeline';
 
 /** What the keeper needs: local storage on top of what the server writes need. */
 type KeeperDeps = Omit<OutboxDeps, 'taken'> & { readonly store: PlaceStore };
@@ -27,6 +28,10 @@ export type PlaceKeeper = {
   readonly read: (target: PlaceTarget) => Promise<string | undefined>;
   /** Hear the notifications places advance; the returned function stops it. */
   readonly watch: (listener: PlaceListener) => () => void;
+  /** The reader has seen up to `place` in the feed; an older moment than the stored one is ignored. */
+  readonly advanceFeed: (feedId: string, place: FeedPlace) => void;
+  /** The feed's own place, kept in this browser only. */
+  readonly readFeed: (feedId: string) => FeedPlace | undefined;
   readonly isRestored: (windowId: string) => boolean;
   readonly markRestored: (windowId: string) => void;
   /** The page is being left: write to the server now. */
@@ -87,6 +92,13 @@ export function createPlaceKeeper(deps: KeeperDeps): PlaceKeeper {
       return newerPlace(server?.[timeline], store.get(accountKey, timeline));
     },
     watch,
+    advanceFeed: (feedId, place) => {
+      const stored = store.getFeed(feedId);
+      if (stored === undefined || place.at >= stored.at) {
+        store.setFeed(feedId, place);
+      }
+    },
+    readFeed: store.getFeed,
     isRestored: (windowId) => restored.has(windowId),
     markRestored: (windowId) => {
       restored.add(windowId);

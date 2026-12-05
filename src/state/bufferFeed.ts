@@ -21,12 +21,19 @@ import { mergeItems, oldestBoundary } from './feedMerge';
 import type { Status } from '../api/schemas/status';
 import { assignLabel } from '../windows/labels';
 
-/** The scrollback line one feed item shows as, keyed so no two items share one. */
+/** The key of the line one feed item shows as, so no two items share a line. */
+export function feedLineKey(item: FeedItem): string {
+  return item.kind === 'post'
+    ? postKey(item.status.id)
+    : `notif:${item.accountKey}:${item.notification.id}`;
+}
+
+/** The scrollback line one feed item shows as. */
 function lineOf(item: FeedItem): LineData {
   if (item.kind === 'post') {
     return {
       kind: 'post',
-      key: postKey(item.status.id),
+      key: feedLineKey(item),
       status: item.status,
       accountKey: item.accountKey,
       seenBy: item.seenBy,
@@ -34,7 +41,7 @@ function lineOf(item: FeedItem): LineData {
   }
   return {
     kind: 'notification',
-    key: `notif:${item.accountKey}:${item.notification.id}`,
+    key: feedLineKey(item),
     notification: item.notification,
     accountKey: item.accountKey,
     seenBy: item.seenBy,
