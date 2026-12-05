@@ -98,6 +98,7 @@ function CardContent(props: PostCardProps): JSX.Element {
         picker={props.reactPicker}
         reactions={props.reactions}
         readOnly={props.readOnly}
+        visibility={props.visibility}
       />
     </>
   );

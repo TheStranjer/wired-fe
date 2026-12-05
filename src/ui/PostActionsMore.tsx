@@ -1,6 +1,6 @@
 /**
  * The `⋯` menu at the end of a post card's action bar (WFE-209): the less
- * frequent commands on one post — quote, copy link, open in browser, thread —
+ * frequent commands on one post — copy link, open in browser, thread —
  * and, depending on whose post it is, pin, unpin, edit and delete (your own) or
  * mute and block (someone else's). A row exists only for a command the
  * registry carries a line for, and the menu itself only when it has a row.
@@ -11,6 +11,7 @@
  */
 import type { JSX } from 'react';
 
+import { Glyph } from './Glyph';
 import { MenuButton } from './MenuButton';
 import styles from './PostActions.module.css';
 import type { PostActionLine, PostActionLines } from './postActionTypes';
@@ -26,7 +27,6 @@ type Entry = { readonly id: string; readonly text: MessageKey; readonly scope: S
 
 /** Every row the menu can have, in the order it shows them. */
 const ENTRIES: readonly Entry[] = [
-  { id: 'quote', text: 'ui.post_actions_more.quote', scope: 'any' },
   { id: 'copy', text: 'ui.post_actions_more.copy', scope: 'any' },
   { id: 'open', text: 'ui.post_actions_more.open', scope: 'any' },
   { id: 'thread', text: 'ui.post_actions_more.thread', scope: 'any' },
@@ -88,7 +88,7 @@ function ReadOnlyMore(props: {
       }}
       type="button"
     >
-      ⋯
+      <Glyph name="more" />
     </button>
   );
 }
@@ -113,7 +113,8 @@ export function PostActionsMore(props: PostActionsMoreProps): JSX.Element | null
   }
   return (
     <MenuButton
-      glyph="⋯"
+      buttonClassName={styles['button']}
+      glyph={<Glyph name="more" />}
       items={rows.map((row) => ({ id: row.id, label: t(row.text) }))}
       label={t('ui.post_actions_more.menu', { label })}
       onSelect={(id) => {

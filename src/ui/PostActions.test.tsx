@@ -7,6 +7,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { GLYPHS, type GlyphName } from './glyphs';
 import { PostActions } from './PostActions';
 import type { PostActionsProps } from './PostActions';
 import type { PostActionLine, PostActionLines } from './postActionTypes';
@@ -42,6 +43,7 @@ const BASE_PROPS: PostActionsProps = {
   own: false,
   lines: ALL_LINES,
   onAction: () => undefined,
+  visibility: 'public',
   reactions: [],
   picker: { data: { custom: [], unicode: [] }, onOpen: () => undefined, onChoose: () => undefined },
 };
@@ -71,12 +73,11 @@ describe(PostActions, () => {
     expect(screen.getByRole('group', { name: 'Actions for post a3' })).toBeVisible();
   });
 
-  it('shows the glyphs, the tallies after them', () => {
+  it('puts the tallies on the buttons that count', () => {
     renderBar({ counts: { replies: 2, boosts: 1, favourites: 5 } });
 
     const reply = screen.getByRole('button', { name: 'Reply to post a3 (2 replies)' });
 
-    expect(reply).toHaveTextContent(/^↩$/u);
     expect(reply).toHaveAttribute('data-count', '2');
     expect(screen.getByRole('button', { name: 'Boost post a3' })).toHaveAttribute(
       'data-count',
@@ -88,11 +89,26 @@ describe(PostActions, () => {
     );
   });
 
-  it('shows the glyphs of the buttons that carry no tally', () => {
+  it('draws each button’s glyph, in Wired Droid’s order', () => {
     renderBar();
+    const expected: readonly (readonly [string, GlyphName])[] = [
+      ['Reply to post a3', 'reply'],
+      ['Boost post a3', 'boost'],
+      ['Quote post a3', 'quote'],
+      ['Favourite post a3', 'favourite'],
+      ['React to post a3', 'react'],
+      ['Bookmark post a3', 'bookmark'],
+      ['More actions for post a3', 'more'],
+    ];
 
-    expect(screen.getByRole('button', { name: 'React to post a3' })).toHaveTextContent('☺');
-    expect(screen.getByRole('button', { name: 'Bookmark post a3' })).toHaveTextContent('🔖');
+    const buttons = screen.getAllByRole('button');
+
+    expect(
+      buttons.map((button) => [
+        button.getAttribute('aria-label'),
+        button.querySelector('path')?.getAttribute('d'),
+      ]),
+    ).toStrictEqual(expected.map(([name, glyph]) => [name, GLYPHS[glyph]]));
   });
 
   it('names the tallies in the title and the singular reply in its name', () => {
@@ -176,7 +192,6 @@ describe(PostActions, () => {
     renderBar({ own: false });
 
     expect(menuRows()).toStrictEqual([
-      'Quote',
       'Copy link',
       'Open in browser',
       'Open thread',
@@ -189,7 +204,6 @@ describe(PostActions, () => {
     renderBar({ own: true });
 
     expect(menuRows()).toStrictEqual([
-      'Quote',
       'Copy link',
       'Open in browser',
       'Open thread',
@@ -201,9 +215,9 @@ describe(PostActions, () => {
   });
 
   it('drops the menu rows of commands without a line', () => {
-    renderBar({ lines: without('quote') });
+    renderBar({ lines: without('copy') });
 
-    expect(menuRows()).not.toContain('Quote');
+    expect(menuRows()).not.toContain('Copy link');
   });
 
   it('hands on the line of the chosen menu row', () => {

@@ -42,6 +42,7 @@ const LINES: ReturnType<PostActions['linesFor']> = {
   block: { line: '/block a0', prefill: false, confirm: 'block' },
   mute: { line: '/mute a0', prefill: false, confirm: 'mute' },
   quote: { line: '/quote a0', prefill: false },
+  copy: { line: '/copy a0', prefill: false },
 };
 
 /** The home window holding just {@link post}, which gets the label `a0`. */

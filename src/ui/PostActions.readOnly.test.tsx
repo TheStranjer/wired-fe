@@ -1,6 +1,6 @@
 /**
  * Tests for the action bar of a signed-out card (WFE-340): every button —
- * reply, boost, favourite, react, bookmark and `⋯` — is `aria-disabled`,
+ * reply, boost, quote, favourite, react, bookmark and `⋯` — is `aria-disabled`,
  * keeps its accessible name and carries a description saying to sign in; a
  * press still hands its line on (so the command's refusal answers it), the
  * react button opens no picker and `⋯` opens no menu.
@@ -14,10 +14,11 @@ import type { PostActionLine, PostActionLines } from './postActionTypes';
 
 const NOTE = 'Sign in to use this action';
 
-/** The names of the six buttons. */
+/** The names of the seven buttons. */
 const NAMES = [
   'Reply to post a3',
   'Boost post a3',
+  'Quote post a3',
   'Favourite post a3',
   'React to post a3',
   'Bookmark post a3',
@@ -44,6 +45,7 @@ const BASE: PostActionsProps = {
   reactions: [],
   picker: { data: { custom: [], unicode: [] }, onOpen: () => undefined, onChoose: () => undefined },
   readOnly: true,
+  visibility: 'public',
 };
 
 /** Render the signed-out bar with overrides; returns the spy the pressed lines go to. */
