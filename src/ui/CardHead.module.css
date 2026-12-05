@@ -13,6 +13,10 @@
   color: var(--color-dim);
 }
 
+.pinned {
+  color: var(--color-dim);
+}
+
 .labelSelected {
   background: var(--color-fg);
   color: var(--color-bg);

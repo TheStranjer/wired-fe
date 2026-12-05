@@ -15,6 +15,7 @@ import { withActive, windowId } from '../windows/model';
 import type { WindowKind } from '../windows/model';
 import { windowsReducer } from '../windows/reducer';
 import type { WindowsAction } from '../windows/reducer';
+import { setTab } from '../windows/tab';
 
 /** Where a window opens: the focused pane, beside it, under it, in a float, or nowhere. */
 export type Placement = 'here' | 'vsplit' | 'split' | 'float' | 'hidden';
@@ -177,14 +178,14 @@ export function placeWindow(slice: SyncSlice, id: string, placement: Placement):
 
 /**
  * Opens the window {@link action} names and places it: the window joins the
- * list without becoming active (one that is already open stays as it is),
- * and {@link placeWindow} then shows it.
+ * list without becoming active (one that is already open only takes the tab
+ * asked for), and {@link placeWindow} then shows it.
  */
 export function openPlaced(slice: SyncSlice, action: OpenAction, placement: Placement): SyncSlice {
   const id = windowId(action.ref);
   const known = slice.windows.windows.some((win) => win.id === id);
   const opened = known
-    ? slice.windows
+    ? setTab(slice.windows, id, action.tab)
     : { ...windowsReducer(slice.windows, action), activeId: slice.windows.activeId };
   return placeWindow({ windows: opened, layout: slice.layout }, id, placement);
 }
