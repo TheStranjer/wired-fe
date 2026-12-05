@@ -1,5 +1,5 @@
 /**
- * `/compose [text]` (aliases `/c` and `/composer`; decisions 6 and
+ * `/compose [text] [--lang <code>]` (aliases `/c` and `/composer`; decisions 6 and
  * 13, WFE-245):
  * open a composer window for a long post, with the text it was given. The
  * window is a pane view like any other (src/features/composer), so it goes
@@ -9,7 +9,8 @@
  * whose draft is still empty is focused instead of opening another. With no
  * argument the composer takes the command line's own plain text, so the chord
  * that runs this turns a half-typed post into a draft (insert `Ctrl+e`,
- * navigation `c`); a line that is a command is left where it is.
+ * navigation `c`); a line that is a command is left where it is. `--lang` picks
+ * the post's language in that composer (WFE-467).
  */
 
 import type { StoredAccount } from '../../accounts/accountStore';
@@ -20,8 +21,9 @@ import { activeAccount } from '../../state/selectors';
 import { windowId } from '../../windows/model';
 import type { CommandBinding } from '../bindingTypes';
 import { placedRun } from '../openWindowRun';
-import { NOT_LOGGED_IN, OK, syncRun } from '../outcome';
+import { NOT_LOGGED_IN, OK, fail, syncRun } from '../outcome';
 import { parseInput } from '../parseInput';
+import { splitLanguage } from '../postLanguageFlag';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
 
 /** `Ctrl+e` while typing, `c` while navigating: both ask for the composer. */
@@ -68,18 +70,34 @@ function bringUp(context: CommandContext, account: StoredAccount): string {
   return empty.id;
 }
 
+/** Put what the command gave into composer {@link id}: its text and its language, if any. */
+function fill(
+  context: CommandContext,
+  id: string,
+  given: { readonly text: string; readonly language: string | undefined },
+): void {
+  const { text, language } = given;
+  if (text !== '') {
+    context.dispatch({ type: 'composerAppend', windowId: id, text });
+  }
+  if (language !== undefined) {
+    context.dispatch({ type: 'composerEdit', windowId: id, patch: { language } });
+  }
+}
+
 /** Open or focus a composer and put the text in it: the argument, else the command line's own. */
 function handle(args: string, context: CommandContext): CommandOutcome {
   const account = activeAccount(context.state);
   if (account === null) {
     return NOT_LOGGED_IN;
   }
-  const typed = args.trim();
-  const text = typed === '' ? movableText(context) : typed;
-  const id = bringUp(context, account);
-  if (text !== '') {
-    context.dispatch({ type: 'composerAppend', windowId: id, text });
+  const flagged = splitLanguage(args);
+  if (!flagged.ok) {
+    return fail(flagged.error);
   }
+  const typed = flagged.value.rest.trim();
+  const text = typed === '' ? movableText(context) : typed;
+  fill(context, bringUp(context, account), { text, language: flagged.value.language });
   if (typed === '' && text !== '') {
     context.setInput('');
   }

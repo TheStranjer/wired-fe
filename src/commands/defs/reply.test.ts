@@ -125,7 +125,7 @@ describe('/reply', () => {
   it('declares its name, alias, grammar, summary and r prefill and Shift+r composer bindings', () => {
     expect(command.name).toBe('reply');
     expect(command.aliases).toStrictEqual(['r']);
-    expect(command.usage).toBe('/reply [label] [text]');
+    expect(command.usage).toBe('/reply [label] [text] [--lang <code>]');
     expect(command.summary).toBe(
       'Reply in one line; with no text, open a composer (r prefills, Shift+r composes)',
     );
@@ -147,6 +147,7 @@ describe('/reply', () => {
       createCarried({
         status: '@nine@pleroma.example @alice@wired.example hello there',
         visibility: 'public',
+        language: 'en',
         in_reply_to_id: '7',
       }),
     );
@@ -176,6 +177,7 @@ describe('/reply', () => {
       createCarried({
         status: '@nine@pleroma.example @alice@wired.example close the world',
         visibility: 'public',
+        language: 'en',
         in_reply_to_id: '7',
       }),
     );
@@ -193,6 +195,7 @@ describe('/reply', () => {
       createCarried({
         status: '@nine@pleroma.example @alice@wired.example deep thought',
         visibility: 'public',
+        language: 'en',
         in_reply_to_id: '7',
       }),
     );
@@ -215,6 +218,7 @@ describe('/reply', () => {
         status: '@nine@pleroma.example who is out there',
         spoiler_text: 'lain spoilers',
         visibility: 'direct',
+        language: 'en',
         in_reply_to_id: '7',
       }),
     );

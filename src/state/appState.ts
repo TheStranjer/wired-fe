@@ -20,9 +20,10 @@ import {
   withAccounts,
   withExpired,
 } from './appReducer';
+import { applyLayout, applyWindows } from './appWindows';
 import type { Buffer, LineLevel } from './buffer';
 import type { ComposerFields, ComposerMedia } from './draft';
-import { applyLayoutAction, applyWindowsAction } from './layoutSync';
+import { NO_POST_LANGUAGES, type PostLanguages } from './postLanguage';
 import { DEFAULT_SETTINGS, type Settings } from './settings';
 import { dropSignedOut } from './signedOut';
 import { INITIAL_SYNC, type SyncStatus } from './syncStatus';
@@ -78,6 +79,8 @@ export type AppState = {
   readonly startMenu: boolean;
   /** Whether the language list is open (WFE-310). */
   readonly languageMenu: boolean;
+  /** Each account's posting language, in memory (./postLanguage). */
+  readonly postLanguage: PostLanguages;
 };
 
 /** One thing that can happen to the application as a whole. */
@@ -126,6 +129,7 @@ export function initialAppState(settings: Settings = DEFAULT_SETTINGS): AppState
     accountPick: null,
     startMenu: false,
     languageMenu: false,
+    postLanguage: NO_POST_LANGUAGES,
   };
 }
 
@@ -153,24 +157,6 @@ export function coreReducer(state: AppState, action: CoreAction): AppState {
     case 'settings':
       return replacing(state, 'settings', mergedSettings(state.settings, action.settings));
   }
-}
-
-/** A window action, with the buffers brought back in line with the list. */
-function applyWindows(state: AppState, action: WindowsAction): AppState {
-  const { windows, layout } = applyWindowsAction(state, action);
-  const buffers = syncBuffers(windows.windows, state.buffers);
-  if (windows === state.windows && layout === state.layout && buffers === state.buffers) {
-    return state;
-  }
-  return { ...state, windows, layout, buffers };
-}
-
-/** A layout action: the desktops moved along, the active window following focus. */
-function applyLayout(state: AppState, action: LayoutAction): AppState {
-  const { windows, layout } = applyLayoutAction(state, action);
-  return windows === state.windows && layout === state.layout
-    ? state
-    : { ...state, windows, layout };
 }
 
 /** Everything a window shows, wiped from its scrollback; `/clear` and Ctrl+L. */

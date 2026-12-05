@@ -22,7 +22,7 @@ import type { CommandContext } from '../types';
 const ALICE = '@alice@other.example';
 
 /** What the command answers a line it cannot read with. */
-const USAGE = { ok: false, message: 'Usage: /dm @user@host message' } as const;
+const USAGE = { ok: false, message: 'Usage: /dm @user@host message [--lang <code>]' } as const;
 
 /** What one create carried to the instance. */
 type CreateCall = {
@@ -51,6 +51,15 @@ function serveCreate(answered: Status): CreateCall[] {
 /** What a create's idempotency key must look like: a fresh uuid. */
 const IDEMPOTENCY_KEY: unknown = expect.stringMatching(/^[0-9a-f-]{36}$/u);
 
+/** The create of one direct post of {@link text} as it reaches the instance. */
+function directCreate(text: string) {
+  return {
+    authorization: `Bearer token-${LAIN}`,
+    idempotencyKey: IDEMPOTENCY_KEY,
+    body: { status: text, visibility: 'direct', language: 'en' },
+  };
+}
+
 /** The dm window a test opens for {@link target}, owned by the active account. */
 function dmRef(target: string): WindowRef {
   return { kind: 'dm', accountKey: keyOf(1), target };
@@ -70,7 +79,7 @@ describe('/dm', () => {
   it('declares its name, alias, grammar and summary, and no hotkeys', () => {
     expect(command.name).toBe('dm');
     expect(command.aliases).toStrictEqual(['msg']);
-    expect(command.usage).toBe('/dm @user@host message');
+    expect(command.usage).toBe('/dm @user@host message [--lang <code>]');
     expect(command.summary).toBe('Send a direct message in one line');
     expect(command.bindings).toBeUndefined();
   });
@@ -83,11 +92,7 @@ describe('/dm', () => {
 
     expect(outcome).toStrictEqual({ ok: true });
     expect(calls).toHaveLength(1);
-    expect(calls[0]).toStrictEqual({
-      authorization: `Bearer token-${LAIN}`,
-      idempotencyKey: IDEMPOTENCY_KEY,
-      body: { status: `${ALICE} Close the world.`, visibility: 'direct' },
-    });
+    expect(calls[0]).toStrictEqual(directCreate(`${ALICE} Close the world.`));
   });
 
   it('echoes the message the IRC way', async () => {
@@ -105,11 +110,7 @@ describe('/dm', () => {
 
     await command.run('alice@other.example   second  thoughts ', context);
 
-    expect(calls[0]).toStrictEqual({
-      authorization: `Bearer token-${LAIN}`,
-      idempotencyKey: IDEMPOTENCY_KEY,
-      body: { status: '@alice@other.example second  thoughts', visibility: 'direct' },
-    });
+    expect(calls[0]).toStrictEqual(directCreate('@alice@other.example second  thoughts'));
     expect(context.print).toHaveBeenCalledWith('-> *@alice@other.example* second  thoughts');
   });
 
@@ -119,11 +120,7 @@ describe('/dm', () => {
 
     await command.run('@alice hey', context);
 
-    expect(calls[0]).toStrictEqual({
-      authorization: `Bearer token-${LAIN}`,
-      idempotencyKey: IDEMPOTENCY_KEY,
-      body: { status: '@alice hey', visibility: 'direct' },
-    });
+    expect(calls[0]).toStrictEqual(directCreate('@alice hey'));
   });
 
   it('adds the answer to the open dm window for that handle', async () => {

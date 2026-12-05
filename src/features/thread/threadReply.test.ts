@@ -134,6 +134,7 @@ describe(postReply, () => {
         status: '@nine@pleroma.example @alice@wired.example hello',
         spoiler_text: 'gone',
         visibility: 'private',
+        language: 'en',
         in_reply_to_id: '5',
       },
     ]);
@@ -157,6 +158,7 @@ describe(postReply, () => {
         status: '@nine@pleroma.example @alice@wired.example hello',
         spoiler_text: 'mine',
         visibility: 'unlisted',
+        language: 'en',
         in_reply_to_id: '5',
       },
     ]);

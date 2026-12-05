@@ -1,5 +1,5 @@
 /**
- * `/reply [label] [text]` (alias `/r`; decision 6, AGENTS.md navigation mode
+ * `/reply [label] [text] [--lang <code>]` (alias `/r`; decision 6, AGENTS.md navigation mode
  * "`r` reply"): answer one post in one line from wherever you are. The post
  * resolves the way the other post commands resolve theirs — a leading label
  * names a post of the active window's scrollback, otherwise the navigation
@@ -18,7 +18,8 @@
  * reply composer instead (WFE-244): a composer window bound to the post, as the
  * line's account, its text holding the mentions, its audience the post's
  * capped by the default and its content warning the post's; it opens where
- * `--in`, `openIn.composer` or `replyIn` (default `split`) say.
+ * `--in`, `openIn.composer` or `replyIn` (default `split`) say. The answer is
+ * in the post's language unless `--lang` names another (WFE-467).
  */
 
 import { type NewStatus, createStatus } from '../../api/endpoints/statusWrite';
@@ -27,12 +28,14 @@ import { t } from '../../i18n/translate';
 import { composerWindowFor } from '../../state/composerWindow';
 import { draftToNewStatus } from '../../state/draft';
 import type { Placement } from '../../state/placement';
+import { withPostLanguage } from '../../state/postLanguage';
 import { replyDraft, replyFields } from '../../state/replyDraft';
 import { accountByKey } from '../../state/selectors';
 import { windowId } from '../../windows/model';
 import { openReplyWindow, splitPlacement } from '../openWindowRun';
 import { OK, fail } from '../outcome';
 import { addToActiveWindow, wantsComposer } from '../ownStream';
+import { type Languaged, splitLanguage } from '../postLanguageFlag';
 import { targetLabel } from '../statusLabel';
 import { type StatusTarget, resolveStatusTarget } from '../targets';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
@@ -42,57 +45,74 @@ function ownHandle(context: CommandContext, accountKey: string | null): string {
   return accountByKey(context.state, accountKey)?.handle ?? '';
 }
 
-/** The create payload answering {@link target}'s post with {@link text}. */
-function answerWith(context: CommandContext, target: StatusTarget, text: string): NewStatus {
+/** The create payload answering {@link target}'s post with {@link answer}'s text, in its language. */
+function answerWith(context: CommandContext, target: StatusTarget, answer: Languaged): NewStatus {
+  const { rest: text, language } = answer;
   const draft = replyDraft(target.status, ownHandle(context, target.accountKey), text);
-  return draftToNewStatus(draft, context.state.settings.defaultVisibility);
+  const chosen = language === undefined ? draft : { ...draft, language };
+  const spoken = withPostLanguage(context.state, target.accountKey, chosen);
+  return draftToNewStatus(spoken, context.state.settings.defaultVisibility);
 }
 
-/** Open a composer window bound to {@link target}'s post, placed as {@link override} and the settings say. */
+/** Open a composer window bound to {@link target}'s post, placed and spoken as asked. */
 function openComposer(
   context: CommandContext,
   target: StatusTarget,
-  override: Placement | null,
+  asked: { readonly placement: Placement | null; readonly language: string | undefined },
 ): CommandOutcome {
+  const { placement, language } = asked;
   const open = composerWindowFor(target.accountKey, context.windows.windows);
-  openReplyWindow(context, open, override);
+  openReplyWindow(context, open, placement);
+  const fields = replyFields(target.status, {
+    ownAcct: ownHandle(context, target.accountKey),
+    accountKey: target.accountKey,
+    defaultVisibility: context.state.settings.defaultVisibility,
+  });
   context.dispatch({
     type: 'composerEdit',
     windowId: windowId(open.ref),
-    patch: replyFields(target.status, {
-      ownAcct: ownHandle(context, target.accountKey),
-      accountKey: target.accountKey,
-      defaultVisibility: context.state.settings.defaultVisibility,
-    }),
+    patch: language === undefined ? fields : { ...fields, language },
   });
   return OK;
 }
 
-/** Resolve the post, create the answer as its window's account, echo, report. */
-async function handle(args: string, context: CommandContext): Promise<CommandOutcome> {
-  const target = resolveStatusTarget(args, context);
-  if (!target.ok) {
-    return fail(target.error);
-  }
-  const { status, rest, session } = target.value;
-  const text = rest.trim();
-  if (wantsComposer(text)) {
-    const placed = splitPlacement(text);
-    return placed.ok
-      ? openComposer(context, target.value, placed.value.placement)
-      : fail(placed.error);
-  }
+/** Create the answer as its window's account, echo, report. */
+async function send(
+  context: CommandContext,
+  target: StatusTarget,
+  answer: Languaged,
+): Promise<CommandOutcome> {
   const created = await createStatus(
-    session,
-    answerWith(context, target.value, text),
+    target.session,
+    answerWith(context, target, answer),
     crypto.randomUUID(),
   );
   if (!created.ok) {
     return fail(describeApiError(created.error));
   }
   addToActiveWindow(context, created.value);
-  context.print(t('commands.defs.reply.replied', { label: targetLabel(context, status) }));
+  context.print(t('commands.defs.reply.replied', { label: targetLabel(context, target.status) }));
   return OK;
+}
+
+/** Resolve the post and the flag, then post the text or open the composer. */
+async function handle(args: string, context: CommandContext): Promise<CommandOutcome> {
+  const target = resolveStatusTarget(args, context);
+  if (!target.ok) {
+    return fail(target.error);
+  }
+  const flagged = splitLanguage(target.value.rest.trim());
+  if (!flagged.ok) {
+    return fail(flagged.error);
+  }
+  const { rest: text, language } = flagged.value;
+  if (!wantsComposer(text)) {
+    return await send(context, target.value, flagged.value);
+  }
+  const placed = splitPlacement(text);
+  return placed.ok
+    ? openComposer(context, target.value, { placement: placed.value.placement, language })
+    : fail(placed.error);
 }
 
 /** The `/reply` (alias `/r`) definition. */
