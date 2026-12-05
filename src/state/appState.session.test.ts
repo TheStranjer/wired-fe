@@ -195,6 +195,7 @@ describe('the settings', () => {
       replyIn: 'split',
       streamMade: false,
       theme: 'wired',
+      timestamps: 'age',
     });
   });
 

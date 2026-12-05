@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import { formatClock, formatDay, formatNumber, formatPercent } from './format';
+import { formatClock, formatDay, formatMoment, formatNumber, formatPercent } from './format';
 import { translate } from './translate';
 import { installFakeLocale } from '../test/i18n';
 
@@ -30,6 +30,14 @@ describe(formatPercent, () => {
     expect(formatPercent('en', 0.3)).toBe('30%');
     expect(formatPercent('ja', 0.3)).toBe('30%');
     expect(formatPercent('de', 0.3)).toMatch(/^30\s%$/u);
+  });
+});
+
+describe(formatMoment, () => {
+  it('writes the local day in the language’s numeric form, then the clock', () => {
+    expect(formatMoment('en', EVENING, '24h')).toBe('2026-01-02 23:04');
+    expect(formatMoment('de', EVENING, '24h')).toBe('02.01.2026 23:04');
+    expect(formatMoment('en', EVENING, '12h')).toBe('2026-01-02 11:04pm');
   });
 });
 

@@ -37,6 +37,7 @@ const CHOSEN: Settings = {
   replyIn: 'float',
   streamMade: true,
   theme: 'bnet',
+  timestamps: 'clock',
 };
 
 /** An in-memory storage backend, for a store that really stores. */

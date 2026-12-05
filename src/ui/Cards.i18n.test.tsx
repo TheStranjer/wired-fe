@@ -35,6 +35,7 @@ function head(dm: DmStrip): JSX.Element {
       dm={dm}
       label="a3"
       selected={false}
+      timestamps="clock"
       via={null}
     />
   );

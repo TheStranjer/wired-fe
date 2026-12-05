@@ -1,6 +1,6 @@
 /**
  * The top line of a post card (decision 15): the label `[a3]` on the left, the
- * clock on the right and, between them, the account a multi-account feed's
+ * time (the post's age or the clock, as the setting says) on the right and, between them, the account a multi-account feed's
  * item came through (WFE-226). A direct message carries a strip between them,
  * `✉ DM  alice → you, bob`, so it reads as a DM without relying on colour
  * alone (WFE-234). Purely presentational.
@@ -8,10 +8,10 @@
 import type { JSX } from 'react';
 
 import styles from './CardHead.module.css';
-import { Timestamp } from './Timestamp';
+import { CardTime } from './CardTime';
 import { type Via, ViaMark } from './ViaMark';
 import { useT } from '../i18n/I18nProvider';
-import type { ClockFormat } from '../lib/time';
+import type { ClockFormat, TimestampStyle } from '../lib/time';
 
 /** Who a direct message is between: the sender and the others it names. */
 export type DmStrip = {
@@ -24,6 +24,7 @@ export type CardHeadProps = {
   readonly label: string;
   readonly date: Date;
   readonly clockFormat: ClockFormat;
+  readonly timestamps: TimestampStyle;
   readonly selected: boolean;
   /** The sender and recipients of a direct message; null for any other post. */
   readonly dm: DmStrip | null;
@@ -33,11 +34,11 @@ export type CardHeadProps = {
 
 /**
  * The label, the DM strip and the account marker when there are any, and the
- * clock. The strip reads `✉ DM  alice → you, bob`, or just the sender when
+ * time. The strip reads `✉ DM  alice → you, bob`, or just the sender when
  * nobody else is named.
  */
 export function CardHead(props: CardHeadProps): JSX.Element {
-  const { label, date, clockFormat, selected, dm, via } = props;
+  const { label, date, clockFormat, timestamps, selected, dm, via } = props;
   const t = useT();
   const labelClass = [styles['label'], selected ? styles['labelSelected'] : ''].join(' ');
   return (
@@ -49,7 +50,7 @@ export function CardHead(props: CardHeadProps): JSX.Element {
         </span>
       )}
       {via === null ? undefined : <ViaMark via={via} form="card" />}
-      <Timestamp date={date} format={clockFormat} />
+      <CardTime date={date} format={clockFormat} timestamps={timestamps} />
     </div>
   );
 }

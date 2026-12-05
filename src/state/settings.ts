@@ -22,7 +22,7 @@ import type { Visibility } from '../api/schemas/status';
 import { knownLanguage } from '../i18n/parseLanguage';
 import type { Locale } from '../i18n/supportedLocales';
 import type { KeyOverride } from '../lib/keyOverride';
-import type { ClockFormat } from '../lib/time';
+import type { ClockFormat, TimestampStyle } from '../lib/time';
 
 /** The three themes src/theme/tokens.css paints (`/theme`, WFE-131). */
 export type Theme = 'wired' | 'lain' | 'bnet';
@@ -64,6 +64,8 @@ export type Settings = {
   readonly streamMade: boolean;
   /** Which theme paints the shell (src/theme/tokens.css, `/theme`). */
   readonly theme: Theme;
+  /** Whether cards show a post's age or its clock time; lines always show the clock (decision 15). */
+  readonly timestamps: TimestampStyle;
 };
 
 /** A session that has changed nothing: a 24-hour clock, public posts, no effects. */
@@ -84,6 +86,7 @@ export const DEFAULT_SETTINGS: Settings = {
   replyIn: 'split',
   streamMade: false,
   theme: 'wired',
+  timestamps: 'age',
 };
 
 /** The two ways the scrollback prints a moment (src/lib/time). */
@@ -103,6 +106,9 @@ export const THEMES = ['wired', 'lain', 'bnet'] as const satisfies readonly Them
 
 /** The ways a window can render posts, the default first (decision 15). */
 export const DENSITIES = ['cards', 'lines'] as const satisfies readonly Density[];
+
+/** What cards can show for a post's moment, the default first (decision 15). */
+export const TIMESTAMP_STYLES = ['age', 'clock'] as const satisfies readonly TimestampStyle[];
 
 /** One stored key override, as the reader's own bindings come back from storage. */
 const KeyOverrideSchema = v.object({
@@ -132,4 +138,5 @@ export const SettingsSchema: v.GenericSchema<unknown, Settings> = v.object({
   replyIn: v.optional(v.picklist(PLACEMENTS), DEFAULT_SETTINGS.replyIn),
   streamMade: v.optional(v.boolean(), DEFAULT_SETTINGS.streamMade),
   theme: v.optional(v.picklist(THEMES), DEFAULT_SETTINGS.theme),
+  timestamps: v.optional(v.picklist(TIMESTAMP_STYLES), DEFAULT_SETTINGS.timestamps),
 });

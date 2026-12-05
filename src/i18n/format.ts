@@ -1,5 +1,5 @@
 /**
- * Locale-aware numbers, percentages, clock times and days (decision 19), built
+ * Locale-aware numbers, percentages, clock times, days and moments (decision 19), built
  * on `Intl.NumberFormat` and `Intl.DateTimeFormat` with a language passed in.
  * They keep the terminal look: a 24-hour clock, numeric dates, no weekday or
  * month names. One formatter is built per language and shape, then reused.
@@ -65,21 +65,31 @@ export function formatClock(locale: string, date: Date, format: ClockFormat): st
     .join('');
 }
 
+/** The numeric-date formatter of {@link locale}, of the UTC day or of the local one. */
+function dayFormatter(locale: string, zone: 'utc' | 'local'): Intl.DateTimeFormat {
+  const make = (): Intl.DateTimeFormat =>
+    new Intl.DateTimeFormat(DAY_PATTERN[locale] ?? locale, {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      ...(zone === 'utc' ? { timeZone: 'UTC' } : {}),
+    });
+  return cached(days, `${locale}|${zone}`, make);
+}
+
 /**
  * The UTC calendar day of {@link date} as digits in {@link locale}'s order:
  * `2026-11-24` in English, `24.11.2026` in German, `2026/11/24` in Japanese.
  * An invalid date gives nothing.
  */
 export function formatDay(locale: string, date: Date): string {
-  if (Number.isNaN(date.getTime())) {
-    return '';
-  }
-  const make = (): Intl.DateTimeFormat =>
-    new Intl.DateTimeFormat(DAY_PATTERN[locale] ?? locale, {
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      timeZone: 'UTC',
-    });
-  return cached(days, locale, make).format(date);
+  return Number.isNaN(date.getTime()) ? '' : dayFormatter(locale, 'utc').format(date);
+}
+
+/**
+ * The full local moment of {@link date}: its local calendar day written as
+ * {@link formatDay} writes one, then {@link formatClock}: `2026-12-05 14:02`.
+ */
+export function formatMoment(locale: string, date: Date, format: ClockFormat): string {
+  return `${dayFormatter(locale, 'local').format(date)} ${formatClock(locale, date, format)}`;
 }

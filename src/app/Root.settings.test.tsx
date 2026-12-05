@@ -67,6 +67,7 @@ describe('the shell persisting settings', () => {
       replyIn: 'split',
       streamMade: false,
       theme: 'wired',
+      timestamps: 'age',
     });
   });
 

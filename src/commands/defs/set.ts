@@ -27,6 +27,7 @@ import {
   DENSITIES,
   type Settings,
   THEMES,
+  TIMESTAMP_STYLES,
   VISIBILITIES,
 } from '../../state/settings';
 import { BOOLEAN_MEANINGS, BOOLEAN_WORDS, shown } from '../booleanWords';
@@ -57,11 +58,11 @@ function listed(context: CommandContext, meta: SettingKey): string {
   });
 }
 
-/** The listed keys whose value is a word, and the ones whose value is a switch. */
+/** The listed keys whose value is a switch. */
 type BooleanKey = 'avatars' | 'effects' | 'expandMedia' | 'images';
 
 /** The listed keys whose value is one of a few words. */
-type EnumKey = 'clockFormat' | 'defaultVisibility' | 'density' | 'theme';
+type EnumKey = Exclude<SettingKey['key'], BooleanKey>;
 
 /** The patch turning the boolean knob {@link key} to {@link value}. */
 function booleanPatch(key: BooleanKey, value: boolean): Partial<Settings> {
@@ -86,28 +87,27 @@ function booleanTurn(key: BooleanKey, raw: string): Turn | null {
   return { patch: booleanPatch(key, value), word: shown(value) };
 }
 
-/** Turn an enum knob: the word, if the knob lists it, becomes the patch and prints as itself. */
-function enumTurn(key: EnumKey, raw: string): Turn | null {
-  switch (key) {
-    case 'clockFormat':
-      return isOneOf(CLOCK_FORMATS, raw) ? { patch: { clockFormat: raw }, word: raw } : null;
-    case 'defaultVisibility':
-      return isOneOf(VISIBILITIES, raw) ? { patch: { defaultVisibility: raw }, word: raw } : null;
-    case 'density':
-      return isOneOf(DENSITIES, raw) ? { patch: { density: raw }, word: raw } : null;
-    case 'theme':
-      return isOneOf(THEMES, raw) ? { patch: { theme: raw }, word: raw } : null;
-  }
+/** Turns one enum knob to a word, or null when the knob does not list it. */
+type Choose = (raw: string) => Turn | null;
+
+/** The turner of a knob taking one of {@link values}: the word becomes the patch and prints as itself. */
+function choice<T extends string>(
+  values: readonly T[],
+  patch: (value: T) => Partial<Settings>,
+): Choose {
+  return (raw) => (isOneOf(values, raw) ? { patch: patch(raw), word: raw } : null);
 }
 
-/** Turn a placement knob: the word, if it is a placement, becomes the patch and prints as itself. */
-function placementTurn(key: 'openIn' | 'replyIn', raw: string): Turn | null {
-  if (!isOneOf(PLACEMENTS, raw)) {
-    return null;
-  }
-  const patch: Partial<Settings> = key === 'openIn' ? { openIn: raw } : { replyIn: raw };
-  return { patch, word: raw };
-}
+/** How each enum knob turns. */
+const ENUM_TURNS: Readonly<Record<EnumKey, Choose>> = {
+  clockFormat: choice(CLOCK_FORMATS, (clockFormat) => ({ clockFormat })),
+  defaultVisibility: choice(VISIBILITIES, (defaultVisibility) => ({ defaultVisibility })),
+  density: choice(DENSITIES, (density) => ({ density })),
+  openIn: choice(PLACEMENTS, (openIn) => ({ openIn })),
+  replyIn: choice(PLACEMENTS, (replyIn) => ({ replyIn })),
+  theme: choice(THEMES, (theme) => ({ theme })),
+  timestamps: choice(TIMESTAMP_STYLES, (timestamps) => ({ timestamps })),
+};
 
 /** Whether {@link key} is one of the on/off knobs. */
 function isBooleanKey(key: SettingKey['key']): key is BooleanKey {
@@ -121,7 +121,7 @@ function turnOf(meta: SettingKey, raw: string): Turn | null {
   if (isBooleanKey(key)) {
     return booleanTurn(key, raw);
   }
-  return key === 'openIn' || key === 'replyIn' ? placementTurn(key, raw) : enumTurn(key, raw);
+  return ENUM_TURNS[key](raw);
 }
 
 /** The words {@link meta} takes for the active account's backend: `local` only where it exists. */
