@@ -84,7 +84,7 @@ describe('/scrobble', () => {
     expect(context.dispatch).toHaveBeenCalledExactlyOnceWith({
       type: 'scrobbleEdit',
       windowId: SCROBBLE_WINDOW,
-      patch: { link: 'https://music.example/duvet' },
+      patch: { link: 'https://music.example/duvet', asked: true },
     });
   });
 

@@ -1,7 +1,7 @@
 /**
  * The scrobble form (decision 23): the track's fields, the audience and Send,
- * with the last refusal underneath. Ctrl+Enter in any field sends. It looks
- * the same in both densities.
+ * with the last refusal underneath. Ctrl+Enter in any field sends; the link may
+ * be looked up to fill the others. It looks the same in both densities.
  */
 
 import type { JSX, KeyboardEvent } from 'react';
@@ -9,6 +9,7 @@ import type { JSX, KeyboardEvent } from 'react';
 import styles from './Scrobble.module.css';
 import { TrackFields } from './TrackFields';
 import { useScrobbleSend } from './useScrobbleSend';
+import { useTrackLookup } from './useTrackLookup';
 import type { StoredAccount } from '../../accounts/accountStore';
 import { useT } from '../../i18n/I18nProvider';
 import { canSend } from '../../state/scrobbleDraft';
@@ -48,6 +49,7 @@ export function ScrobbleForm(props: {
   const t = useT();
   const form = scrobbleForm(state, windowId);
   const send = useScrobbleSend(windowId, account);
+  const lookUp = useTrackLookup(windowId);
   const edit = (patch: Partial<Form>): void => {
     dispatch({ type: 'scrobbleEdit', windowId, patch });
   };
@@ -60,7 +62,7 @@ export function ScrobbleForm(props: {
   const visibility = form.visibility ?? scrobbleAudience(state.settings.defaultVisibility);
   return (
     <form aria-label={t('features.scrobble.form_label')} className={styles['form']}>
-      <TrackFields edit={edit} form={form} onKeyDown={onKeyDown} />
+      <TrackFields edit={edit} form={form} lookUp={lookUp} onKeyDown={onKeyDown} />
       <div className={styles['row']}>
         <VisibilitySelect
           allowLocal={false}

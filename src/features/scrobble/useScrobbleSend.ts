@@ -17,6 +17,7 @@ import {
   scrobbleAudience,
   scrobbleForm,
 } from '../../state/scrobbleForm';
+import { IDLE } from '../../state/scrobbleLookup';
 import { listenCall, listenRefused, nowPlaying } from '../../state/scrobblePost';
 import { useAppState } from '../../state/StateContext';
 import { createSessionStore } from '../../storage/store';
@@ -41,7 +42,8 @@ async function submit(deps: RefreshDeps, sender: Sender, draft: ScrobbleDraft): 
     edit({ sending: false, error: listenRefused(refusal, account.origin, posted.error) });
     return;
   }
-  edit({ ...EMPTY_TRACK, sending: false });
+  // A fresh track: nothing in it is the user's, and a late lookup is not for it.
+  edit({ ...EMPTY_TRACK, sending: false, typed: new Set(), lookup: IDLE });
   deps.dispatch(printAction(windowId, 'info', nowPlaying(draft)));
 }
 
