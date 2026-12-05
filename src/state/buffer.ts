@@ -11,6 +11,7 @@
 import type { FeedData } from './feedItem';
 import type { FollowData } from './followItem';
 import type { PageCursor } from '../api/pagination';
+import type { Account } from '../api/schemas/account';
 import type { Notification } from '../api/schemas/notification';
 import type { Status } from '../api/schemas/status';
 import { EMPTY_LABEL_BOOK, type LabelBook } from '../windows/labels';
@@ -94,6 +95,8 @@ export type Buffer = {
   readonly follows?: FollowData;
   /** Which filtered list a notifications window holds (./notificationFilter); absent: unfiltered. */
   readonly listKey?: string;
+  /** A follow requests window's accounts, in server order; absent elsewhere. */
+  readonly accounts?: readonly Account[];
 };
 
 /** The most lines one buffer holds; older lines drop off the top to make room. */

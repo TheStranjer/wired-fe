@@ -35,6 +35,7 @@ const VIEWS: ReadonlyMap<string, View> = new Map<string, View>([
   ['federated', { command: 'federated', arity: 'none' }],
   ['notifications', { command: 'notifications', arity: 'none' }],
   ['composer', { command: 'compose', arity: 'none' }],
+  ['requests', { command: 'requests', arity: 'none' }],
   ['tag', { command: 'tag', arity: 'required' }],
   ['search', { command: 'search', arity: 'required' }],
   ['dm', { command: 'query', arity: 'required' }],

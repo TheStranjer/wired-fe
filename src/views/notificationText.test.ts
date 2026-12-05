@@ -66,7 +66,7 @@ describe(notificationText, () => {
 
   it('points a follow request at the commands that answer it', () => {
     expect(notificationText(note('follow_request'), null, ORIGIN)).toBe(
-      '@lain@wired.example wants to follow you (/accept or /reject coming later)',
+      '@lain@wired.example wants to follow you',
     );
   });
 
