@@ -82,7 +82,7 @@ describe(PostCard, () => {
   it('toggles the warning from its button, which the card click leaves alone', () => {
     const { onToggleReveal, onSelect } = renderCard({ spoilerText: 'spoilers' });
 
-    fireEvent.click(screen.getByRole('button', { name: '[CW: spoilers]' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Content warning: spoilers' }));
 
     expect(onToggleReveal).toHaveBeenCalledTimes(1);
     expect(onSelect).not.toHaveBeenCalled();

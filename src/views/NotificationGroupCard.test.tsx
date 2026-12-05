@@ -19,6 +19,7 @@ import { A_ACCOUNT, feedState, feedWindowId } from '../test/feedWindow';
 import { from } from '../test/groupNotes';
 import { installFakeLocale } from '../test/i18n';
 import { LINE_SETTINGS } from '../test/lineSettings';
+import { GLYPHS } from '../ui/glyphs';
 import { type WindowRef, windowId } from '../windows/model';
 
 const REF: WindowRef = { kind: 'notifications', accountKey: A_ACCOUNT.key, target: null };
@@ -79,13 +80,15 @@ const THREE = [from('a'), from('b'), from('c')];
 
 describe('grouped notification cards', () => {
   it.each([
-    ['favourite', '★', 'favourited your post'],
-    ['reblog', '⟳', 'boosted your post'],
-    ['reaction', '☺', 'reacted to your post'],
-  ])('words a %s group for one other and for two', (type, glyph, words) => {
+    ['favourite', 'favourite', 'favourited your post'],
+    ['reblog', 'boost', 'boosted your post'],
+    ['reaction', 'react', 'reacted to your post'],
+  ] as const)('words a %s group for one other and for two', (type, name, words) => {
     const { unmount } = show(seeded([from('a', type), from('b', type)]));
 
-    expect(logText()).toContain(`${glyph}@b@m.example and 1 other ${words}`);
+    expect(logText()).toContain(`@b@m.example and 1 other ${words}`);
+    const glyph = screen.getByRole('log').querySelector('svg[aria-hidden="true"] path');
+    expect(glyph).toHaveAttribute('d', GLYPHS[name]);
 
     unmount();
     show(seeded([from('a', type), from('b', type), from('c', type)]));

@@ -2,8 +2,8 @@
  * One notification drawn as a card (decision 15, WFE-233), used when the
  * window's density is `cards`. A mention, reply or quote with a post is a header
  * line (`@ alice mentioned you`) above the post's own card. Every other kind is
- * one compact line: a small avatar (when the window shows avatars), a glyph per
- * kind (★ ⟳ ☰ ✎ ●, the emoji for a reaction), who did what, the time and, when
+ * one compact line: a small avatar (when the window shows avatars), an icon per
+ * kind (./NotificationIcon), who did what, the time and, when
  * there is a post, a dim one-line excerpt that opens its thread. The actor's
  * handle is a click target to their profile (WFE-106) wherever the sentence
  * names one. The IRC rendering stays in ./NotificationLine, and favourites,
@@ -13,8 +13,9 @@ import type { JSX } from 'react';
 
 import { openActor, withoutActor } from './notificationActor';
 import styles from './NotificationCard.module.css';
-import { GLYPHS, VERBS } from './notificationCardWords';
+import { VERBS } from './notificationCardWords';
 import { excerpt, join } from './notificationExcerpt';
+import { NotificationIcon } from './NotificationIcon';
 import { notificationText } from './notificationText';
 import { PostLine } from './PostLine';
 import { viewerFor } from './postLineProps';
@@ -41,26 +42,25 @@ export type NotificationCardProps = {
   readonly line: NotificationLineData;
 };
 
-/** The words after the glyph, and whether the actor's handle leads them. */
-type Entry = { readonly glyph: string; readonly text: string; readonly actor: boolean };
+/** The words after the icon, and whether the actor's handle leads them. */
+type Entry = { readonly text: string; readonly actor: boolean };
 
-/** What a notification says in a card: its glyph and sentence, from the viewer's side. */
+/** What a notification says in a card: its sentence, from the viewer's side. */
 function entryOf(notification: Notification, origin: string, label: string | null): Entry {
-  const { kind, status, emoji } = notification;
-  const glyph = emoji ?? GLYPHS[kind];
+  const { kind, status } = notification;
   if (kind === 'mention' && status !== null && status.in_reply_to_id !== null) {
-    return { glyph, text: t('views.notification_card.reply'), actor: true };
+    return { text: t('views.notification_card.reply'), actor: true };
   }
   const verb = VERBS[kind];
   if (verb !== undefined) {
-    return { glyph, text: t(verb), actor: true };
+    return { text: t(verb), actor: true };
   }
   if (kind === 'poll') {
-    return { glyph, text: t('views.notification_card.poll'), actor: false };
+    return { text: t('views.notification_card.poll'), actor: false };
   }
   const sentence = notificationText(notification, label, { origin, accountId: null });
   const rest = withoutActor(sentence, `@${fullHandle(notification.account, origin)}`);
-  return { glyph, text: rest ?? sentence, actor: rest !== null };
+  return { text: rest ?? sentence, actor: rest !== null };
 }
 
 /** The `@handle` that leads a sentence: a button asking for the actor's profile window. */
@@ -79,7 +79,7 @@ export function ActorButton(props: {
 }
 
 /**
- * The notification's header: avatar, glyph, who did what, the account of a
+ * The notification's header: avatar, icon, who did what, the account of a
  * multi-account feed it came through when `marked`, and the time.
  */
 function Header(props: NotificationCardProps & { readonly marked: boolean }): JSX.Element {
@@ -106,9 +106,7 @@ function Header(props: NotificationCardProps & { readonly marked: boolean }): JS
           staticSrc={account.avatar_static}
         />
       ) : undefined}
-      <span aria-hidden="true" className={styles['glyph']}>
-        {entry.glyph}
-      </span>
+      <NotificationIcon emoji={line.notification.emoji} kind={line.notification.kind} />
       <span className={styles['text']}>
         {entry.actor ? (
           <ActorButton

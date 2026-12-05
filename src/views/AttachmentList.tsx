@@ -2,7 +2,8 @@
  * The list of attachment lines both the composer pane (WFE-205) and the command
  * line's tray (WFE-287) show: one line per file — a thumbnail for a picture the
  * instance accepted, the file's name, an alt-text input labelled "Description
- * for <file>", the upload state (or the reason it failed) and `[x]` to take it
+ * for <file>", the upload state (an hourglass glyph while it uploads, or the
+ * reason it failed) and `[x]` to take it
  * off the draft. Controlled and presentational: whoever owns the media
  * (src/state/composerMedia) passes the lines and the callbacks.
  */
@@ -12,6 +13,7 @@ import styles from './AttachmentList.module.css';
 import { useT } from '../i18n/I18nProvider';
 import type { Translate } from '../i18n/messages';
 import type { ComposerMedia } from '../state/draft';
+import { Glyph } from '../ui/Glyph';
 
 /** What the list shows and the callbacks it drives. */
 export type AttachmentListProps = {
@@ -66,7 +68,8 @@ function AttachmentLine(
         type="text"
         value={item.description}
       />
-      <span aria-live="polite" className={item.status === 'failed' ? styles['failed'] : undefined}>
+      <span aria-live="polite" className={styles[item.status]}>
+        {item.status === 'uploading' ? <Glyph name="hourglass" /> : undefined}
         {stateText(item, t)}
       </span>
       <button
