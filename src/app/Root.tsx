@@ -39,6 +39,7 @@ import { useHashRoute } from './useHashRoute';
 import { useLineRestoreApi } from './useLineRestoreApi';
 import { useLineRunnerApi } from './useLineRunnerApi';
 import { usePostActionsApi } from './usePostActionsApi';
+import { useRedetect } from './useRedetect';
 import { useRouteOverlays } from './useRouteOverlays';
 import { useSettingsPersistence } from './useSettingsPersistence';
 import { useShellModals } from './useShellModals';
@@ -84,10 +85,11 @@ function useLoadFailures(): void {
   }, [dispatch]);
 }
 
-/** Mirrors the state out and keeps the streams open. */
+/** Mirrors the state out, keeps the streams open and the capabilities fresh. */
 function useBackgroundWork(state: AppState, ready: boolean): void {
   useStateMirrors(state, ready);
   useStreams();
+  useRedetect(ready);
 }
 
 /** The shell regions, filled from the app state above it. */

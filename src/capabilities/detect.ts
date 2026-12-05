@@ -6,7 +6,8 @@
  * {@link Capabilities} and never with the backend's name. Without NodeInfo
  * nothing can be derived, so its failure is the failure of the whole detection;
  * an instance document that does not answer is simply absent, and the limits it
- * would have carried stay at their defaults.
+ * would have carried stay at their defaults. {@link redetectInstance}, which
+ * would replace what is already known, is stricter.
  */
 import { type Capabilities, deriveCapabilities } from './capabilities';
 import { getInstanceV1, getInstanceV2 } from '../api/endpoints/instance';
@@ -16,7 +17,7 @@ import type { InstanceV1 } from '../api/schemas/instanceV1';
 import type { InstanceV2 } from '../api/schemas/instanceV2';
 import type { NodeInfo } from '../api/schemas/nodeinfo';
 import type { ApiSession } from '../api/session';
-import { type Result, ok } from '../lib/result';
+import { type Result, err, ok } from '../lib/result';
 
 /** What one instance turned out to be: how to name it and what it can do. */
 export type InstanceProfile = {
@@ -48,6 +49,38 @@ function titleOf(docs: Documents, origin: string): string {
   return docs.v2?.title ?? docs.v1?.title ?? docs.nodeInfo.nodeName ?? new URL(origin).hostname;
 }
 
+/** The three answers of one detection, in the order they are asked. */
+type Answers = readonly [
+  Result<NodeInfo, ApiError>,
+  Result<InstanceV1, ApiError>,
+  Result<InstanceV2 | null, ApiError>,
+];
+
+/** Asks {@link origin} for its three documents, concurrently and anonymously. */
+async function ask(origin: string, signal?: AbortSignal): Promise<Answers> {
+  const session: ApiSession = { origin, token: null };
+  return await Promise.all([
+    fetchNodeInfo(origin, signal),
+    getInstanceV1(session, signal),
+    getInstanceV2(session, signal),
+  ]);
+}
+
+/** The profile {@link answers} describe; NodeInfo's error when it could not be read. */
+function compile(origin: string, answers: Answers): Result<InstanceProfile, ApiError> {
+  const [nodeInfo, v1, v2] = answers;
+  if (!nodeInfo.ok) {
+    return nodeInfo;
+  }
+  const docs: Documents = { nodeInfo: nodeInfo.value, v1: dataOrNull(v1), v2: dataOrNull(v2) };
+  return ok({ origin, title: titleOf(docs, origin), capabilities: deriveCapabilities(docs) });
+}
+
+/** Whether {@link error} may be gone on a later try: anything but a refusal below 500. */
+function isPassing(error: ApiError): boolean {
+  return error.kind !== 'http' || error.status >= 500;
+}
+
 /**
  * Reads the instance at {@link origin} and returns its {@link InstanceProfile}
  * (decision 5). The three documents are requested concurrently and
@@ -58,17 +91,19 @@ export async function detectInstance(
   origin: string,
   signal?: AbortSignal,
 ): Promise<Result<InstanceProfile, ApiError>> {
-  const session: ApiSession = { origin, token: null };
-  const [nodeInfo, v1, v2] = await Promise.all([
-    fetchNodeInfo(origin, signal),
-    getInstanceV1(session, signal),
-    getInstanceV2(session, signal),
-  ]);
-  if (!nodeInfo.ok) {
-    return nodeInfo;
-  }
-  const docs: Documents = { nodeInfo: nodeInfo.value, v1: dataOrNull(v1), v2: dataOrNull(v2) };
-  return ok({ origin, title: titleOf(docs, origin), capabilities: deriveCapabilities(docs) });
+  return compile(origin, await ask(origin, signal));
+}
+
+/**
+ * {@link detectInstance} for an instance already known: an instance document
+ * lost to a network failure, a 5xx, a rate limit or an unreadable body fails
+ * the whole detection, so a passing fault never takes capabilities away. A
+ * document the instance refuses below 500 (a 404) is absent, as on connect.
+ */
+export async function redetectInstance(origin: string): Promise<Result<InstanceProfile, ApiError>> {
+  const answers = await ask(origin);
+  const lost = answers.flatMap((answer) => (answer.ok ? [] : [answer.error])).find(isPassing);
+  return lost === undefined ? compile(origin, answers) : err(lost);
 }
 
 /**
