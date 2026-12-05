@@ -1,10 +1,9 @@
 /**
- * The whole application as one immutable value, and the reducer that moves it
- * (AGENTS.md "Layout": src/state is the pure app state). Windows and their
- * scrollbacks, the accounts, what their instances turned out to be, the
- * keyboard's mode and the settings sit in one place so a command, a hotkey and
- * a click ask for one transition. Every case returns the state it was handed
- * when the action changes nothing; the pieces live in ./appReducer.
+ * The whole application as one immutable value, and the reducer that moves it.
+ * Windows, scrollbacks, accounts, instance profiles, the keyboard's mode and
+ * the settings sit in one place so a command, a hotkey and a click ask for one
+ * transition. Every case returns the state it was handed when the action
+ * changes nothing; the pieces live in ./appReducer.
  */
 
 import { type AccountPick, withoutLonelyPick } from './accountPick';
@@ -24,6 +23,7 @@ import type { CoreAction } from './coreActions';
 import type { ComposerFields, ComposerMedia } from './draft';
 import type { FollowOutcomes } from './followRequests';
 import { applyLayoutAction, applyWindowsAction } from './layoutSync';
+import { initialLists, type ListsSlice } from './lists';
 import { DEFAULT_SETTINGS, type Settings } from './settings';
 import { dropSignedOut } from './signedOut';
 import { INITIAL_SYNC, type SyncStatus } from './syncStatus';
@@ -48,7 +48,7 @@ export { printAction, type PrintAction } from './appPrint';
 export type { CoreAction } from './coreActions';
 
 /** Everything the shell renders, as one value. */
-export type AppState = {
+export type AppState = ListsSlice & {
   /** The numbered windows and which one is shown (src/windows). */
   readonly windows: WindowsState;
   /** The desktops: split trees of panes and floats, one active (src/windows). */
@@ -113,6 +113,7 @@ export function initialAppState(settings: Settings = DEFAULT_SETTINGS): AppState
     startMenu: false,
     languageMenu: false,
     followRequests: new Map(),
+    ...initialLists(),
   };
 }
 

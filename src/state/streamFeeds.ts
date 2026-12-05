@@ -4,7 +4,8 @@
  * it: instead each source of its feed that belongs to the account whose
  * connection delivered the frame decides whether the frame is its kind of news
  * — `home` takes the `user` stream, `local` and `federated` their public
- * streams, `tag:<name>` a frame naming the tag (any case), `dms` a post on the
+ * streams, `tag:<name>` a frame naming the tag (any case), `list:<id>` a frame
+ * naming the list, `dms` a post on the
  * `direct` stream or a direct post on `user`, `notifications` every
  * notification and `mentions` the ones that are mentions. Every source that
  * takes the frame makes one item stamped with it, so the feed window gets the
@@ -15,9 +16,16 @@
 
 import type { AppState } from './appState';
 import { type FeedItem, notificationItem, postItem } from './feedItem';
-import { type FeedSource, type FeedSourceRef, type Feeds, feedById } from './feeds';
+import {
+  type FeedSource,
+  type FeedSourceRef,
+  type Feeds,
+  feedById,
+  isListSource,
+  LIST_PREFIX,
+} from './feeds';
 import type { AppAction } from './reducer';
-import { normalizeTag, streamFamilies } from './streamTargets';
+import { normalizeTag, type StreamFamilies, streamFamilies } from './streamTargets';
 import type { Notification } from '../api/schemas/notification';
 import type { Status } from '../api/schemas/status';
 import type { WindowState } from '../windows/model';
@@ -40,6 +48,14 @@ function tagOf(source: `tag:${string}`): string {
   return normalizeTag(source.slice('tag:'.length));
 }
 
+/** Whether the frame names the hashtag or the list {@link source} reads. */
+function takesNamed(source: `tag:${string}` | `list:${string}`, families: StreamFamilies): boolean {
+  if (isListSource(source)) {
+    return families.lists.includes(source.slice(LIST_PREFIX.length));
+  }
+  return families.tags.some((tag) => normalizeTag(tag) === tagOf(source));
+}
+
 /** Whether a post on {@link stream} is the news of the post source {@link source}. */
 function takesPost(source: FeedSource, stream: readonly string[], status: Status): boolean {
   const families = streamFamilies(stream);
@@ -57,7 +73,7 @@ function takesPost(source: FeedSource, stream: readonly string[], status: Status
     case 'bookmarks':
       return false;
     default:
-      return families.tags.some((tag) => normalizeTag(tag) === tagOf(source));
+      return takesNamed(source, families);
   }
 }
 

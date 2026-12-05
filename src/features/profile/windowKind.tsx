@@ -8,14 +8,16 @@
  * window was opened (src/state/profileWindow, src/commands/defs/whois).
  * The block's follow counts run `/followers` and `/following` for the
  * account, and where the instance has scrobbles its `listens` button runs
- * `/listens` (decision 23). Plain text typed here posts as the window's
- * account, not into the profile's posts (src/state/postAsWindowAccount): a
- * `posted as @handle` line confirms it. The viewer's own profile adds an Edit
- * profile button (./useEditOwnProfile).
+ * `/listens` (decision 23). For an account the viewer follows, an "Add to
+ * list…" menu (./AddToList) sits under the block. Plain text typed here posts
+ * as the window's account, not into the profile's posts
+ * (src/state/postAsWindowAccount): a `posted as @handle` line confirms it. The
+ * viewer's own profile adds an Edit profile button (./useEditOwnProfile).
  */
 
 import type { JSX } from 'react';
 
+import { ProfileLists } from './AddToList';
 import { useEditOwnProfile } from './useEditOwnProfile';
 import { useProfile } from './useProfile';
 import { accountStatuses } from '../../api/endpoints/accountRead';
@@ -61,6 +63,7 @@ function ProfileWindow({ windowId }: { readonly windowId: string }): JSX.Element
           }
         />
       )}
+      <ProfileLists whois={whois} windowId={windowId} />
       <TimelineWindow fetchPage={fetchPage} label={win?.title ?? logLabel} windowId={windowId} />
     </>
   );

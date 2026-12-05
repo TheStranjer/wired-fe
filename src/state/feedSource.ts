@@ -1,11 +1,11 @@
 /**
  * The command grammar for feed sources (decision 14): `<who>:<source>` read
  * into source references — `@me@host:home` for one signed-in account,
- * `*:mentions` for every signed-in account, `@me@host:tag:rust` for a hashtag.
- * A failure is a readable message, not a throw.
+ * `*:mentions` for every signed-in account, `@me@host:tag:rust` for a hashtag,
+ * `@me@host:list:7` for a list, which belongs to one account. A failure is a readable message, not a throw.
  */
 
-import { type FeedSourceRef, isFeedSource } from './feeds';
+import { type FeedSourceRef, isFeedSource, isListSource } from './feeds';
 import type { StoredAccount } from '../accounts/accountStore';
 import { t } from '../i18n/translate';
 import { type Result, err, ok } from '../lib/result';
@@ -48,7 +48,11 @@ export function parseSource(
       }),
     );
   }
-  const keys = accountsNamed(text.slice(0, colon), accounts);
+  const who = text.slice(0, colon);
+  if (who === '*' && isListSource(source)) {
+    return err(t('state.list_source_one_account', { example: '@me@host:list:7' }));
+  }
+  const keys = accountsNamed(who, accounts);
   if (!keys.ok) {
     return keys;
   }

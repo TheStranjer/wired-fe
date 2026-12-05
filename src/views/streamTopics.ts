@@ -2,7 +2,8 @@
  * Which streams an account's connection should be joined to (AGENTS.md
  * "Windows, like IRC buffers"): always `user`, plus one per open window that
  * a public stream feeds — `public:local` for a local window, `public` for a
- * federated one, `hashtag` with the tag for each hashtag window. A feed window
+ * federated one, `hashtag` with the tag for each hashtag window, `list` with
+ * the id for each list window. A feed window
  * belongs to no account, so each of its sources asks its own account's
  * connection for what it reads: `user` for `home`, `user:notification` for
  * `notifications` and `mentions`, `direct` for `dms`, and the public and
@@ -17,7 +18,7 @@ import {
   type StreamSubscription,
   subscriptionKey,
 } from '../api/streamClient';
-import { type FeedSource, type Feeds, feedById } from '../state/feeds';
+import { type FeedSource, type Feeds, feedById, isListSource, LIST_PREFIX } from '../state/feeds';
 import type { WindowKind, WindowRef, WindowState } from '../windows/model';
 
 /** What the connection has joined so far, by {@link subscriptionKey}. */
@@ -58,10 +59,15 @@ const NEEDS: Record<WindowKind, Needs> = {
   requests: NOTHING,
   scheduled: NOTHING,
   listens: NOTHING,
+  list: (ref) => (ref.target === null ? null : { stream: 'list', list: ref.target }),
+  lists: NOTHING,
 };
 
 /** The sources that take no argument, each with the stream that carries it; null when none does. */
-const PLAIN_TOPICS: Record<Exclude<FeedSource, `tag:${string}`>, StreamSubscription | null> = {
+const PLAIN_TOPICS: Record<
+  Exclude<FeedSource, `tag:${string}` | `list:${string}`>,
+  StreamSubscription | null
+> = {
   home: USER,
   mentions: { stream: 'user:notification' },
   notifications: { stream: 'user:notification' },
@@ -71,13 +77,16 @@ const PLAIN_TOPICS: Record<Exclude<FeedSource, `tag:${string}`>, StreamSubscript
   bookmarks: null,
 };
 
-/** Whether {@link source} is a hashtag, the one source that takes an argument. */
+/** Whether {@link source} is a hashtag. */
 function isTagSource(source: FeedSource): source is `tag:${string}` {
   return source.startsWith('tag:');
 }
 
 /** The stream that carries {@link source}: a hashtag's is keyed by its lower-case name, as windows are. */
 export function sourceTopic(source: FeedSource): StreamSubscription | null {
+  if (isListSource(source)) {
+    return { stream: 'list', list: source.slice(LIST_PREFIX.length) };
+  }
   return isTagSource(source)
     ? { stream: 'hashtag', tag: source.slice('tag:'.length).toLowerCase() }
     : PLAIN_TOPICS[source];

@@ -1,14 +1,15 @@
 /**
  * The polling fallback for an account whose stream is down (AGENTS.md
  * "Windows, like IRC buffers"): every minute, fetch the newest page of the
- * home timeline and of the notifications and deliver each as `newer` into the
- * account's open windows of those kinds, where the buffers skip what they
- * already hold. A failed poll is silent — the next one is a minute away, and
+ * home timeline, of the notifications and of each open list and deliver each
+ * as `newer` into the account's open windows showing them, where the buffers
+ * skip what they already hold. A failed poll is silent — the next one is a minute away, and
  * a refused token already expires the account through ../state/refreshSession.
  * The notifications poll asks for the open window's filter. The clock is a
  * {@link Scheduler}, so tests drive it by hand.
  */
 
+import { listTimeline } from '../api/endpoints/lists';
 import { listNotifications } from '../api/endpoints/notifications';
 import { homeTimeline } from '../api/endpoints/timelines';
 import { listKeyOf, notificationsQueryFor } from '../state/notificationFilter';
@@ -82,6 +83,31 @@ async function pollNotifications(deps: RefreshDeps, accountKey: string): Promise
   }
 }
 
+/** Fetches the newest page of the list {@link listId} and delivers it to the window {@link windowId}. */
+async function pollList(
+  deps: RefreshDeps,
+  accountKey: string,
+  { windowId, listId }: { readonly windowId: string; readonly listId: string },
+): Promise<void> {
+  const result = await withFreshToken(
+    deps,
+    accountKey,
+    async (session) => await listTimeline(session, listId, { limit: POLL_LIMIT }),
+  );
+  if (result.ok) {
+    deps.dispatch(statusesAction(windowId, result.value.items, 'newer'));
+  }
+}
+
+/** Polls every open list window of the account. */
+function pollLists(deps: RefreshDeps, accountKey: string): void {
+  for (const { id, ref } of deps.getState().windows.windows) {
+    if (ref.kind === 'list' && ref.accountKey === accountKey && ref.target !== null) {
+      void pollList(deps, accountKey, { windowId: id, listId: ref.target });
+    }
+  }
+}
+
 /**
  * Starts polling {@link accountKey} every {@link POLL_INTERVAL_MS} on
  * {@link schedule}; the returned function stops it.
@@ -94,5 +120,6 @@ export function startPollFallback(
   return schedule(() => {
     void pollHome(deps, accountKey);
     void pollNotifications(deps, accountKey);
+    pollLists(deps, accountKey);
   }, POLL_INTERVAL_MS);
 }
