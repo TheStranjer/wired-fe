@@ -9,25 +9,42 @@
  * (src/views/MediaLines) hold files apart from the command line's pending
  * media and every other box's, and a send carries them (./useDirectSend).
  * Success empties the box and its media; a failure shows inside it with the
- * text and the media kept for a retry. Typing here is insert-mode typing:
+ * text and the media kept for a retry. Text left unsent is kept as the draft
+ * of this conversation and restored (WFE-465, src/views/useBoxDraft). Typing here is insert-mode typing:
  * focusing the box leaves navigation mode, the way focusing the command line
  * does.
  */
 
-import { type JSX, useState } from 'react';
+import type { JSX } from 'react';
 
 import { useDirectCompletion } from './useDirectCompletion';
 import { useDirectSend } from './useDirectSend';
 import { composerLimits } from '../../state/composerActions';
 import type { ComposerFields } from '../../state/draft';
+import { draftContext } from '../../state/drafts';
 import { useAppDispatch, useAppState } from '../../state/StateContext';
+import { boxFormProps } from '../../views/boxFormProps';
 import { ComposerForm } from '../../views/ComposerForm';
 import { MediaLines } from '../../views/MediaLines';
+import { type BoxDraft, useBoxDraft } from '../../views/useBoxDraft';
 import { useComposerMedia } from '../../views/useComposerMedia';
 import type { WindowState } from '../../windows/model';
 
 /** What the box holds when nothing is typed: the audience is the window's, never chosen. */
 const EMPTY: ComposerFields = { text: '', spoiler: '', visibility: 'direct' };
+
+/** The text of {@link win}'s box and its unsent draft. */
+function useDmDraft(win: WindowState, mediaCount: number): BoxDraft {
+  const { target, accountKey } = win.ref;
+  return useBoxDraft({
+    accountKey: target === null ? null : accountKey,
+    context: draftContext({ kind: 'dm', id: target ?? '' }),
+    box: 'dm',
+    to: target ?? '',
+    opened: EMPTY,
+    mediaCount,
+  });
+}
 
 /** The box of DM window {@link win}. */
 export function DmInput({ win }: { readonly win: WindowState }): JSX.Element {
@@ -35,11 +52,14 @@ export function DmInput({ win }: { readonly win: WindowState }): JSX.Element {
   const dispatch = useAppDispatch();
   const media = useComposerMedia(win.id, win.ref.accountKey);
   const { sending, error, send } = useDirectSend(win, media.items);
-  const [fields, setFields] = useState(EMPTY);
-  const completion = useDirectCompletion(win, fields, setFields);
+  const box = useDmDraft(win, media.items.length);
+  const { fields } = box;
+  const completion = useDirectCompletion(win, fields, box.setFields);
+  const limits = composerLimits(state, win.ref.accountKey);
 
   return (
     <ComposerForm
+      {...boxFormProps(box, limits.pollLimits)}
       allowLocal={false}
       attachments={
         <MediaLines
@@ -53,11 +73,7 @@ export function DmInput({ win }: { readonly win: WindowState }): JSX.Element {
       compact
       completion={completion}
       error={error}
-      fields={fields}
-      maxCharacters={composerLimits(state, win.ref.accountKey).maxCharacters}
-      onChange={(patch) => {
-        setFields({ ...fields, ...patch });
-      }}
+      maxCharacters={limits.maxCharacters}
       onFocus={() => {
         if (state.mode === 'navigation') {
           dispatch({ type: 'mode', mode: 'insert' });
@@ -66,7 +82,7 @@ export function DmInput({ win }: { readonly win: WindowState }): JSX.Element {
       onSend={() => {
         void send(fields).then((sent) => {
           if (sent) {
-            setFields(EMPTY);
+            box.sent();
           }
         });
       }}

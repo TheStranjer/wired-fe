@@ -14,7 +14,7 @@
 
 import { type AppState, type CoreAction, coreReducer } from './appState';
 import { bufferReducer, type BufferAction } from './bufferActions';
-import { type ComposerAction, composerReducer, withLiveComposers } from './composerActions';
+import { type ComposerAction, composerReducer, sweptComposers } from './composerActions';
 import { type ComposerMediaAction, composerMediaReducer } from './composerMedia';
 import { type RestoreAction, restoreReducer } from './deskRestore';
 import type { FollowAction } from './followActions';
@@ -61,6 +61,10 @@ const BUFFER_ACTION_TYPES: Record<BufferAction['type'], true> = {
 const COMPOSER_ACTION_TYPES: Record<ComposerAction['type'], true> = {
   composerEdit: true,
   composerAppend: true,
+  composerOpened: true,
+  composerDiscard: true,
+  composerSent: true,
+  draftsKept: true,
 };
 
 /** What the follows, follow requests and scheduled windows' lists take. */
@@ -92,15 +96,15 @@ export function appReducer(state: AppState, action: AppAction): AppState {
     return listReducer(state, action);
   }
   if (action.type === 'restore') {
-    return withLiveComposers(restoreReducer(state, action));
+    return sweptComposers(state, restoreReducer(state, action));
   }
   if (isSmallAction(action)) {
     return smallReducer(state, action);
   }
   if (action.type === 'openPlaced') {
-    return withLiveComposers(placeReducer(state, action));
+    return sweptComposers(state, placeReducer(state, action));
   }
-  return withLiveComposers(coreReducer(state, action));
+  return sweptComposers(state, coreReducer(state, action));
 }
 
 /** Whether this action belongs to the scrollbacks rather than to the rest of the app. */

@@ -156,6 +156,7 @@ const TAKES_UPDATE: Record<WindowKind, TakesUpdate> = {
   follows: TAKES_NOTHING,
   requests: TAKES_NOTHING,
   scheduled: TAKES_NOTHING,
+  drafts: TAKES_NOTHING,
 };
 
 /**

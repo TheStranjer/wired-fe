@@ -28,7 +28,8 @@ export type WindowKind =
   | 'media'
   | 'follows'
   | 'requests'
-  | 'scheduled';
+  | 'scheduled'
+  | 'drafts';
 
 /** What a window shows. */
 export type WindowRef = {
