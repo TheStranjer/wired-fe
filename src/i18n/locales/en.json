@@ -988,6 +988,9 @@
       "legend": "Instance",
       "other": "Other instance"
     },
+    "link_card": {
+      "label": "Link: {title}, {provider}"
+    },
     "media_grid": {
       "alt_line": "[ALT {number}] {text}",
       "more": "Show {count} more attachments",

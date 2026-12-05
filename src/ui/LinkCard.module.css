@@ -1,0 +1,58 @@
+/* The link preview under a post's body: one bordered link, the thumbnail on
+   the left and the page's site, title and description beside it. The title and
+   description are clamped, so a long page never swamps its post. */
+
+.card {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space);
+  margin-block: var(--space);
+  border: var(--border-width) solid var(--color-border-idle);
+  padding: var(--space);
+  color: var(--color-fg);
+  text-align: start;
+  text-decoration: none;
+}
+
+.card:focus-visible {
+  outline: var(--border-width-focus) solid var(--color-fg);
+  outline-offset: 2px;
+}
+
+.thumbnail {
+  flex: none;
+  width: var(--link-card-thumb);
+  height: var(--link-card-thumb);
+  object-fit: cover;
+}
+
+.text {
+  display: block;
+  flex: 1;
+  min-width: 0;
+}
+
+.provider {
+  display: block;
+  overflow: hidden;
+  color: var(--color-dim);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.title,
+.description {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+}
+
+.title {
+  font-weight: bold;
+  -webkit-line-clamp: 2;
+}
+
+.description {
+  color: var(--color-dim);
+  -webkit-line-clamp: 3;
+}

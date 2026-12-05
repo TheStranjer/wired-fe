@@ -84,6 +84,7 @@ const BASE: Status = {
   tags: [],
   emojis: [],
   poll: null,
+  card: null,
   replies_count: 0,
   reblogs_count: 0,
   favourites_count: 0,

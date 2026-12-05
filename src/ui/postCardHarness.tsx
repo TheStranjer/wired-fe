@@ -31,6 +31,7 @@ export const BASE_PROPS: PostCardProps = {
   via: null,
   replyTo: null,
   quote: null,
+  preview: null,
   contentHtml: '<p>present day, present time</p>',
   emojis: [],
   spoilerText: '',
