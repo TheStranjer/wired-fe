@@ -9,7 +9,7 @@
 import type { JSX } from 'react';
 
 import { BufferView } from './BufferView';
-import { type FetchPage, useTimeline } from './useTimeline';
+import { type FetchPage, useTimeline, useTimelineCatchUp } from './useTimeline';
 import type { ScrollTracking } from '../ui/useScrollTracking';
 
 /** Props of {@link TimelineWindow}: which window, its name, its page source. */
@@ -28,4 +28,10 @@ export function TimelineWindow(props: TimelineWindowProps): JSX.Element {
   const { fetchPage, label, newestOnly, tracking, windowId } = props;
   useTimeline(windowId, fetchPage, newestOnly);
   return <BufferView label={label} tracking={tracking} windowId={windowId} />;
+}
+
+/** The catch-up of a timeline window no pane draws (decision 21): nothing on screen. */
+export function TimelineCatchUp(props: Omit<TimelineWindowProps, 'label' | 'tracking'>): null {
+  useTimelineCatchUp(props.windowId, props.fetchPage, props.newestOnly);
+  return null;
 }

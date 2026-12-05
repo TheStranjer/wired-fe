@@ -45,6 +45,11 @@ export type WindowKindDefinition = {
   /** The component rendering one window of this kind, by window id. */
   readonly Component: ComponentType<{ readonly windowId: string }>;
   /**
+   * Draws nothing and answers the window's asks to catch up while no pane
+   * draws it (decision 21). Absent = this kind never catches up.
+   */
+  readonly CatchUp?: ComponentType<{ readonly windowId: string }>;
+  /**
    * What posting in this window does. Absent = posting is not possible here.
    * Resolves to an error message or null.
    */
