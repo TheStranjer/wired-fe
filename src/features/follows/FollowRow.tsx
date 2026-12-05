@@ -1,59 +1,43 @@
 /**
- * One account of a follow list (decision 13, WFE-460): its picture when the
- * window shows avatars, its display name through the sanitising renderer and
- * its handle, the whole row a button that opens the profile. Purely
- * presentational: what the click does is the window's business.
+ * The rows of one follows window (decision 13, WFE-460): its accounts, drawn by
+ * the shared account rows (src/views/accountRows), then what it says in place
+ * of them: a hidden list or an empty one.
  */
 
 import type { JSX } from 'react';
 
 import styles from './FollowsWindow.module.css';
-import type { Account } from '../../api/schemas/account';
-import type { ClickModifiers } from '../../lib/clickModifiers';
-import { escapeHtml } from '../../lib/escapeHtml';
-import { Avatar } from '../../ui/Avatar';
-import { onMiddleClick } from '../../ui/middleClick';
-import { RemoteHtml } from '../../ui/RemoteHtml';
+import { useT } from '../../i18n/I18nProvider';
+import type { Translate } from '../../i18n/messages';
+import type { FollowList } from '../../lib/followList';
+import type { Buffer } from '../../state/buffer';
+import { bufferFor } from '../../state/selectors';
+import { useAppState } from '../../state/StateContext';
+import { useAccountRows } from '../../views/accountRows';
 
-/** Props of {@link FollowRow}. */
-type FollowRowProps = {
-  readonly account: Account;
-  /** The full handle, without its leading `@`. */
-  readonly handle: string;
-  readonly avatars: boolean;
-  readonly onOpen: (click: ClickModifiers) => void;
-};
+/** What the window says in place of rows: a hidden list, an empty one, or nothing. */
+function noticeOf(buffer: Buffer, which: FollowList, t: Translate): string | null {
+  const { follows, load } = buffer;
+  const hidden = follows?.hiddenHandle ?? null;
+  if (hidden !== null) {
+    return t('features.follows.hidden', { handle: hidden });
+  }
+  const empty = load === 'loaded' && follows?.accounts.length === 0;
+  return empty ? t(`features.follows.no_${which}`) : null;
+}
 
-/** The account as a row that opens its profile. */
-export function FollowRow(props: FollowRowProps): JSX.Element {
-  const { account, handle, avatars, onOpen } = props;
-  const name = account.display_name === '' ? account.username : account.display_name;
-  const emojis = account.emojis.map(({ shortcode, static_url }) => ({
-    shortcode,
-    url: static_url,
-  }));
-  return (
-    <div>
-      <button
-        className={styles['row']}
-        onAuxClick={onMiddleClick(onOpen)}
-        onClick={onOpen}
-        type="button"
-      >
-        {avatars ? (
-          <Avatar
-            animate={false}
-            handle={`@${handle}`}
-            size="small"
-            src={account.avatar}
-            staticSrc={account.avatar_static}
-          />
-        ) : undefined}
-        <span>
-          <RemoteHtml emojis={emojis} html={escapeHtml(name)} inline />
-        </span>
-        <span className={styles['handle']}>{`@${handle}`}</span>
-      </button>
-    </div>
-  );
+/** The rows of follows window {@link windowId}, showing {@link which} list. */
+export function useFollowRows(windowId: string, which: FollowList): readonly JSX.Element[] {
+  const t = useT();
+  const buffer = bufferFor(useAppState(), windowId);
+  const rows = useAccountRows(windowId, buffer.follows?.accounts ?? []);
+  const notice = noticeOf(buffer, which, t);
+  return notice === null
+    ? rows
+    : [
+        ...rows,
+        <p className={styles['notice']} key="notice">
+          {notice}
+        </p>,
+      ];
 }

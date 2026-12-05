@@ -14,7 +14,7 @@
  * `/scheduled` acts on that account's scheduled posts (../scheduledRun). The
  * follow request commands (../asCommands) are likewise run as that account:
  * `/as 2 /accept @bob`. So is a command that declares `runAs`:
- * `/as 2 /bookmarks`.
+ * `/as 2 /bookmarks`, `/as 2 /who a3`.
  */
 
 import type { StoredAccount } from '../../accounts/accountStore';

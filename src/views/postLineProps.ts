@@ -14,7 +14,7 @@ import type { Status } from '../api/schemas/status';
 import type { ClickModifiers } from '../lib/clickModifiers';
 import { anonOrigin } from '../state/anonAccount';
 import type { AppState } from '../state/appState';
-import { isPinned } from '../state/buffer';
+import { isPinned } from '../state/bufferFooter';
 import { labelForStatus } from '../state/bufferSelection';
 import { clickOpen } from '../state/placementFromClick';
 import { profileWindowOpen } from '../state/profileWindow';

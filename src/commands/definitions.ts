@@ -37,11 +37,11 @@ export function collectDefinitions(
 
 /**
  * The definitions in `src/commands/defs`, each module's `command` export.
- * Test files are excluded from the glob: they export no `command` and would
- * otherwise fail collection.
+ * Test files and the harnesses they share are excluded from the glob: they
+ * export no `command` and would otherwise fail collection.
  */
 export function loadDefinitions(): Result<readonly CommandDefinition[], string> {
-  const commands = import.meta.glob(['./defs/*.ts', '!./defs/*.test.ts'], {
+  const commands = import.meta.glob(['./defs/*.ts', '!./defs/*.test.ts', '!./defs/*Harness.ts'], {
     eager: true,
     import: 'command',
   });

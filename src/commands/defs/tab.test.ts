@@ -2,6 +2,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { command } from './tab';
+import type { FeatureFlag } from '../../capabilities/capabilities';
 import { capabilitiesOn } from '../../capabilities/testCapabilities';
 import { initialAppState } from '../../state/appState';
 import { appReducer } from '../../state/reducer';
@@ -15,8 +16,8 @@ const PROFILE: WindowRef = { kind: 'profile', accountKey: ACCOUNT.key, target: '
 const NOTIFS: WindowRef = { kind: 'notifications', accountKey: ACCOUNT.key, target: null };
 
 /** A signed-in context with {@link ref}'s window focused; the status window for none. */
-function focused(ref?: WindowRef): CommandContext {
-  const signedIn = signedInOn(ACCOUNT, capabilitiesOn('wired', [])).reduce(
+function focused(ref?: WindowRef, flags: readonly FeatureFlag[] = []): CommandContext {
+  const signedIn = signedInOn(ACCOUNT, capabilitiesOn('wired', flags)).reduce(
     appReducer,
     initialAppState(),
   );
@@ -53,6 +54,28 @@ describe('/tab', () => {
       id: windowId(NOTIFS),
       filter: 'mentions',
     });
+  });
+
+  it.each([
+    ['favourites', 'next', [], 'boosts'],
+    ['favourites', 'prev', [], 'boosts'],
+    ['boosts', 'next', [], 'favourites'],
+    ['favourites', 'prev', ['emojiReactions'], 'reactions'],
+    ['boosts', 'next', ['emojiReactions'], 'reactions'],
+    ['reactions', 'next', ['emojiReactions'], 'favourites'],
+  ] as const)('steps an engagement window from %s %s (%j) to %s', async (...row) => {
+    const [from, step, flags, to] = row;
+    const ref: WindowRef = { kind: 'engagement', accountKey: ACCOUNT.key, target: '7', tab: from };
+    const context = focused(ref, flags);
+
+    await expect(command.run(step, context)).resolves.toStrictEqual({ ok: true });
+
+    expect(context.dispatchWindows).toHaveBeenCalledWith({
+      type: 'open',
+      ref: { ...ref, tab: to },
+      title: 'w',
+    });
+    expect(context.dispatchWindows).toHaveBeenLastCalledWith({ type: 'close', id: windowId(ref) });
   });
 
   it('says a window without tabs has none', async () => {

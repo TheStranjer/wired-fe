@@ -37,6 +37,7 @@ const KindSchema = v.picklist([
   'requests',
   'scheduled',
   'listens',
+  'engagement',
 ]);
 
 /** What a window shows. */
@@ -45,6 +46,7 @@ const WindowRefSchema: v.GenericSchema<unknown, WindowRef> = v.object({
   accountKey: v.nullable(v.string()),
   target: v.nullable(v.string()),
   which: v.exactOptional(v.picklist(['followers', 'following'])),
+  tab: v.exactOptional(v.picklist(['favourites', 'boosts', 'reactions'])),
 });
 
 /** A window's display overrides; a missing key inherits the setting. */
