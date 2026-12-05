@@ -4,15 +4,17 @@
  * hotkey and a click all ask for a transition here, so the shell holds one state
  * and one function that moves it: the window list, the accounts and the settings
  * turn over in ./appState, the scrollbacks in ./bufferActions, the one-line
- * slices in ./smallActions, the pane composers' drafts in ./composerActions
- * and their attachments in ./composerMedia. Which reducer owns which action is
- * spelled out type by type: the tables here and in ./smallActions have to name
- * every member of their action types to compile, and anything they do not name
- * goes to `coreReducer`, whose own switch is exhaustive — so a new action
+ * slices in ./smallActions, the pane composers' drafts in ./composerActions,
+ * their attachments in ./composerMedia and what is new to the reader in
+ * ./attention. Which reducer owns which action is spelled out type by type: the
+ * tables here, in ./smallActions and in ./attention have to name every member
+ * of their action types to compile, and anything they do not name goes to
+ * `coreReducer`, whose own switch is exhaustive — so a new action
  * cannot quietly find no home.
  */
 
 import { type AppState, type CoreAction, coreReducer } from './appState';
+import { type FreshAction, freshReducer, isFreshAction, withAttendedRead } from './attention';
 import { bufferReducer, type BufferAction } from './bufferActions';
 import { type ComposerAction, composerReducer, withLiveComposers } from './composerActions';
 import { type ComposerMediaAction, composerMediaReducer } from './composerMedia';
@@ -39,7 +41,8 @@ export type AppAction =
   | FollowAction
   | ScheduledAction
   | ComposerAction
-  | ComposerMediaAction;
+  | ComposerMediaAction
+  | FreshAction;
 
 /** The action types the buffer reducer owns, every one of them by name. */
 const BUFFER_ACTION_TYPES: Record<BufferAction['type'], true> = {
@@ -75,8 +78,18 @@ function listReducer(
     : applyListAction(state, action);
 }
 
-/** Move the app state along by one action; the same state when nothing changes. */
+/**
+ * Move the app state along by one action; the same state when nothing changes.
+ * Whatever moved, the window now attended loses its "new" divider (./attention).
+ */
 export function appReducer(state: AppState, action: AppAction): AppState {
+  return withAttendedRead(
+    isFreshAction(action) ? freshReducer(state, action) : routeAction(state, action),
+  );
+}
+
+/** Hand {@link action} to the reducer that owns it. */
+function routeAction(state: AppState, action: Exclude<AppAction, FreshAction>): AppState {
   if (isBufferAction(action)) {
     return bufferReducer(state, withoutHidden(action));
   }

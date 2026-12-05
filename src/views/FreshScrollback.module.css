@@ -1,0 +1,10 @@
+/* The scrollback with the jump button floating over its bottom edge. A column,
+   so a scrollback capped by its parent still shrinks and scrolls. */
+
+.frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
