@@ -14,6 +14,8 @@
 
 import { type Buffer, capLines, type LineData } from './buffer';
 import { postKey, removeStatus, replaceStatus, shownQuote } from './bufferPosts';
+import { withSystemLines } from './feedGaps';
+import { withHeads, withoutHead } from './feedHeads';
 import { EMPTY_FEED, type FeedCursorState, type FeedData, type FeedItem } from './feedItem';
 import { mergeItems, oldestBoundary } from './feedMerge';
 import type { Status } from '../api/schemas/status';
@@ -52,7 +54,8 @@ function labelledIds(item: FeedItem): readonly string[] {
 /**
  * Show {@link items} — newest first, as the merge engine leaves them — as the
  * buffer's post and notification lines, oldest first, replacing the ones it
- * had and keeping its client messages after them. Ids not yet labelled are
+ * had and keeping its client messages after them (a gap line stays between the
+ * items it separates, ./feedGaps). Ids not yet labelled are
  * labelled in the order their lines come; the selection, the open content
  * warnings and the load state stay as they were. When two items would share a
  * line key (the same status id from two instances), the one nearer the top of
@@ -65,7 +68,7 @@ export function setFeedLines(buffer: Buffer, items: readonly FeedItem[]): Buffer
     .reduce((book, id) => assignLabel(book, id)[0], buffer.labels);
   const lines = new Map(chronological.map(lineOf).map((line) => [line.key, line] as const));
   const system = buffer.lines.filter((line) => line.kind === 'system');
-  return { ...buffer, labels, lines: capLines([...lines.values(), ...system]) };
+  return { ...buffer, labels, lines: capLines(withSystemLines([...lines.values()], system)) };
 }
 
 /**
@@ -92,6 +95,7 @@ export function mergeFeed(
   return showFeed(buffer, {
     items: mergeItems(before.items, incoming),
     cursors: { ...before.cursors, ...moves },
+    heads: withHeads(before.heads ?? {}, incoming),
   });
 }
 
@@ -132,10 +136,16 @@ function replaceFeedStatus(buffer: Buffer, status: Status): Buffer {
  */
 function removeFeedStatus(buffer: Buffer, id: string): Buffer {
   const { feed } = buffer;
-  if (feed?.items.some((item) => showsId(item, id)) !== true) {
+  if (feed === undefined) {
     return buffer;
   }
-  return { ...buffer, feed: { ...feed, items: feed.items.filter((item) => !showsId(item, id)) } };
+  const heads = withoutHead(feed.heads ?? {}, id);
+  const shown = feed.items.some((item) => showsId(item, id));
+  if (!shown && heads === (feed.heads ?? heads)) {
+    return buffer;
+  }
+  const items = shown ? feed.items.filter((item) => !showsId(item, id)) : feed.items;
+  return { ...buffer, feed: { ...feed, items, heads } };
 }
 
 /** The buffer told of an edited status: its lines and, in a feed, its items. */

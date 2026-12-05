@@ -8,12 +8,15 @@
  * the fetch and the buffer action that shows an arrived page (./pagedFetch).
  * Unmounting aborts the page in flight and ignores what it answers; a first
  * page cut off that way puts the buffer back to idle, so the window asks
- * again the next time it is shown.
+ * again the next time it is shown. An ask to catch up (decision 21) fetches
+ * what is newer than the buffer's newest item.
  */
 
 import { useEffect, useRef, type RefObject } from 'react';
 
-import { type PageLoader, runFetch } from './pagedFetch';
+import { newestId } from './catchUpPages';
+import { catchUpPage, type PageLoader, runFetch } from './pagedFetch';
+import { useCatchUp } from './useCatchUp';
 import type { PageCursor } from '../api/pagination';
 import { t } from '../i18n/translate';
 import { printAction } from '../state/appState';
@@ -132,12 +135,27 @@ function useOlderPages<T>(windowId: string, liveRef: RefObject<Live<T>>, older: 
   }, [older, windowId, liveRef]);
 }
 
+/** Catch the window up each time it is asked to. */
+function usePagedCatchUp<T extends { readonly id: string }>(windowId: string, live: Live<T>): void {
+  const { lines } = bufferFor(useAppState(), windowId);
+  useCatchUp(windowId, async (signal) => {
+    const { accountKey } = live;
+    if (accountKey !== null) {
+      const newest = newestId(lines);
+      await catchUpPage({ ...live, accountKey }, signal, { windowId, newest });
+    }
+  });
+}
+
 /**
  * Keep one window's scrollback filled: the first page when its buffer is
  * idle, each older page when the buffer asks for one, every outcome through
  * the application's reducer, and the page still in flight aborted on unmount.
  */
-export function usePagedBuffer<T>(windowId: string, loader: PageLoader<T>): void {
+export function usePagedBuffer<T extends { readonly id: string }>(
+  windowId: string,
+  loader: PageLoader<T>,
+): void {
   const state = useAppState();
   const dispatch = useAppDispatch();
   const refresh = useRefreshDeps();
@@ -147,4 +165,5 @@ export function usePagedBuffer<T>(windowId: string, loader: PageLoader<T>): void
   useNoAccountNotice(windowId, accountKey);
   useFirstPage(windowId, load, liveRef);
   useOlderPages(windowId, liveRef, { exhausted, load, olderCursor, olderRequests });
+  usePagedCatchUp(windowId, { dispatch, loader, refresh, accountKey });
 }

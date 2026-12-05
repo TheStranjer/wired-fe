@@ -29,6 +29,9 @@ export type SystemLineData = {
   /** The text is decorative ASCII art (WFE-135): assistive technology skips
    * the whole line. Omitted for ordinary client messages. */
   readonly decorative?: boolean;
+  /** A catch-up's gap marker in a feed (decision 21): the line stays before the
+   * first item at or after this moment (ms). Omitted for every other message. */
+  readonly gapAt?: number;
 };
 
 /** One post in the scrollback, as a timeline or thread line. */
@@ -82,6 +85,8 @@ export type Buffer = {
   readonly exhausted: boolean;
   /** Bumped to ask the window to load older items; kept until handled. */
   readonly olderRequests: number;
+  /** Bumped to ask the window to fetch what is newer than it shows (decision 21). */
+  readonly catchUps: number;
   /** A feed window's merged items (those held back included) and its sources' paging; absent elsewhere. */
   readonly feed?: FeedData;
 };
@@ -99,6 +104,7 @@ export const EMPTY_BUFFER: Buffer = {
   olderCursor: null,
   exhausted: false,
   olderRequests: 0,
+  catchUps: 0,
 };
 
 /**
@@ -125,6 +131,7 @@ export function appendSystem(
     readonly level: LineLevel;
     readonly text: string;
     readonly decorative?: boolean;
+    readonly gapAt?: number;
   },
   seq: number,
 ): Buffer {

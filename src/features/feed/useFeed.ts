@@ -7,15 +7,16 @@
  * window's buffer, because the scrollback only holds the part that is safe to
  * show, and the streams deliver to the same feed. A feed whose spec was removed
  * says so into the window and closes the load; unmounting aborts the pages in
- * flight.
+ * flight. An ask to catch up reads each source down to its newest item
+ * (./feedCatchUp, decision 21).
  */
 
 import { useCallback, useEffect, useRef } from 'react';
 
-import { type ChooseSources, blockingRefs, runFeed } from './feedLoad';
+import { type ChooseSources, blockingRefs, feedReader, runFeed } from './feedLoad';
+import { useFeedCatchUp } from './useFeedCatchUp';
 import { t } from '../../i18n/translate';
 import { printAction } from '../../state/appState';
-import { EMPTY_FEED, type FeedData } from '../../state/feedItem';
 import { feedById } from '../../state/feeds';
 import { loadAction } from '../../state/pageActions';
 import { useRefreshDeps } from '../../state/RefreshContext';
@@ -33,7 +34,7 @@ function useRunner(windowId: string): (choose: ChooseSources) => void {
     (choose) => {
       const controller = new AbortController();
       inflightRef.current = controller;
-      const read = (): FeedData => bufferFor(refresh.getState(), windowId).feed ?? EMPTY_FEED;
+      const read = feedReader(refresh, windowId);
       void runFeed(
         { windowId, signal: controller.signal, dispatch, refresh, accounts, read },
         choose,
@@ -57,6 +58,7 @@ export function useFeed(windowId: string): void {
   const target = state.windows.windows.find((win) => win.id === windowId)?.ref.target;
   const spec = feedById(state.settings.feeds, target ?? '');
   const { load, exhausted, olderRequests } = bufferFor(state, windowId);
+  useFeedCatchUp(windowId, spec?.sources);
 
   useEffect(() => {
     if (load !== 'idle') {

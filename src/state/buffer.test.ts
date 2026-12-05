@@ -93,6 +93,7 @@ describe('the empty buffer', () => {
       olderCursor: null,
       exhausted: false,
       olderRequests: 0,
+      catchUps: 0,
     } satisfies Buffer);
   });
 });
