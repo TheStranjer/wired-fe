@@ -1,10 +1,8 @@
 /**
  * The whole application as one immutable value, and the reducer that moves it
- * (AGENTS.md "Layout": src/state is the pure app state). Windows and their
- * scrollbacks, the accounts, what their instances turned out to be, the
- * keyboard's mode and the settings sit in one place so a command, a hotkey and
- * a click ask for one transition. Every case returns the state it was handed
- * when the action changes nothing; the pieces live in ./appReducer.
+ * (AGENTS.md "Layout": src/state is the pure app state), so a command, a hotkey
+ * and a click ask for one transition. Every case returns the state it was
+ * handed when the action changes nothing; the pieces live in ./appReducer.
  */
 
 import { type AccountPick, withoutLonelyPick } from './accountPick';
@@ -25,6 +23,7 @@ import type { CoreAction } from './coreActions';
 import { type DraftSlices, emptyDrafts } from './draftSlices';
 import { type FilterSlice, NO_FILTERS } from './filterState';
 import type { FollowOutcomes } from './followRequests';
+import type { ReportRequest } from './report';
 import { DEFAULT_SETTINGS, type Settings } from './settings';
 import { dropSignedOut } from './signedOut';
 import { INITIAL_SYNC, type SyncStatus } from './syncStatus';
@@ -83,6 +82,8 @@ export type AppState = FilterSlice &
     readonly languageMenu: boolean;
     /** The follow requests answered this session (./followRequests). */
     readonly followRequests: FollowOutcomes;
+    /** The open report, or null. */
+    readonly report: ReportRequest | null;
   };
 
 /** The starting state: window 1, nobody signed in, insert mode, default settings. */
@@ -109,6 +110,7 @@ export function initialAppState(settings: Settings = DEFAULT_SETTINGS): AppState
     languageMenu: false,
     followRequests: new Map(),
     ...NO_FILTERS,
+    report: null,
   };
 }
 

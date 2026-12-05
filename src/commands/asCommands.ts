@@ -1,7 +1,7 @@
 /**
  * The commands `/as` runs as another account instead of posting their text
- * (decision 6): the follow request commands and `/drafts` (WFE-465). Any other
- * text is left to `/as` (./defs/as).
+ * (decision 6): the follow request commands and `/drafts` (WFE-465); ./asRun
+ * asks here after its own.
  */
 
 import { followRequestRun } from './followRequestRun';

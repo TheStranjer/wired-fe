@@ -15,8 +15,9 @@
  */
 
 import { fail } from './outcome';
-import { resolveAccountTarget } from './targets';
+import { accountTargetAs } from './targetsAs';
 import type { CommandDefinition } from './types';
+import type { StoredAccount } from '../accounts/accountStore';
 import { type AccountAction, accountAction } from '../api/endpoints/accountActions';
 import { describeApiError } from '../api/errors';
 import type { Relationship } from '../api/schemas/relationship';
@@ -63,11 +64,15 @@ function doneWord(action: AccountAction, word: string, rel: Relationship): strin
  * {@link word}: resolve the account, refuse to act on yourself, send the
  * action — with a mute's parsed duration, invalid words refused before
  * anything goes out — and print the relationship the instance answered
- * with, the mute's word echoed as its span.
+ * with, the mute's word echoed as its span. {@link as} is `/as`'s account.
  */
-export function accountToggleRun(action: AccountAction, word: string): CommandDefinition['run'] {
+export function accountToggleRun(
+  action: AccountAction,
+  word: string,
+  as: StoredAccount | null = null,
+): CommandDefinition['run'] {
   return async (args, context) => {
-    const target = await resolveAccountTarget(args, context);
+    const target = await accountTargetAs(args, context, as);
     if (!target.ok) {
       return fail(target.error);
     }

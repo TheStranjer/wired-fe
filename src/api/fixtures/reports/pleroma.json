@@ -1,0 +1,7 @@
+{
+  "report": { "id": "AbC123" },
+  "rules": [
+    { "id": "1", "text": "Be kind.", "hint": null },
+    { "id": "2", "text": "No spam.", "hint": null }
+  ]
+}
