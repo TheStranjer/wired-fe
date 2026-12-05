@@ -13,7 +13,7 @@ import { I18nProvider } from '../i18n/I18nProvider';
 import { installFakeLocale, resetFakeLocale } from '../test/i18n';
 
 const LINES: PostActionLines = Object.fromEntries(
-  ['reply', 'boost', 'fav', 'react', 'bookmark', 'mute'].map((name) => [
+  ['reply', 'boost', 'quote', 'fav', 'react', 'bookmark', 'mute'].map((name) => [
     name,
     { line: `/${name} a3`, prefill: false },
   ]),
@@ -26,6 +26,7 @@ const PROPS: PostActionsProps = {
   own: false,
   lines: LINES,
   onAction: () => undefined,
+  visibility: 'public',
   reactions: [],
   picker: { data: { custom: [], unicode: [] }, onOpen: () => undefined, onChoose: () => undefined },
 };
@@ -39,6 +40,7 @@ function renderFake(): void {
         boost: 'XX boost {label}',
         favourite: 'XX favourite {label}',
         group: 'XX actions {label}',
+        quote: 'XX quote {label}',
       },
       post_actions_more: { menu: 'XX more {label}', mute: 'XX mute' },
       react_button: { label: 'XX react {label}' },
@@ -62,6 +64,12 @@ describe(PostActions, () => {
     expect(screen.getByRole('button', { name: 'XX favourite a3' })).toBeVisible();
     expect(screen.getByRole('button', { name: 'XX bookmark a3' })).toBeVisible();
     expect(screen.getByRole('button', { name: 'XX react a3' })).toBeVisible();
+  });
+
+  it('names the quote button in the language in use', () => {
+    renderFake();
+
+    expect(screen.getByRole('button', { name: 'XX quote a3' })).toBeVisible();
   });
 
   it('words the more-menu and its rows in the language in use', () => {
