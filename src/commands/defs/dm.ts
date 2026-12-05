@@ -17,6 +17,7 @@ import { createStatus } from '../../api/endpoints/statusWrite';
 import { describeApiError } from '../../api/errors';
 import type { CreatedStatus } from '../../api/schemas/scheduledStatus';
 import { t } from '../../i18n/translate';
+import { publishedAction } from '../../state/catchUpSignal';
 import { statusesAction } from '../../state/pageActions';
 import { sessionFor } from '../../state/selectors';
 import type { WindowState } from '../../windows/model';
@@ -71,13 +72,19 @@ function dmWindow(context: CommandContext, mention: string): WindowState | null 
   );
 }
 
-/** Hand {@link created}'s post to the open dm window for {@link mention}, when there is one. */
-function addToDmWindow(context: CommandContext, mention: string, created: CreatedStatus): void {
-  const window = dmWindow(context, mention);
-  if (window === null || created.kind !== 'posted') {
+/**
+ * Hand {@link created}'s post to the open dm window for {@link mention}, when
+ * there is one, and report it (decision 21); a scheduled answer is no post yet.
+ */
+function landPost(context: CommandContext, mention: string, created: CreatedStatus): void {
+  if (created.kind !== 'posted') {
     return;
   }
-  context.dispatch(statusesAction(window.id, [created.status], 'newer'));
+  const window = dmWindow(context, mention);
+  if (window !== null) {
+    context.dispatch(statusesAction(window.id, [created.status], 'newer'));
+  }
+  context.dispatch(publishedAction(context.state.activeAccountKey));
 }
 
 /** Send one direct mention as the active account, echo it, report failures. */
@@ -101,7 +108,7 @@ async function handle(args: string, context: CommandContext): Promise<CommandOut
     return fail(describeApiError(created.error));
   }
   context.print(`-> *${mention}* ${text}`);
-  addToDmWindow(context, mention, created.value);
+  landPost(context, mention, created.value);
   return OK;
 }
 
