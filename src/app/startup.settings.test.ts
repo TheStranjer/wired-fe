@@ -33,6 +33,7 @@ const CHOSEN: Settings = {
   keyOverrides: [{ mode: 'navigation', chord: 'Ctrl+e', line: '/fav' }],
   language: 'ja',
   listenMaxAge: { amount: 5, unit: 'hours' },
+  listenSources: false,
   listens: false,
   openIn: 'float',
   openInByKind: { thread: 'vsplit' },

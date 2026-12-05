@@ -16,12 +16,19 @@ const FULL: ListenView = {
   album: 'Twilight',
   lengthMs: 252_000,
   externalLink: null,
+  source: null,
   createdAt: '2026-12-05T11:00:00.000Z',
 };
 
 /** The text of the line {@link listen} draws. */
-function drawn(listen: Partial<ListenView>): string {
-  const { container } = render(<ListenLine clockFormat="24h" listen={{ ...FULL, ...listen }} />);
+function drawn(listen: Partial<ListenView>, showSource?: boolean): string {
+  const { container } = render(
+    <ListenLine
+      clockFormat="24h"
+      listen={{ ...FULL, ...listen }}
+      {...(showSource === undefined ? {} : { showSource })}
+    />,
+  );
   return container.textContent;
 }
 
@@ -44,6 +51,20 @@ describe(ListenLine, () => {
     ['a blank title', { title: ' ' }, '♪ bôa — (untitled) (Twilight) · 4:12 · 3h'],
   ])('reads in full with %s', (_name, listen, text) => {
     expect(drawn(listen)).toBe(text);
+  });
+
+  it('names the app before the age when asked to', () => {
+    expect(drawn({ source: 'Spotify' }, true)).toBe(
+      '♪ bôa — Duvet (Twilight) · 4:12 · via Spotify · 3h',
+    );
+  });
+
+  it.each([
+    ['not asked', 'Spotify', undefined],
+    ['told not to', 'Spotify', false],
+    ['there is none', null, true],
+  ])('names no app when %s', (_name, source, showSource) => {
+    expect(drawn({ source }, showSource)).toBe('♪ bôa — Duvet (Twilight) · 4:12 · 3h');
   });
 
   it('links the title to an http(s) address, in a new tab', () => {

@@ -37,10 +37,12 @@ function SystemLineView(props: { readonly line: SystemLineData }): JSX.Element {
   );
 }
 
-/** One listen, with its age in the reader's clock format. */
+/** One listen, with its age in the reader's clock format, naming its app if they want it. */
 function ListenLineView(props: { readonly line: ListenLineData }): JSX.Element {
-  const { clockFormat } = useAppState().settings;
-  return <ListenLine clockFormat={clockFormat} listen={props.line.scrobble} />;
+  const { clockFormat, listenSources } = useAppState().settings;
+  return (
+    <ListenLine clockFormat={clockFormat} listen={props.line.scrobble} showSource={listenSources} />
+  );
 }
 
 /** One scrollback line of any window, drawn by the view its kind asks for. */

@@ -107,6 +107,13 @@ export const SETTING_KEYS: readonly SettingKey[] = [
     },
   },
   {
+    key: 'listenSources',
+    kind: 'boolean',
+    get description(): string {
+      return t('state.setting_listen_sources');
+    },
+  },
+  {
     key: 'listens',
     kind: 'boolean',
     get description(): string {
