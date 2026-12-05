@@ -25,7 +25,8 @@ export type WindowKind =
   | 'feedEditor'
   | 'people'
   | 'media'
-  | 'follows';
+  | 'follows'
+  | 'scheduled';
 
 /** What a window shows. */
 export type WindowRef = {

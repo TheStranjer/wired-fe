@@ -9,7 +9,8 @@
  * scrollback: the active window belongs to another account and shows its own
  * instance's stream.
  * `/followers` and `/following` are not posted: they open the list as read by
- * that account (../followListRun).
+ * that account (../followListRun), and `/scheduled` acts on that account's
+ * scheduled posts (../scheduledRun).
  */
 
 import type { StoredAccount } from '../../accounts/accountStore';
@@ -20,6 +21,7 @@ import { t } from '../../i18n/translate';
 import { followListAs } from '../followListRun';
 import { notSignedInAs } from '../notSignedInAs';
 import { OK, fail } from '../outcome';
+import { scheduledAs } from '../scheduledRun';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
 import { splitFirstWord } from '../words';
 
@@ -72,7 +74,9 @@ async function handle(args: string, context: CommandContext): Promise<CommandOut
   if (account === null) {
     return notSignedInAs(word, accounts);
   }
-  return await (followListAs(text, account, context) ?? postAs(context, account, text));
+  return await (followListAs(text, account, context) ??
+    scheduledAs(text, account, context) ??
+    postAs(context, account, text));
 }
 
 /** The `/as` definition. */

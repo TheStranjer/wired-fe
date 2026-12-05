@@ -103,7 +103,7 @@ describe(createStatus, () => {
 
     const result = await createStatus(SESSION, { status: 'Good morning.' }, 'key-1');
 
-    expect(result).toStrictEqual(ok(STATUS));
+    expect(result).toStrictEqual(ok({ kind: 'posted', status: STATUS }));
   });
 
   it('POSTs every field as a snake_case body, local visibility as-is', async () => {
@@ -121,7 +121,7 @@ describe(createStatus, () => {
 
     const result = await createStatus(SESSION, FULL_INPUT, 'key-2');
 
-    expect(result).toStrictEqual(ok(STATUS));
+    expect(result).toStrictEqual(ok({ kind: 'posted', status: STATUS }));
   });
 
   it('reports a 422 validation failure as its http error', async () => {

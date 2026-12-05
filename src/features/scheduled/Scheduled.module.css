@@ -1,0 +1,74 @@
+/* The scheduled window: its rows scrolling above the client messages. */
+
+.window {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow-y: auto;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  padding: var(--space);
+  border-bottom: 1px solid var(--color-dim);
+  overflow-wrap: anywhere;
+}
+
+.row p {
+  margin: 0;
+}
+
+.dim {
+  color: var(--color-dim);
+}
+
+.warning {
+  color: var(--color-accent);
+}
+
+.text {
+  white-space: pre-wrap;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1ch;
+}
+
+.button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+.time {
+  border: 1px solid var(--color-dim);
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font: inherit;
+}
+
+.error {
+  color: var(--color-error);
+}
+
+.button:focus-visible,
+.time:focus-visible {
+  outline: 1px solid var(--color-accent);
+}
+
+.messages {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}

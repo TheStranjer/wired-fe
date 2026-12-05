@@ -92,6 +92,7 @@ export function tailRows(t: Translate): readonly Row[] {
     plain('local', t('app.menu_local')),
     plain('federated', t('app.menu_federated')),
     plain('dms', t('app.menu_dms')),
+    plain('scheduled', t('app.menu_scheduled')),
     plain('people', t('app.menu_people'), '/people'),
     ...askingRows(t),
     {

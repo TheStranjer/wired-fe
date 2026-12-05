@@ -18,15 +18,17 @@
  * failure keeps the text and shows the message. A send carrying an attachment
  * without a description first has the reader review them all in a modal
  * (WFE-290, src/state/mediaReview): cancelling it sends nothing and keeps the
- * fields and the attachments, with the descriptions typed there.
+ * fields and the attachments, with the descriptions typed there. A time in the
+ * schedule field (decision 24) is checked before anything is sent; what a send
+ * leaves behind is ./composerSent.
  */
 
 import { useState } from 'react';
 
+import { type SentWindow, sent } from './composerSent';
+import type { CreatedStatus } from '../../api/schemas/scheduledStatus';
 import type { Status } from '../../api/schemas/status';
-import { t } from '../../i18n/translate';
-import { type Result, err } from '../../lib/result';
-import { type AppState, printAction } from '../../state/appState';
+import { type Result, err, ok } from '../../lib/result';
 import { composerFields } from '../../state/composerActions';
 import { composerMediaOf, draftWithMedia } from '../../state/composerMedia';
 import { describeMedia } from '../../state/describeMedia';
@@ -36,14 +38,14 @@ import {
   type Draft,
   fieldsToDraft,
 } from '../../state/draft';
-import { editPost, editedNote } from '../../state/editPost';
+import { editPost } from '../../state/editPost';
 import { type ReviewMedia, reviewed } from '../../state/mediaReview';
 import { createPost } from '../../state/postStatus';
 import { useRefreshDeps } from '../../state/RefreshContext';
-import { type Dispatch, useAppDispatch, useAppState } from '../../state/StateContext';
+import { withSchedule } from '../../state/schedule';
+import { useAppDispatch, useAppState } from '../../state/StateContext';
 import type { PostContext } from '../../state/windowKind';
 import { useReviewMedia } from '../../views/MediaReviewContext';
-import { STATUS_WINDOW_ID } from '../../windows/model';
 
 /** What the form needs of a send: whether one is in flight, its failure, and the trigger. */
 export type ComposerSend = {
@@ -59,17 +61,10 @@ async function publish(
   context: Pick<PostContext, 'state' | 'dispatch' | 'refresh'>,
   accountKey: string | null,
   what: { readonly draft: Draft; readonly media: readonly ComposerMedia[] },
-): Promise<Result<Status, string>> {
+): Promise<Result<CreatedStatus, string>> {
   const refused = await describeMedia(context, accountKey, what.media);
   return refused === null ? await createPost(context, accountKey, what.draft) : err(refused);
 }
-
-/** The composer window that sent, the fields it sent from and the app state it sent in. */
-type SentWindow = {
-  readonly windowId: string;
-  readonly fields: ComposerFields;
-  readonly state: AppState;
-};
 
 /** What one send works from: how to post, how to ask the reader, as whom, and from which window. */
 type Sending = {
@@ -79,66 +74,39 @@ type Sending = {
   readonly origin: SentWindow;
 };
 
+/** The edit of an own post, answered as a posted status. */
+async function save(
+  context: Sending['context'],
+  accountKey: string | null,
+  edit: { readonly status: Status; readonly draft: Draft },
+): Promise<Result<CreatedStatus, string>> {
+  const saved = await editPost(context, accountKey, { ...edit, now: new Date() });
+  return saved.ok ? ok({ kind: 'posted', status: saved.value }) : saved;
+}
+
 /**
  * The post, or the edit of a composer that edits. A post first has the reader
  * review the alt text of its attachments (WFE-290): null when they cancelled,
  * so nothing goes out.
  */
-async function create(send: Sending): Promise<Result<Status, string> | null> {
+async function create(send: Sending): Promise<Result<CreatedStatus, string> | null> {
   const { context, review, accountKey, origin } = send;
   const { windowId, fields, state } = origin;
   const draft = fieldsToDraft(fields);
   if (fields.editing !== undefined) {
-    const { status } = fields.editing;
-    return await editPost(context, accountKey, { status, draft, now: new Date() });
+    return await save(context, accountKey, { status: fields.editing.status, draft });
+  }
+  const clock = { now: new Date(), clockFormat: state.settings.clockFormat };
+  const timed = withSchedule(draft, fields.scheduleAt, clock);
+  if (!timed.ok) {
+    return timed;
   }
   const media = await reviewed(review, windowId, composerMediaOf(state, windowId));
   if (media === null) {
     return null;
   }
-  return await publish(context, accountKey, { draft: draftWithMedia(draft, media), media });
-}
-
-/** The line a bound composer leaves in the status window once its post is up; null for a plain one. */
-function closingNote(origin: SentWindow, created: Status): string | null {
-  const { fields, state } = origin;
-  if (fields.inReplyTo !== undefined) {
-    return t('features.composer.replied', { author: created.account.acct });
-  }
-  if (fields.editing !== undefined) {
-    return editedNote(state, fields.editing.status);
-  }
-  return fields.quoteOf === undefined
-    ? null
-    : t('features.composer.quoted', { author: fields.quoteOf.status.account.acct });
-}
-
-/**
- * What a successful send leaves behind: a reply, quote or edit composer closes
- * (its post is up, WFE-244, WFE-262, WFE-268) and says so in the status window;
- * any other clears its fields and attachments and confirms in its own scrollback.
- */
-function sent(dispatch: Dispatch, origin: SentWindow, created: Status): void {
-  const { windowId } = origin;
-  const note = closingNote(origin, created);
-  if (note !== null) {
-    dispatch({ type: 'windows', action: { type: 'close', id: windowId } });
-    dispatch(printAction(STATUS_WINDOW_ID, 'info', note));
-    return;
-  }
-  dispatch({
-    type: 'composerEdit',
-    windowId,
-    patch: { text: '', spoiler: '', poll: undefined, mediaIds: undefined },
-  });
-  dispatch({ type: 'composerMediaClear', windowId });
-  dispatch(
-    printAction(
-      windowId,
-      'info',
-      t('features.composer.posted_as', { author: created.account.acct }),
-    ),
-  );
+  const post = draftWithMedia(timed.value, media);
+  return await publish(context, accountKey, { draft: post, media });
 }
 
 /** The sending state of window {@link windowId}'s composer, and its trigger. */

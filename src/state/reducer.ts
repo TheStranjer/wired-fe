@@ -22,10 +22,11 @@ import { bufferReducer, type BufferAction } from './bufferActions';
 import { type ComposerAction, composerReducer, withLiveComposers } from './composerActions';
 import { type ComposerMediaAction, composerMediaReducer } from './composerMedia';
 import { type RestoreAction, restoreReducer } from './deskRestore';
-import { type FollowAction, applyFollowAction } from './followActions';
+import type { FollowAction } from './followActions';
 import type { LanguageMenuAction } from './languageMenu';
 import type { RelistAction } from './notificationFilter';
 import { type PlaceAction, placeReducer } from './placeAction';
+import { type ScheduledAction, applyListAction } from './scheduledActions';
 import type { SignInAction } from './signIn';
 import { isSmallAction, smallReducer } from './smallActions';
 import type { StartMenuAction } from './startMenu';
@@ -46,6 +47,7 @@ export type AppAction =
   | PlaceAction
   | BufferAction
   | FollowAction
+  | ScheduledAction
   | ComposerAction
   | ComposerMediaAction;
 
@@ -83,8 +85,8 @@ export function appReducer(state: AppState, action: AppAction): AppState {
   if (isComposerMediaAction(action)) {
     return composerMediaReducer(state, action);
   }
-  if (action.type === 'followPages') {
-    return applyFollowAction(state, action);
+  if (action.type === 'followPages' || action.type === 'scheduled') {
+    return applyListAction(state, action);
   }
   if (action.type === 'restore') {
     return withLiveComposers(restoreReducer(state, action));

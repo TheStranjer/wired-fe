@@ -82,6 +82,7 @@
     "menu_people": "People here",
     "menu_profile": "Profile…",
     "menu_same_window": "Same window",
+    "menu_scheduled": "Scheduled posts",
     "menu_search": "Search…",
     "no_view": "No view for this window",
     "open_view": "Open a view",
@@ -202,7 +203,7 @@
       },
       "compose": {
         "summary": "Open a composer window",
-        "usage": "/compose [text] [--in '<placement>']"
+        "usage": "/compose [text] [--at '<time>'] [--in '<placement>']"
       },
       "connect": {
         "could_not_start": "Could not start login: {reason}",
@@ -395,6 +396,11 @@
         "summary": "Pop a post's thread out into a floating window, or focus it where it is shown; inside that thread, do nothing (hotkey p, or double-click)",
         "usage": "/pop [label]"
       },
+      "post": {
+        "summary": "Post, now or at a later time",
+        "usage": "/post [--at '<time>'] '<text>'",
+        "usage_error": "Usage: {usage}"
+      },
       "postas": {
         "feed_cleared": "~{feed} default cleared",
         "global_cleared": "Global posting account cleared",
@@ -435,6 +441,13 @@
         "nothing_to_resize": "Nothing to resize",
         "summary": "Resize the focused pane by percentage points, or set its share",
         "usage": "/resize width|height +N|-N|N",
+        "usage_error": "Usage: {usage}"
+      },
+      "scheduled": {
+        "cancelled": "Cancelled the post scheduled for {time}.",
+        "no_entry": "No scheduled post number {number}",
+        "summary": "List, move or cancel scheduled posts",
+        "usage": "/scheduled [cancel '<n>' | move '<n>' '<time>']",
         "usage_error": "Usage: {usage}"
       },
       "search": {
@@ -873,6 +886,20 @@
       "not_found": "Could not find {value}",
       "public_view_conflict": "publicView is forced on for {host}, but the instance restricts this read for signed-out visitors."
     },
+    "scheduled": {
+      "cancel": "Cancel",
+      "cancel_confirm": "Cancel the post",
+      "cancel_keep": "Keep it",
+      "cancel_message": "It will not be posted, and its text is lost.",
+      "cancel_title": "Cancel the post scheduled for {time}?",
+      "empty": "Nothing scheduled.",
+      "log_label": "scheduled posts",
+      "media": "+{count, number} media",
+      "move_save": "Save time",
+      "move_time": "New time",
+      "reschedule": "Reschedule",
+      "warning": "CW: {warning}"
+    },
     "search": {
       "account_line": "  @{acct} — {name}  (/whois @{acct})",
       "accounts": "Accounts:",
@@ -952,6 +979,9 @@
     "posting_line": "{subject, select, feed {{title} posts} other {posts}} as @{handle} ({source, select, window {window's account} feed {feed default} global {global default} other {only account}})",
     "posting_set_feed": "~{feed} posts as @{handle} (feed default)",
     "posting_set_global": "posts as @{handle} (global default)",
+    "schedule_invalid": "Not a time: {word}. Try {examples}.",
+    "schedule_too_soon": "Scheduling needs at least 5 minutes: the earliest is {time}.",
+    "scheduled_for": "Scheduled for {time}.",
     "session_expired": "Session expired for @{handle}. Type /connect to log in again.",
     "setting_avatars": "Show author avatars on posts",
     "setting_body_font": "The font of post bodies and bios; everything else stays monospace",
@@ -1173,6 +1203,7 @@
       "content_warning": "Content warning",
       "post_suggestions": "Post suggestions",
       "post_text": "Post text",
+      "schedule": "[ schedule ]",
       "send": "[ send ]"
     },
     "confirm": {
@@ -1255,6 +1286,10 @@
     },
     "runner": {
       "unavailable": "The command line is not available"
+    },
+    "schedule": {
+      "time": "Time to post at",
+      "toggle": "Schedule for later"
     },
     "stream": {
       "live": "Streaming live for @{handle}",

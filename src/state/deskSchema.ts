@@ -31,6 +31,7 @@ const KindSchema = v.picklist([
   'feedEditor',
   'media',
   'follows',
+  'scheduled',
 ]);
 
 /** What a window shows. */
