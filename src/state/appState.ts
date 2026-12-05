@@ -19,11 +19,12 @@ import {
   withAccounts,
   withExpired,
 } from './appReducer';
+import { applyLayout, applyWindows } from './appWindows';
 import type { Buffer } from './buffer';
 import type { CoreAction } from './coreActions';
 import type { ComposerFields, ComposerMedia } from './draft';
 import type { FollowOutcomes } from './followRequests';
-import { applyLayoutAction, applyWindowsAction } from './layoutSync';
+import { NO_POST_LANGUAGES, type PostLanguages } from './postLanguage';
 import { DEFAULT_SETTINGS, type Settings } from './settings';
 import { dropSignedOut } from './signedOut';
 import { INITIAL_SYNC, type SyncStatus } from './syncStatus';
@@ -32,10 +33,8 @@ import type { Account } from '../api/schemas/account';
 import type { InstanceProfile } from '../capabilities/detect';
 import { initialDesktops } from '../windows/desktops';
 import type { DesktopsState } from '../windows/desktops';
-import type { LayoutAction } from '../windows/layoutAction';
 import type { WindowsState } from '../windows/model';
 import { STATUS_WINDOW_ID, initialWindowsState } from '../windows/model';
-import type { WindowsAction } from '../windows/reducer';
 
 /**
  * Which mode the keyboard is in: typing into the command line, or single keys
@@ -87,6 +86,8 @@ export type AppState = {
   readonly languageMenu: boolean;
   /** The follow requests answered this session (./followRequests). */
   readonly followRequests: FollowOutcomes;
+  /** Each account's posting language, in memory (./postLanguage). */
+  readonly postLanguage: PostLanguages;
 };
 
 /** The starting state: window 1, nobody signed in, insert mode, default settings. */
@@ -113,6 +114,7 @@ export function initialAppState(settings: Settings = DEFAULT_SETTINGS): AppState
     startMenu: false,
     languageMenu: false,
     followRequests: new Map(),
+    postLanguage: NO_POST_LANGUAGES,
   };
 }
 
@@ -140,24 +142,6 @@ export function coreReducer(state: AppState, action: CoreAction): AppState {
     case 'settings':
       return replacing(state, 'settings', mergedSettings(state.settings, action.settings));
   }
-}
-
-/** A window action, with the buffers brought back in line with the list. */
-function applyWindows(state: AppState, action: WindowsAction): AppState {
-  const { windows, layout } = applyWindowsAction(state, action);
-  const buffers = syncBuffers(windows.windows, state.buffers);
-  if (windows === state.windows && layout === state.layout && buffers === state.buffers) {
-    return state;
-  }
-  return { ...state, windows, layout, buffers };
-}
-
-/** A layout action: the desktops moved along, the active window following focus. */
-function applyLayout(state: AppState, action: LayoutAction): AppState {
-  const { windows, layout } = applyLayoutAction(state, action);
-  return windows === state.windows && layout === state.layout
-    ? state
-    : { ...state, windows, layout };
 }
 
 /** Everything a window shows, wiped from its scrollback; `/clear` and Ctrl+L. */

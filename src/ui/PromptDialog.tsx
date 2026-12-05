@@ -4,7 +4,8 @@
  * (the {@link Overlay} gives focus back to what held it), and a blank value
  * disables `OK`. Suggestions, when given, are a listbox under the field in the
  * WAI-ARIA combobox pattern: the arrows move through them and Enter (or a
- * click) puts the one in focus into the field. Presentational: where the
+ * click) puts the one in focus into the field. A caller may refuse a value
+ * (`problem`): the reason shows and `OK` waits (WFE-467). Presentational: where the
  * suggestions come from and what the answer does belong to the caller, which
  * hears every edit through `onChange` and answers with a new list.
  */
@@ -30,23 +31,59 @@ export type PromptDialogProps = {
   readonly suggestions?: readonly string[] | undefined;
   /** Called with the whole value after every edit, so the caller can refresh {@link suggestions}. */
   readonly onChange?: ((value: string) => void) | undefined;
-  /** Called with the value, as typed, when `OK` or Enter submits a non-blank one. */
+  /** Why a value cannot be submitted, or null when it can; every non-blank one can when absent. */
+  readonly problem?: ((value: string) => string | null) | undefined;
+  /** Called with the value, as typed, when `OK` or Enter submits one that can be. */
   readonly onSubmit: (value: string) => void;
   /** Called when `Cancel` or Escape dismisses the dialog. */
   readonly onCancel: () => void;
 };
+
+/** Why {@link value} is refused; null for a blank one, which `OK` is already off for. */
+function refusal(props: PromptDialogProps, value: string): string | null {
+  return value.trim() === '' ? null : (props.problem?.(value) ?? null);
+}
+
+/** `OK` and `Cancel`. */
+function Actions(props: {
+  readonly disabled: boolean;
+  readonly onOk: () => void;
+  readonly onCancel: () => void;
+}): JSX.Element {
+  const t = useT();
+  return (
+    <div className={styles['actions']}>
+      <button
+        className={styles['button']}
+        disabled={props.disabled}
+        onClick={props.onOk}
+        type="button"
+      >
+        {t('ui.prompt_dialog.ok')}
+      </button>
+      <button className={styles['button']} onClick={props.onCancel} type="button">
+        {t('ui.prompt_dialog.cancel')}
+      </button>
+    </div>
+  );
+}
 
 /** The dialog asking for one line of text. */
 export function PromptDialog(props: PromptDialogProps): JSX.Element {
   const { title, field, placeholder, onSubmit, onCancel } = props;
   const t = useT();
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const submit = (value: string): void => {
+    if (refusal(props, value) === null) {
+      onSubmit(value);
+    }
+  };
   const prompt = usePromptState(inputRef, props.suggestions ?? [], {
     onChange: props.onChange,
-    onSubmit,
+    onSubmit: submit,
   });
   const listId = useId();
-  const blank = prompt.value.trim() === '';
+  const problem = refusal(props, prompt.value);
 
   return (
     <Overlay label={title} onClose={onCancel}>
@@ -66,21 +103,18 @@ export function PromptDialog(props: PromptDialogProps): JSX.Element {
           onPick={prompt.accept}
           words={prompt.words}
         />
-        <div className={styles['actions']}>
-          <button
-            className={styles['button']}
-            disabled={blank}
-            onClick={() => {
-              onSubmit(prompt.value);
-            }}
-            type="button"
-          >
-            {t('ui.prompt_dialog.ok')}
-          </button>
-          <button className={styles['button']} onClick={onCancel} type="button">
-            {t('ui.prompt_dialog.cancel')}
-          </button>
-        </div>
+        {problem === null ? null : (
+          <p aria-live="polite" className={styles['problem']}>
+            {problem}
+          </p>
+        )}
+        <Actions
+          disabled={prompt.value.trim() === '' || problem !== null}
+          onCancel={onCancel}
+          onOk={() => {
+            submit(prompt.value);
+          }}
+        />
       </div>
     </Overlay>
   );

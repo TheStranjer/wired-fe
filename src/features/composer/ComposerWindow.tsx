@@ -15,8 +15,9 @@
  * that post (./ComposerHeader), since the post goes out as the account of the
  * line it came from. An edit composer (WFE-268) is bound to the post it
  * rewrites the same way, its audience locked, and offers neither attachments
- * nor a poll, since the edit keeps the post's own. Every other composer can
- * schedule its post (decision 25).
+ * nor a poll, since the edit keeps the post's own — its language included. Every
+ * other composer can schedule its post (decision 25) and names its language
+ * (src/views/PostLanguageControl, WFE-467).
  */
 
 import type { JSX } from 'react';
@@ -29,10 +30,12 @@ import { useComposerSend } from './useComposerSend';
 import { useT } from '../../i18n/I18nProvider';
 import { composerLimits } from '../../state/composerActions';
 import { mediaIdsOf } from '../../state/composerMedia';
+import type { ComposerFields } from '../../state/draft';
 import { useAppDispatch, useAppState } from '../../state/StateContext';
 import { BufferView } from '../../views/BufferView';
 import { ComposerForm } from '../../views/ComposerForm';
 import { MediaLines } from '../../views/MediaLines';
+import { PostLanguageControl } from '../../views/PostLanguageControl';
 import { useComposerMedia } from '../../views/useComposerMedia';
 import { usePaneDrop } from '../../views/usePaneDrop';
 
@@ -48,6 +51,26 @@ function WindowMedia({
       onDescribe={media.describe}
       onFiles={media.add}
       onRemove={media.remove}
+    />
+  );
+}
+
+/** The language control of window {@link windowId}'s draft. */
+function WindowLanguage(props: {
+  readonly windowId: string;
+  readonly accountKey: string | null;
+  readonly fields: ComposerFields;
+}): JSX.Element {
+  const dispatch = useAppDispatch();
+  const { windowId, accountKey, fields } = props;
+  return (
+    <PostLanguageControl
+      accountKey={accountKey}
+      chosen={fields.language}
+      onChoose={(language) => {
+        dispatch({ type: 'composerEdit', windowId, patch: { language } });
+      }}
+      replyTo={fields.inReplyTo?.status.language}
     />
   );
 }
@@ -82,6 +105,11 @@ export function ComposerWindow({ windowId }: { readonly windowId: string }): JSX
             onPick={pick}
             accounts={state.accounts}
           />
+        }
+        language={
+          editing ? null : (
+            <WindowLanguage accountKey={accountKey} fields={fields} windowId={windowId} />
+          )
         }
         maxCharacters={limits.maxCharacters}
         onChange={(patch) => {

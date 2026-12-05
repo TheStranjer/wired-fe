@@ -109,6 +109,7 @@ describe('the reply composer', () => {
         body: {
           status: '@nine@pleroma.example hi',
           visibility: 'unlisted',
+          language: 'en',
           in_reply_to_id: '7',
         },
       },

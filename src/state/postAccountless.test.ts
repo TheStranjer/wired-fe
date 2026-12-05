@@ -52,7 +52,7 @@ describe(postAccountless, () => {
     const run = await runKindPost(KIND, { state, win, origin: ORIGIN }, 'sup');
 
     expect(run.result).toBeNull();
-    expect(run.bodies).toStrictEqual([{ status: 'sup', visibility: 'public' }]);
+    expect(run.bodies).toStrictEqual([{ status: 'sup', visibility: 'public', language: 'en' }]);
     expect(run.dispatch).toHaveBeenCalledWith(
       expect.objectContaining({ type: 'print', text: 'posted as @alice@wired.example' }),
     );
@@ -110,7 +110,9 @@ describe(postAccountless, () => {
     );
 
     expect(run.result).toBeNull();
-    expect(run.bodies).toStrictEqual([{ status: 'sup', visibility: 'public', media_ids: ['m1'] }]);
+    expect(run.bodies).toStrictEqual([
+      { status: 'sup', visibility: 'public', language: 'en', media_ids: ['m1'] },
+    ]);
     expect(run.dispatch).toHaveBeenCalledWith(
       expect.objectContaining({ text: 'posted as @lain@wired.example' }),
     );
@@ -200,7 +202,7 @@ describe(postAsWindowOrChoice, () => {
 
     const run = await runKindPost(PEOPLE, { state, win, origin: ORIGIN }, 'sup');
 
-    expect(run.bodies).toStrictEqual([{ status: 'sup', visibility: 'public' }]);
+    expect(run.bodies).toStrictEqual([{ status: 'sup', visibility: 'public', language: 'en' }]);
     expect(run.dispatch).toHaveBeenCalledWith(
       expect.objectContaining({ text: 'posted as @lain@wired.example' }),
     );

@@ -85,6 +85,7 @@ describe('the DM window’s input box in the shell', () => {
       {
         status: '@alice@other.example from the line',
         visibility: 'direct',
+        language: 'en',
         in_reply_to_id: ALICE_REPLY.id,
       },
     ]);

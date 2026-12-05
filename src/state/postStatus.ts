@@ -15,6 +15,7 @@ import { isAnonKey } from './anonAccount';
 import { printAction } from './appState';
 import { type Draft, draftToNewStatus } from './draft';
 import { statusesAction } from './pageActions';
+import { withPostLanguage } from './postLanguage';
 import { withFreshToken } from './refreshSession';
 import { scheduledNote } from './schedule';
 import { accountByKey } from './selectors';
@@ -90,7 +91,8 @@ export async function createPost(
     return err(t('state.not_logged_in'));
   }
   const refresh = context.refresh ?? { refresher: null, dispatch, getState: () => state };
-  const status = draftToNewStatus(draft, state.settings.defaultVisibility);
+  const spoken = withPostLanguage(state, account.key, draft);
+  const status = draftToNewStatus(spoken, state.settings.defaultVisibility);
   const key = crypto.randomUUID();
   const created = await withFreshToken(
     refresh,
