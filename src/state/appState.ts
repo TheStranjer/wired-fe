@@ -21,8 +21,8 @@ import {
 } from './appReducer';
 import { applyLayout, applyWindows } from './appWindows';
 import type { Buffer } from './buffer';
-import { type ComposerSlice, initialComposers } from './composerDrafts';
 import type { CoreAction } from './coreActions';
+import { type DraftSlices, emptyDrafts } from './draftSlices';
 import { type FilterSlice, NO_FILTERS } from './filterState';
 import type { FollowOutcomes } from './followRequests';
 import { DEFAULT_SETTINGS, type Settings } from './settings';
@@ -47,8 +47,8 @@ export { printAction, type PrintAction } from './appPrint';
 export type { CoreAction } from './coreActions';
 
 /** Everything the shell renders, as one value. */
-export type AppState = ComposerSlice &
-  FilterSlice & {
+export type AppState = FilterSlice &
+  DraftSlices & {
     /** The numbered windows and which one is shown (src/windows). */
     readonly windows: WindowsState;
     /** The desktops: split trees of panes and floats, one active (src/windows). */
@@ -98,7 +98,7 @@ export function initialAppState(settings: Settings = DEFAULT_SETTINGS): AppState
     anonRefused: new Set<string>(),
     profiles: new Map<string, InstanceProfile>(),
     savedProfiles: new Map<string, Account>(),
-    ...initialComposers(),
+    ...emptyDrafts(),
     mode: 'insert',
     settings,
     sync: INITIAL_SYNC,
