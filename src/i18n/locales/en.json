@@ -1363,6 +1363,9 @@
     "quote": {
       "content_warning": "[CW: {warning}]"
     },
+    "reading_place": {
+      "too_far": "Your reading place is further back than the last {count} posts."
+    },
     "runner": {
       "unavailable": "The command line is not available"
     },
