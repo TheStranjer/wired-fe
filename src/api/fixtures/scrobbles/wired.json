@@ -1,0 +1,50 @@
+[
+  {
+    "id": "115214115781905200",
+    "account": {
+      "id": "109",
+      "username": "lain",
+      "acct": "lain",
+      "fqn": "lain@wired.example",
+      "display_name": "Lain Iwakura",
+      "created_at": "2024-03-01T00:00:00.000Z",
+      "note": "<p>Close the world. Open the nExt.</p>",
+      "url": "https://wired.example/users/lain",
+      "avatar": "https://wired.example/avatars/lain.png",
+      "header": "https://wired.example/headers/lain.jpg",
+      "followers_count": 42,
+      "following_count": 17,
+      "statuses_count": 12
+    },
+    "title": "Duvet",
+    "artist": "bôa",
+    "album": "Twilight",
+    "length": 203000,
+    "external_link": "https://music.example/tracks/duvet",
+    "created_at": "2026-12-01T21:14:05.000Z"
+  },
+  {
+    "id": "115214115781905199",
+    "account": {
+      "id": "109",
+      "username": "lain",
+      "acct": "lain",
+      "fqn": "lain@wired.example",
+      "display_name": "Lain Iwakura",
+      "created_at": "2024-03-01T00:00:00.000Z",
+      "note": "<p>Close the world. Open the nExt.</p>",
+      "url": "https://wired.example/users/lain",
+      "avatar": "https://wired.example/avatars/lain.png",
+      "header": "https://wired.example/headers/lain.jpg",
+      "followers_count": 42,
+      "following_count": 17,
+      "statuses_count": 12
+    },
+    "title": "",
+    "artist": null,
+    "album": null,
+    "length": null,
+    "external_link": null,
+    "created_at": "2026-12-01T21:02:40.000Z"
+  }
+]

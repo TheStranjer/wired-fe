@@ -1,0 +1,51 @@
+/**
+ * The Scrobble entity schema (decision 23): one listen as Wired, Pleroma and
+ * Akkoma report it, normalized to the internal {@link Scrobble}. The link is
+ * read from `external_link` and from `externalLink`, the former winning when
+ * both are set. `artist`, `album`, `length` and the link fall back to null; an
+ * empty `title` is kept as it is, for the UI to decide. The link is a remote
+ * server's string, unchecked: whoever shows it as a link vets it first.
+ */
+import * as v from 'valibot';
+
+import { type Account, AccountSchema } from './account';
+
+/** One listen of an account, as WiredFE models it. */
+export type Scrobble = {
+  readonly id: string;
+  readonly account: Account;
+  readonly title: string;
+  readonly artist: string | null;
+  readonly album: string | null;
+  /** The track's length in milliseconds. */
+  readonly lengthMs: number | null;
+  readonly externalLink: string | null;
+  readonly createdAt: string;
+};
+
+/** An optional wire string: absent and null both read as null. */
+const OptionalStringSchema = v.optional(v.nullable(v.string()), null);
+
+/** The wire shape, both spellings of the link included. */
+const ScrobbleWireSchema = v.object({
+  id: v.string(),
+  account: AccountSchema,
+  title: v.string(),
+  artist: OptionalStringSchema,
+  album: OptionalStringSchema,
+  length: v.optional(v.nullable(v.number()), null),
+  external_link: OptionalStringSchema,
+  externalLink: OptionalStringSchema,
+  created_at: v.string(),
+});
+
+/** Parses a Wired or Pleroma scrobble into the internal {@link Scrobble}. */
+export const ScrobbleSchema: v.GenericSchema<unknown, Scrobble> = v.pipe(
+  ScrobbleWireSchema,
+  v.transform(({ length, external_link, externalLink, created_at, ...scrobble }) => ({
+    ...scrobble,
+    lengthMs: length,
+    externalLink: external_link ?? externalLink,
+    createdAt: created_at,
+  })),
+);

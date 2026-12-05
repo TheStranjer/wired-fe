@@ -44,6 +44,7 @@ const WIRED_FLAGS: readonly FeatureFlag[] = [
   'localOnlyPosts',
   'passwordResetApi',
   'settingsStore',
+  'scrobbles',
 ];
 
 /** The capabilities of a {@link backend} that advertises {@link flags} and no limits. */
