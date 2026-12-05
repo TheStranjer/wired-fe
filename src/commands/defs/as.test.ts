@@ -10,6 +10,7 @@ import { describe, expect, it } from 'vitest';
 import { command } from './as';
 import { accountKey } from '../../accounts/accountStore';
 import type { Status } from '../../api/schemas/status';
+import { publishedAction } from '../../state/catchUpSignal';
 import { appReducer } from '../../state/reducer';
 import { fakeCommandContext } from '../../test/commandContext';
 import { status } from '../../test/fixtures';
@@ -99,7 +100,10 @@ describe('/as', () => {
     await command.run('@bob@wired.example second thoughts', context);
 
     expect(context.stores.accounts.activeKey()).toBe(accountKey(ORIGIN, '1'));
-    expect(context.dispatch).not.toHaveBeenCalled();
+    // Nothing reaches a scrollback: only the posting account's post is reported.
+    expect(context.dispatch).toHaveBeenCalledExactlyOnceWith(
+      publishedAction(accountKey(ORIGIN, '2')),
+    );
   });
 
   it('posts the rest of the line verbatim at the default visibility', async () => {

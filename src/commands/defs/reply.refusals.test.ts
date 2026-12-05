@@ -14,6 +14,7 @@ import { describe, expect, it } from 'vitest';
 import { command } from './reply';
 import type { StoredAccount } from '../../accounts/accountStore';
 import type { Status } from '../../api/schemas/status';
+import { publishedAction } from '../../state/catchUpSignal';
 import { appReducer } from '../../state/reducer';
 import { fakeCommandContext } from '../../test/commandContext';
 import { TEST_DATE, status } from '../../test/fixtures';
@@ -177,6 +178,6 @@ describe('/reply refusals', () => {
     await expect(command.run('a0 hi', context)).resolves.toStrictEqual({ ok: true });
 
     expect(context.print).toHaveBeenCalledWith('↳ replied to [a0]');
-    expect(context.dispatch).not.toHaveBeenCalled();
+    expect(context.dispatch).toHaveBeenCalledExactlyOnceWith(publishedAction(LAIN.key));
   });
 });

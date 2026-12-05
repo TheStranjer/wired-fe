@@ -24,6 +24,7 @@
 import { type NewStatus, createStatus } from '../../api/endpoints/statusWrite';
 import { describeApiError } from '../../api/errors';
 import { t } from '../../i18n/translate';
+import { publishedAction } from '../../state/catchUpSignal';
 import { composerWindowFor } from '../../state/composerWindow';
 import { draftToNewStatus } from '../../state/draft';
 import type { Placement } from '../../state/placement';
@@ -91,6 +92,7 @@ async function handle(args: string, context: CommandContext): Promise<CommandOut
     return fail(describeApiError(created.error));
   }
   addToActiveWindow(context, created.value);
+  context.dispatch(publishedAction(target.value.accountKey));
   context.print(t('commands.defs.reply.replied', { label: targetLabel(context, status) }));
   return OK;
 }
