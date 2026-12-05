@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 import { initialAppState } from './appState';
 import { appendSystem, type Buffer, EMPTY_BUFFER } from './buffer';
-import { askForOlder, askToCatchUp } from './bufferAsks';
+import { askForOlder, askToCatchUp, catchUpsOf } from './bufferAsks';
 import { addStatuses } from './bufferPosts';
 import { appReducer } from './reducer';
 import { bufferFor } from './selectors';
@@ -41,6 +41,15 @@ describe(askToCatchUp, () => {
     const chatter = appendSystem({ ...EMPTY_BUFFER, load: 'loaded' }, line, 1);
 
     expect(askToCatchUp(chatter)).toBe(chatter);
+  });
+
+  it('counts the asks of single sources, on top of the whole window’s', () => {
+    const home = { accountKey: 'a', source: 'home' } as const;
+    const local = { accountKey: 'a', source: 'local' } as const;
+    const asked = askToCatchUp(askToCatchUp(askToCatchUp(LOADED, [home]), [home]));
+
+    expect([catchUpsOf(asked, home), catchUpsOf(asked, local)]).toStrictEqual([3, 1]);
+    expect(askToCatchUp(LOADED, [])).toBe(LOADED);
   });
 
   it('is reached by the catchUp action', () => {

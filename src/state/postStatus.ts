@@ -12,6 +12,7 @@
  */
 
 import { isAnonKey } from './anonAccount';
+import { publishedAction } from './catchUpSignal';
 import { type Draft, draftToNewStatus } from './draft';
 import { statusesAction } from './pageActions';
 import { withFreshToken } from './refreshSession';
@@ -48,6 +49,7 @@ export async function postStatus(
 /**
  * Creates the status for {@link accountKey} and hands it back without adding it
  * to any scrollback — what a window that shows no posts (the composer) needs.
+ * A created post is reported, so the account's home catches up (decision 21).
  * The error is the message to print: no session at all, or whatever
  * {@link describeApiError} says of a failed create.
  */
@@ -72,5 +74,9 @@ export async function createPost(
     account.key,
     async (session) => await createStatus(session, status, key),
   );
-  return created.ok ? created : err(describeApiError(created.error));
+  if (!created.ok) {
+    return err(describeApiError(created.error));
+  }
+  dispatch(publishedAction(account.key));
+  return created;
 }

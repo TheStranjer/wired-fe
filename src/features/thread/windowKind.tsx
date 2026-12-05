@@ -20,7 +20,7 @@ import type { JSX } from 'react';
 import { SignInNote } from './SignInNote';
 import { ThreadInput } from './ThreadInput';
 import { postReply } from './threadReply';
-import { useThread } from './useThread';
+import { useThread, useThreadCatchUp } from './useThread';
 import { useT } from '../../i18n/I18nProvider';
 import { isAnonKey } from '../../state/anonAccount';
 import { bufferFor } from '../../state/selectors';
@@ -54,10 +54,17 @@ function ThreadWindow({ windowId }: { readonly windowId: string }): JSX.Element 
   );
 }
 
+/** The thread window's catch-up while no pane draws it. */
+function ThreadCatchUp({ windowId }: { readonly windowId: string }): null {
+  useThreadCatchUp(windowId);
+  return null;
+}
+
 /** The self-registered definition src/app/windowKinds.ts collects. */
 export const windowKind: WindowKindDefinition = {
   kind: 'thread',
   topic: (window) => window.title,
   Component: ThreadWindow,
+  CatchUp: ThreadCatchUp,
   onPost: postReply,
 };

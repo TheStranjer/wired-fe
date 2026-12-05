@@ -23,8 +23,13 @@ import { useAppState } from '../../state/StateContext';
 import type { WindowKindDefinition } from '../../state/windowKind';
 import { WhoisBlock } from '../../ui/WhoisBlock';
 import { usePostActions } from '../../views/PostActionsContext';
-import { TimelineWindow } from '../../views/TimelineWindow';
+import { TimelineCatchUp, TimelineWindow } from '../../views/TimelineWindow';
 import type { FetchPage } from '../../views/useTimeline';
+
+/** The pages of the posts of the account {@link target} names. */
+function postsOf(target: string): FetchPage {
+  return async (session, page, signal) => await accountStatuses(session, target, { page }, signal);
+}
 
 /** The profile window: its account's whois block above its post timeline. */
 function ProfileWindow({ windowId }: { readonly windowId: string }): JSX.Element {
@@ -35,8 +40,6 @@ function ProfileWindow({ windowId }: { readonly windowId: string }): JSX.Element
   const { run } = usePostActions();
   const card = displayFor(state, windowId).density === 'cards';
   const logLabel = useT()('features.profile.log_label');
-  const fetchPage: FetchPage = async (session, page, signal) =>
-    await accountStatuses(session, target, page === undefined ? {} : { page }, signal);
   return (
     <>
       {whois === null ? undefined : (
@@ -48,9 +51,19 @@ function ProfileWindow({ windowId }: { readonly windowId: string }): JSX.Element
           }}
         />
       )}
-      <TimelineWindow fetchPage={fetchPage} label={win?.title ?? logLabel} windowId={windowId} />
+      <TimelineWindow
+        fetchPage={postsOf(target)}
+        label={win?.title ?? logLabel}
+        windowId={windowId}
+      />
     </>
   );
+}
+
+/** The profile window's catch-up while no pane draws it: its posts. */
+function ProfileCatchUp({ windowId }: { readonly windowId: string }): JSX.Element {
+  const win = useAppState().windows.windows.find((candidate) => candidate.id === windowId);
+  return <TimelineCatchUp fetchPage={postsOf(win?.ref.target ?? '')} windowId={windowId} />;
 }
 
 /** The self-registered definition src/app/windowKinds.ts collects. */
@@ -58,5 +71,6 @@ export const windowKind: WindowKindDefinition = {
   kind: 'profile',
   topic: (window) => window.title,
   Component: ProfileWindow,
+  CatchUp: ProfileCatchUp,
   onPost: postAsWindowAccount,
 };

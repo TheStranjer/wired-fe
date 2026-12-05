@@ -19,6 +19,7 @@ import type { AlertAction } from './alerts';
 import type { AnonRefusalAction } from './anonRefusal';
 import { type AppState, type CoreAction, coreReducer } from './appState';
 import { bufferReducer, type BufferAction } from './bufferActions';
+import type { CatchUpSignalAction } from './catchUpSignal';
 import { type ComposerAction, composerReducer, withLiveComposers } from './composerActions';
 import { type ComposerMediaAction, composerMediaReducer } from './composerMedia';
 import { type RestoreAction, restoreReducer } from './deskRestore';
@@ -47,7 +48,8 @@ export type AppAction =
   | BufferAction
   | FollowAction
   | ComposerAction
-  | ComposerMediaAction;
+  | ComposerMediaAction
+  | CatchUpSignalAction;
 
 /** The action types the buffer reducer owns, every one of them by name. */
 const BUFFER_ACTION_TYPES: Record<BufferAction['type'], true> = {

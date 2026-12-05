@@ -36,6 +36,16 @@ describe(catchUpDirect, () => {
     expect(marked).toStrictEqual(['c1']);
   });
 
+  it('leaves the conversation unread for a window nobody is looking at', async () => {
+    const marked = serveDirect();
+    const { direct, dispatch } = job();
+
+    await catchUpDirect({ ...direct, unseen: true });
+
+    expect(dispatch).toHaveBeenCalledTimes(1);
+    expect(marked).toStrictEqual([]);
+  });
+
   it('delivers nothing when there is no conversation', async () => {
     serveDirect({ pages: [[]] });
     const { direct, dispatch } = job();

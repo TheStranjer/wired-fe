@@ -1,7 +1,7 @@
 /**
  * The app's small actions: sign-in, anonymous refusal, sync, alerts, the
- * notification relist, the account picker, the start menu and the language
- * list. Each is a one-line transition into its own slice; ./reducer hands them
+ * notification relist, the account picker, the start menu, the language list
+ * and the catch-up signals. Each is a one-line transition into its own slice; ./reducer hands them
  * here as one group. {@link SMALL_ACTION_TYPES} has to name every member of
  * {@link SmallAction} for this file to compile, and {@link smallReducer}'s
  * switches are exhaustive, so a new small action cannot quietly find no home.
@@ -11,6 +11,8 @@ import { type AccountPickAction, accountPickReducer } from './accountPick';
 import { type AlertAction, withAlertDismissed } from './alerts';
 import { type AnonRefusalAction, anonRefusalReducer } from './anonRefusal';
 import type { AppState } from './appState';
+import { applyCatchUpSignal } from './catchUpActions';
+import type { CatchUpSignalAction } from './catchUpSignal';
 import { type LanguageMenuAction, languageMenuReducer } from './languageMenu';
 import { type RelistAction, relistReducer } from './notificationFilter';
 import { type SignInAction, signInReducer } from './signIn';
@@ -26,7 +28,8 @@ type SmallAction =
   | RelistAction
   | AccountPickAction
   | StartMenuAction
-  | LanguageMenuAction;
+  | LanguageMenuAction
+  | CatchUpSignalAction;
 
 /** The action types of {@link SmallAction}, every one of them by name. */
 const SMALL_ACTION_TYPES: Record<SmallAction['type'], true> = {
@@ -41,6 +44,7 @@ const SMALL_ACTION_TYPES: Record<SmallAction['type'], true> = {
   closeAccountPick: true,
   startMenu: true,
   languageMenu: true,
+  catchUpSignal: true,
 };
 
 /** Whether this action is one of the small slices' (sign-in, sync, alerts, account picker). */
@@ -95,5 +99,7 @@ export function smallReducer(state: AppState, action: SmallAction): AppState {
       return withAlertDismissed(state);
     case 'relist':
       return relistReducer(state, action);
+    case 'catchUpSignal':
+      return applyCatchUpSignal(state, action.signal);
   }
 }

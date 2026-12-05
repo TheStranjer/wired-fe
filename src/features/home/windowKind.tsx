@@ -14,7 +14,7 @@ import { homeTimeline } from '../../api/endpoints/timelines';
 import { useT } from '../../i18n/I18nProvider';
 import { t } from '../../i18n/translate';
 import { type WindowKindDefinition, postToWindow } from '../../state/windowKind';
-import { TimelineWindow } from '../../views/TimelineWindow';
+import { TimelineCatchUp, TimelineWindow } from '../../views/TimelineWindow';
 
 /** The home window: its buffer's lines, kept full by the home timeline endpoint. */
 function HomeWindow({ windowId }: { readonly windowId: string }): JSX.Element {
@@ -22,10 +22,16 @@ function HomeWindow({ windowId }: { readonly windowId: string }): JSX.Element {
   return <TimelineWindow fetchPage={homeTimeline} label={label} windowId={windowId} />;
 }
 
+/** The home window's catch-up while no pane draws it. */
+function HomeCatchUp({ windowId }: { readonly windowId: string }): JSX.Element {
+  return <TimelineCatchUp fetchPage={homeTimeline} windowId={windowId} />;
+}
+
 /** The self-registered definition src/app/windowKinds.ts collects. */
 export const windowKind: WindowKindDefinition = {
   kind: 'home',
   topic: () => t('features.home.topic'),
   Component: HomeWindow,
+  CatchUp: HomeCatchUp,
   onPost: postToWindow,
 };

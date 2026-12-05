@@ -12,8 +12,15 @@
 
 import { mentionOf, postDirect } from './directDraft';
 import { DmWindow } from './DmWindow';
+import { useUndrawnDirectCatchUp } from './useDirect';
 import { t } from '../../i18n/translate';
 import type { WindowKindDefinition } from '../../state/windowKind';
+
+/** The DM window's catch-up while no pane draws it. */
+function DirectCatchUp({ windowId }: { readonly windowId: string }): null {
+  useUndrawnDirectCatchUp(windowId);
+  return null;
+}
 
 /** The self-registered definition src/app/windowKinds.ts collects. */
 export const windowKind: WindowKindDefinition = {
@@ -23,5 +30,6 @@ export const windowKind: WindowKindDefinition = {
     return mention === '' ? t('features.dm.topic') : t('features.dm.topic_with', { mention });
   },
   Component: DmWindow,
+  CatchUp: DirectCatchUp,
   onPost: postDirect,
 };
