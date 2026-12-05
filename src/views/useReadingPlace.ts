@@ -1,8 +1,12 @@
 /**
- * The reading place of one home or notifications window (decision 22): saved as
- * the reader reads (./useSavePlace) and restored when it first loads
- * (./useRestorePlace). The window hands the answer to its scrollback.
+ * The reading place of one window (decision 22): saved as the reader reads
+ * (./useSavePlace), restored when it first loads and jumped to on request
+ * (./useRestorePlace), and its bottom entry told to whoever checks the place.
+ * A feed keeps no place of its own but can be asked and jumped. The window
+ * hands the answer to its scrollback.
  */
+import { useEffect } from 'react';
+
 import { useReadingPlaces } from './ReadingPlaces';
 import { useRestorePlace } from './useRestorePlace';
 import { useSavePlace } from './useSavePlace';
@@ -16,6 +20,7 @@ export function useReadingPlace(windowId: string, pageSize: number): ScrollTrack
   const target = placeTargetOf(useAppState(), windowId);
   const saving = useSavePlace(places, windowId, target);
   const handleRef = useRestorePlace({ places, windowId, target, pageSize }, saving.settle);
+  useEffect(() => places?.screens.mount(windowId, handleRef), [places, windowId, handleRef]);
   return places === null
     ? undefined
     : { handle: handleRef, view: places.view, onSeen: saving.onSeen };

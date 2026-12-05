@@ -1,6 +1,6 @@
 /**
  * The session's reading places in front of the tree (decision 22): one
- * {@link PlaceKeeper}, the timer and entry geometry the windows use (both
+ * {@link PlaceKeeper}, the mounted windows ({@link PlaceScreens}), the timer and entry geometry the windows use (both
  * injectable), and the writes made when the tab is hidden or the page goes.
  * Without this provider no window keeps a place.
  */
@@ -11,12 +11,14 @@ import type { ProfileStorage } from '../capabilities/profileCache';
 import type { PlaceStore } from '../lib/placeTimeline';
 import type { AppState } from '../state/appState';
 import { createPlaceKeeper, type PlaceKeeper } from '../state/placeKeeper';
+import { createPlaceScreens, type PlaceScreens } from '../state/placeScreens';
 import { useRefreshDeps } from '../state/RefreshContext';
 import { DOM_ENTRY_VIEW, type EntryView } from '../ui/entryView';
 
 /** What a window keeping a place works with. */
 export type ReadingPlaces = {
   readonly keeper: PlaceKeeper;
+  readonly screens: PlaceScreens;
   readonly after: After;
   readonly view: EntryView;
   /** The app state as it is now. */
@@ -66,6 +68,7 @@ export function ReadingPlacesProvider(props: ProviderProps): JSX.Element {
   const refresh = useRefreshDeps();
   const [places] = useState<ReadingPlaces>(() => ({
     keeper: createPlaceKeeper({ store, profiles, refresh, after }),
+    screens: createPlaceScreens(),
     after,
     view,
     getState: refresh.getState,

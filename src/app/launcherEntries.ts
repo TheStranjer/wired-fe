@@ -12,7 +12,7 @@ import { hasFeature } from '../capabilities/capabilities';
 import type { Registry } from '../commands/types';
 import type { AppState } from '../state/appState';
 import { scrobblingAccount } from '../state/scrobbleWindow';
-import { capabilitiesFor } from '../state/selectors';
+import { capabilitiesFor, windowAccountKey } from '../state/selectors';
 import { activeWindow } from '../windows/model';
 
 /** {@link entries} without `Attach media…` and `Existing window…`. */
@@ -23,6 +23,19 @@ export function launcherEntries(entries: readonly PaneMenuEntry[]): readonly Pan
 /** {@link launcherEntries} of {@link entries} without `Same window` too: the rows of the start menu. */
 export function startMenuEntries(entries: readonly PaneMenuEntry[]): readonly PaneMenuEntry[] {
   return launcherEntries(entries).filter((entry) => entry.id !== 'same');
+}
+
+/**
+ * The start menu's Go to reading place row, labelled {@link label}: there only
+ * while the focused window's account keeps a home marker (decision 22).
+ */
+export function placeEntries(state: AppState, label: string): readonly PaneMenuEntry[] {
+  const accountKey = windowAccountKey(state, state.windows.activeId);
+  const capabilities = capabilitiesFor(state, accountKey);
+  if (capabilities === null || !hasFeature(capabilities, 'homeMarker')) {
+    return [];
+  }
+  return [{ id: 'place', label, text: '/place go', literal: true, pick: null, ask: null }];
 }
 
 /**

@@ -84,6 +84,7 @@
     "menu_new_feed": "New feed…",
     "menu_notifications": "Notifications",
     "menu_people": "People here",
+    "menu_place": "Go to reading place",
     "menu_profile": "Profile…",
     "menu_requests": "Follow requests",
     "menu_same_window": "Same window",
@@ -97,6 +98,16 @@
     "pane_previous": "Previous pane",
     "pane_switch": "Switch pane, {count}",
     "pending_media": "Pending media",
+    "place": {
+      "ask_newer": "You read further on another device. Go to a newer post in Home · @{account}?",
+      "ask_post": "You read further on another device. Go to @{author}'s post from {time} in Home · @{account}?",
+      "go": "Go there",
+      "none": "No reading place is saved for @{handle} yet.",
+      "stay": "Stay here",
+      "title": "Read further elsewhere",
+      "unread": "Could not read your reading place from the server.",
+      "up_to_date": "Your reading place is up to date."
+    },
     "post_as": "Post as",
     "post_just_this": "Just this post",
     "post_no_account": "No posting account set",
@@ -423,6 +434,10 @@
       "pin": {
         "summary": "Pin one of your own posts, or unpin it",
         "usage": "/pin [label]"
+      },
+      "place": {
+        "summary": "Check for a newer reading place, or {go} to it",
+        "usage": "/place [{go} [@account]]"
       },
       "poll": {
         "hours_wants": "--hours wants a positive number of hours",

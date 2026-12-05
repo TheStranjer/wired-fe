@@ -63,6 +63,7 @@ export function initialAppState(settings: Settings = DEFAULT_SETTINGS): AppState
     followRequests: new Map(),
     ...NO_FILTERS,
     report: null,
+    placeRequest: null,
   };
 }
 

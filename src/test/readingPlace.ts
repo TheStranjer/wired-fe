@@ -98,20 +98,24 @@ export function fakeEntryView(): FakeEntryView {
 type Markers = {
   readonly home?: string;
   readonly notifications?: string;
+  /** The version of every marker read; 1 unless said. */
+  readonly version?: number;
+  /** When given, a write answers a home marker of this version. */
+  readonly written?: number;
   readonly failReads?: number[];
   readonly failWrites?: number[];
 };
 
 /** A marker body, as the server answers it. */
-function marker(id: string): Record<string, unknown> {
-  return { last_read_id: id, version: 1, updated_at: '2026-11-12T21:14:05.000Z' };
+function marker(id: string, version = 1): Record<string, unknown> {
+  return { last_read_id: id, version, updated_at: '2026-11-12T21:14:05.000Z' };
 }
 
 /** The `{ timeline: marker }` answer of what `held` holds. */
-function answer({ home, notifications }: Markers): Record<string, unknown> {
+function answer({ home, notifications, version }: Markers): Record<string, unknown> {
   return {
-    ...(home === undefined ? {} : { home: marker(home) }),
-    ...(notifications === undefined ? {} : { notifications: marker(notifications) }),
+    ...(home === undefined ? {} : { home: marker(home, version) }),
+    ...(notifications === undefined ? {} : { notifications: marker(notifications, version) }),
   };
 }
 
@@ -135,7 +139,9 @@ export function serveMarkers(held: Markers = {}): MarkerRequests {
     }),
     http.post(MARKERS, async ({ request }) => {
       writes.push(await request.json());
-      return failure(held.failWrites) ?? HttpResponse.json({});
+      const { written } = held;
+      const taken = written === undefined ? {} : { home: marker('1', written) };
+      return failure(held.failWrites) ?? HttpResponse.json(taken);
     }),
   );
   return { reads, writes };
