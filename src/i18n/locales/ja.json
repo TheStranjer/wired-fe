@@ -483,6 +483,22 @@
       "requests": {
         "summary": "保留中のフォローリクエストを開く",
         "usage": "/requests [--in '<placement>']"
+      },
+      "actors": {
+        "no_group": "ここには{label}に関するグループ化された通知はありません",
+        "summary": "グループ化された通知内の全員を表示または非表示にする"
+      },
+      "post": {
+        "summary": "投稿、今すぐまたは後で",
+        "usage": "/post [--at '<time>'] '<text>'",
+        "usage_error": "使用法: {usage}"
+      },
+      "scheduled": {
+        "cancelled": "{time}に予定されていた投稿をキャンセルしました。",
+        "no_entry": "投稿番号 {number} の予定はありません",
+        "summary": "スケジュールされた投稿を一覧表示、移動、またはキャンセルする",
+        "usage": "/scheduled [キャンセル '<n>' | 移動 '<n>' '<time>']",
+        "usage_error": "使用法: {usage}"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# ペイン} other {# ペイン}}",
@@ -678,7 +694,8 @@
     "refresh_window": "{title} を更新",
     "tip_refresh": "このウィンドウが見逃したものを読み込む",
     "menu_edit_profile": "プロフィールを編集",
-    "menu_requests": "リクエストに従う"
+    "menu_requests": "リクエストに従う",
+    "menu_scheduled": "予約投稿"
   },
   "capabilities": {
     "cannot": {
@@ -940,6 +957,20 @@
       "list_label": "フォローリクエスト",
       "more": "もっと",
       "topic": "リクエストに従う"
+    },
+    "scheduled": {
+      "cancel": "キャンセル",
+      "cancel_confirm": "投稿をキャンセル",
+      "cancel_keep": "取っておいて",
+      "cancel_message": "投稿されず、その本文は失われています。",
+      "cancel_title": "{time}に予定されている投稿をキャンセルしますか？",
+      "empty": "予定はありません。",
+      "log_label": "予約投稿",
+      "media": "+{count, number} 件のメディア",
+      "move_save": "時間を節約する",
+      "move_time": "新しい時間",
+      "reschedule": "予定を変更する",
+      "warning": "コンテンツ警告: {warning}"
     }
   },
   "format": {
@@ -1024,7 +1055,10 @@
     "following_title": "フォロー中 · @{handle}",
     "setting_timestamps": "投稿の時間に表示されるカードはどれですか: {age} または {clock}?",
     "setting_body_font": "投稿本文とプロフィールのフォント; その他はすべて等幅（モノスペース）のままです",
-    "edit_profile_title": "プロフィールを編集 · @{handle}"
+    "edit_profile_title": "プロフィールを編集 · @{handle}",
+    "schedule_invalid": "時間ではありません: {word}。{examples} を試してください。",
+    "schedule_too_soon": "スケジューリングには少なくとも5分必要です: 最も早いのは{time}です。",
+    "scheduled_for": "予定は{time}です。"
   },
   "ui": {
     "account_picker_dialog": {
@@ -1220,7 +1254,8 @@
       "content_warning": "コンテンツに関する警告",
       "post_suggestions": "投稿の提案",
       "post_text": "投稿のテキスト",
-      "send": "[ 送信 ]"
+      "send": "[ 送信 ]",
+      "schedule": "[ スケジュール ]"
     },
     "confirm": {
       "block": "ブロックする",
@@ -1278,7 +1313,11 @@
       "reblog": "あなたの投稿をブーストしました",
       "reply": "あなたに返信しました",
       "status": "投稿済み",
-      "update": "投稿を編集しました"
+      "update": "投稿を編集しました",
+      "favourite_group": "{others, plural, =0 {{name}があなたの投稿をお気に入りにしました} one {{name}と他#人があなたの投稿をお気に入りにしました} other {{name}と他#人があなたの投稿をお気に入りにしました}}",
+      "reaction_group": "{others, plural, =0 {{name}があなたの投稿にリアクションしました} one {{name}と他に#人があなたの投稿にリアクションしました} other {{name}と他に#人があなたの投稿にリアクションしました}}",
+      "reblog_group": "{others, plural, =0 {{name} があなたの投稿をブーストしました} one {{name} と他に#人があなたの投稿をブーストしました} other {{name} と他に#人があなたの投稿をブーストしました}}",
+      "show_all": "すべて表示"
     },
     "paging": {
       "no_account": "このウィンドウにはアカウントがありません"
@@ -1326,6 +1365,10 @@
       "reject": "拒否",
       "reject_name": "@{acct}からのフォローリクエストを拒否する",
       "rejected": "却下"
+    },
+    "schedule": {
+      "time": "投稿する時間：",
+      "toggle": "後でスケジュールする"
     }
   },
   "windows": {

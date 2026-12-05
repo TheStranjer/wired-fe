@@ -483,6 +483,22 @@
       "requests": {
         "summary": "Öffne deine ausstehenden Folgeanfragen",
         "usage": "/requests [--in '<placement>']"
+      },
+      "actors": {
+        "no_group": "Hier gibt es keine gruppierten Benachrichtigungen zu {label}",
+        "summary": "Alle Personen in einer gruppierten Benachrichtigung ein- oder ausblenden"
+      },
+      "post": {
+        "summary": "Posten, jetzt oder später",
+        "usage": "/post [--at '<time>'] '<text>'",
+        "usage_error": "Verwendung: {usage}"
+      },
+      "scheduled": {
+        "cancelled": "Der für {time} geplante Beitrag wurde storniert.",
+        "no_entry": "Kein geplanter Beitrag mit der Nummer {number} gefunden",
+        "summary": "Geplante Beiträge auflisten, verschieben oder abbrechen",
+        "usage": "/scheduled [abbrechen '<n>' | verschieben '<n>' '<time>']",
+        "usage_error": "Verwendung: {usage}"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# Bereich} other {# Bereiche}}",
@@ -678,7 +694,8 @@
     "refresh_window": "Aktualisieren {title}",
     "tip_refresh": "Lade, was dieses Fenster verpasst hat",
     "menu_edit_profile": "Profil bearbeiten",
-    "menu_requests": "Anfragen befolgen"
+    "menu_requests": "Anfragen befolgen",
+    "menu_scheduled": "Geplante Beiträge"
   },
   "capabilities": {
     "cannot": {
@@ -940,6 +957,20 @@
       "list_label": "Anfragen zum Folgen",
       "more": "mehr",
       "topic": "Anfragen befolgen"
+    },
+    "scheduled": {
+      "cancel": "Abbrechen",
+      "cancel_confirm": "Beitrag abbrechen",
+      "cancel_keep": "Behalte es",
+      "cancel_message": "Es wird nicht veröffentlicht, und sein Text geht verloren.",
+      "cancel_title": "Den für {time} geplanten Beitrag löschen?",
+      "empty": "Nichts geplant.",
+      "log_label": "geplante Beiträge",
+      "media": "+{count, number} Medien",
+      "move_save": "Zeit sparen",
+      "move_time": "Neue Zeit",
+      "reschedule": "Verschieben",
+      "warning": "Inhaltswarnung: {warning}"
     }
   },
   "format": {
@@ -1024,7 +1055,10 @@
     "following_title": "folgt · @{handle}",
     "setting_timestamps": "Welche Karten werden für die Zeit eines Beitrags angezeigt: {age} oder {clock}?",
     "setting_body_font": "Die Schrift der Beitragsinhalte und Biografien; alles andere bleibt monospace",
-    "edit_profile_title": "Profil bearbeiten · @{handle}"
+    "edit_profile_title": "Profil bearbeiten · @{handle}",
+    "schedule_invalid": "Keine gültige Uhrzeit: {word}. Versuche {examples}.",
+    "schedule_too_soon": "Für die Planung werden mindestens 5 Minuten benötigt: der früheste Zeitpunkt ist {time}.",
+    "scheduled_for": "Geplant für {time}."
   },
   "ui": {
     "account_picker_dialog": {
@@ -1220,7 +1254,8 @@
       "content_warning": "Inhaltswarnung",
       "post_suggestions": "Vorschläge für Beiträge",
       "post_text": "Beitragstext",
-      "send": "[ senden ]"
+      "send": "[ senden ]",
+      "schedule": "[ Zeitplan ]"
     },
     "confirm": {
       "block": "Blockieren",
@@ -1278,7 +1313,11 @@
       "reblog": "hat deinen Beitrag beworben",
       "reply": "hat dir geantwortet",
       "status": "veröffentlicht",
-      "update": "hat einen Beitrag bearbeitet"
+      "update": "hat einen Beitrag bearbeitet",
+      "favourite_group": "{others, plural, =0 {{name} hat deinen Beitrag als Favorit markiert} one {{name} und # weitere haben deinen Beitrag als Favorit markiert} other {{name} und # weitere haben deinen Beitrag als Favorit markiert}}",
+      "reaction_group": "{others, plural, =0 {{name} hat auf deinen Beitrag reagiert} one {{name} und # weitere haben auf deinen Beitrag reagiert} other {{name} und # weitere haben auf deinen Beitrag reagiert}}",
+      "reblog_group": "{others, plural, =0 {{name} hat deinen Beitrag unterstützt} one {{name} und # weitere Person hat deinen Beitrag unterstützt} other {{name} und # weitere Personen haben deinen Beitrag unterstützt}}",
+      "show_all": "Alle anzeigen"
     },
     "paging": {
       "no_account": "Kein Konto für dieses Fenster"
@@ -1326,6 +1365,10 @@
       "reject": "Ablehnen",
       "reject_name": "Follow-Anfrage von @{acct} ablehnen",
       "rejected": "abgelehnt"
+    },
+    "schedule": {
+      "time": "Uhrzeit zum Posten:",
+      "toggle": "Für später planen"
     }
   },
   "windows": {

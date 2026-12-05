@@ -483,6 +483,22 @@
       "requests": {
         "summary": "打开你待处理的关注请求",
         "usage": "/requests [--in '<placement>']"
+      },
+      "actors": {
+        "no_group": "这里没有关于{label}的分组通知",
+        "summary": "在分组通知中显示或隐藏所有人"
+      },
+      "post": {
+        "summary": "发布，立即或稍后",
+        "usage": "/post [--at '<time>'] '<text>'",
+        "usage_error": "用法: {usage}"
+      },
+      "scheduled": {
+        "cancelled": "已取消原定于 {time} 发布的帖子。",
+        "no_entry": "找不到编号为 {number} 的已排程帖子",
+        "summary": "列出、移动或取消已安排的帖子",
+        "usage": "/scheduled [取消 '<n>' | 移动 '<n>' '<time>']",
+        "usage_error": "用法: {usage}"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# 窗格} other {# 窗格}}",
@@ -678,7 +694,8 @@
     "refresh_window": "刷新 {title}",
     "tip_refresh": "加载此窗口错过的内容",
     "menu_edit_profile": "编辑个人资料",
-    "menu_requests": "遵循请求"
+    "menu_requests": "遵循请求",
+    "menu_scheduled": "定时发布"
   },
   "capabilities": {
     "cannot": {
@@ -940,6 +957,20 @@
       "list_label": "关注请求",
       "more": "更多",
       "topic": "遵循请求"
+    },
+    "scheduled": {
+      "cancel": "取消",
+      "cancel_confirm": "取消发布",
+      "cancel_keep": "保留它",
+      "cancel_message": "它不会被发布，其文本已丢失。",
+      "cancel_title": "要取消计划在 {time} 发布的帖子吗？",
+      "empty": "没有安排。",
+      "log_label": "定时发布的帖子",
+      "media": "+{count, number} 个媒体",
+      "move_save": "节省时间",
+      "move_time": "新时间",
+      "reschedule": "重新安排",
+      "warning": "内容警告: {warning}"
     }
   },
   "format": {
@@ -1024,7 +1055,10 @@
     "following_title": "关注中 · @{handle}",
     "setting_timestamps": "帖子显示哪种时间卡片：{age} 还是 {clock}？",
     "setting_body_font": "帖子正文和个人简介的字体；其他所有内容保持等宽字体",
-    "edit_profile_title": "编辑资料 · @{handle}"
+    "edit_profile_title": "编辑资料 · @{handle}",
+    "schedule_invalid": "不是有效的时间：{word}。试试 {examples}。",
+    "schedule_too_soon": "安排至少需要5分钟: 最早时间是{time}。",
+    "scheduled_for": "定于{time}。"
   },
   "ui": {
     "account_picker_dialog": {
@@ -1220,7 +1254,8 @@
       "content_warning": "内容警告",
       "post_suggestions": "帖子建议",
       "post_text": "帖子文本",
-      "send": "[ 发送 ]"
+      "send": "[ 发送 ]",
+      "schedule": "[ 日程 ]"
     },
     "confirm": {
       "block": "屏蔽",
@@ -1278,7 +1313,11 @@
       "reblog": "推广了你的帖子",
       "reply": "回复了你",
       "status": "已发布",
-      "update": "已编辑了帖子"
+      "update": "已编辑了帖子",
+      "favourite_group": "{others, plural, =0 {{name}收藏了你的帖子} one {{name}和#位其他用户收藏了你的帖子} other {{name}和#位其他用户收藏了你的帖子}}",
+      "reaction_group": "{others, plural, =0 {{name} 对你的帖子做出了反应} one {{name} 和另外 # 人对你的帖子做出了反应} other {{name} 和另外 # 人对你的帖子做出了反应}}",
+      "reblog_group": "{others, plural, =0 {{name} 提升了你的帖子} one {{name} 和另外 # 位提升了你的帖子} other {{name} 和另外 # 位提升了你的帖子}}",
+      "show_all": "显示全部"
     },
     "paging": {
       "no_account": "此窗口没有账户"
@@ -1326,6 +1365,10 @@
       "reject": "拒绝",
       "reject_name": "拒绝来自 @{acct} 的关注请求",
       "rejected": "已拒绝"
+    },
+    "schedule": {
+      "time": "发帖时间：",
+      "toggle": "稍后安排"
     }
   },
   "windows": {

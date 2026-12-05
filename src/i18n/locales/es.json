@@ -483,6 +483,22 @@
       "requests": {
         "summary": "Abre tus solicitudes de seguimiento pendientes",
         "usage": "/requests [--in '<placement>']"
+      },
+      "actors": {
+        "no_group": "Aquí no hay notificaciones agrupadas sobre {label}",
+        "summary": "Mostrar u ocultar a todos en una notificación agrupada"
+      },
+      "post": {
+        "summary": "Publicar, ahora o más tarde",
+        "usage": "/post [--at '<time>'] '<text>'",
+        "usage_error": "Uso: {usage}"
+      },
+      "scheduled": {
+        "cancelled": "Se canceló la publicación programada para {time}.",
+        "no_entry": "No existe la publicación programada número {number}",
+        "summary": "Listar, mover o cancelar publicaciones programadas",
+        "usage": "/scheduled [cancelar '<n>' | mover '<n>' '<time>']",
+        "usage_error": "Uso: {usage}"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# panel} other {# paneles}}",
@@ -678,7 +694,8 @@
     "refresh_window": "Actualizar {title}",
     "tip_refresh": "Cargar lo que se perdió en esta ventana",
     "menu_edit_profile": "Editar perfil",
-    "menu_requests": "Seguir solicitudes"
+    "menu_requests": "Seguir solicitudes",
+    "menu_scheduled": "Publicaciones programadas"
   },
   "capabilities": {
     "cannot": {
@@ -940,6 +957,20 @@
       "list_label": "Solicitudes de seguimiento",
       "more": "más",
       "topic": "seguir solicitudes"
+    },
+    "scheduled": {
+      "cancel": "Cancelar",
+      "cancel_confirm": "Cancelar la publicación",
+      "cancel_keep": "Consérvalo",
+      "cancel_message": "No se publicará y su texto se ha perdido.",
+      "cancel_title": "¿Cancelar la publicación programada para {time}?",
+      "empty": "Nada programado.",
+      "log_label": "publicaciones programadas",
+      "media": "+{count, number} medios",
+      "move_save": "Ahorra tiempo",
+      "move_time": "Nueva hora",
+      "reschedule": "Reprogramar",
+      "warning": "Aviso de contenido: {warning}"
     }
   },
   "format": {
@@ -1024,7 +1055,10 @@
     "following_title": "siguiendo · @{handle}",
     "setting_timestamps": "¿Qué tarjetas se muestran para la hora de una publicación: {age} o {clock}?",
     "setting_body_font": "La fuente de los cuerpos de las publicaciones y las biografías; todo lo demás permanece en monoespaciado",
-    "edit_profile_title": "editar perfil · @{handle}"
+    "edit_profile_title": "editar perfil · @{handle}",
+    "schedule_invalid": "No es una hora: {word}. Prueba {examples}.",
+    "schedule_too_soon": "La programación requiere al menos 5 minutos: lo más temprano es {time}.",
+    "scheduled_for": "Programado para {time}."
   },
   "ui": {
     "account_picker_dialog": {
@@ -1220,7 +1254,8 @@
       "content_warning": "Advertencia de contenido",
       "post_suggestions": "Sugerencias de publicación",
       "post_text": "Texto de la publicación",
-      "send": "[ enviar ]"
+      "send": "[ enviar ]",
+      "schedule": "[ horario ]"
     },
     "confirm": {
       "block": "Bloquear",
@@ -1278,7 +1313,11 @@
       "reblog": "impulsó tu publicación",
       "reply": "te respondió",
       "status": "publicado",
-      "update": "editó una publicación"
+      "update": "editó una publicación",
+      "favourite_group": "{others, plural, =0 {{name} marcó tu publicación como favorita} one {{name} y # otra persona marcó tu publicación como favorita} other {{name} y # otras personas marcaron tu publicación como favorita}}",
+      "reaction_group": "{others, plural, =0 {{name} reaccionó a tu publicación} one {{name} y # otra persona reaccionaron a tu publicación} other {{name} y # otras personas reaccionaron a tu publicación}}",
+      "reblog_group": "{others, plural, =0 {{name} impulsó tu publicación} one {{name} y # otra persona impulsó tu publicación} other {{name} y # otras personas impulsaron tu publicación}}",
+      "show_all": "Mostrar todo"
     },
     "paging": {
       "no_account": "No hay cuenta para esta ventana"
@@ -1326,6 +1365,10 @@
       "reject": "Rechazar",
       "reject_name": "Rechazar la solicitud de seguimiento de @{acct}",
       "rejected": "rechazado"
+    },
+    "schedule": {
+      "time": "Hora de publicación a las",
+      "toggle": "Programar para más tarde"
     }
   },
   "windows": {
