@@ -450,7 +450,7 @@
       },
       "whois": {
         "summary": "Öffne das Profilfenster eines Kontos; /profile {edit} ändert dein eigenes Profil",
-        "usage": "/whois [Bezeichnung | @user@host | {edit}]"
+        "usage": "/whois [Bezeichnung | @user@host] [Beiträge|Antworten|Medien] | {bearbeiten}"
       },
       "win": {
         "cannot_move": "Dieses Fenster kann dort nicht verschoben werden.",
@@ -512,6 +512,11 @@
         "not_filtered": "Dieser Beitrag ist nicht gefiltert",
         "summary": "Einen gefilterten Beitrag öffnen oder schließen",
         "usage": "/anzeigen ['<label>']"
+      },
+      "tab": {
+        "no_tabs": "Dieses Fenster hat keine Registerkarten",
+        "summary": "Die Tabs des fokussierten Fensters zyklisch durchschalten",
+        "which": "Sag mir, welchen Weg ich nehmen soll"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# Bereich} other {# Bereiche}}",
@@ -895,7 +900,13 @@
       "window_closed": "Fenster geschlossen"
     },
     "profile": {
-      "log_label": "Profil"
+      "log_label": "Profil",
+      "tab": {
+        "media": "Medien",
+        "posts": "Beiträge",
+        "replies": "Beiträge und Antworten"
+      },
+      "tabs_label": "Profil-Reiter"
     },
     "registration": {
       "agreement": "Ich stimme den Regeln und Bedingungen dieser Instanz zu.",
@@ -1104,7 +1115,8 @@
       "you": "du"
     },
     "card_head": {
-      "dm_strip": "✉ Direktnachricht  {from}{count, plural, =0 {} other { → {to}}}"
+      "dm_strip": "✉ Direktnachricht  {from}{count, plural, =0 {} other { → {to}}}",
+      "pinned": "angeheftet"
     },
     "confirm_dialog": {
       "cancel": "Abbrechen"
@@ -1226,7 +1238,8 @@
       "you_reacted": "Du hast mit {name} reagiert"
     },
     "post_row_head": {
-      "reply_to": "↳ bezüglich {label}:"
+      "reply_to": "↳ bezüglich {label}:",
+      "pinned": "angeheftet"
     },
     "prompt_dialog": {
       "cancel": "Abbrechen",
@@ -1406,6 +1419,9 @@
     "schedule": {
       "time": "Uhrzeit zum Posten:",
       "toggle": "Für später planen"
+    },
+    "pinned": {
+      "heading": "Angeheftet"
     }
   },
   "windows": {

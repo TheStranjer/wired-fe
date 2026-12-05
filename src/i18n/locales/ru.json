@@ -450,7 +450,7 @@
       },
       "whois": {
         "summary": "Открыть окно профиля аккаунта; /profile {edit} изменяет ваш собственный профиль",
-        "usage": "/whois [метка | @user@host | {edit}]"
+        "usage": "/whois [метка | @user@host] [посты|ответы|медиа] | {редактировать}"
       },
       "win": {
         "cannot_move": "Не удаётся переместить это окно туда",
@@ -512,6 +512,11 @@
         "not_filtered": "Этот пост не отфильтрован",
         "summary": "Открыть или закрыть отфильтрованный пост",
         "usage": "/показать ['<label>']"
+      },
+      "tab": {
+        "no_tabs": "В этом окне нет вкладок",
+        "summary": "Переключать вкладки активного окна",
+        "which": "Скажи, куда идти"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# панель} other {# панелей}}",
@@ -895,7 +900,13 @@
       "window_closed": "окно закрыто"
     },
     "profile": {
-      "log_label": "профиль"
+      "log_label": "профиль",
+      "tab": {
+        "media": "СМИ",
+        "posts": "Публикации",
+        "replies": "Публикации и ответы"
+      },
+      "tabs_label": "Вкладки профиля"
     },
     "registration": {
       "agreement": "Я соглашаюсь с правилами и условиями этого инстанса.",
@@ -1104,7 +1115,8 @@
       "you": "ты"
     },
     "card_head": {
-      "dm_strip": "✉ Личное сообщение  {from}{count, plural, =0 {} other { → {to}}}"
+      "dm_strip": "✉ Личное сообщение  {from}{count, plural, =0 {} other { → {to}}}",
+      "pinned": "закреплено"
     },
     "confirm_dialog": {
       "cancel": "Отменить"
@@ -1226,7 +1238,8 @@
       "you_reacted": "Вы отреагировали реакцией {name}"
     },
     "post_row_head": {
-      "reply_to": "↳ по поводу {label}:"
+      "reply_to": "↳ по поводу {label}:",
+      "pinned": "закреплено"
     },
     "prompt_dialog": {
       "cancel": "Отменить",
@@ -1406,6 +1419,9 @@
     "schedule": {
       "time": "Время публикации в",
       "toggle": "Запланировать на потом"
+    },
+    "pinned": {
+      "heading": "Закреплено"
     }
   },
   "windows": {

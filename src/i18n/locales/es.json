@@ -450,7 +450,7 @@
       },
       "whois": {
         "summary": "Abrir la ventana de perfil de una cuenta; /profile {edit} cambia la tuya",
-        "usage": "/whois [etiqueta | @user@host | {edit}]"
+        "usage": "/whois [etiqueta | @user@host] [publicaciones|respuestas|medios] | {editar}"
       },
       "win": {
         "cannot_move": "No se puede mover esta ventana allí",
@@ -512,6 +512,11 @@
         "not_filtered": "Esa publicación no está filtrada",
         "summary": "Abrir o cerrar una publicación filtrada",
         "usage": "/mostrar ['<label>']"
+      },
+      "tab": {
+        "no_tabs": "Esta ventana no tiene pestañas",
+        "summary": "Recorrer las pestañas de la ventana enfocada",
+        "which": "Di qué camino tomar"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# panel} other {# paneles}}",
@@ -895,7 +900,13 @@
       "window_closed": "ventana cerrada"
     },
     "profile": {
-      "log_label": "perfil"
+      "log_label": "perfil",
+      "tab": {
+        "media": "Medios",
+        "posts": "Publicaciones",
+        "replies": "Publicaciones y respuestas"
+      },
+      "tabs_label": "Pestañas del perfil"
     },
     "registration": {
       "agreement": "Acepto las reglas y los términos de esta instancia",
@@ -1104,7 +1115,8 @@
       "you": "tú"
     },
     "card_head": {
-      "dm_strip": "✉ Mensaje directo  {from}{count, plural, =0 {} other { → {to}}}"
+      "dm_strip": "✉ Mensaje directo  {from}{count, plural, =0 {} other { → {to}}}",
+      "pinned": "anclado"
     },
     "confirm_dialog": {
       "cancel": "Cancelar"
@@ -1226,7 +1238,8 @@
       "you_reacted": "Has reaccionado con {name}"
     },
     "post_row_head": {
-      "reply_to": "↳ respecto a {label}:"
+      "reply_to": "↳ respecto a {label}:",
+      "pinned": "fijado"
     },
     "prompt_dialog": {
       "cancel": "Cancelar",
@@ -1406,6 +1419,9 @@
     "schedule": {
       "time": "Hora de publicación a las",
       "toggle": "Programar para más tarde"
+    },
+    "pinned": {
+      "heading": "Anclado"
     }
   },
   "windows": {

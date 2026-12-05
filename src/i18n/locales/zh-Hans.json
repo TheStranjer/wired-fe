@@ -450,7 +450,7 @@
       },
       "whois": {
         "summary": "打开账户的个人资料窗口; /profile {edit} 会更改你自己的个人资料",
-        "usage": "/whois [标签 | @user@host | {edit}]"
+        "usage": "/whois [标签 | @user@host] [帖子|回复|媒体] | {编辑}"
       },
       "win": {
         "cannot_move": "无法将此窗口移动到那里",
@@ -512,6 +512,11 @@
         "not_filtered": "该帖子未被过滤",
         "summary": "打开或关闭已筛选的帖子",
         "usage": "/显示 ['<label>']"
+      },
+      "tab": {
+        "no_tabs": "此窗口没有标签页",
+        "summary": "循环切换已聚焦窗口的标签页",
+        "which": "告诉我该往哪走"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# 窗格} other {# 窗格}}",
@@ -895,7 +900,13 @@
       "window_closed": "窗口已关闭"
     },
     "profile": {
-      "log_label": "个人资料"
+      "log_label": "个人资料",
+      "tab": {
+        "media": "媒体",
+        "posts": "帖子",
+        "replies": "帖子和回复"
+      },
+      "tabs_label": "个人资料选项卡"
     },
     "registration": {
       "agreement": "我同意该实例的规则和条款。",
@@ -1104,7 +1115,8 @@
       "you": "你"
     },
     "card_head": {
-      "dm_strip": "✉ 私信  {from}{count, plural, =0 {} other { → {to}}}"
+      "dm_strip": "✉ 私信  {from}{count, plural, =0 {} other { → {to}}}",
+      "pinned": "已固定"
     },
     "confirm_dialog": {
       "cancel": "取消"
@@ -1226,7 +1238,8 @@
       "you_reacted": "你用{name}做了反应"
     },
     "post_row_head": {
-      "reply_to": "↳ 关于 {label}:"
+      "reply_to": "↳ 关于 {label}:",
+      "pinned": "已固定"
     },
     "prompt_dialog": {
       "cancel": "取消",
@@ -1406,6 +1419,9 @@
     "schedule": {
       "time": "发帖时间：",
       "toggle": "稍后安排"
+    },
+    "pinned": {
+      "heading": "已固定"
     }
   },
   "windows": {
