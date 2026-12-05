@@ -43,7 +43,8 @@ async function submit(deps: RefreshDeps, sender: Sender, draft: ScrobbleDraft): 
     return;
   }
   // A fresh track: nothing in it is the user's, and a late lookup is not for it.
-  edit({ ...EMPTY_TRACK, sending: false, typed: new Set(), lookup: IDLE });
+  const unmarked = { typed: new Set<never>(), fromMusicBrainz: new Set<never>() };
+  edit({ ...EMPTY_TRACK, ...unmarked, sending: false, lookup: IDLE });
   deps.dispatch(printAction(windowId, 'info', nowPlaying(draft)));
 }
 

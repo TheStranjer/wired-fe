@@ -10,7 +10,7 @@
 import type { AppState } from './appState';
 import { type LookupState, lookedUpPatch } from './scrobbleLookup';
 import type { Visibility } from '../api/schemas/status';
-import type { LookupResult } from '../api/trackLookup/chain';
+import type { GapField, LookupResult } from '../api/trackLookup/chain';
 
 /** Who may see a listen: every audience but `local`, which a listen cannot have. */
 export type ScrobbleAudience = Exclude<Visibility, 'local'>;
@@ -33,6 +33,8 @@ export type ScrobbleForm = TrackText & {
   readonly error: string | null;
   /** The fields holding the user's own text, which no lookup overwrites; absent is none. */
   readonly typed?: ReadonlySet<keyof TrackText>;
+  /** The fields still holding what MusicBrainz guessed, to be checked; absent is none. */
+  readonly fromMusicBrainz?: ReadonlySet<GapField>;
   /** Where the link's lookup stands; absent is idle. */
   readonly lookup?: LookupState;
   /** Whether the form is to look its link up as soon as it shows. */

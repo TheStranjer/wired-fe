@@ -1,5 +1,5 @@
 /**
- * The mocked `fetch` the track lookup tests share: recorded oEmbed answers,
+ * The mocked `fetch` the track lookup tests share: recorded service answers,
  * and a request that hangs until it is aborted.
  */
 import { vi, type MockInstance } from 'vitest';
@@ -10,6 +10,15 @@ export function answerFetch(body: object | string, status = 200): MockInstance<t
   return vi
     .spyOn(globalThis, 'fetch')
     .mockImplementation(async () => Promise.resolve(new Response(text, { status })));
+}
+
+/** Answer MusicBrainz with {@link brainz} and every other service with {@link body}. */
+export function answerServices(body: object, brainz: object): MockInstance<typeof fetch> {
+  return vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+    const asked = input instanceof Request ? input.url : String(input);
+    const answer = asked.startsWith('https://musicbrainz.org/') ? brainz : body;
+    return Promise.resolve(new Response(JSON.stringify(answer)));
+  });
 }
 
 /** A request that only ends when its signal aborts it. */
