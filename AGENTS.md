@@ -136,7 +136,7 @@ e2e/              Playwright tests against the production build
 ### Security
 
 - Status, bio and display-name HTML comes from arbitrary remote servers and is hostile. It is rendered only through the one sanitizing component; `dangerouslySetInnerHTML` is banned everywhere else.
-- No third-party origins at runtime: no CDNs, web fonts, analytics or embeds. Everything ships in the bundle. The build writes a strict CSP (`tooling/csp.ts`).
+- No third-party origins at runtime: no CDNs, web fonts, analytics or embeds. Everything ships in the bundle. The build writes a strict CSP (`tooling/csp.ts`). The one exception is a scrobble's track lookup (decision 10): on the user's own request it may read the music-metadata services in `TRACK_LOOKUP_ORIGINS` (`tooling/csp.ts`), through `connect-src` only, never as script, frame or style. Adding a host there is a decision 10 change, not a convenience.
 - `fetch`, `WebSocket`, `localStorage` and `sessionStorage` are banned outside their owning modules (`src/api`, the storage module). Tokens are never logged.
 - Never commit secrets or `.env` files.
 

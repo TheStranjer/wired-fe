@@ -2,20 +2,30 @@ import { describe, expect, it } from 'vitest';
 
 import { connectSources, contentSecurityPolicy, cspPlugin, withPolicy } from './csp';
 
+/** The track lookup services every policy without `https:` lists last (decision 10). */
+const LOOKUPS = [
+  'https://www.youtube.com',
+  'https://soundcloud.com',
+  'https://open.spotify.com',
+  'https://itunes.apple.com',
+  'https://musicbrainz.org',
+];
+
 describe(connectSources, () => {
-  it('allows only the page origin when the backend is same-origin', () => {
-    expect(connectSources({ mode: 'same-origin' })).toStrictEqual(["'self'"]);
+  it('allows only the page origin and the track lookups when the backend is same-origin', () => {
+    expect(connectSources({ mode: 'same-origin' })).toStrictEqual(["'self'", ...LOOKUPS]);
   });
 
-  it('allows the fixed origin and its websocket twin', () => {
+  it('allows the fixed origin, its websocket twin and the track lookups', () => {
     expect(connectSources({ mode: 'fixed', origin: 'https://wired.example' })).toStrictEqual([
       "'self'",
       'https://wired.example',
       'wss://wired.example',
+      ...LOOKUPS,
     ]);
   });
 
-  it('allows every listed origin and its websocket twin, in order', () => {
+  it('allows every listed origin and its websocket twin, in order, then the track lookups', () => {
     expect(
       connectSources({
         mode: 'list',
@@ -27,6 +37,7 @@ describe(connectSources, () => {
       'wss://wired.example',
       'http://localhost:4000',
       'ws://localhost:4000',
+      ...LOOKUPS,
     ]);
   });
 
@@ -65,8 +76,8 @@ describe(contentSecurityPolicy, () => {
     expect(policy).toContain("form-action 'none'");
   });
 
-  it('restricts connect-src to the page origin in same-origin mode', () => {
-    expect(policy).toContain("connect-src 'self';");
+  it('restricts connect-src to the page origin and the track lookups in same-origin mode', () => {
+    expect(policy).toContain(`connect-src 'self' ${LOOKUPS.join(' ')};`);
   });
 
   it('opens connect-src to every secure origin in open mode', () => {

@@ -3,13 +3,15 @@
  *
  * WiredFE keeps OAuth tokens in browser storage, so a tight CSP is its main
  * defence against XSS: scripts and styles only from the page's own origin,
- * no inline script, no plugins, no third-party origins. Remote media (avatars,
+ * no inline script, no plugins, no third-party script. Remote media (avatars,
  * attachments, emoji) comes from arbitrary instances, so images and media
  * may load from any https origin.
  *
  * `connect-src` is derived from the build's instance mode (decision 3): the
  * origins the bundle is allowed to reach, each with its `ws(s)://` twin for
- * the streaming API.
+ * the streaming API, plus the music-metadata services a scrobble's track
+ * lookup may read (decision 10), the one exception to "no third-party
+ * origins".
  */
 import type { Plugin } from 'vite';
 
@@ -24,10 +26,31 @@ function wsOrigin(origin: string): string {
 }
 
 /**
+ * The music-metadata services a scrobble's track lookup reads, only when the
+ * user asks for a lookup (decision 10): YouTube's, SoundCloud's and Spotify's
+ * oEmbed endpoints, the iTunes lookup API and MusicBrainz. Each lets any
+ * origin read its answers (CORS), needs no key and is sent no credentials.
+ */
+const TRACK_LOOKUP_ORIGINS = [
+  'https://www.youtube.com',
+  'https://soundcloud.com',
+  'https://open.spotify.com',
+  'https://itunes.apple.com',
+  'https://musicbrainz.org',
+] as const;
+
+/**
  * The `connect-src` sources of one instance mode (decision 3): always the page's
- * own origin, plus the instances the build may talk to and their websocket twins.
+ * own origin, plus the instances the build may talk to and their websocket twins,
+ * plus the track lookup services where `https:` does not already cover them.
  */
 export function connectSources(instances: InstancesConfig): readonly string[] {
+  const sources = instanceSources(instances);
+  return sources.includes('https:') ? sources : [...sources, ...TRACK_LOOKUP_ORIGINS];
+}
+
+/** The page's own origin and the instances one instance mode may talk to. */
+function instanceSources(instances: InstancesConfig): readonly string[] {
   switch (instances.mode) {
     case 'same-origin':
       return ["'self'"];
