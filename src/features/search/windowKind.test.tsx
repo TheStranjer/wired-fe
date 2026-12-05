@@ -90,7 +90,7 @@ describe('the search window kind', () => {
     const run = await runKindPost(windowKind, { state, win, origin: ORIGIN }, 'sup');
 
     expect(run.result).toBeNull();
-    expect(run.bodies).toStrictEqual([{ status: 'sup', visibility: 'public' }]);
+    expect(run.bodies).toStrictEqual([{ status: 'sup', visibility: 'public', language: 'en' }]);
     expect(run.dispatch).not.toHaveBeenCalledWith(expect.objectContaining({ type: 'statuses' }));
     expect(run.dispatch).toHaveBeenCalledWith(
       expect.objectContaining({ type: 'print', text: 'posted as @lain@wired.example' }),

@@ -8,8 +8,10 @@
  * the server as a blank spoiler.
  */
 
+import type { BoxMemory } from './boxMemory';
 import type { NewStatus } from '../api/endpoints/statusWrite';
 import type { Status, Visibility } from '../api/schemas/status';
+import { twoLetterCode } from '../lib/languageCode';
 
 /** One post in progress: the text plus everything optional about sending it. */
 export type Draft = {
@@ -29,19 +31,30 @@ export type Draft = {
   readonly quoteId?: string;
   /** Post it later, at this ISO 8601 UTC time (decision 25). */
   readonly scheduledAt?: string;
+  /** The post's ISO 639-1 language; empty sends none, absent takes the default (./postLanguage). */
+  readonly language?: string;
 };
+
+/** The draft's content warning and language as sent; an empty one counts as unset. */
+function writtenExtras({
+  spoilerText,
+  language,
+}: Draft): Pick<NewStatus, 'spoilerText' | 'language'> {
+  return {
+    ...(spoilerText === undefined || spoilerText === '' ? {} : { spoilerText }),
+    ...(language === undefined || language === '' ? {} : { language }),
+  };
+}
 
 /**
  * The {@link NewStatus} to send for {@link draft}: the text and the audience
  * (the draft's own when it names one, {@link defaultVisibility} otherwise),
- * plus every other field the draft set; an empty spoilerText counts as unset.
+ * plus every other field the draft set; an empty spoilerText or language counts as unset.
  */
 export function draftToNewStatus(draft: Draft, defaultVisibility: Visibility): NewStatus {
   return {
     status: draft.text,
-    ...(draft.spoilerText === undefined || draft.spoilerText === ''
-      ? {}
-      : { spoilerText: draft.spoilerText }),
+    ...writtenExtras(draft),
     visibility: draft.visibility ?? defaultVisibility,
     ...(draft.mediaIds === undefined ? {} : { mediaIds: draft.mediaIds }),
     ...(draft.poll === undefined ? {} : { poll: draft.poll }),
@@ -57,24 +70,6 @@ type BoundPost = {
   readonly status: Status;
   /** The account that fetched the line (decision 14); the one the post goes out as. */
   readonly accountKey: string | null;
-};
-
-/** The fields of a box an unsent draft keeps (WFE-465); media are never among them. */
-export type DraftFields = {
-  readonly text: string;
-  readonly spoiler: string;
-  readonly visibility: Visibility;
-  readonly poll?: NonNullable<Draft['poll']>;
-};
-
-/** What a composer remembers for its unsent draft (WFE-465, ./composerDrafts). */
-export type BoxMemory = {
-  /** What the box was opened with: the prefill. */
-  readonly opened: DraftFields;
-  /** The draft restored into it, if one was; null otherwise. */
-  readonly restored: { readonly hadMedia: boolean } | null;
-  /** The box was changed since it was opened. */
-  readonly touched: boolean;
 };
 
 /** What a composer's fields hold: the text, the content-warning line and the audience. */
@@ -102,7 +97,15 @@ export type ComposerFields = {
   readonly moved?: boolean;
   /** Set once the drafts keeper has looked at the box (WFE-465). */
   readonly memory?: BoxMemory;
+  /** The language picked in this box; empty is "none", absent while nothing was picked. */
+  readonly language?: string | undefined;
 };
+
+/** The language the box picked, else the replied-to post's; nothing when neither has one. */
+function languageOf(fields: ComposerFields): Pick<Draft, 'language'> {
+  const language = fields.language ?? twoLetterCode(fields.inReplyTo?.status.language);
+  return language === null ? {} : { language };
+}
 
 /**
  * The draft the composer's fields stand for: the warning is dropped when
@@ -121,6 +124,7 @@ export function fieldsToDraft(fields: ComposerFields): Draft {
     ...(poll === undefined
       ? {}
       : { poll: { ...poll, options: poll.options.map((option) => option.trim()) } }),
+    ...languageOf(fields),
   };
 }
 

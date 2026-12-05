@@ -1,7 +1,6 @@
 /**
- * `/compose [text]` (aliases `/c` and `/composer`; decisions 6 and
- * 13, WFE-245):
- * open a composer window for a long post, with the text it was given. The
+ * `/compose [text] [--lang <code>]` (aliases `/c` and `/composer`; decisions 6
+ * and 13, WFE-245): open a composer window for a long post, with the text it was given. The
  * window is a pane view like any other (src/features/composer), so it goes
  * where `--in <placement>` or the `openIn.composer` setting says — a float
  * unless told otherwise (src/state/placement) — takes what is typed at the
@@ -12,7 +11,8 @@
  * navigation `c`); a line that is a command is left where it is. An unsent
  * draft is restored into the composer in place of the argument (WFE-465); a
  * line moved in stays under it. `--at <time>` sets the composer's schedule
- * field (decision 25).
+ * field (decision 25) and `--lang <code>` picks the post's language in that
+ * composer (WFE-467), over a restored draft's.
  */
 
 import type { StoredAccount } from '../../accounts/accountStore';
@@ -22,11 +22,11 @@ import { composerIsEmpty } from '../../state/composerActions';
 import { composerWindowOpen } from '../../state/composerWindow';
 import { activeAccount } from '../../state/selectors';
 import { windowId } from '../../windows/model';
-import { type Timed, splitAt } from '../atFlag';
 import type { CommandBinding } from '../bindingTypes';
 import { placedRun } from '../openWindowRun';
 import { NOT_LOGGED_IN, OK, fail, syncRun } from '../outcome';
 import { parseInput } from '../parseInput';
+import { type PostFlags, splitPostFlags } from '../postFlags';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
 
 /** `Ctrl+e` while typing, `c` while navigating: both ask for the composer. */
@@ -73,26 +73,31 @@ function bringUp(context: CommandContext, account: StoredAccount): string {
   return empty.id;
 }
 
-/** Put the time `--at` named, if any, in composer {@link id}'s schedule field. */
-function setTime(context: CommandContext, id: string, at: string | null): void {
+/** Put what the command gave into composer {@link id}: its text, time and language, if any. */
+function fill(context: CommandContext, id: string, given: PostFlags): void {
+  const { rest: text, at, language } = given;
+  if (text !== '') {
+    context.dispatch({ type: 'composerAppend', windowId: id, text });
+  }
   if (at !== null) {
     const scheduleAt = localInputValue(new Date(at));
     context.dispatch({ type: 'composerEdit', windowId: id, patch: { scheduleAt } });
   }
+  if (language !== undefined) {
+    context.dispatch({ type: 'composerEdit', windowId: id, patch: { language } });
+  }
 }
 
 /** Open or focus a composer and put the text in it: the argument, else the command line's own. */
-function compose({ rest: typed, at }: Timed, context: CommandContext): CommandOutcome {
+function compose(flags: PostFlags, context: CommandContext): CommandOutcome {
   const account = activeAccount(context.state);
   if (account === null) {
     return NOT_LOGGED_IN;
   }
+  const typed = flags.rest;
   const text = typed === '' ? movableText(context) : typed;
   const id = bringUp(context, account);
-  setTime(context, id, at);
-  if (text !== '') {
-    context.dispatch({ type: 'composerAppend', windowId: id, text });
-  }
+  fill(context, id, { ...flags, rest: text });
   if (typed === '' && text !== '') {
     context.dispatch({ type: 'composerEdit', windowId: id, patch: { moved: true } });
     context.setInput('');
@@ -100,10 +105,10 @@ function compose({ rest: typed, at }: Timed, context: CommandContext): CommandOu
   return OK;
 }
 
-/** Read `--at`, then compose with what is left. */
+/** Read `--at` and `--lang`, then compose with what is left. */
 function handle(args: string, context: CommandContext): CommandOutcome {
-  const timed = splitAt(args, context);
-  return timed.ok ? compose(timed.value, context) : fail(timed.error);
+  const flags = splitPostFlags(args, context);
+  return flags.ok ? compose(flags.value, context) : fail(flags.error);
 }
 
 /** The `/compose` (aliases `/c`, `/composer`) definition. */

@@ -25,6 +25,7 @@ import type { Buffer } from './buffer';
 import type { CoreAction } from './coreActions';
 import { emptyDrafts } from './draftSlices';
 import { NO_FILTERS } from './filterState';
+import { NO_POST_LANGUAGES } from './postLanguage';
 import { DEFAULT_SETTINGS, type Settings } from './settings';
 import { dropSignedOut } from './signedOut';
 import { INITIAL_SYNC } from './syncStatus';
@@ -65,6 +66,7 @@ export function initialAppState(settings: Settings = DEFAULT_SETTINGS): AppState
     ...NO_FILTERS,
     ...noUnread(),
     report: null,
+    postLanguage: NO_POST_LANGUAGES,
   };
 }
 

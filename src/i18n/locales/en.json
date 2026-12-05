@@ -223,7 +223,7 @@
       },
       "compose": {
         "summary": "Open a composer window",
-        "usage": "/compose [text] [--at '<time>'] [--in '<placement>']"
+        "usage": "/compose [text] [--at '<time>'] [--in '<placement>'] [--lang '<code>']"
       },
       "connect": {
         "could_not_start": "Could not start login: {reason}",
@@ -275,7 +275,7 @@
       },
       "dm": {
         "summary": "Send a direct message in one line",
-        "usage": "/dm @user@host message",
+        "usage": "/dm @user@host message [--lang '<code>']",
         "usage_error": "Usage: {usage}"
       },
       "dock": {
@@ -443,7 +443,7 @@
       },
       "post": {
         "summary": "Post, now or at a later time",
-        "usage": "/post [--at '<time>'] '<text>'",
+        "usage": "/post [--at '<time>'] [--lang '<code>'] '<text>'",
         "usage_error": "Usage: {usage}"
       },
       "postas": {
@@ -484,7 +484,7 @@
       "reply": {
         "replied": "↳ replied to {label}",
         "summary": "Reply in one line; with no text, open a composer (r prefills, Shift+r composes)",
-        "usage": "/reply [label] [text]"
+        "usage": "/reply [label] [text] [--lang '<code>']"
       },
       "report": {
         "summary": "Report an account to the moderators",
@@ -719,6 +719,7 @@
     "invalid_name": "Invalid command name: /{name}",
     "key_in_mode": "{chord} ({mode, select, insert {insert} other {navigation}})",
     "keys": "Keys: {keys}",
+    "lang_takes": "--lang takes a two-letter language code, or {none}",
     "missing_name": "Missing command name after /",
     "no_account_lookup": "No account {handle}: {error}",
     "no_pending_request": "No pending follow request from @{acct}",
@@ -1590,6 +1591,16 @@
     "post": {
       "a_thread": "a thread",
       "content_warning": "CW: {warning}"
+    },
+    "post_language": {
+      "code_field": "Two-letter language code",
+      "invalid": "A language code is two lowercase letters",
+      "label": "Post language: {language}",
+      "label_code": "Post language: {language}, {code}",
+      "none": "None",
+      "other": "Other…",
+      "other_title": "Other language",
+      "placeholder": "Two letters"
     },
     "quote": {
       "content_warning": "[CW: {warning}]"

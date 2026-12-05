@@ -141,7 +141,7 @@ describe('attachments in the shell', () => {
 
     await waitFor(() => {
       expect(posted).toStrictEqual([
-        { status: 'look at this', visibility: 'public', media_ids: ['12'] },
+        { status: 'look at this', visibility: 'public', language: 'en', media_ids: ['12'] },
       ]);
     });
     await waitFor(() => {
@@ -166,7 +166,9 @@ describe('attachments in the shell', () => {
     submit('never mind');
 
     await waitFor(() => {
-      expect(posted).toStrictEqual([{ status: 'never mind', visibility: 'public' }]);
+      expect(posted).toStrictEqual([
+        { status: 'never mind', visibility: 'public', language: 'en' },
+      ]);
     });
   });
 });
