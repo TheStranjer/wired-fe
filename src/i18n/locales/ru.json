@@ -654,7 +654,8 @@
       "markdown": "{owner, select, handle {@{handle}'s server} other {Этот сервер}}{brand} не может форматировать сообщения с помощью Markdown",
       "password_reset_api": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} не может сбросить пароли",
       "quote_posting": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} не может цитировать сообщения",
-      "settings_store": "{owner, select, handle {@{handle}'s server} other {Этот сервер}}{brand} не может синхронизировать настройки"
+      "settings_store": "{owner, select, handle {@{handle}'s server} other {Этот сервер}}{brand} не может синхронизировать настройки",
+      "scrobbles": "{owner, select, handle {сервер @{handle}} other {Этот сервер}}{brand} не может делиться прослушиваниями"
     }
   },
   "features": {
