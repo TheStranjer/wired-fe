@@ -99,7 +99,7 @@
       },
       "compose": {
         "summary": "打开 Composer 窗口",
-        "usage": "/compose [text] [--in '<placement>']"
+        "usage": "/compose [text] [--at '<time>'] [--in '<placement>'] [--lang '<code>']"
       },
       "connect": {
         "could_not_start": "无法开始登录: {reason}",
@@ -151,7 +151,7 @@
       },
       "dm": {
         "summary": "以一行发送私信",
-        "usage": "/dm @user@host 消息",
+        "usage": "/dm @user@host 消息 [--lang '<code>']",
         "usage_error": "用法: {usage}"
       },
       "dock": {
@@ -314,7 +314,7 @@
       "reply": {
         "replied": "↳ 回复了 {label}",
         "summary": "用一行回复；不输入文本时打开撰写窗口（r 预填，Shift+r 撰写）",
-        "usage": "/回复 [label] [text]"
+        "usage": "运行: /reply [label] [text] [--lang '<code>']"
       },
       "resize": {
         "nothing_to_resize": "没有可调整大小的内容",
@@ -491,7 +491,7 @@
       },
       "post": {
         "summary": "发布，立即或稍后",
-        "usage": "/post [--at '<time>'] '<text>'",
+        "usage": "/post [--at '<time>'] [--lang '<code>'] '<text>'",
         "usage_error": "用法: {usage}"
       },
       "scheduled": {
@@ -630,7 +630,8 @@
     "no_request_here": "这里没有关注请求 {label}",
     "request_accepted": "已接受来自 @{acct} 的关注请求",
     "request_rejected": "@{acct}的关注请求已被拒绝",
-    "select_request_first": "请先选择一个关注请求 (j/k)，或提供一个标签或 @handle"
+    "select_request_first": "请先选择一个关注请求 (j/k)，或提供一个标签或 @handle",
+    "lang_takes": "--lang 接受两个字母的语言代码，或 {none}"
   },
   "accounts": {
     "login_expired": "登录已过期或未在此处启动。请重试。",
@@ -1618,7 +1619,17 @@
     },
     "jump_new": "{count, plural, one {跳转到#条新帖子} other {跳转到#条新帖子}}",
     "new_divider": "{count, plural, one {# 新} other {# 新}}",
-    "new_posts": "{count, plural, one {# 条新帖子} other {# 条新帖子}}"
+    "new_posts": "{count, plural, one {# 条新帖子} other {# 条新帖子}}",
+    "post_language": {
+      "code_field": "两字母语言代码",
+      "invalid": "语言代码由两个小写字母组成。",
+      "label": "帖子语言: {language}",
+      "label_code": "帖子语言: {language}, {code}",
+      "none": "无",
+      "other": "其他…",
+      "other_title": "其他语言",
+      "placeholder": "两个字母"
+    }
   },
   "windows": {
     "desktop_empty": "桌面 {count} 为空: {last, select, yes {在上面放点东西} other {使用它}} 在创建另一个之前",

@@ -99,7 +99,7 @@
       },
       "compose": {
         "summary": "Composerウィンドウを開く",
-        "usage": "/compose [text] [--in '<placement>']"
+        "usage": "/compose [text] [--at '<time>'] [--in '<placement>'] [--lang '<code>']"
       },
       "connect": {
         "could_not_start": "ログインを開始できませんでした: {reason}",
@@ -151,7 +151,7 @@
       },
       "dm": {
         "summary": "ダイレクトメッセージを1行で送信する",
-        "usage": "/dm @user@host メッセージ",
+        "usage": "/dm @user@host メッセージ [--lang '<code>']",
         "usage_error": "使用法: {usage}"
       },
       "dock": {
@@ -314,7 +314,7 @@
       "reply": {
         "replied": "↳ {label} に返信しました",
         "summary": "1行で返信してください；テキストなしで作成ウィンドウを開く（r は事前入力、Shift+r は作成）",
-        "usage": "/返信 [label] [text]"
+        "usage": "実行: /reply [label] [text] [--lang '<code>']"
       },
       "resize": {
         "nothing_to_resize": "サイズを変更するものがありません",
@@ -491,7 +491,7 @@
       },
       "post": {
         "summary": "投稿、今すぐまたは後で",
-        "usage": "/post [--at '<time>'] '<text>'",
+        "usage": "/post [--at '<time>'] [--lang '<code>'] '<text>'",
         "usage_error": "使用法: {usage}"
       },
       "scheduled": {
@@ -630,7 +630,8 @@
     "no_request_here": "ここにはフォローリクエスト{label}はありません",
     "request_accepted": "@{acct}からのフォローリクエストを承認しました",
     "request_rejected": "@{acct}からのフォローリクエストを拒否しました",
-    "select_request_first": "まずフォローリクエストを選択してください (j/k)、またはラベルか@handleを指定してください"
+    "select_request_first": "まずフォローリクエストを選択してください (j/k)、またはラベルか@handleを指定してください",
+    "lang_takes": "--lang は2文字の言語コード、または {none} を受け取ります"
   },
   "accounts": {
     "login_expired": "ログインの有効期限が切れたか、ここでログインが開始されていません。再度お試しください。",
@@ -1618,7 +1619,17 @@
     },
     "jump_new": "{count, plural, one {新しい投稿#へジャンプ} other {新しい投稿#へジャンプ}}",
     "new_divider": "{count, plural, one {# 新しい} other {# 新しい}}",
-    "new_posts": "{count, plural, one {#件の新しい投稿} other {#件の新しい投稿}}"
+    "new_posts": "{count, plural, one {#件の新しい投稿} other {#件の新しい投稿}}",
+    "post_language": {
+      "code_field": "2文字の言語コード",
+      "invalid": "言語コードは小文字の2文字です。",
+      "label": "投稿の言語: {language}",
+      "label_code": "投稿の言語: {language}, {code}",
+      "none": "なし",
+      "other": "その他…",
+      "other_title": "別の言語",
+      "placeholder": "2文字"
+    }
   },
   "windows": {
     "desktop_empty": "デスクトップ {count} は空です: {last, select, yes {何か置いてください} other {使ってください}} 別のものを作る前に",

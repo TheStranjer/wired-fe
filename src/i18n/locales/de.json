@@ -99,7 +99,7 @@
       },
       "compose": {
         "summary": "Composer-Fenster öffnen",
-        "usage": "/compose [text] [--in '<placement>']"
+        "usage": "/compose [text] [--at '<time>'] [--in '<placement>'] [--lang '<code>']"
       },
       "connect": {
         "could_not_start": "Anmeldung konnte nicht gestartet werden: {reason}",
@@ -151,7 +151,7 @@
       },
       "dm": {
         "summary": "Sende eine Direktnachricht in einer Zeile",
-        "usage": "/dm @user@host Nachricht",
+        "usage": "/dm @user@host Nachricht [--lang '<code>']",
         "usage_error": "Verwendung: {usage}"
       },
       "dock": {
@@ -314,7 +314,7 @@
       "reply": {
         "replied": "↳ hat auf {label} geantwortet",
         "summary": "Antworte in einer Zeile; ohne Text das Erstellungsfenster öffnen (r füllt voraus, Shift+r erstellt)",
-        "usage": "/antworten [label] [text]"
+        "usage": "Ausführen: /reply [label] [text] [--lang '<code>']"
       },
       "resize": {
         "nothing_to_resize": "Nichts zum Ändern der Größe",
@@ -491,7 +491,7 @@
       },
       "post": {
         "summary": "Posten, jetzt oder später",
-        "usage": "/post [--at '<time>'] '<text>'",
+        "usage": "/post [--at '<time>'] [--lang '<code>'] '<text>'",
         "usage_error": "Verwendung: {usage}"
       },
       "scheduled": {
@@ -630,7 +630,8 @@
     "no_request_here": "Hier gibt es keine Anfrage zum Folgen {label}",
     "request_accepted": "hat die Follow-Anfrage von @{acct} akzeptiert",
     "request_rejected": "Follow-Anfrage von @{acct} abgelehnt",
-    "select_request_first": "Wähle zuerst eine Follow-Anfrage aus (j/k), oder gib ein Label oder @handle an"
+    "select_request_first": "Wähle zuerst eine Follow-Anfrage aus (j/k), oder gib ein Label oder @handle an",
+    "lang_takes": "--lang akzeptiert einen zweibuchstabigen Sprachcode, oder {none}"
   },
   "accounts": {
     "login_expired": "Die Anmeldung ist abgelaufen oder wurde hier nicht gestartet. Bitte versuchen Sie es erneut.",
@@ -1618,7 +1619,17 @@
     },
     "jump_new": "{count, plural, one {Springe zu # neuem Beitrag} other {Springe zu # neuen Beiträgen}}",
     "new_divider": "{count, plural, one {# neu} other {# neu}}",
-    "new_posts": "{count, plural, one {# neuer Beitrag} other {# neue Beiträge}}"
+    "new_posts": "{count, plural, one {# neuer Beitrag} other {# neue Beiträge}}",
+    "post_language": {
+      "code_field": "Zweibuchstabiger Sprachcode",
+      "invalid": "Ein Sprachcode besteht aus zwei Kleinbuchstaben.",
+      "label": "Sprache des Beitrags: {language}",
+      "label_code": "Beitragssprache: {language}, {code}",
+      "none": "Keine",
+      "other": "Andere…",
+      "other_title": "Andere Sprache",
+      "placeholder": "Zwei Buchstaben"
+    }
   },
   "windows": {
     "desktop_empty": "Desktop {count} ist leer: {last, select, yes {leg etwas darauf} other {benutze ihn}} bevor du einen weiteren erstellst",

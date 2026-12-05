@@ -99,7 +99,7 @@
       },
       "compose": {
         "summary": "Открыть окно Composer",
-        "usage": "/compose [text] [--in '<placement>']"
+        "usage": "/compose [text] [--at '<time>'] [--in '<placement>'] [--lang '<code>']"
       },
       "connect": {
         "could_not_start": "Не удалось начать вход: {reason}",
@@ -151,7 +151,7 @@
       },
       "dm": {
         "summary": "Отправьте личное сообщение в одну строку",
-        "usage": "/dm @user@host сообщение",
+        "usage": "/dm @user@host сообщение [--lang '<code>']",
         "usage_error": "Использование: {usage}"
       },
       "dock": {
@@ -314,7 +314,7 @@
       "reply": {
         "replied": "↳ ответил(а) {label}",
         "summary": "Ответьте в одну строку; без текста откройте окно создания (r предварительно заполняет, Shift+r создаёт)",
-        "usage": "/ответить [label] [text]"
+        "usage": "Выполнить: /reply [label] [text] [--lang '<code>']"
       },
       "resize": {
         "nothing_to_resize": "Нет объектов для изменения размера",
@@ -491,7 +491,7 @@
       },
       "post": {
         "summary": "Опубликовать, сейчас или позже",
-        "usage": "/post [--at '<time>'] '<text>'",
+        "usage": "/post [--at '<time>'] [--lang '<code>'] '<text>'",
         "usage_error": "Использование: {usage}"
       },
       "scheduled": {
@@ -630,7 +630,8 @@
     "no_request_here": "Здесь нет запроса на подписку {label}",
     "request_accepted": "принял(а) запрос на подписку от @{acct}",
     "request_rejected": "отклонён запрос на подписку от @{acct}",
-    "select_request_first": "Сначала выберите запрос на подписку (j/k), или укажите метку или @handle"
+    "select_request_first": "Сначала выберите запрос на подписку (j/k), или укажите метку или @handle",
+    "lang_takes": "--lang принимает двухбуквенный код языка, или {none}"
   },
   "accounts": {
     "login_expired": "Вход истёк или не был начат здесь. Попробуйте ещё раз.",
@@ -1618,7 +1619,17 @@
     },
     "jump_new": "{count, plural, one {Перейти к # новому сообщению} other {Перейти к # новым сообщениям}}",
     "new_divider": "{count, plural, one {# новый} other {# новых}}",
-    "new_posts": "{count, plural, one {# новая публикация} few {# новые публикации} many {# новых публикаций} other {# новых публикации}}"
+    "new_posts": "{count, plural, one {# новая публикация} few {# новые публикации} many {# новых публикаций} other {# новых публикации}}",
+    "post_language": {
+      "code_field": "Двухбуквенный код языка",
+      "invalid": "Код языка состоит из двух строчных букв.",
+      "label": "Язык публикации: {language}",
+      "label_code": "Язык публикации: {language}, {code}",
+      "none": "Нет",
+      "other": "Другое…",
+      "other_title": "Другой язык",
+      "placeholder": "Две буквы"
+    }
   },
   "windows": {
     "desktop_empty": "Рабочий стол {count} пуст: {last, select, yes {положите на него что-нибудь} other {используйте его}} перед созданием другого",

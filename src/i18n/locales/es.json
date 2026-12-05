@@ -99,7 +99,7 @@
       },
       "compose": {
         "summary": "Abrir una ventana de Composer",
-        "usage": "/compose [text] [--in '<placement>']"
+        "usage": "/compose [text] [--at '<time>'] [--in '<placement>'] [--lang '<code>']"
       },
       "connect": {
         "could_not_start": "No se pudo iniciar sesión: {reason}",
@@ -151,7 +151,7 @@
       },
       "dm": {
         "summary": "Envía un mensaje directo en una sola línea",
-        "usage": "/dm @user@host mensaje",
+        "usage": "/dm @user@host mensaje [--lang '<code>']",
         "usage_error": "Uso: {usage}"
       },
       "dock": {
@@ -314,7 +314,7 @@
       "reply": {
         "replied": "↳ respondió a {label}",
         "summary": "Responde en una línea; sin texto, abre el editor de redacción (r rellena, Shift+r redacta)",
-        "usage": "/responder [label] [text]"
+        "usage": "Ejecutar: /reply [label] [text] [--lang '<code>']"
       },
       "resize": {
         "nothing_to_resize": "Nada que redimensionar",
@@ -491,7 +491,7 @@
       },
       "post": {
         "summary": "Publicar, ahora o más tarde",
-        "usage": "/post [--at '<time>'] '<text>'",
+        "usage": "/post [--at '<time>'] [--lang '<code>'] '<text>'",
         "usage_error": "Uso: {usage}"
       },
       "scheduled": {
@@ -630,7 +630,8 @@
     "no_request_here": "No hay solicitud de seguimiento {label} aquí",
     "request_accepted": "aceptó la solicitud de seguimiento de @{acct}",
     "request_rejected": "rechazó la solicitud de seguimiento de @{acct}",
-    "select_request_first": "Seleccione primero una solicitud de seguimiento (j/k), o dé una etiqueta o @handle"
+    "select_request_first": "Seleccione primero una solicitud de seguimiento (j/k), o dé una etiqueta o @handle",
+    "lang_takes": "--lang acepta un código de idioma de dos letras, o {none}"
   },
   "accounts": {
     "login_expired": "El inicio de sesión expiró o no se inició aquí. Vuelve a intentarlo.",
@@ -1618,7 +1619,17 @@
     },
     "jump_new": "{count, plural, one {Ir a la # nueva publicación} other {Ir a las # nuevas publicaciones}}",
     "new_divider": "{count, plural, one {# nuevo} other {# nuevos}}",
-    "new_posts": "{count, plural, one {# nueva publicación} other {# nuevas publicaciones}}"
+    "new_posts": "{count, plural, one {# nueva publicación} other {# nuevas publicaciones}}",
+    "post_language": {
+      "code_field": "Código de idioma de dos letras",
+      "invalid": "Un código de idioma consta de dos letras minúsculas.",
+      "label": "Idioma de la publicación: {language}",
+      "label_code": "Idioma de la publicación: {language}, {code}",
+      "none": "Ninguno",
+      "other": "Otro…",
+      "other_title": "Otro idioma",
+      "placeholder": "Dos letras"
+    }
   },
   "windows": {
     "desktop_empty": "Escritorio {count} está vacío: {last, select, yes {pon algo en él} other {úsalo}} antes de crear otro",
