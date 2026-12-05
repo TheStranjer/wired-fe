@@ -13,17 +13,24 @@ import { NotificationLine } from './NotificationLine';
 import type { AppState } from '../state/appState';
 import { status } from '../test/fixtures';
 import { lineText, note, renderLine as renderWith, seeded } from '../test/notificationCards';
+import { GLYPHS } from '../ui/glyphs';
 
 /** Render the notification line over {@link state}. */
 function renderLine(state: AppState): RenderResult {
   return renderWith(NotificationLine, state);
 }
 
+/** The pixel glyph in the header that leads the card, if it has one. */
+function headerGlyph(container: HTMLElement): Element | null {
+  const header = container.firstElementChild?.firstElementChild;
+  return header?.querySelector('svg[aria-hidden="true"]') ?? null;
+}
+
 describe('notifications as cards', () => {
   it('puts a mention header over the full post card', () => {
     const { container } = renderLine(seeded(note('mention', status('a'))));
 
-    expect(lineText(container)).toMatch(/^@@lain@wired\.example mentioned you/u);
+    expect(lineText(container)).toMatch(/^@lain@wired\.example mentioned you/u);
     expect(screen.getByRole('article', { name: 'Post a0 by @lain@wired.example' })).toBeVisible();
   });
 
@@ -49,33 +56,52 @@ describe('notifications as cards', () => {
   });
 
   it.each([
-    ['favourite', '★', 'favourited your post'],
-    ['reblog', '⟳', 'boosted your post'],
-    ['poll', '☰', 'a poll ended'],
-    ['update', '✎', 'edited a post'],
-    ['status', '●', 'posted'],
-  ])('shows a %s as one compact line with glyph %s', (type, glyph, words) => {
+    ['favourite', 'favourited your post'],
+    ['reblog', 'boosted your post'],
+    ['poll', 'a poll ended'],
+    ['update', 'edited a post'],
+    ['status', 'posted'],
+  ])('shows a %s as one compact line with its words and excerpt', (type, words) => {
     const { container } = renderLine(
       seeded(note(type, status('q', { content: '<p>present day, present time</p>' }))),
     );
 
-    expect(lineText(container)).toContain(glyph);
     expect(lineText(container)).toContain(words);
     expect(lineText(container)).toContain('"present day, present time"');
     expect(screen.queryByRole('article')).toBeNull();
   });
 
-  it('shows a reaction with its own emoji, or a plain glyph without one', () => {
-    const post = status('q');
-    const { container, unmount } = renderLine(seeded(note('reaction', post, { emoji: '🔥' })));
+  it.each([
+    ['mention', 'reply'],
+    ['quote', 'quote'],
+    ['favourite', 'favourite'],
+    ['reblog', 'boost'],
+    ['reaction', 'react'],
+    ['poll', 'poll'],
+    ['update', 'compose'],
+    ['quoted_update', 'compose'],
+    ['status', 'notifications'],
+    ['follow', 'account'],
+    ['follow_request', 'account'],
+  ] as const)('leads a %s with the decorative %s glyph', (type, name) => {
+    const { container } = renderLine(seeded(note(type, status('q'))));
 
-    expect(lineText(container)).toContain('🔥');
+    expect(headerGlyph(container)?.querySelector('path')).toHaveAttribute('d', GLYPHS[name]);
+  });
+
+  it('shows a reaction with its own emoji instead of a glyph', () => {
+    const { container } = renderLine(seeded(note('reaction', status('q'), { emoji: '🔥' })));
+
+    expect(screen.getByText('🔥')).toHaveAttribute('aria-hidden', 'true');
+    expect(headerGlyph(container)).toBeNull();
     expect(lineText(container)).toContain('reacted to your post');
+  });
 
-    unmount();
-    const bare = renderLine(seeded(note('reaction', post)));
+  it('marks a kind without a glyph with a plain *', () => {
+    const { container } = renderLine(seeded(note('severed_relationships', null)));
 
-    expect(lineText(bare.container)).toContain('☺');
+    expect(screen.getByText('*')).toHaveAttribute('aria-hidden', 'true');
+    expect(headerGlyph(container)).toBeNull();
   });
 
   it('shows a follow as a compact line with the sentence and no excerpt', () => {

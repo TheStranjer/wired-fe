@@ -9,6 +9,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { MediaLines } from './MediaLines';
 import { uploadingMedia } from '../state/composerMedia';
+import { GLYPHS } from '../ui/glyphs';
 
 /** The lines over {@link names}, compact or not; the spy gets the picked files. */
 function show(names: readonly string[], compact: boolean): () => void {
@@ -44,6 +45,18 @@ describe(MediaLines, () => {
     show(['cat.png'], true);
 
     expect(screen.getByRole('list', { name: 'Attachments' })).toHaveTextContent('cat.png');
+  });
+
+  it('puts a decorative hourglass before the status of an uploading file', () => {
+    show(['cat.png'], false);
+
+    const status = screen.getByText('uploading…');
+
+    expect(status).toHaveAttribute('aria-live', 'polite');
+    expect(status.querySelector('svg[aria-hidden="true"] path')).toHaveAttribute(
+      'd',
+      GLYPHS.hourglass,
+    );
   });
 
   it('reports the picked files', () => {

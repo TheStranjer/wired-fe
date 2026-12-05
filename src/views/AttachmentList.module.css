@@ -55,6 +55,16 @@
   cursor: pointer;
 }
 
+.uploading {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space);
+}
+
+.uploading > svg {
+  color: var(--color-icon-idle);
+}
+
 .failed {
   color: var(--color-error);
 }

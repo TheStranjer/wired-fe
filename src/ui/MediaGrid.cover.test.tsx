@@ -6,6 +6,7 @@
 import { fireEvent, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
+import { GLYPHS } from './glyphs';
 import { item, renderGrid } from './mediaGridHarness';
 
 const COVER = '[ SENSITIVE — show ]';
@@ -20,6 +21,18 @@ describe('MediaGrid cover', () => {
     expect(screen.getByRole('button', { name: COVER })).toBeInTheDocument();
     expect(screen.queryByRole('img')).toBeNull();
     expect(container.querySelector('video, audio, img')).toBeNull();
+  });
+
+  it('draws the hidden-media glyph and one word on the block', () => {
+    renderGrid([item()], { sensitive: true });
+
+    const cover = screen.getByRole('button', { name: COVER });
+
+    expect(cover).toHaveTextContent(/^sensitive$/u);
+    expect(cover.querySelector('svg[aria-hidden="true"] path')).toHaveAttribute(
+      'd',
+      GLYPHS.mediaHidden,
+    );
   });
 
   it('shows the media once the block is opened', () => {
