@@ -18,10 +18,11 @@ import type { StreamEvent } from './streaming';
 import { type After, timeoutAfter } from './streamTimer';
 import { buildUrl } from './url';
 
-/** One stream to join: its name, and the tag when the stream is `hashtag`. */
+/** One stream to join: its name, the tag of a `hashtag` one and the list id of a `list` one. */
 export type StreamSubscription = {
   readonly stream: string;
   readonly tag?: string;
+  readonly list?: string;
 };
 
 /** Whether the connection is up (`open`) or down and being retried (`failed`). */
@@ -66,9 +67,9 @@ function streamUrl(origin: string): string {
   return buildUrl(origin, STREAMING_PATH, {}).replace(/^http/u, 'ws');
 }
 
-/** What identifies a subscription: its stream and its tag. */
+/** What identifies a subscription: its stream and its tag or list. */
 export function subscriptionKey(subscription: StreamSubscription): string {
-  return `${subscription.stream}:${subscription.tag ?? ''}`;
+  return `${subscription.stream}:${subscription.tag ?? subscription.list ?? ''}`;
 }
 
 /** One connection's socket, retry timer and wanted streams. */
@@ -112,8 +113,7 @@ class StreamLink implements StreamConnection {
     if (this.socket?.readyState !== OPEN) {
       return;
     }
-    const tag = sub.tag === undefined ? {} : { tag: sub.tag };
-    this.socket.send(JSON.stringify({ type, stream: sub.stream, ...tag }));
+    this.socket.send(JSON.stringify({ type, ...sub }));
   }
 
   /** Opens the socket and wires its events to this link. */

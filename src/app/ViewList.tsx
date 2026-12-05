@@ -83,7 +83,9 @@ export function ViewList(props: ViewListProps): JSX.Element {
   const { command, entries, label, run } = props;
   const [asking, setAsking] = useState<Asking | null>(null);
   const choose = (entry: PaneMenuEntry): void => {
-    if (entry.ask === null) {
+    if (entry.open !== undefined) {
+      entry.open();
+    } else if (entry.ask === null) {
       run({ line: entryLine(entry, command), prefill: false });
     } else {
       setAsking({ entry, ask: entry.ask });

@@ -34,7 +34,9 @@ export type WindowKind =
   | 'listens'
   | 'drafts'
   | 'scrobble'
-  | 'filters';
+  | 'filters'
+  | 'list'
+  | 'lists';
 
 /** What a window shows. */
 export type WindowRef = {

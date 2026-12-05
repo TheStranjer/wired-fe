@@ -1,0 +1,4 @@
+[
+  { "id": "12249", "title": "Friends", "replies_policy": "followed", "exclusive": false },
+  { "id": "13585", "title": "Quiet Ones", "replies_policy": "none", "exclusive": true }
+]
