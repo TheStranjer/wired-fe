@@ -8,6 +8,7 @@
  * Whatever is stored is validated on the way out, so a stale or foreign entry
  * reads as a miss. {@link refreshingDetect} and {@link forgetProfile} are how a
  * `/connect` or a capability that answered 404/501 makes the next read fresh.
+ * The moment of detection is what ./redetect ages an entry by.
  */
 import * as v from 'valibot';
 
@@ -55,7 +56,11 @@ const ProfileWireSchema = v.object({
 
 /** The stored record, read back into a {@link CachedProfile}. */
 const CachedProfileSchema: v.GenericSchema<unknown, CachedProfile> = v.pipe(
-  v.object({ detectedAt: v.number(), profile: ProfileWireSchema }),
+  v.object({
+    /** Absent in an entry cached before the field was read: 0, so it is due. */
+    detectedAt: v.optional(v.number(), 0),
+    profile: ProfileWireSchema,
+  }),
   v.transform(({ detectedAt, profile }) => ({
     detectedAt,
     profile: {
@@ -74,13 +79,23 @@ function serializable(capabilities: Capabilities): unknown {
   return { ...capabilities, features: [...capabilities.features] };
 }
 
+/** The entry cached for {@link origin}; one filed under another origin is a miss. */
+function readEntry(storage: ProfileStorage, origin: string): CachedProfile | undefined {
+  const cached = storage.get(origin, CachedProfileSchema);
+  return cached?.profile.origin === origin ? cached : undefined;
+}
+
 /** The profile cached for {@link origin} this session, or undefined. */
 export function readCachedProfile(
   storage: ProfileStorage,
   origin: string,
 ): InstanceProfile | undefined {
-  const cached = storage.get(origin, CachedProfileSchema);
-  return cached?.profile.origin === origin ? cached.profile : undefined;
+  return readEntry(storage, origin)?.profile;
+}
+
+/** When {@link origin}'s cached profile was detected (epoch ms); 0 when that is not known. */
+export function readDetectedAt(storage: ProfileStorage, origin: string): number {
+  return readEntry(storage, origin)?.detectedAt ?? 0;
 }
 
 /** Keeps {@link profile} for the session, stamped with {@link detectedAt} (epoch ms). */
