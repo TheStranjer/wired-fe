@@ -23,6 +23,7 @@ import { type ComposerMediaAction, composerMediaReducer } from './composerMedia'
 import { type RestoreAction, restoreReducer } from './deskRestore';
 import { type FollowAction, applyFollowAction } from './followActions';
 import { type LanguageMenuAction, languageMenuReducer } from './languageMenu';
+import { type RelistAction, relistReducer } from './notificationFilter';
 import { type PlaceAction, placeReducer } from './placeAction';
 import { type SignInAction, signInReducer } from './signIn';
 import { type StartMenuAction, startMenuReducer } from './startMenu';
@@ -36,6 +37,7 @@ export type AppAction =
   | AnonRefusalAction
   | SyncAction
   | AlertAction
+  | RelistAction
   | AccountPickAction
   | StartMenuAction
   | LanguageMenuAction
@@ -67,12 +69,13 @@ const COMPOSER_ACTION_TYPES: Record<ComposerAction['type'], true> = {
   composerAppend: true,
 };
 
-/** The sign-in, sync, alert, account picker, start menu and language list actions: each a one-line transition, handled by {@link smallReducer}. */
+/** The sign-in, sync, alert, relist, account picker, start menu and language list actions: each a one-line transition, handled by {@link smallReducer}. */
 type SmallAction =
   | SignInAction
   | AnonRefusalAction
   | SyncAction
   | AlertAction
+  | RelistAction
   | AccountPickAction
   | StartMenuAction
   | LanguageMenuAction;
@@ -85,6 +88,7 @@ const SMALL_ACTION_TYPES: Record<SmallAction['type'], true> = {
   sync: true,
   syncUnsupported: true,
   dismissAlert: true,
+  relist: true,
   openAccountPick: true,
   closeAccountPick: true,
   startMenu: true,
@@ -141,6 +145,8 @@ function smallReducer(state: AppState, action: SmallAction): AppState {
       return syncReducer(state, action);
     case 'dismissAlert':
       return withAlertDismissed(state);
+    case 'relist':
+      return relistReducer(state, action);
   }
 }
 

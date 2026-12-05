@@ -26,12 +26,14 @@ const NotificationListSchema: v.GenericSchema<unknown, readonly Notification[]> 
   v.array(NotificationSchema);
 
 /** What {@link listNotifications} asks for besides the session: a page, and
- * the two type filters. */
+ * the type filters. */
 type NotificationOptions = {
   /** The page to fetch; omitted when undefined. */
-  readonly page?: PageRequest;
+  readonly page?: PageRequest | undefined;
   /** Non-empty sends the types as repeated `types[]`; empty omits them. */
   readonly types?: readonly string[];
+  /** Pleroma's and Akkoma's spelling of {@link types}: `include_types[]`. */
+  readonly includeTypes?: readonly string[];
   /** Non-empty sends them as repeated `exclude_types[]`; empty omits them. */
   readonly excludeTypes?: readonly string[];
 };
@@ -43,6 +45,9 @@ function notificationsQuery(options: NotificationOptions): Record<string, QueryV
   if (options.types !== undefined && options.types.length > 0) {
     query['types'] = options.types;
   }
+  if (options.includeTypes !== undefined && options.includeTypes.length > 0) {
+    query['include_types'] = options.includeTypes;
+  }
   if (options.excludeTypes !== undefined && options.excludeTypes.length > 0) {
     query['exclude_types'] = options.excludeTypes;
   }
@@ -51,8 +56,9 @@ function notificationsQuery(options: NotificationOptions): Record<string, QueryV
 
 /**
  * One page of {@link session}'s notifications, newest first: `options.page`
- * picks the page, and `options.types` and `options.excludeTypes` filter by
- * notification type when non-empty, each as its own repeated `[]` parameter.
+ * picks the page, and `options.types`, `options.includeTypes` and
+ * `options.excludeTypes` filter by notification type when non-empty, each as
+ * its own repeated `[]` parameter.
  * The answer's `Link` header is wrapped by {@link toPage}. {@link signal} can
  * cancel the request, which answers the `aborted` error.
  */

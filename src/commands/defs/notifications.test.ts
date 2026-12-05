@@ -101,6 +101,8 @@ describe('/notifications', () => {
 
   it('answers to /n and /notifs as well, and its usage shows the text and --in', () => {
     expect(command.aliases).toStrictEqual(['n', 'notifs']);
-    expect(command.usage).toBe('/notifications [text] [--in <placement>]');
+    expect(command.usage).toBe(
+      '/notifications [all|mentions|boosts|favourites|follows|polls|reactions|next|prev] [text] [--in <placement>]',
+    );
   });
 });

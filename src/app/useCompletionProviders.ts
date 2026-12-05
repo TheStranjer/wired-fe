@@ -11,7 +11,8 @@
  * sources after `/feed`; the listed instances after `/connect` (WFE-307). The post labels of the active window (WFE-301) come
  * before all of them, so the argument of a command that takes a post prefers
  * a label, and a `[` word completes to one anywhere on the line. The languages
- * after `/lang` complete too (WFE-310). Command rows carry their detail, with
+ * after `/lang` complete too (WFE-310), and the filter words after
+ * `/notifications`. Command rows carry their detail, with
  * the keys of the effective keymap (WFE-311). The rows are described when they are
  * shown and the hook follows the language, so a switch redraws them in it.
  */
@@ -29,11 +30,13 @@ import { directionProvider } from '../commands/directionWords';
 import { displayProvider } from '../commands/displayWords';
 import { feedProvider } from '../commands/feedWords';
 import { languageProvider } from '../commands/languageWords';
+import { notificationProvider } from '../commands/notificationWords';
 import { postTargetWords } from '../commands/postTargets';
 import { viewProvider } from '../commands/viewProvider';
 import { buildConfig } from '../config/config';
 import { useLocale } from '../i18n/I18nProvider';
 import { buildKeymap } from '../keys/keymap';
+import { offersReactions } from '../state/notificationFilter';
 import { capabilitiesFor } from '../state/selectors';
 import { useAppState } from '../state/StateContext';
 import {
@@ -76,6 +79,7 @@ export function useCompletionProviders(searched: HandleSearch): readonly Provide
         desktopProvider(),
         directionProvider(),
         languageProvider(),
+        notificationProvider(offersReactions(state, state.windows.activeId)),
         viewProvider(),
         connectProvider(buildConfig.instances),
         feedProvider(state),
