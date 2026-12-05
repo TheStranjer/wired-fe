@@ -8,7 +8,7 @@
  * timeline; a `posted as @handle` line confirms it.
  */
 
-import { NotificationsWindow } from './NotificationsWindow';
+import { NotificationsCatchUp, NotificationsWindow } from './NotificationsWindow';
 import { t } from '../../i18n/translate';
 import { postAsWindowAccount } from '../../state/postAsWindowAccount';
 import type { WindowKindDefinition } from '../../state/windowKind';
@@ -18,5 +18,6 @@ export const windowKind: WindowKindDefinition = {
   kind: 'notifications',
   topic: () => t('features.notifications.topic'),
   Component: NotificationsWindow,
+  CatchUp: NotificationsCatchUp,
   onPost: postAsWindowAccount,
 };

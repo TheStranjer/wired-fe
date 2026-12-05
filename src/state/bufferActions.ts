@@ -12,7 +12,7 @@
 import { putBuffer } from './appReducer';
 import type { AppState } from './appState';
 import type { Buffer, BufferLoad } from './buffer';
-import { askForOlder, askToCatchUp } from './bufferAsks';
+import { askForOlder, askToCatchUp, type CatchUpAction } from './bufferAsks';
 import { type BroadcastAction, applyBroadcast, isBroadcast } from './bufferBroadcast';
 import { applyPage, type PageAction } from './bufferPage';
 import { selectEdge, selectKey, selectRelative, toggleRevealed } from './bufferSelection';
@@ -36,7 +36,7 @@ export type BufferAction =
       readonly exhausted?: boolean;
     }
   | { readonly type: 'requestOlder'; readonly windowId: string }
-  | { readonly type: 'catchUp'; readonly windowId: string };
+  | CatchUpAction;
 
 /** The load action, named so its optional paging fields travel as one. */
 type LoadAction = Extract<BufferAction, { readonly type: 'load' }>;
@@ -74,7 +74,7 @@ function applyInWindow(state: AppState, action: WindowAction): AppState {
     case 'requestOlder':
       return applyToBuffer(state, action, askForOlder);
     case 'catchUp':
-      return applyToBuffer(state, action, askToCatchUp);
+      return applyToBuffer(state, action, (buffer) => askToCatchUp(buffer, action.sources));
   }
 }
 
