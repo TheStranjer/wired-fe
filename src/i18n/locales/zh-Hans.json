@@ -1081,7 +1081,8 @@
       "lookup_failed": "无法查找此链接。 {reason, select, network {服务没有响应。} notFound {未找到该曲目。} other {无法读取响应。}}",
       "lookup_filled": "已从 {source, select, youtube {YouTube} spotify {Spotify} other {链接}} 填写。",
       "lookup_not_handled": "无法查找此链接。请自己填写字段。",
-      "artist_missing_spotify": "Spotify 未提供艺人信息 — 请填写。"
+      "artist_missing_spotify": "Spotify 未提供艺人信息 — 请填写。",
+      "musicbrainz_guessed": "从 MusicBrainz 推测 — 请核对。"
     },
     "report": {
       "no_rule": "请至少勾选一条规则。",
