@@ -1079,12 +1079,18 @@
     "scrobble": {
       "album": "Album",
       "artist": "Artist",
+      "artist_guessed": "Guessed from the video — check it.",
       "form_label": "Scrobble",
       "length": "Length",
       "length_error": "Use ss, m:ss or h:mm:ss.",
       "link": "Link",
       "link_error": "A link starts with http:// or https://",
       "log_label": "scrobble messages",
+      "look_up": "Look up",
+      "looking_up": "Looking up…",
+      "lookup_failed": "Couldn't look this link up. {reason, select, network {The service didn't answer.} notFound {The track wasn't found.} other {The answer couldn't be read.}}",
+      "lookup_filled": "Filled in from {source, select, youtube {YouTube} other {the link}}.",
+      "lookup_not_handled": "This link can't be looked up. Fill in the fields yourself.",
       "send": "Send",
       "signed_out": "Sign in to scrobble.",
       "title": "Title"

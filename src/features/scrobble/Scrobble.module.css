@@ -24,6 +24,27 @@
   gap: var(--space);
 }
 
+.lookUp {
+  align-self: flex-start;
+  margin-top: calc(var(--line-height) * 1em);
+  padding: 0 var(--space);
+  border: var(--border-width) solid var(--color-border-idle);
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font: inherit;
+  cursor: pointer;
+}
+
+.lookUp:disabled {
+  color: var(--color-dim);
+  cursor: default;
+}
+
+.status {
+  margin: 0;
+  color: var(--color-dim);
+}
+
 .field {
   display: flex;
   flex: 1;
@@ -60,7 +81,8 @@
 }
 
 .input:focus-visible,
-.send:focus-visible {
+.send:focus-visible,
+.lookUp:focus-visible {
   outline: var(--border-width-focus) solid var(--color-accent);
 }
 

@@ -1,7 +1,7 @@
 /**
  * What `/scrobble` does (decisions 6 and 23). Bare, it opens the scrobble
  * window of the posting account, and with a lone http(s) address it fills the
- * window's link. Any other text is a listen posted at once, the IRC `/np`:
+ * window's link and looks it up. Any other text is a listen posted at once, the IRC `/np`:
  * `Artist - Title` splits, anything else is the title. `/as <account>
  * /scrobble …` does the same as that account.
  */
@@ -23,12 +23,16 @@ import { activeWindow, windowId } from '../windows/model';
 /** A lone http(s) address. */
 const LINK = /^https?:\/\/\S+$/iu;
 
-/** Opens or focuses {@link account}'s scrobble window, with {@link link} filled in unless blank. */
+/**
+ * Opens or focuses {@link account}'s scrobble window; a link that is not blank
+ * is filled in and looked up.
+ */
 function openForm(context: CommandContext, account: StoredAccount, link: string): CommandOutcome {
   const action = scrobbleWindowOpen(account);
   context.dispatchWindows(action);
   if (link !== '') {
-    context.dispatch({ type: 'scrobbleEdit', windowId: windowId(action.ref), patch: { link } });
+    const patch = { link, asked: true };
+    context.dispatch({ type: 'scrobbleEdit', windowId: windowId(action.ref), patch });
   }
   return OK;
 }

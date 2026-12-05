@@ -1,13 +1,16 @@
 /**
  * The scrobble windows' forms as pure state (decision 23): what each holds in
- * its fields, whether its send is in flight and the last refusal. A pane is
+ * its fields, whether its send is in flight, the last refusal and the link's
+ * lookup (./scrobbleLookup). A pane is
  * persistent, so what is typed must outlive the component, and `/scrobble
  * <url>` fills a window from outside. The forms sit in `AppState.scrobbles` by
  * window id; a closed window's form is dropped (./composerActions).
  */
 
 import type { AppState } from './appState';
+import { type LookupState, lookedUpPatch } from './scrobbleLookup';
 import type { Visibility } from '../api/schemas/status';
+import type { LookupResult } from '../api/trackLookup/chain';
 
 /** Who may see a listen: every audience but `local`, which a listen cannot have. */
 export type ScrobbleAudience = Exclude<Visibility, 'local'>;
@@ -28,14 +31,28 @@ export type ScrobbleForm = TrackText & {
   readonly sending: boolean;
   /** Why the last send failed; null when it did not. */
   readonly error: string | null;
+  /** The fields holding the user's own text, which no lookup overwrites; absent is none. */
+  readonly typed?: ReadonlySet<keyof TrackText>;
+  /** Where the link's lookup stands; absent is idle. */
+  readonly lookup?: LookupState;
+  /** Whether the form is to look its link up as soon as it shows. */
+  readonly asked?: boolean;
 };
 
 /** One thing that can happen to a scrobble window's form. */
-export type ScrobbleAction = {
-  readonly type: 'scrobbleEdit';
-  readonly windowId: string;
-  readonly patch: Partial<ScrobbleForm>;
-};
+export type ScrobbleAction =
+  | {
+      readonly type: 'scrobbleEdit';
+      readonly windowId: string;
+      readonly patch: Partial<ScrobbleForm>;
+    }
+  | {
+      readonly type: 'scrobbleLookedUp';
+      readonly windowId: string;
+      /** The lookup that ended; only the one still running is listened to. */
+      readonly request: AbortController;
+      readonly result: LookupResult;
+    };
 
 /** The track fields with nothing typed. */
 export const EMPTY_TRACK: TrackText = { link: '', title: '', artist: '', album: '', length: '' };
@@ -53,12 +70,26 @@ export function scrobbleAudience(visibility: Visibility): ScrobbleAudience {
   return visibility === 'local' ? 'public' : visibility;
 }
 
+/** What {@link action} changes of {@link form}; null for the answer to a lookup it no longer awaits. */
+function patchOf(form: ScrobbleForm, action: ScrobbleAction): Partial<ScrobbleForm> | null {
+  if (action.type === 'scrobbleEdit') {
+    return action.patch;
+  }
+  const awaited = form.lookup?.kind === 'running' && form.lookup.request === action.request;
+  return awaited ? lookedUpPatch(form, action.result) : null;
+}
+
 /** Move the forms along by one action; the same state when the window is not a scrobble one. */
 export function scrobbleReducer(state: AppState, action: ScrobbleAction): AppState {
   const win = state.windows.windows.find((candidate) => candidate.id === action.windowId);
   if (win?.ref.kind !== 'scrobble') {
     return state;
   }
-  const form = { ...scrobbleForm(state, action.windowId), ...action.patch };
-  return { ...state, scrobbles: new Map(state.scrobbles).set(action.windowId, form) };
+  const form = scrobbleForm(state, action.windowId);
+  const patch = patchOf(form, action);
+  if (patch === null) {
+    return state;
+  }
+  const scrobbles = new Map(state.scrobbles).set(action.windowId, { ...form, ...patch });
+  return { ...state, scrobbles };
 }

@@ -30,6 +30,7 @@ const DRAFT_ACTION_TYPES: Record<DraftAction['type'], true> = {
   composerSent: true,
   draftsKept: true,
   scrobbleEdit: true,
+  scrobbleLookedUp: true,
 };
 
 /** Whether this action belongs to the drafts. */
@@ -44,7 +45,7 @@ function isMediaAction(action: DraftAction): action is ComposerMediaAction {
 
 /** The transition of one {@link DraftAction}. */
 export function draftReducer(state: AppState, action: DraftAction): AppState {
-  if (action.type === 'scrobbleEdit') {
+  if (action.type === 'scrobbleEdit' || action.type === 'scrobbleLookedUp') {
     return scrobbleReducer(state, action);
   }
   return isMediaAction(action)
