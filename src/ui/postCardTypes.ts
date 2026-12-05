@@ -6,6 +6,7 @@ import type { ChatMark, DmRecipient } from './cardDm';
 import type { EmojiRef } from './emojify';
 import type { PostActionLine, PostActionLines, ReactPicker } from './postActionTypes';
 import type { PostRowProps } from './PostRow';
+import type { TimestampStyle } from '../lib/time';
 
 /** An account's picture URLs: the (maybe animated) image and its still. */
 type AvatarUrls = { readonly src: string; readonly staticSrc: string };
@@ -29,6 +30,8 @@ export type PostCardProps = Omit<PostRowProps, 'author' | 'boostedBy'> & {
   readonly showAvatar: boolean;
   /** Whether media draws as a grid; false leaves the IRC placeholder lines. */
   readonly showImages: boolean;
+  /** Whether the card's top line shows the post's age or the clock time. */
+  readonly timestamps: TimestampStyle;
   /** The accounts a direct message names besides its author, for its header strip. */
   readonly recipients: readonly DmRecipient[];
   /** The bubble placement in a DM window; null for a card anywhere else. */

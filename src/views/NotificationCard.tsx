@@ -3,7 +3,7 @@
  * window's density is `cards`. A mention, reply or quote with a post is a header
  * line (`@ alice mentioned you`) above the post's own card. Every other kind is
  * one compact line: a small avatar (when the window shows avatars), a glyph per
- * kind (★ ⟳ ☰ ✎ ●, the emoji for a reaction), who did what, the clock and, when
+ * kind (★ ⟳ ☰ ✎ ●, the emoji for a reaction), who did what, the time and, when
  * there is a post, a dim one-line excerpt that opens its thread. The actor's
  * handle is a click target to their profile (WFE-106) wherever the sentence
  * names one. The IRC rendering stays in ./NotificationLine.
@@ -30,8 +30,8 @@ import { bufferFor, displayFor, windowAccountKey } from '../state/selectors';
 import { useAppDispatch, useAppState } from '../state/StateContext';
 import { threadWindowOpen } from '../state/threadWindow';
 import { Avatar } from '../ui/Avatar';
+import { CardTime } from '../ui/CardTime';
 import { onMiddleClick } from '../ui/middleClick';
-import { Timestamp } from '../ui/Timestamp';
 import { ViaMark } from '../ui/ViaMark';
 
 /** Props of {@link NotificationCard}: the window the line is shown in, and the line. */
@@ -79,7 +79,7 @@ function ActorButton(props: {
 
 /**
  * The notification's header: avatar, glyph, who did what, the account of a
- * multi-account feed it came through when `marked`, and the clock.
+ * multi-account feed it came through when `marked`, and the time.
  */
 function Header(props: NotificationCardProps & { readonly marked: boolean }): JSX.Element {
   const state = useAppState();
@@ -115,7 +115,11 @@ function Header(props: NotificationCardProps & { readonly marked: boolean }): JS
         {entry.text}
       </span>
       {via === null ? undefined : <ViaMark via={via} form="card" />}
-      <Timestamp date={new Date(createdAt)} format={state.settings.clockFormat} />
+      <CardTime
+        date={new Date(createdAt)}
+        format={state.settings.clockFormat}
+        timestamps={state.settings.timestamps}
+      />
     </div>
   );
 }

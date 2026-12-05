@@ -132,6 +132,7 @@ describe(mergedSettings, () => {
       replyIn: 'split',
       streamMade: false,
       theme: 'wired',
+      timestamps: 'age',
     });
   });
 
@@ -160,12 +161,14 @@ describe(mergedSettings, () => {
     },
   );
 
-  it.each<Partial<Settings>>([{ avatars: false }, { density: 'lines' }, { images: false }])(
-    'hands back a new record when %o turns a knob',
-    (patch) => {
-      expect(mergedSettings(DEFAULT_SETTINGS, patch)).not.toBe(DEFAULT_SETTINGS);
-    },
-  );
+  it.each<Partial<Settings>>([
+    { avatars: false },
+    { density: 'lines' },
+    { images: false },
+    { timestamps: 'clock' },
+  ])('hands back a new record when %o turns a knob', (patch) => {
+    expect(mergedSettings(DEFAULT_SETTINGS, patch)).not.toBe(DEFAULT_SETTINGS);
+  });
 
   it('takes a fresh list of key overrides', () => {
     const keyOverrides: readonly KeyOverride[] = [

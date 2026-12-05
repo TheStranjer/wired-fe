@@ -1,10 +1,7 @@
 /**
- * Tests for settings: the one default record a session starts from, the
- * SettingsSchema that reads them back from storage (every field optional, every
- * default filled in, junk refused so the reader of storage can fall back) and
- * the SETTING_KEYS metadata /set lists and checks itself against: every visible
- * knob the type names, exactly once, with its values and description, and the
- * hidden ones among none of them.
+ * Tests for settings: the default record, the SettingsSchema that reads them
+ * back from storage (every field optional, junk refused) and the SETTING_KEYS
+ * metadata /set lists: every visible knob exactly once and no hidden one.
  */
 
 import * as v from 'valibot';
@@ -45,6 +42,7 @@ const CHOSEN: Settings = {
   replyIn: 'hidden',
   streamMade: true,
   theme: 'lain',
+  timestamps: 'clock',
 };
 
 /** Parse {@link input} with SettingsSchema. */
@@ -71,6 +69,7 @@ describe('the settings a session starts from', () => {
       replyIn: 'split',
       streamMade: false,
       theme: 'wired',
+      timestamps: 'age',
     });
   });
 
@@ -92,6 +91,7 @@ describe('the settings a session starts from', () => {
       'replyIn',
       'streamMade',
       'theme',
+      'timestamps',
     ]);
   });
 
@@ -192,6 +192,7 @@ describe('the setting metadata /set reads', () => {
       'openIn',
       'replyIn',
       'theme',
+      'timestamps',
     ];
 
     expect([...keys].sort()).toStrictEqual(listed.sort());
@@ -214,7 +215,7 @@ describe('the setting metadata /set reads', () => {
     expect(keys).not.toContain('streamMade');
   });
 
-  it('gives the six enum knobs their values', () => {
+  it('gives the seven enum knobs their values', () => {
     const enums = SETTING_KEYS.filter((meta) => meta.kind === 'enum');
     const keys = enums.map((meta) => meta.key);
 
@@ -225,6 +226,7 @@ describe('the setting metadata /set reads', () => {
       'openIn',
       'replyIn',
       'theme',
+      'timestamps',
     ]);
 
     for (const meta of enums) {

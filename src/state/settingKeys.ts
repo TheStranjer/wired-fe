@@ -7,7 +7,14 @@
  */
 
 import { PLACEMENTS } from './placement';
-import { CLOCK_FORMATS, DENSITIES, type Settings, THEMES, VISIBILITIES } from './settings';
+import {
+  CLOCK_FORMATS,
+  DENSITIES,
+  type Settings,
+  THEMES,
+  TIMESTAMP_STYLES,
+  VISIBILITIES,
+} from './settings';
 import { literals } from '../i18n/messages';
 import { t } from '../i18n/translate';
 
@@ -105,6 +112,14 @@ export const SETTING_KEYS: readonly SettingKey[] = [
     values: THEMES,
     get description(): string {
       return t('state.setting_theme');
+    },
+  },
+  {
+    key: 'timestamps',
+    kind: 'enum',
+    values: TIMESTAMP_STYLES,
+    get description(): string {
+      return t('state.setting_timestamps', literals(...TIMESTAMP_STYLES));
     },
   },
 ];
