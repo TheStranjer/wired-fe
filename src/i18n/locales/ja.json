@@ -554,6 +554,10 @@
         "summary": "投稿を誰がお気に入りにしたか、誰がブーストしたか、誰がリアクションしたかを確認する",
         "usage": "/who [ラベル] [お気に入り|ブースト|リアクション]",
         "usage_error": "使用法: {usage}"
+      },
+      "place": {
+        "summary": "より新しい閲覧場所があるか確認するか、または{go}してそこに移動する",
+        "usage": "/place [{go} [@account]]"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# ペイン} other {# ペイン}}",
@@ -755,7 +759,18 @@
     "menu_bookmarks": "ブックマーク",
     "menu_drafts": "下書き",
     "menu_scrobble": "再生を記録",
-    "menu_filters": "フィルター"
+    "menu_filters": "フィルター",
+    "menu_place": "読書スペースへ移動",
+    "place": {
+      "ask_newer": "別のデバイスで先に進んで読みました。Home · @{account} のより新しい投稿に移動しますか？",
+      "ask_post": "別のデバイスで続きを読む。@{author}'sの{time}の投稿をHome · @{account}で開きますか？",
+      "go": "そこへ行って",
+      "none": "まだ @{handle} の読書位置は保存されていません。",
+      "stay": "ここにいてください",
+      "title": "他の場所でさらにお読みください。",
+      "unread": "サーバーからあなたの読書位置を読み取れませんでした。",
+      "up_to_date": "あなたの読書位置は最新です。"
+    }
   },
   "capabilities": {
     "cannot": {

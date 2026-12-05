@@ -554,6 +554,10 @@
         "summary": "Ver quién marcó una publicación como favorita, quién la impulsó (boost) o quién reaccionó a ella",
         "usage": "/who [etiqueta] [favoritos|impulsos|reacciones]",
         "usage_error": "Uso: {usage}"
+      },
+      "place": {
+        "summary": "Comprueba si hay un lugar de lectura más reciente, o {go} a él",
+        "usage": "/place [{go} [@account]]"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# panel} other {# paneles}}",
@@ -755,7 +759,18 @@
     "menu_bookmarks": "Marcadores",
     "menu_drafts": "Borradores",
     "menu_scrobble": "Registrar reproducción",
-    "menu_filters": "Filtros"
+    "menu_filters": "Filtros",
+    "menu_place": "Ir al lugar de lectura",
+    "place": {
+      "ask_newer": "Has leído más en otro dispositivo. ¿Ir a una publicación más reciente en Home · @{account}?",
+      "ask_post": "Has seguido leyendo en otro dispositivo. ¿Ir a la publicación de @{author}'s de {time} en Inicio · @{account}?",
+      "go": "Ve allí",
+      "none": "Aún no se ha guardado ningún lugar de lectura para @{handle}.",
+      "stay": "Quédate aquí",
+      "title": "Lea más en otro lugar",
+      "unread": "No se pudo leer tu posición de lectura desde el servidor.",
+      "up_to_date": "Tu lugar de lectura está actualizado."
+    }
   },
   "capabilities": {
     "cannot": {

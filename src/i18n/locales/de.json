@@ -554,6 +554,10 @@
         "summary": "Ansehen, wer einen Beitrag als Favorit markiert, wer ihn geboostet hat oder wer darauf reagiert hat",
         "usage": "/who [Label] [Favoriten|Boosts|Reaktionen]",
         "usage_error": "Verwendung: {usage}"
+      },
+      "place": {
+        "summary": "Prüfen Sie, ob ein neuerer Leseort vorhanden ist, oder {go} dorthin",
+        "usage": "/place [{go} [@account]]"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# Bereich} other {# Bereiche}}",
@@ -755,7 +759,18 @@
     "menu_bookmarks": "Lesezeichen",
     "menu_drafts": "Entwürfe",
     "menu_scrobble": "Wiedergabe aufzeichnen",
-    "menu_filters": "Filter"
+    "menu_filters": "Filter",
+    "menu_place": "Zum Leseplatz gehen",
+    "place": {
+      "ask_newer": "Sie haben auf einem anderen Gerät weitergelesen. Zu einem neueren Beitrag in Home · @{account} wechseln?",
+      "ask_post": "Sie haben auf einem anderen Gerät weitergelesen. Zum @{author}'s Beitrag von {time} in Home · @{account} gehen?",
+      "go": "Geh dorthin",
+      "none": "Für @{handle} wurde noch kein Leseort gespeichert.",
+      "stay": "Bleib hier",
+      "title": "Lesen Sie an anderer Stelle weiter.",
+      "unread": "Konnte deine Leseposition nicht vom Server abrufen.",
+      "up_to_date": "Ihr Lesestand ist aktuell."
+    }
   },
   "capabilities": {
     "cannot": {

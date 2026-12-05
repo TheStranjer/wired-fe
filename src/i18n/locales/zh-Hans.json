@@ -554,6 +554,10 @@
         "summary": "查看谁将帖子标为收藏、谁转发（boost）了该帖子或谁对其做出了反应",
         "usage": "/who [标签] [收藏|转发|反应]",
         "usage_error": "用法: {usage}"
+      },
+      "place": {
+        "summary": "检查是否有更新的阅读位置，或{go}前往它",
+        "usage": "/place [{go} [@account]]"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# 窗格} other {# 窗格}}",
@@ -755,7 +759,18 @@
     "menu_bookmarks": "书签",
     "menu_drafts": "草稿",
     "menu_scrobble": "提交收听记录",
-    "menu_filters": "筛选"
+    "menu_filters": "筛选",
+    "menu_place": "前往阅览区",
+    "place": {
+      "ask_newer": "您在其他设备上继续阅读。要前往 Home · @{account} 上的较新帖子吗？",
+      "ask_post": "您在另一台设备上继续阅读。要前往 Home · @{account} 中 @{author}'s 于 {time} 的帖子吗？",
+      "go": "去那里",
+      "none": "尚未为 @{handle} 保存任何阅读位置。",
+      "stay": "待在这里",
+      "title": "请在其他地方继续阅读。",
+      "unread": "无法从服务器读取您的阅读位置。",
+      "up_to_date": "你的阅读位置已更新。"
+    }
   },
   "capabilities": {
     "cannot": {
