@@ -39,6 +39,8 @@ const KindSchema = v.picklist([
   'listens',
   'drafts',
   'scrobble',
+  'list',
+  'lists',
 ]);
 
 /** What a window shows. */

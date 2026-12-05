@@ -39,6 +39,7 @@ function refOf(kind: WindowKind): WindowRef {
 describe(lineVerdict, () => {
   it.each([
     ['home', ['home']],
+    ['list', ['home']],
     ['dm', ['home']],
     ['notifications', ['notifications']],
     ['local', ['public']],
@@ -62,6 +63,7 @@ describe(lineVerdict, () => {
     ['local', 'public'],
     ['federated', 'public'],
     ['tag:lain', 'public'],
+    ['list:7', 'home'],
   ] as const)('gives a feed line from %s the %s context', (source: FeedSource, expected) => {
     const ref: WindowRef = { kind: 'feed', accountKey: null, target: 'f' };
     const state = appReducer(filterDesk({ ref }), {

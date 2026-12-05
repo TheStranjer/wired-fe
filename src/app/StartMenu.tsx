@@ -9,18 +9,20 @@
  * While the posting account's instance takes listens, `Scrobble` runs
  * `/scrobble --in float` (./launcherEntries).
  * While someone is signed in, `Edit profile` runs `/profile edit --in float`.
+ * A `Lists` row swaps the views for the active account's lists (./StartLists).
  * Its last row, `Language…` (WFE-310), runs `/lang --pick`, which swaps the
  * views for the list of interface languages (./LanguageList, the
  * `languageMenu` flag of the app state) until a language is chosen, whose
  * row runs `/lang <code>`. The `/lang` hotkeys open the same list.
  */
-import { useEffect, useId, useMemo, useRef } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { JSX } from 'react';
 
 import { LanguageList } from './LanguageList';
 import { scrobbleEntries, startMenuEntries } from './launcherEntries';
 import { paneMenuEntries } from './paneMenu';
 import type { PaneMenuEntry } from './paneMenu';
+import { StartLists } from './StartLists';
 import styles from './StartMenu.module.css';
 import { useAvailableRegistry } from './useAvailableRegistry';
 import { useStartDismiss } from './useStartDismiss';
@@ -57,12 +59,21 @@ function useClose(): () => void {
   };
 }
 
-/** The open list of views, id `id`: it takes focus on its first row as it opens, and a chosen row closes the menu and runs its line. */
-function StartPopup(props: { readonly id: string; readonly close: () => void }): JSX.Element {
+/** The row that swaps the views for the lists: it opens a level, running nothing. */
+function listsEntry(label: string, open: () => void): PaneMenuEntry {
+  return { id: 'lists', label, text: '', literal: true, pick: null, ask: null, open };
+}
+
+/** The open list of views, id `id`: it takes focus on its first row as it opens. */
+function StartViews(props: {
+  readonly id: string;
+  readonly run: (line: PostActionLine) => void;
+  readonly showLists: (shown: boolean) => void;
+}): JSX.Element {
+  const { showLists } = props;
   const registry = useAvailableRegistry();
   const state = useAppState();
   const { settings, accounts } = state;
-  const { run } = usePostActions();
   const popupRef = useRef<HTMLDivElement | null>(null);
   const t = useT();
   const entries = useMemo(
@@ -70,21 +81,46 @@ function StartPopup(props: { readonly id: string; readonly close: () => void }):
       ...startMenuEntries(paneMenuEntries(registry, settings.feeds, t)),
       ...scrobbleEntries(state, registry, t('app.menu_scrobble')),
       ...profileEntries(accounts.length > 0, t('app.menu_edit_profile')),
+      listsEntry(t('app.start_lists'), () => {
+        showLists(true);
+      }),
       languageEntry(t('app.language_row')),
     ],
-    [state, registry, settings.feeds, accounts.length, t],
+    [state, registry, settings.feeds, accounts.length, showLists, t],
   );
   useEffect(() => {
     popupRef.current?.querySelector('button')?.focus();
   }, []);
+  return (
+    <div className={styles['popup']} id={props.id} ref={popupRef}>
+      <ViewList
+        command="float"
+        entries={entries}
+        label={t('app.open_view_float')}
+        run={props.run}
+      />
+    </div>
+  );
+}
+
+/** The open menu: the views, or the lists one level down; a chosen row closes it and runs its line. */
+function StartPopup(props: { readonly id: string; readonly close: () => void }): JSX.Element {
+  const { run } = usePostActions();
+  const [lists, setLists] = useState(false);
   const choose = (line: PostActionLine): void => {
     props.close();
     run(line);
   };
-  return (
-    <div className={styles['popup']} id={props.id} ref={popupRef}>
-      <ViewList command="float" entries={entries} label={t('app.open_view_float')} run={choose} />
-    </div>
+  return lists ? (
+    <StartLists
+      back={() => {
+        setLists(false);
+      }}
+      id={props.id}
+      run={choose}
+    />
+  ) : (
+    <StartViews id={props.id} run={choose} showLists={setLists} />
   );
 }
 

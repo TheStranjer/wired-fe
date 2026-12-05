@@ -67,6 +67,7 @@ describe(fetchSourcePage, () => {
     ['local', '/api/v1/timelines/public'],
     ['federated', '/api/v1/timelines/public'],
     ['tag:lain', '/api/v1/timelines/tag/lain'],
+    ['list:7', '/api/v1/timelines/list/7'],
   ] as const)('reads %s as posts fetched by its account', async (source, path) => {
     const seen = serve(path, [status('2'), status('1')]);
 
