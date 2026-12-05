@@ -1103,6 +1103,9 @@
       "muted": "stumm",
       "verified": "verifiziert",
       "verified_title": "verifizierter Link"
+    },
+    "link_card": {
+      "label": "Link: {title}, {provider}"
     }
   },
   "views": {

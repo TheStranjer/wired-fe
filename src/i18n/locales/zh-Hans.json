@@ -1103,6 +1103,9 @@
       "muted": "已静音",
       "verified": "已验证",
       "verified_title": "已验证的链接"
+    },
+    "link_card": {
+      "label": "链接: {title}, {provider}"
     }
   },
   "views": {

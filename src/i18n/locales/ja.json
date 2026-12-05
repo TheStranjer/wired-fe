@@ -1103,6 +1103,9 @@
       "muted": "ミュート",
       "verified": "確認済み",
       "verified_title": "確認済みのリンク"
+    },
+    "link_card": {
+      "label": "リンク: {title}, {provider}"
     }
   },
   "views": {
