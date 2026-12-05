@@ -109,9 +109,9 @@ describe('a row without a confirmation', () => {
   it('runs its line at once, with no dialog', () => {
     const run = renderCard(THEIRS);
 
-    choose('Quote');
+    choose('Copy link');
 
-    expect(run).toHaveBeenCalledExactlyOnceWith({ line: '/quote a0', prefill: false });
+    expect(run).toHaveBeenCalledExactlyOnceWith({ line: '/copy a0', prefill: false });
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });

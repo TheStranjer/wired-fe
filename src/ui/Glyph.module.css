@@ -1,0 +1,9 @@
+/* A pixel glyph: every cell of its 12-cell grid is a sharp square. */
+
+.glyph {
+  display: block;
+  flex: none;
+  inline-size: var(--size-glyph);
+  block-size: var(--size-glyph);
+  shape-rendering: crispedges;
+}

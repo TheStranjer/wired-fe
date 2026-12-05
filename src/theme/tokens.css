@@ -16,22 +16,20 @@
  * keep at least 3:1 against `--color-bg` (WCAG 1.4.11).
  *
  * Every color here is text on `--color-bg` or on `--color-bar-bg` somewhere in
- * the shell, so every one of them clears 4.5:1 against both (WCAG 2.1 AA at the
- * 14px body size); `--color-dim` is the floor of the ladder, and the axe-core
- * pass in e2e/screens.spec.ts is what keeps it there. There are two
- * exceptions. The two `--effect-*` tokens (WFE-132) are not text: they tint
- * the optional CRT overlay src/theme/effects.css paints under
- * `data-effects='on'`, and the scanline alpha stays at or below 0.15 so the
- * overlay never costs a theme its readable contrast. `--color-scrim`
- * (WFE-278) is not text either: it tints the page behind a modal, and the
- * modal box itself (`--color-bar-bg`) stays opaque, so the dialog text keeps
- * its contrast.
+ * the shell, so each clears 4.5:1 against both (WCAG 2.1 AA at the 14px body
+ * size); `--color-dim` is the floor of the ladder, kept there by the axe-core
+ * pass in e2e/screens.spec.ts. The exceptions are not text. `--color-icon-idle`
+ * (decision 20) colours a resting glyph: at least 3:1 against `--color-bg`.
+ * The `--effect-*` tokens (WFE-132) tint the optional CRT overlay of
+ * src/theme/effects.css, the scanline alpha at or below 0.15. `--color-scrim`
+ * (WFE-278) tints the page behind a modal, whose box stays opaque.
  */
 :root {
   --color-bg: #0a0a0a;
   --color-fg: #d0d0d0;
   --color-dim: #8f8f8f;
   --color-accent: #8dffaa;
+  --color-icon-idle: #4c855a;
   --color-border-focus: #6f3;
   --color-border-idle: #1f7a3a;
   --color-border-popup: #808080;
@@ -55,6 +53,7 @@
   --line-height-content: var(--line-height);
   --space: 0.5rem;
   --link-card-thumb: 72px;
+  --size-glyph: 24px;
 }
 
 /* `bodyFont: 'prose'` (decision 16), set by src/app/useTheme. */
@@ -69,6 +68,7 @@
   --color-fg: #d7c6cc;
   --color-dim: #a3868f;
   --color-accent: #e0507a;
+  --color-icon-idle: #b54264;
   --color-border-focus: #e0507a;
   --color-border-idle: #a84763;
   --color-border-popup: #808080;
@@ -90,6 +90,7 @@
   --color-fg: #e8e8e8;
   --color-dim: #9a9a9a;
   --color-accent: #f2d34b;
+  --color-icon-idle: #9d8931;
   --color-border-focus: #f2d34b;
   --color-border-idle: #8c7424;
   --color-border-popup: #808080;

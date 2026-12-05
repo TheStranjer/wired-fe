@@ -1,21 +1,24 @@
 /**
  * The buttons of a post card's action bar (WFE-209): one button per command,
- * handing on the line the registry gave it, and the three that carry a tally
- * (reply, boost, favourite) with their counts in the language in use. Purely
- * presentational; see {@link PostActions} for the bar itself.
+ * drawing its glyph and handing on the line the registry gave it, and the three
+ * that carry a tally (reply, boost, favourite) with their counts in the
+ * language in use. Purely presentational; see {@link PostActions} for the bar.
  */
 import type { JSX } from 'react';
 
+import { Glyph } from './Glyph';
+import type { GlyphName } from './glyphs';
 import styles from './PostActions.module.css';
 import type { PostActionLine, PostActionLines } from './postActionTypes';
+import type { PostMetaProps } from './PostMeta';
 import { readOnlyProps } from './readOnlyProps';
 import { formatNumber } from '../i18n/format';
 import { useLocale, useT } from '../i18n/I18nProvider';
 
 /** One button's look, and the line its press hands on; no line, no button. */
 type ButtonProps = {
-  readonly glyph: string;
-  /** The tally drawn after the glyph by CSS, so the button's text is the glyph alone. */
+  readonly glyph: GlyphName;
+  /** The tally, drawn after the glyph by CSS. */
   readonly count?: string | undefined;
   readonly name: string;
   readonly title?: string | undefined;
@@ -59,7 +62,7 @@ function BarButton(props: ButtonProps): JSX.Element | null {
       {...readOnlyProps(readOnly)}
       aria-label={name}
       aria-pressed={pressed}
-      className={[styles['button'], pressed === true ? styles['on'] : undefined].join(' ')}
+      className={styles['button']}
       data-count={count}
       onClick={() => {
         onAction(line);
@@ -67,7 +70,7 @@ function BarButton(props: ButtonProps): JSX.Element | null {
       title={title}
       type="button"
     >
-      {glyph}
+      <Glyph name={glyph} />
     </button>
   );
 }
@@ -103,7 +106,7 @@ export function ReplyButton(props: Omit<CountedProps, 'on'>): JSX.Element {
   return (
     <BarButton
       count={tally(locale, count)}
-      glyph="↩"
+      glyph="reply"
       line={lines['reply']}
       name={replyName(t, label, count)}
       onAction={onAction}
@@ -121,13 +124,31 @@ export function BoostButton(props: CountedProps): JSX.Element {
     <ToggleButton
       commands={['boost', 'unboost']}
       count={tally(locale, count)}
-      glyph="⟳"
+      glyph="boost"
       lines={lines}
       name={t('ui.post_actions.boost', { label })}
       on={on}
       onAction={onAction}
       readOnly={readOnly}
       title={noun(t, 'format.boost_count', count)}
+    />
+  );
+}
+
+/** The quote button: only for a post that may be passed on (public or unlisted). */
+export function QuoteButton(
+  props: Omit<CountedProps, 'count' | 'on'> & Pick<PostMetaProps, 'visibility'>,
+): JSX.Element {
+  const { label, lines, onAction, readOnly, visibility } = props;
+  const t = useT();
+  const shareable = visibility === 'public' || visibility === 'unlisted';
+  return (
+    <BarButton
+      glyph="quote"
+      line={shareable ? lines['quote'] : undefined}
+      name={t('ui.post_actions.quote', { label })}
+      onAction={onAction}
+      readOnly={readOnly}
     />
   );
 }
@@ -141,7 +162,7 @@ export function FavouriteButton(props: CountedProps): JSX.Element {
     <ToggleButton
       commands={['fav', 'unfav']}
       count={tally(locale, count)}
-      glyph="★"
+      glyph="favourite"
       lines={lines}
       name={t('ui.post_actions.favourite', { label })}
       on={on}
