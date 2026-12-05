@@ -1473,6 +1473,9 @@
       "discard": "Descartar",
       "media_lost": "Los archivos adjuntos no se conservaron.",
       "restored": "Se restauró tu borrador sin enviar."
+    },
+    "reading_place": {
+      "too_far": "Tu lugar de lectura está más atrás que las últimas {count} publicaciones."
     }
   },
   "windows": {

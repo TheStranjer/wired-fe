@@ -1473,6 +1473,9 @@
       "discard": "放弃",
       "media_lost": "附件未被保留。",
       "restored": "已恢复你的未发送草稿。"
+    },
+    "reading_place": {
+      "too_far": "您的阅读位置早于最近的{count}条帖子。"
     }
   },
   "windows": {
