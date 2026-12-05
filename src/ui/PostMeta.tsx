@@ -7,7 +7,9 @@
  * only picks its glyph, its words and its colour — the viewer's own marks come
  * out in the accent colour, so each also carries the words colour alone cannot
  * tell assistive technology. A card draws the audience (./AudienceMark) and
- * the bookmark with pixel glyphs; a line keeps text glyphs (decision 20).
+ * the bookmark with pixel glyphs; a line keeps text glyphs (decision 20). A
+ * card also hands in what pressing a tally does (WFE-458), which makes that
+ * tally a button (./TallyToken).
  */
 import { Fragment } from 'react';
 import type { JSX, ReactNode } from 'react';
@@ -17,9 +19,10 @@ import { Glyph } from './Glyph';
 import styles from './PostMeta.module.css';
 import { ReactionChip } from './ReactionChip';
 import type { PostReaction } from './ReactionChip';
+import { type TallyActions, type TallyTarget, type Token, TallyToken } from './TallyToken';
 import { formatNumber } from '../i18n/format';
 import { useLocale, useT } from '../i18n/I18nProvider';
-import type { Translate } from '../i18n/messages';
+import type { MessageKey, Translate } from '../i18n/messages';
 
 /** The audiences a post can have: the ui twin of api's Visibility, which this
  * layer may not import (AGENTS.md "Layout"). */
@@ -55,15 +58,6 @@ export type PostMetaProps = {
   readonly edited: boolean;
 };
 
-/** One piece of the suffix: what it shows, and whether the viewer's own mark
- * lights it up, in which case the words colour alone cannot carry come with it. */
-type Token = {
-  readonly key: string;
-  readonly text: ReactNode;
-  readonly own: boolean;
-  readonly title: string | null;
-};
-
 /** What the suffix needs to speak: its words, its figures and whether it is a card's. */
 type Speech = { readonly t: Translate; readonly locale: string; readonly card: boolean };
 
@@ -93,24 +87,41 @@ function bookmarkToken({ t, card }: Speech): Token {
   return own('bookmark', card ? <BookmarkGlyph label={you} /> : '🔖', you);
 }
 
+/** The accessible name of each counter's button, with how many it shows. */
+const PRESS_NAMES = {
+  replies: 'ui.post_meta.see_replies',
+  boosts: 'ui.post_meta.see_boosted',
+  favourites: 'ui.post_meta.see_favourited',
+} as const satisfies Partial<Record<TallyTarget, MessageKey>>;
+
+/** One counter: its glyph and figure, lit up with {@link you} when the viewer is in it. */
+function counter(
+  speech: Speech,
+  tally: { readonly target: keyof typeof PRESS_NAMES; readonly count: number },
+  you: string | null,
+): Token {
+  const { t, locale } = speech;
+  const { target, count } = tally;
+  const glyph = { replies: '↩', boosts: '⟳', favourites: '★' }[target];
+  const text = `${glyph}${formatNumber(locale, count)}`;
+  const press = { target, name: t(PRESS_NAMES[target], { count }) };
+  return { ...(you === null ? plain(target, text) : own(target, text, you)), press };
+}
+
 /** The counters, each only above zero, and the viewer's bookmark. */
 function tallyTokens(speech: Speech, counts: PostCounts, mine: PostMine): readonly Token[] {
-  const { t, locale } = speech;
+  const { t } = speech;
   const tokens: Token[] = [];
   if (counts.replies > 0) {
-    tokens.push(plain('replies', `↩${formatNumber(locale, counts.replies)}`));
+    tokens.push(counter(speech, { target: 'replies', count: counts.replies }, null));
   }
   if (counts.boosts > 0) {
-    const boosts = `⟳${formatNumber(locale, counts.boosts)}`;
-    const you = t('ui.post_meta.you_boosted');
-    tokens.push(mine.boosted ? own('boosts', boosts, you) : plain('boosts', boosts));
+    const you = mine.boosted ? t('ui.post_meta.you_boosted') : null;
+    tokens.push(counter(speech, { target: 'boosts', count: counts.boosts }, you));
   }
   if (counts.favourites > 0) {
-    const favourites = `★${formatNumber(locale, counts.favourites)}`;
-    const you = t('ui.post_meta.you_favourited');
-    tokens.push(
-      mine.favourited ? own('favourites', favourites, you) : plain('favourites', favourites),
-    );
+    const you = mine.favourited ? t('ui.post_meta.you_favourited') : null;
+    tokens.push(counter(speech, { target: 'favourites', count: counts.favourites }, you));
   }
   if (mine.bookmarked) {
     tokens.push(bookmarkToken(speech));
@@ -120,10 +131,15 @@ function tallyTokens(speech: Speech, counts: PostCounts, mine: PostMine): readon
 
 /** One reaction as its emoji followed by how many sent it. */
 function reactionToken(t: Translate, reaction: PostReaction): Token {
-  const key = `reaction:${reaction.name}`;
+  const { name, count, me } = reaction;
+  const key = `reaction:${name}`;
   const text = <ReactionChip reaction={reaction} />;
-  const you = t('ui.post_meta.you_reacted', { name: reaction.name });
-  return reaction.me ? own(key, text, you) : plain(key, text);
+  const you = t('ui.post_meta.you_reacted', { name });
+  const press = {
+    target: 'reactions',
+    name: t('ui.post_meta.see_reacted', { name, count }),
+  } as const;
+  return { ...(me ? own(key, text, you) : plain(key, text)), press };
 }
 
 /** Every piece after the audience in reading order: tallies, reactions, edit. */
@@ -136,19 +152,17 @@ function allTokens(speech: Speech, props: PostMetaProps): readonly Token[] {
   return edited ? [...tokens, plain('edited', speech.t('ui.post_meta.edited'))] : tokens;
 }
 
-/** One tally piece, the viewer's own marks in the accent colour. */
-function TallyToken(props: { readonly token: Token }): JSX.Element {
-  const { token } = props;
-  return (
-    <span className={token.own ? styles['own'] : undefined} title={token.title ?? undefined}>
-      {token.text}
-    </span>
-  );
-}
+/** A post row's tallies, which nothing happens to on a press. */
+const NO_ACTIONS: TallyActions = {};
 
 /** Everything that follows a post's body: the audience, then the tallies. */
-export function PostMeta(props: PostMetaProps & { readonly card?: boolean }): JSX.Element {
-  const { visibility } = props;
+export function PostMeta(
+  props: PostMetaProps & {
+    readonly card?: boolean;
+    readonly actions?: TallyActions | undefined;
+  },
+): JSX.Element {
+  const { visibility, actions = NO_ACTIONS } = props;
   const card = props.card === true;
   const locale = useLocale();
   const tokens = allTokens({ t: useT(), locale, card }, props);
@@ -167,7 +181,7 @@ export function PostMeta(props: PostMetaProps & { readonly card?: boolean }): JS
           {tokens.map((token, index) => (
             <Fragment key={token.key}>
               {index === 0 ? undefined : ' '}
-              <TallyToken token={token} />
+              <TallyToken actions={actions} token={token} />
             </Fragment>
           ))}
         </span>

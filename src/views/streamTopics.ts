@@ -61,6 +61,7 @@ const NEEDS: Record<WindowKind, Needs> = {
   drafts: NOTHING,
   scrobble: NOTHING,
   filters: NOTHING,
+  engagement: NOTHING,
 };
 
 /** The sources that take no argument, each with the stream that carries it; null when none does. */

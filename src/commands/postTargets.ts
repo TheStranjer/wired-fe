@@ -42,6 +42,7 @@ export const POST_TARGET_COMMANDS: readonly string[] = [
   'unpin',
   'unreact',
   'vote',
+  'who',
   'whois',
 ];
 

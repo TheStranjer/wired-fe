@@ -15,6 +15,7 @@ import type { Fresh } from './freshData';
 import type { PageCursor } from '../api/pagination';
 import type { Account } from '../api/schemas/account';
 import type { Notification } from '../api/schemas/notification';
+import type { ReactionAccounts } from '../api/schemas/reactionAccounts';
 import type { ScheduledStatus } from '../api/schemas/scheduledStatus';
 import type { Scrobble } from '../api/schemas/scrobble';
 import type { Status } from '../api/schemas/status';
@@ -105,8 +106,10 @@ export type Buffer = {
   readonly catchUps: number;
   /** A feed window's merged items (those held back included) and its sources' paging; absent elsewhere. */
   readonly feed?: FeedData;
-  /** A follows window's accounts; absent elsewhere. */
+  /** The accounts of a follows or engagement window; absent elsewhere. */
   readonly follows?: FollowData;
+  /** An engagement window's reactions and who sent them; absent elsewhere. */
+  readonly reactionAccounts?: readonly ReactionAccounts[];
   /** Which list a notifications or profile window holds (./notificationFilter); absent: the default. */
   readonly listKey?: string;
   /** A follow requests window's accounts, in server order; absent elsewhere. */

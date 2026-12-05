@@ -44,6 +44,7 @@ const EXPECTED = [
   'thread',
   'unsplit',
   'vsplit',
+  'who',
   'whois',
   'win',
 ];

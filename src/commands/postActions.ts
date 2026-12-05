@@ -64,6 +64,25 @@ type PostActionLine = {
   readonly confirm?: 'delete' | 'block' | 'mute';
 };
 
+/** The `/who` lines of a card's tallies and `⋯` rows, by line key, and the word each asks with. */
+type WhoLineName = 'whoFavs' | 'whoBoosts' | 'whoReactions';
+
+/**
+ * The `/who` lines for the post {@link label}. Reactions are asked about only
+ * where the backend has them, which is where {@link registry} carries `/react`.
+ */
+function whoLines(registry: Registry, label: string): Partial<Record<WhoLineName, PostActionLine>> {
+  if (!registry.byName.has('who')) {
+    return {};
+  }
+  const line = (word: string): PostActionLine => ({
+    line: `/who ${label} ${word}`,
+    prefill: false,
+  });
+  const lists = { whoFavs: line('favs'), whoBoosts: line('boosts') };
+  return registry.byName.has('react') ? { ...lists, whoReactions: line('reactions') } : lists;
+}
+
 /** The actions whose button runs its line although the command's hotkey prefills it. */
 const RUNS_ON_CLICK: ReadonlySet<PostActionName> = new Set<PostActionName>([
   'reply',
@@ -110,8 +129,11 @@ function lineFor(
 export function postActionLines(
   registry: Registry,
   label: string,
-): Partial<Record<PostActionName, PostActionLine>> {
-  const lines: Partial<Record<PostActionName, PostActionLine>> = {};
+): Partial<Record<PostActionName | WhoLineName, PostActionLine>> {
+  const lines: Partial<Record<PostActionName | WhoLineName, PostActionLine>> = whoLines(
+    registry,
+    label,
+  );
   for (const name of POST_ACTION_NAMES) {
     const definition = registry.byName.get(name);
     if (definition !== undefined) {
