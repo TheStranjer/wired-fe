@@ -3,49 +3,36 @@
  * state, which the React context then puts in front of the shell). A command, a
  * hotkey and a click all ask for a transition here, so the shell holds one state
  * and one function that moves it: the window list, the accounts and the settings
- * turn over in ./appState, the scrollbacks in ./bufferActions, the pane
- * composers' drafts in ./composerActions and their attachments in
- * ./composerMedia, and the small one-line slices (sign-in, sync, alerts, menus)
- * in ./smallActions. Which reducer owns which action is spelled out type by
- * type: the tables below (and the one in ./smallActions) have to name every
- * member of {@link BufferAction}, {@link ComposerAction} and
- * {@link ComposerMediaAction} for this file to compile, and anything they do not
- * name goes to `coreReducer`, whose own switch is exhaustive — so a new action
+ * turn over in ./appState, the scrollbacks in ./bufferActions, the one-line
+ * slices in ./smallActions, the pane composers' drafts in ./composerActions
+ * and their attachments in ./composerMedia. Which reducer owns which action is
+ * spelled out type by type: the tables here and in ./smallActions have to name
+ * every member of their action types to compile, and anything they do not name
+ * goes to `coreReducer`, whose own switch is exhaustive — so a new action
  * cannot quietly find no home.
  */
 
-import type { AccountPickAction } from './accountPick';
-import type { AccountUpdatedAction } from './accountUpdated';
-import type { AlertAction } from './alerts';
-import type { AnonRefusalAction } from './anonRefusal';
 import { type AppState, type CoreAction, coreReducer } from './appState';
 import { bufferReducer, type BufferAction } from './bufferActions';
 import { type ComposerAction, composerReducer, withLiveComposers } from './composerActions';
 import { type ComposerMediaAction, composerMediaReducer } from './composerMedia';
 import { type RestoreAction, restoreReducer } from './deskRestore';
 import { type FollowAction, applyFollowAction } from './followActions';
-import type { LanguageMenuAction } from './languageMenu';
-import type { RelistAction } from './notificationFilter';
+import {
+  type FollowRequestAction,
+  followRequestReducer,
+  isFollowRequestAction,
+} from './followRequests';
 import { type PlaceAction, placeReducer } from './placeAction';
-import type { SignInAction } from './signIn';
-import { isSmallAction, smallReducer } from './smallActions';
-import type { StartMenuAction } from './startMenu';
-import type { SyncAction } from './syncStatus';
+import { type SmallAction, isSmallAction, smallReducer } from './smallActions';
 
 /** One thing that can happen to the application as a whole. */
 export type AppAction =
   | CoreAction
   | RestoreAction
-  | SignInAction
-  | AnonRefusalAction
-  | SyncAction
-  | AlertAction
-  | RelistAction
-  | AccountUpdatedAction
-  | AccountPickAction
-  | StartMenuAction
-  | LanguageMenuAction
+  | SmallAction
   | PlaceAction
+  | FollowRequestAction
   | BufferAction
   | FollowAction
   | ComposerAction
@@ -74,6 +61,13 @@ const COMPOSER_ACTION_TYPES: Record<ComposerAction['type'], true> = {
   composerAppend: true,
 };
 
+/** What the follows and follow requests windows' lists take. */
+function listReducer(state: AppState, action: FollowAction | FollowRequestAction): AppState {
+  return action.type === 'followPages'
+    ? applyFollowAction(state, action)
+    : followRequestReducer(state, action);
+}
+
 /** Move the app state along by one action; the same state when nothing changes. */
 export function appReducer(state: AppState, action: AppAction): AppState {
   if (isBufferAction(action)) {
@@ -85,8 +79,8 @@ export function appReducer(state: AppState, action: AppAction): AppState {
   if (isComposerMediaAction(action)) {
     return composerMediaReducer(state, action);
   }
-  if (action.type === 'followPages') {
-    return applyFollowAction(state, action);
+  if (action.type === 'followPages' || isFollowRequestAction(action)) {
+    return listReducer(state, action);
   }
   if (action.type === 'restore') {
     return withLiveComposers(restoreReducer(state, action));

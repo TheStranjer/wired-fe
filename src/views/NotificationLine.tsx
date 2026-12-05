@@ -8,7 +8,8 @@
  * WFE-106 the actor's handle leads that sentence as a click target, opening
  * their profile window; the kinds whose sentence names no actor stay plain.
  * When the window's density is `cards` (decision 15, WFE-233) the notification
- * is drawn by ./NotificationCard instead.
+ * is drawn by ./NotificationCard instead. A follow request gets its buttons
+ * (./NotificationRequest) under the card or the line.
  */
 import type { JSX } from 'react';
 
@@ -16,6 +17,7 @@ import { openActor, withoutActor } from './notificationActor';
 import { NotificationCard } from './NotificationCard';
 import { hasWords } from './notificationExcerpt';
 import styles from './NotificationLine.module.css';
+import { NotificationRequest } from './NotificationRequest';
 import { notificationText } from './notificationText';
 import { PostLine } from './PostLine';
 import { viewerFor } from './postLineProps';
@@ -36,14 +38,11 @@ type NotificationLineProps = {
   readonly line: NotificationLineData;
 };
 
-/** The label this window gave the notification's own status, or null for none. */
-function statusLabel(
-  state: AppState,
-  windowId: string,
-  notification: NotificationLineData['notification'],
-): string | null {
-  const { status } = notification;
-  return status === null ? null : labelForStatus(bufferFor(state, windowId), status.id);
+/** The label this window gave the notification's status or follow request, or null. */
+function statusLabel(state: AppState, windowId: string, line: NotificationLineData): string | null {
+  const { status, kind } = line.notification;
+  const id = kind === 'follow_request' ? line.key : status?.id;
+  return id === undefined ? null : labelForStatus(bufferFor(state, windowId), id);
 }
 
 /** A mention: the post itself as a timeline row, marked with a dim `@`. */
@@ -78,11 +77,7 @@ function NotificationMessage(
   const { windowId, line, marked } = props;
   const { notification } = line;
   const viewer = viewerFor(state, windowId);
-  const sentence = notificationText(
-    notification,
-    statusLabel(state, windowId, notification),
-    viewer,
-  );
+  const sentence = notificationText(notification, statusLabel(state, windowId, line), viewer);
   const handle = `@${fullHandle(notification.account, viewer.origin)}`;
   const rest = withoutActor(sentence, handle);
   const actor =
@@ -129,8 +124,11 @@ function IrcNotification(props: NotificationLineProps): JSX.Element {
 export function NotificationLine(props: NotificationLineProps): JSX.Element {
   useLocale();
   const state = useAppState();
-  if (displayFor(state, props.windowId).density === 'cards') {
-    return <NotificationCard {...props} />;
-  }
-  return <IrcNotification {...props} />;
+  const cards = displayFor(state, props.windowId).density === 'cards';
+  const shown = cards ? <NotificationCard {...props} /> : <IrcNotification {...props} />;
+  return props.line.notification.kind === 'follow_request' ? (
+    <NotificationRequest {...props}>{shown}</NotificationRequest>
+  ) : (
+    shown
+  );
 }

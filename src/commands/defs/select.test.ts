@@ -151,6 +151,21 @@ describe('/select', () => {
     expect(dispatch).toHaveBeenCalledWith({ type: 'select', windowId: HOME_ID, key: 'notif:n1' });
   });
 
+  it('selects the follow request line a label names', async () => {
+    const { context, dispatch } = stubbed();
+    const state = appReducer(context.state, {
+      type: 'notifications',
+      windowId: HOME_ID,
+      notifications: [{ ...notification('n2', MENTIONED), kind: 'follow_request', status: null }],
+      where: 'newer',
+    });
+
+    const outcome = await command.run('a3', { ...context, state, windows: state.windows });
+
+    expect(outcome).toStrictEqual({ ok: true });
+    expect(dispatch).toHaveBeenCalledWith({ type: 'select', windowId: HOME_ID, key: 'notif:n2' });
+  });
+
   it('refuses a label this window never gave', async () => {
     const { context, dispatch } = stubbed();
 

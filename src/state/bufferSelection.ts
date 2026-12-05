@@ -10,13 +10,14 @@
 
 import type { Buffer, LineData } from './buffer';
 import { shownQuote } from './bufferPosts';
+import { isFollowRequest } from './followRequestLines';
 import type { Status } from '../api/schemas/status';
 import { idForLabel, labelForId } from '../windows/labels';
 
 /**
  * The status a line refers to: a post line shows its own status, a notification
  * line the status that came with it — null for a follow request or a client
- * message, because there is nothing to show and nothing to select.
+ * message, because there is no post to show.
  */
 export function statusOfLine(line: LineData): Status | null {
   return lineStatusOf(line)?.status ?? null;
@@ -44,11 +45,13 @@ function lineStatusOf(line: LineData): LineStatus | null {
 }
 
 /**
- * The keys navigation can select, top to bottom: every line carrying a status,
- * the client messages and status-less notifications skipped.
+ * The keys navigation can select, top to bottom: every line carrying a status
+ * and every follow request; other client messages and notifications skipped.
  */
 export function selectableKeys(buffer: Buffer): readonly string[] {
-  return buffer.lines.filter((line) => statusOfLine(line) !== null).map((line) => line.key);
+  return buffer.lines
+    .filter((line) => statusOfLine(line) !== null || isFollowRequest(line))
+    .map((line) => line.key);
 }
 
 /**

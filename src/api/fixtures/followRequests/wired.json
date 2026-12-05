@@ -1,0 +1,52 @@
+{
+  "accounts": [
+    {
+      "id": "01HZWIRED0000000000000001",
+      "username": "bob",
+      "acct": "bob",
+      "display_name": "Bob",
+      "locked": false,
+      "bot": false,
+      "created_at": "2024-03-01T00:00:00.000Z",
+      "note": "<p>hi</p>",
+      "url": "https://wired.example/@bob",
+      "avatar": "https://wired.example/images/avi.png",
+      "header": "https://wired.example/images/banner.png",
+      "followers_count": 1,
+      "following_count": 2,
+      "statuses_count": 3,
+      "fqn": "bob@wired.example"
+    },
+    {
+      "id": "01HZWIRED0000000000000002",
+      "username": "eiri",
+      "acct": "eiri@remote.example",
+      "display_name": "Eiri",
+      "locked": false,
+      "bot": false,
+      "created_at": "2024-03-01T00:00:00.000Z",
+      "note": "<p>hi</p>",
+      "url": "https://wired.example/@eiri",
+      "avatar": "https://wired.example/images/avi.png",
+      "header": "https://wired.example/images/banner.png",
+      "followers_count": 1,
+      "following_count": 2,
+      "statuses_count": 3
+    }
+  ],
+  "relationship": {
+    "following": false,
+    "followed_by": true,
+    "requested": false,
+    "blocking": false,
+    "muting": false,
+    "domain_blocking": false,
+    "showing_reblogs": true,
+    "notifying": false,
+    "endorsed": false,
+    "note": "",
+    "blocked_by": false,
+    "muting_notifications": false,
+    "id": "01HZWIRED0000000000000001"
+  }
+}

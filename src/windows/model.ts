@@ -26,7 +26,8 @@ export type WindowKind =
   | 'editProfile'
   | 'people'
   | 'media'
-  | 'follows';
+  | 'follows'
+  | 'requests';
 
 /** What a window shows. */
 export type WindowRef = {

@@ -19,7 +19,7 @@ import { type StartMenuAction, startMenuReducer } from './startMenu';
 import { type SyncAction, syncReducer } from './syncStatus';
 
 /** The sign-in, saved profile, sync, alert, relist, account picker, start menu and language list actions: each a one-line transition, handled by {@link smallReducer}. */
-type SmallAction =
+export type SmallAction =
   | SignInAction
   | AccountUpdatedAction
   | AnonRefusalAction
