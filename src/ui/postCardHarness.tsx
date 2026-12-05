@@ -19,6 +19,7 @@ export const BASE_PROPS: PostCardProps = {
   label: 'a3',
   date: new Date(2026, 0, 2, 23, 4),
   clockFormat: '24h',
+  timestamps: 'clock',
   author: {
     handle: 'alice',
     fullHandle: '@alice@m.example',

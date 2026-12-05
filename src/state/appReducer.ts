@@ -7,6 +7,7 @@
  */
 
 import { type Buffer, EMPTY_BUFFER, clearBuffer } from './buffer';
+import { sameSettings } from './sameSettings';
 import type { Settings } from './settings';
 import type { StoredAccount } from '../accounts/accountStore';
 import type { InstanceProfile } from '../capabilities/detect';
@@ -153,37 +154,6 @@ export function putProfile(
   return new Map(profiles).set(profile.origin, profile);
 }
 
-/** Whether the knobs that change how things look are the same in both. */
-function sameLook(a: Settings, b: Settings): boolean {
-  return (
-    a.avatars === b.avatars &&
-    a.clockFormat === b.clockFormat &&
-    a.density === b.density &&
-    a.images === b.images &&
-    a.theme === b.theme
-  );
-}
-
-/** Whether the knobs that say where windows open are the same in both. */
-function samePlacement(a: Settings, b: Settings): boolean {
-  return a.openIn === b.openIn && a.openInByKind === b.openInByKind && a.replyIn === b.replyIn;
-}
-
-/** Whether the knobs that change what is stored or shown are the same in both. */
-function sameBehaviour(a: Settings, b: Settings): boolean {
-  return (
-    a.defaultVisibility === b.defaultVisibility &&
-    a.effects === b.effects &&
-    a.expandMedia === b.expandMedia &&
-    a.feeds === b.feeds &&
-    a.keyOverrides === b.keyOverrides &&
-    a.language === b.language &&
-    a.postAs === b.postAs &&
-    a.streamMade === b.streamMade &&
-    samePlacement(a, b)
-  );
-}
-
 /**
  * The settings with {@link patch} laid over {@link current} — a patch only
  * names the knobs it turns. The current object when the patch asked for what
@@ -191,7 +161,7 @@ function sameBehaviour(a: Settings, b: Settings): boolean {
  */
 export function mergedSettings(current: Settings, patch: Partial<Settings>): Settings {
   const merged: Settings = { ...current, ...patch };
-  return sameLook(merged, current) && sameBehaviour(merged, current) ? current : merged;
+  return sameSettings(merged, current) ? current : merged;
 }
 
 /** {@link state} with {@link value} under {@link key}; the very same state when it is already that value. */

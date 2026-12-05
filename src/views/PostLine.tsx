@@ -144,6 +144,7 @@ export function PostLine(props: PostLineTarget): JSX.Element {
         readOnly={signedOut}
         showAvatar={display.avatars}
         showImages={display.images}
+        timestamps={state.settings.timestamps}
         {...dmCardProps(state, props, view)}
       />
       {confirm.dialog}

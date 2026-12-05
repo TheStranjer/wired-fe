@@ -1,12 +1,7 @@
 /**
- * Tests for /set: no argument prints one `  key = value  — description` line
- * per setting from SETTING_KEYS, in order; a key prints just its line; an
- * unknown key answers `No setting <key>. Try /set`; a value the knob takes
- * dispatches the settings action and prints `key = value` back — booleans
- * normalize on/off/true/false/yes/no to on and off; and a refused word lists
- * the words that would have passed. A refusal changes no state.
- * The theme knob's own turning and listing lives in ./set.theme.test.ts, the
- * density, avatars and images in ./set.display.test.ts.
+ * Tests for /set: listing every setting or one, turning a knob and printing it
+ * back, and refusals that change no state. The theme knob is in
+ * ./set.theme.test.ts, density, avatars and images in ./set.display.test.ts.
  */
 import { describe, expect, it, vi, type Mock } from 'vitest';
 
@@ -28,6 +23,7 @@ const LINES = [
   '  openIn = here  — Where new windows open: here, vsplit, split, float or hidden',
   '  replyIn = split  — Where a reply composer opens: here, vsplit, split, float or hidden',
   '  theme = wired  — The colors the shell is painted in',
+  '  timestamps = age  — What cards show for a post’s time: age or clock',
 ];
 
 /** A context over a session whose settings are {@link settings}, print recorded. */
@@ -77,6 +73,7 @@ describe('/set', () => {
       [LINES[7]],
       [LINES[8]],
       ['  theme = lain  — The colors the shell is painted in'],
+      [LINES[10]],
     ]);
   });
 

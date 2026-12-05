@@ -878,6 +878,13 @@
     }
   },
   "format": {
+    "age_date": "{date}",
+    "age_days": "{n}d",
+    "age_hours": "{n}h",
+    "age_minutes": "{n}m",
+    "age_now": "now",
+    "age_seconds": "{n}s",
+    "age_spoken": "{unit, select, now {just now, {moment}} seconds {{n, plural, one {# second ago} other {# seconds ago}}, {moment}} minutes {{n, plural, one {# minute ago} other {# minutes ago}}, {moment}} hours {{n, plural, one {# hour ago} other {# hours ago}}, {moment}} days {{n, plural, one {# day ago} other {# days ago}}, {moment}} other {{moment}}}",
     "boost_count": "{count, plural, one {# boost} other {# boosts}}",
     "closed": "closed",
     "closes": "closes {time}",
@@ -939,6 +946,7 @@
     "setting_open_in": "Where new windows open: {here}, {vsplit}, {split}, {float} or {hidden}",
     "setting_reply_in": "Where a reply composer opens: {here}, {vsplit}, {split}, {float} or {hidden}",
     "setting_theme": "The colors the shell is painted in",
+    "setting_timestamps": "What cards show for a post’s time: {age} or {clock}",
     "skip_no_settings_store": "no settings store",
     "skip_not_signed_in": "not signed in",
     "skip_session_expired": "session expired",

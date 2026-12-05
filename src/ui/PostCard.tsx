@@ -1,6 +1,6 @@
 /**
  * One post drawn as a card (decision 15), the twin of {@link PostRow}: a dim
- * frame whose top line carries the label `[a3]` and the clock, the author's
+ * frame whose top line carries the label `[a3]` and the time, the author's
  * avatar beside their display name and handle, then the body, quote, poll,
  * attachments and metadata, all in the same parts the row uses. Purely
  * presentational, with the same props as the row plus the avatars, the display
@@ -164,6 +164,7 @@ export function PostCard(props: PostCardProps): JSX.Element {
         dm={dmStrip(props)}
         label={props.label}
         selected={selected}
+        timestamps={props.timestamps}
         via={props.via}
       />
       <CardBoost boostedBy={props.boostedBy} showAvatar={props.showAvatar} />
