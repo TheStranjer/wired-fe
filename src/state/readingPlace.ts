@@ -68,10 +68,13 @@ export function entryIdsOf(lines: readonly LineData[]): readonly string[] {
 }
 
 /** What a restore does next. */
-export type RestoreStep =
+type RestoreStep =
   | { readonly kind: 'found'; readonly id: string }
   | { readonly kind: 'older' }
   | { readonly kind: 'giveUp' };
+
+/** How a restore ends or goes on: `stay` leaves the view where it is, silently. */
+export type Step = RestoreStep | { readonly kind: 'stay' };
 
 /** What a restore has to go on. */
 type Search = {

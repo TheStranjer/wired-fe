@@ -25,6 +25,18 @@ describe(createPlaceStore, () => {
     expect(createPlaceStore(store).get(ACCOUNT, 'home')).toBeUndefined();
   });
 
+  it('keeps one place per feed, and reads an invalid one as none', () => {
+    const store = createStore('places', memoryBackend());
+    const places = createPlaceStore(store);
+    const place = { id: '10', accountKey: ACCOUNT, source: 'local', at: 5 };
+
+    places.setFeed('f1', place);
+    store.set('feed:f2', { id: '10' });
+
+    expect(places.getFeed('f1')).toStrictEqual(place);
+    expect(places.getFeed('f2')).toBeUndefined();
+  });
+
   it('persists in localStorage by default, under its own namespace', () => {
     createPlaceStore().set(ACCOUNT, 'home', '11');
 

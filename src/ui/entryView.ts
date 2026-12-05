@@ -8,8 +8,8 @@ import { compareIds } from '../lib/compareIds';
 
 /** What a scrollback can be asked about its entries. */
 export type EntryView = {
-  /** The id of the bottom-most entry fully visible, or null when none is. */
-  readonly bottomEntry: (scroller: HTMLElement) => string | null;
+  /** The ids of the entries fully visible, top to bottom. */
+  readonly visibleEntries: (scroller: HTMLElement) => readonly string[];
   /**
    * How far to scroll to put entry `id` at the bottom, or, when it is not
    * marked (folded into a group), the newest older one; 0 when there is neither.
@@ -25,11 +25,14 @@ function entriesOf(scroller: HTMLElement): readonly HTMLElement[] {
   return [...scroller.querySelectorAll<HTMLElement>('[data-entry-id]')];
 }
 
+/** The entry id of an element that matched the attribute selector, so there is one. */
+function idOf(entry: HTMLElement): string {
+  return String(entry.getAttribute('data-entry-id'));
+}
+
 /** The element of entry `id`, else of the newest entry older than it. */
 function entryAt(scroller: HTMLElement, id: string): HTMLElement | undefined {
   const entries = entriesOf(scroller);
-  // Every entry matched the attribute selector, so there is no missing case.
-  const idOf = (entry: HTMLElement): string => String(entry.getAttribute('data-entry-id'));
   return (
     entries.find((entry) => idOf(entry) === id) ??
     entries.findLast((entry) => compareIds(idOf(entry), id) < 0)
@@ -38,13 +41,13 @@ function entryAt(scroller: HTMLElement, id: string): HTMLElement | undefined {
 
 /** {@link EntryView} as the DOM lays the entries out. */
 export const DOM_ENTRY_VIEW: EntryView = {
-  bottomEntry: (scroller) => {
+  visibleEntries: (scroller) => {
     const view = scroller.getBoundingClientRect();
-    const seen = entriesOf(scroller).findLast((entry) => {
+    const seen = entriesOf(scroller).filter((entry) => {
       const rect = entry.getBoundingClientRect();
       return rect.top >= view.top - SLACK && rect.bottom <= view.bottom + SLACK;
     });
-    return seen?.getAttribute('data-entry-id') ?? null;
+    return seen.map(idOf);
   },
   offsetFromBottom: (scroller, id) => {
     const found = entryAt(scroller, id);

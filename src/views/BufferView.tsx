@@ -9,7 +9,8 @@
  * group (decision 15); IRC lines show every notification. The pinned lines at
  * the end of a profile's buffer sit in their own titled footer. A window keeping
  * a reading place passes `tracking`, and each line or group above that footer is
- * then marked with an entry id, a group with its newest member's (decision 22).
+ * then marked with an entry id (or what `markOf` answers instead), a group with
+ * its newest member's (decision 22).
  */
 import { type JSX, useId } from 'react';
 
@@ -33,6 +34,8 @@ type BufferViewProps = {
   readonly label: string;
   /** The window's reading place link; absent for windows that keep none. */
   readonly tracking?: ScrollTracking | undefined;
+  /** What marks a tracked line; its entry id unless the window says otherwise. */
+  readonly markOf?: ((line: LineData) => string | null) | undefined;
 };
 
 /** How a window's lines are drawn. */
@@ -40,8 +43,8 @@ type Drawing = {
   readonly windowId: string;
   /** Whether notification groups fold into one card. */
   readonly cards: boolean;
-  /** Whether each line or group carries its entry id. */
-  readonly marked: boolean;
+  /** What marks each line or group; null where no place is kept. */
+  readonly markOf: ((line: LineData) => string | null) | null;
 };
 
 /** One line, or one group of notifications, as it is drawn. */
@@ -55,17 +58,19 @@ function drawn(item: LineData | NotificationGroup, windowId: string): JSX.Elemen
 
 /** One line or group as a row, marked when the window keeps a place. */
 function rowOf(item: LineData | NotificationGroup, drawing: Drawing): Row {
+  const { windowId, markOf } = drawing;
   const newest = item.kind === 'group' ? item.newest : item;
-  const view = drawn(item, drawing.windowId);
+  const view = drawn(item, windowId);
   return {
     at: newest.key,
-    element: drawing.marked ? (
-      <div data-entry-id={entryIdOf(newest)} key={item.key}>
-        {view}
-      </div>
-    ) : (
-      view
-    ),
+    element:
+      markOf === null ? (
+        view
+      ) : (
+        <div data-entry-id={markOf(newest)} key={item.key}>
+          {view}
+        </div>
+      ),
   };
 }
 
@@ -109,14 +114,14 @@ function allRowsOf(lines: readonly LineData[], drawing: Drawing): Row[] {
 
 /** The scrollback of one window: its buffer's lines, oldest first. */
 export function BufferView(props: BufferViewProps): JSX.Element {
-  const { windowId, label, tracking } = props;
+  const { windowId, label, tracking, markOf = entryIdOf } = props;
   const state = useAppState();
   const { lines } = bufferFor(state, windowId);
   const cards = displayFor(state, windowId).density === 'cards';
   return (
     <FreshScrollback
       label={label}
-      rows={allRowsOf(lines, { windowId, cards, marked: tracking !== undefined })}
+      rows={allRowsOf(lines, { windowId, cards, markOf: tracking === undefined ? null : markOf })}
       tracking={tracking}
       windowId={windowId}
     />
