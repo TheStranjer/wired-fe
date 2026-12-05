@@ -43,16 +43,19 @@ function saveBody({ home, notifications }: MarkerPositions): Record<string, unkn
 
 /**
  * Stores {@link positions} and answers the markers written. A 409 is retried
- * once; the second answer, whatever it is, is the result.
+ * once; the second answer, whatever it is, is the result. `keepalive` lets the
+ * request outlive a closing page.
  */
 export async function saveMarkers(
   session: ApiSession,
   positions: MarkerPositions,
+  keepalive = false,
 ): Promise<Result<Markers, ApiError>> {
   const options = {
     path: PATH,
     method: 'POST',
     json: saveBody(positions),
+    keepalive,
     schema: MarkersSchema,
   } as const;
   const first = await sessionRequestData(session, options);

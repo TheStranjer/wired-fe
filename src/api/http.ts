@@ -36,6 +36,8 @@ export type RequestOptions<T> = {
   readonly headers?: Readonly<Record<string, string>>;
   /** The fetch cache mode, e.g. `no-store`; the browser's default when omitted. */
   readonly cache?: RequestCache;
+  /** Whether the request must outlive the page, for one sent as it closes. */
+  readonly keepalive?: boolean;
   /** A signal that cancels the request, yielding the `aborted` error. */
   readonly signal?: AbortSignal | undefined;
   /** The schema the response body is validated against. */
@@ -80,6 +82,7 @@ function requestInit<T>(options: RequestOptions<T>): RequestInit {
     headers: requestHeaders(options),
     ...(body === undefined ? {} : { body }),
     ...(options.cache === undefined ? {} : { cache: options.cache }),
+    ...(options.keepalive === true ? { keepalive: true } : {}),
     ...(options.signal === undefined ? {} : { signal: options.signal }),
   };
 }

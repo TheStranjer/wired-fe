@@ -6,7 +6,15 @@
  * provider the deps carry no refresher, so a refused token can only expire.
  */
 
-import { createContext, use, useEffect, useMemo, useRef, type JSX, type ReactNode } from 'react';
+import {
+  createContext,
+  use,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  type JSX,
+  type ReactNode,
+} from 'react';
 
 import type { RefreshDeps, Refresher } from './refreshSession';
 import { useAppDispatch, useAppState } from './StateContext';
@@ -31,7 +39,9 @@ export function useRefreshDeps(): RefreshDeps {
   const dispatch = useAppDispatch();
   const refresher = use(RefresherContext);
   const stateRef = useRef(state);
-  useEffect(() => {
+  // A layout effect, so that every passive effect of the commit, a child's too,
+  // already reads the new state.
+  useLayoutEffect(() => {
     stateRef.current = state;
   }, [state]);
   return useMemo(

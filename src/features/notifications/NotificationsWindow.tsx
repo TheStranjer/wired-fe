@@ -2,7 +2,8 @@
  * The notifications window: the filter chips over the scrollback. The loader
  * is keyed by the query the window's filter sends: when that changes, the one
  * in flight is dropped, the scrollback emptied (`relist`) and a fresh loader
- * asks for the first page.
+ * asks for the first page. The window keeps the account's reading place
+ * (decision 22).
  */
 
 import { type JSX, useEffect } from 'react';
@@ -16,7 +17,8 @@ import { UNFILTERED_KEY, listKeyOf, notificationsQueryFor } from '../../state/no
 import { bufferFor } from '../../state/selectors';
 import { useAppDispatch, useAppState } from '../../state/StateContext';
 import { BufferView } from '../../views/BufferView';
-import { useNotifications } from '../../views/useNotifications';
+import { NOTIFICATIONS_PAGE_SIZE, useNotifications } from '../../views/useNotifications';
+import { useReadingPlace } from '../../views/useReadingPlace';
 
 /** Keeps the window's buffer filled from the list {@link query} asks for. */
 function NotificationLoader(props: {
@@ -31,14 +33,15 @@ function NotificationLoader(props: {
   return null;
 }
 
-/** One notifications window, by id. */
-export function NotificationsWindow({ windowId }: { readonly windowId: string }): JSX.Element {
+/** The chips, the loader and the scrollback of one window. */
+function NotificationList({ windowId }: { readonly windowId: string }): JSX.Element {
   const state = useAppState();
   const dispatch = useAppDispatch();
   const label = useT()('features.notifications.log_label');
   const query = notificationsQueryFor(state, windowId);
   const listKey = listKeyOf(query);
   const held = bufferFor(state, windowId).listKey ?? UNFILTERED_KEY;
+  const tracking = useReadingPlace(windowId, NOTIFICATIONS_PAGE_SIZE);
   useEffect(() => {
     if (held !== listKey) {
       dispatch({ type: 'relist', windowId, listKey });
@@ -50,7 +53,12 @@ export function NotificationsWindow({ windowId }: { readonly windowId: string })
       {held === listKey ? (
         <NotificationLoader key={listKey} query={query} windowId={windowId} />
       ) : null}
-      <BufferView label={label} windowId={windowId} />
+      <BufferView label={label} tracking={tracking} windowId={windowId} />
     </div>
   );
+}
+
+/** One notifications window, by id; keyed, so no window inherits another's work. */
+export function NotificationsWindow({ windowId }: { readonly windowId: string }): JSX.Element {
+  return <NotificationList key={windowId} windowId={windowId} />;
 }

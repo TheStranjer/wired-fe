@@ -5,7 +5,7 @@
  * every other failure is the plain ApiError.
  */
 import { HttpResponse, type JsonBodyType, http } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { getMarkers, saveMarkers } from './markers';
 import { err, ok } from '../../lib/result';
@@ -108,6 +108,17 @@ describe(saveMarkers, () => {
       err({ kind: 'http', status: 409, message: CONFLICT.body.error }),
     );
     expect(seen).toHaveLength(2);
+  });
+
+  it('asks for the request to outlive the page only when told to', async () => {
+    serve({ status: 200, body: {} });
+    const fetched = vi.spyOn(globalThis, 'fetch');
+
+    await saveMarkers(SESSION, { home: '9' }, true);
+    await saveMarkers(SESSION, { home: '9' });
+
+    expect(fetched.mock.calls[0]?.[1]).toMatchObject({ keepalive: true });
+    expect(fetched.mock.calls[1]?.[1]).not.toHaveProperty('keepalive');
   });
 
   it('does not retry another failure', async () => {
