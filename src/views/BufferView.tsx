@@ -8,7 +8,9 @@
  * whichever loader owns the window answers the ask (see ./useTimeline). In
  * cards density, favourites, boosts and reactions on one post are drawn as one
  * group (decision 15); IRC lines show every notification. The pinned lines at
- * the end of a profile's buffer sit in their own titled footer.
+ * the end of a profile's buffer sit in their own titled footer. A window keeping
+ * a reading place passes `tracking`, and each line or group above that footer is
+ * then marked with an entry id, a group with its newest member's (decision 22).
  */
 import { type JSX, useId } from 'react';
 
@@ -17,30 +19,50 @@ import { LineView } from './LineView';
 import { NotificationGroupCard } from './NotificationGroupCard';
 import { useT } from '../i18n/I18nProvider';
 import { isPinned, type LineData } from '../state/buffer';
-import { groupNotifications } from '../state/notificationGroups';
+import { groupNotifications, type NotificationGroup } from '../state/notificationGroups';
+import { entryIdOf } from '../state/readingPlace';
 import { bufferFor, displayFor } from '../state/selectors';
 import { useAppDispatch, useAppState } from '../state/StateContext';
 import { Scrollback } from '../ui/Scrollback';
+import type { ScrollTracking } from '../ui/useScrollTracking';
 
 /** Props of {@link BufferView}: the window to show and the region's name. */
 type BufferViewProps = {
   readonly windowId: string;
   /** Accessible name of the log region, e.g. "home timeline". */
   readonly label: string;
+  /** The window's reading place link; absent for windows that keep none. */
+  readonly tracking?: ScrollTracking | undefined;
 };
 
-/** {@link lines} of window {@link windowId}, each drawn by its own view. */
-function viewsOf(lines: readonly LineData[], windowId: string): JSX.Element[] {
-  return lines.map((line) => <LineView key={line.key} line={line} windowId={windowId} />);
+/** How a window's lines are drawn. */
+type Drawing = {
+  readonly windowId: string;
+  /** Whether notification groups fold into one card. */
+  readonly cards: boolean;
+  /** Whether each line or group carries its entry id. */
+  readonly marked: boolean;
+};
+
+/** One line, or one group of notifications, as it is drawn. */
+function drawn(item: LineData | NotificationGroup, windowId: string): JSX.Element {
+  return item.kind === 'group' ? (
+    <NotificationGroupCard group={item} key={item.key} windowId={windowId} />
+  ) : (
+    <LineView key={item.key} line={item} windowId={windowId} />
+  );
 }
 
-/** {@link lines} as cards: like {@link viewsOf}, with notification groups folded. */
-function cardViewsOf(lines: readonly LineData[], windowId: string): JSX.Element[] {
-  return groupNotifications(lines).map((item) =>
-    item.kind === 'group' ? (
-      <NotificationGroupCard group={item} key={item.key} windowId={windowId} />
+/** {@link lines} drawn one by one, or group by group, marked when the window keeps a place. */
+function viewsOf(lines: readonly LineData[], drawing: Drawing): JSX.Element[] {
+  const { windowId, cards, marked } = drawing;
+  return (cards ? groupNotifications(lines) : lines).map((item) =>
+    marked ? (
+      <div data-entry-id={entryIdOf(item.kind === 'group' ? item.newest : item)} key={item.key}>
+        {drawn(item, windowId)}
+      </div>
     ) : (
-      <LineView key={item.key} line={item} windowId={windowId} />
+      drawn(item, windowId)
     ),
   );
 }
@@ -58,26 +80,24 @@ function PinnedFooter(props: {
       <h3 className={styles['heading']} id={headingId}>
         {t('views.pinned.heading')}
       </h3>
-      {viewsOf(lines, windowId)}
+      {lines.map((line) => drawn(line, windowId))}
     </section>
   );
 }
 
 /** The scrollback's children: the paged lines, then the pinned footer if there is one. */
-function childrenOf(lines: readonly LineData[], windowId: string, cards: boolean): JSX.Element[] {
+function childrenOf(lines: readonly LineData[], drawing: Drawing): JSX.Element[] {
   const at = lines.findIndex(isPinned);
-  const paged = at < 0 ? lines : lines.slice(0, at);
-  const views = cards ? cardViewsOf(paged, windowId) : viewsOf(paged, windowId);
   if (at < 0) {
-    return views;
+    return viewsOf(lines, drawing);
   }
-  const footer = <PinnedFooter key="pinned" lines={lines.slice(at)} windowId={windowId} />;
-  return [...views, footer];
+  const footer = <PinnedFooter key="pinned" lines={lines.slice(at)} windowId={drawing.windowId} />;
+  return [...viewsOf(lines.slice(0, at), drawing), footer];
 }
 
 /** The scrollback of one window: its buffer's lines, oldest first. */
 export function BufferView(props: BufferViewProps): JSX.Element {
-  const { windowId, label } = props;
+  const { windowId, label, tracking } = props;
   const dispatch = useAppDispatch();
   const state = useAppState();
   const { lines } = bufferFor(state, windowId);
@@ -88,8 +108,9 @@ export function BufferView(props: BufferViewProps): JSX.Element {
       onReachTop={(): void => {
         dispatch({ type: 'requestOlder', windowId });
       }}
+      tracking={tracking}
     >
-      {childrenOf(lines, windowId, cards)}
+      {childrenOf(lines, { windowId, cards, marked: tracking !== undefined })}
     </Scrollback>
   );
 }
