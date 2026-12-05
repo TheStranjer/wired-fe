@@ -2,7 +2,7 @@
  * The draft a feed editor edits (decision 14): the name in its box and the
  * sources ticked, kept apart from the saved feed until the reader saves.
  * Pure helpers: start a draft from a feed, tick and untick a source, read an
- * account's tags, add one from what was typed, and say what is wrong with the
+ * account's tags and lists, add a tag from what was typed, and say what is wrong with the
  * name. What the draft means is spelled out as `/feed` lines in ./saveLines.
  */
 
@@ -12,6 +12,8 @@ import {
   type FeedSourceRef,
   type FeedSpec,
   isFeedSource,
+  isListSource,
+  LIST_PREFIX,
   nameProblem,
   sameRef,
 } from '../../state/feeds';
@@ -48,6 +50,15 @@ export function tagsOf(draft: EditorDraft, accountKey: string): readonly string[
   return draft.sources
     .filter((ref) => ref.accountKey === accountKey && ref.source.startsWith(TAG_PREFIX))
     .map((ref) => ref.source.slice(TAG_PREFIX.length));
+}
+
+/** The ids of the lists {@link draft} reads as the account {@link accountKey}. */
+export function listIdsOf(draft: EditorDraft, accountKey: string): readonly string[] {
+  return draft.sources.flatMap((ref) =>
+    ref.accountKey === accountKey && isListSource(ref.source)
+      ? [ref.source.slice(LIST_PREFIX.length)]
+      : [],
+  );
 }
 
 /** {@link draft} also reading the hashtag {@link text} (a leading `#` is allowed) as the account, or why it is not a tag. */

@@ -43,6 +43,7 @@ const REFS: readonly WindowRef[] = [
   mine('profile', '9'),
   mine('listens', '9'),
   mine('dm', 'alice@other.example'),
+  mine('list', '7'),
   mine('search', 'lain'),
   { kind: 'home', accountKey: B_ACCOUNT.key, target: null },
   FEED,
@@ -127,6 +128,7 @@ describe(UndrawnCatchUps, () => {
         'a.example/statuses/5/context',
         'a.example/timelines/home',
         'a.example/timelines/home',
+        'a.example/timelines/list/7',
         'a.example/timelines/public',
         'a.example/timelines/public?local',
         'a.example/timelines/tag/lain',
@@ -184,6 +186,7 @@ describe(UndrawnCatchUps, () => {
       mine('profile'),
       mine('hashtag'),
       mine('listens'),
+      mine('list'),
       { kind: 'feed', accountKey: null, target: null },
     ]);
 

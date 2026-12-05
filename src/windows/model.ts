@@ -36,7 +36,9 @@ export type WindowKind =
   | 'drafts'
   | 'scrobble'
   | 'filters'
-  | 'engagement';
+  | 'engagement'
+  | 'list'
+  | 'lists';
 
 /** What a window shows. */
 export type WindowRef = {

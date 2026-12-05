@@ -58,6 +58,8 @@ const CATCHES_UP: Record<WindowKind, boolean> = {
   scrobble: false,
   filters: false,
   engagement: false,
+  list: true,
+  lists: false,
 };
 
 /** The sources of a feed that {@link signal} asks to catch up. */

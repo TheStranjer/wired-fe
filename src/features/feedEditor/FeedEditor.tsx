@@ -1,7 +1,7 @@
 /**
  * The form of the feed editor (decision 14): the feed's name, the table of
- * accounts by sources, the hashtags of each account and the buttons. It edits a
- * draft, kept here until the reader saves (./useEditorSave), which says what
+ * accounts by sources, the hashtags and lists of each account and the buttons.
+ * It edits a draft, kept here until the reader saves (./useEditorSave), which says what
  * the draft means as `/feed` lines.
  */
 
@@ -11,6 +11,7 @@ import type { JSX } from 'react';
 import { EditorActions } from './EditorActions';
 import { draftOf, toggleSource } from './editorDraft';
 import styles from './FeedEditor.module.css';
+import { ListEditor } from './ListEditor';
 import { SourceTable } from './SourceTable';
 import { TagEditor } from './TagEditor';
 import { useEditorSave } from './useEditorSave';
@@ -49,6 +50,9 @@ export function FeedEditor(props: {
       />
       {accounts.map((account) => (
         <TagEditor key={account.key} account={account} draft={draft} onChange={setDraft} />
+      ))}
+      {accounts.map((account) => (
+        <ListEditor key={account.key} account={account} draft={draft} onChange={setDraft} />
       ))}
       <EditorActions save={save} />
     </div>
