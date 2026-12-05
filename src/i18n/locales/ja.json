@@ -974,7 +974,8 @@
     "sync_unsupported": "同期: サーバーに設定ストアがありません; 同期が停止しました",
     "followers_title": "フォロワー · @{handle}",
     "following_title": "フォロー中 · @{handle}",
-    "setting_timestamps": "投稿の時間に表示されるカードはどれですか: {age} または {clock}?"
+    "setting_timestamps": "投稿の時間に表示されるカードはどれですか: {age} または {clock}?",
+    "setting_body_font": "投稿本文とプロフィールのフォント; その他はすべて等幅（モノスペース）のままです"
   },
   "ui": {
     "account_picker_dialog": {

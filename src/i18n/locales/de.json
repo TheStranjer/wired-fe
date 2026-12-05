@@ -974,7 +974,8 @@
     "sync_unsupported": "Synchronisierung: Der Server hat keinen Einstellungs-Speicher; die Synchronisierung wurde gestoppt",
     "followers_title": "Follower · @{handle}",
     "following_title": "folgt · @{handle}",
-    "setting_timestamps": "Welche Karten werden für die Zeit eines Beitrags angezeigt: {age} oder {clock}?"
+    "setting_timestamps": "Welche Karten werden für die Zeit eines Beitrags angezeigt: {age} oder {clock}?",
+    "setting_body_font": "Die Schrift der Beitragsinhalte und Biografien; alles andere bleibt monospace"
   },
   "ui": {
     "account_picker_dialog": {

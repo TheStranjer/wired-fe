@@ -974,7 +974,8 @@
     "sync_unsupported": "Sincronización: el servidor no tiene un almacén de configuración; la sincronización se detuvo",
     "followers_title": "seguidores · @{handle}",
     "following_title": "siguiendo · @{handle}",
-    "setting_timestamps": "¿Qué tarjetas se muestran para la hora de una publicación: {age} o {clock}?"
+    "setting_timestamps": "¿Qué tarjetas se muestran para la hora de una publicación: {age} o {clock}?",
+    "setting_body_font": "La fuente de los cuerpos de las publicaciones y las biografías; todo lo demás permanece en monoespaciado"
   },
   "ui": {
     "account_picker_dialog": {
