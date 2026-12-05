@@ -39,9 +39,9 @@ describe('the compact composer form', () => {
 
     expect(field()).toHaveValue('hi');
     expect(screen.getByText('2/500')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '[ send ]' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'send' })).toBeInTheDocument();
     expect(screen.queryByRole('textbox', { name: 'Content warning' })).toBeNull();
-    expect(screen.queryByRole('combobox', { name: 'Visibility' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Audience: /u })).toBeNull();
   });
 
   it('sends on Enter', () => {

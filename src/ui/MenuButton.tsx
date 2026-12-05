@@ -7,12 +7,15 @@
  * click select, and Escape, Tab or a click outside close. Closing by keyboard
  * returns focus to the button. A row the caller can `drill` into swaps the
  * rows for a second level (`‹ Back` first, focus on it) instead of closing
- * (WFE-270). Presentational: it owns only whether it is open and which row is
+ * (WFE-270). The button and its rows may carry a pixel glyph (decision 20).
+ * Presentational: it owns only whether it is open and which row is
  * focused; what a selection means is the caller's.
  */
 import { useId, useRef } from 'react';
 import type { JSX, ReactNode } from 'react';
 
+import { Glyph } from './Glyph';
+import type { GlyphName } from './glyphs';
 import styles from './MenuButton.module.css';
 import { onButtonKey } from './menuKeys';
 import { MenuList } from './MenuList';
@@ -32,6 +35,10 @@ export type MenuButtonProps = {
   readonly title?: string;
   /** What the button shows, e.g. `◫▾` or an icon. */
   readonly glyph: ReactNode;
+  /** A pixel glyph the button shows before `glyph` (decision 20). */
+  readonly glyphName?: GlyphName | undefined;
+  /** The button is shown but cannot open its menu. */
+  readonly disabled?: boolean;
   /** A class that replaces the button's own look, for a menu inside a styled bar. */
   readonly buttonClassName?: string | undefined;
   /** The menu's rows, top to bottom. */
@@ -61,6 +68,15 @@ function OpenMenu(props: {
   );
 }
 
+/** A click on the button: opens on the first enabled row, or closes. */
+function toggle(menu: Dropdown, items: readonly MenuItem[]): void {
+  if (menu.active === null) {
+    menu.setActive(firstEnabled(items));
+  } else {
+    menu.dismiss();
+  }
+}
+
 /** A button that opens a dropdown menu of `items`. */
 export function MenuButton(props: MenuButtonProps): JSX.Element {
   const { label, title, glyph, items, onSelect, drill } = props;
@@ -81,12 +97,9 @@ export function MenuButton(props: MenuButtonProps): JSX.Element {
         aria-haspopup="menu"
         aria-label={label}
         className={props.buttonClassName ?? styles['button']}
+        disabled={props.disabled === true}
         onClick={() => {
-          if (active === null) {
-            menu.setActive(firstEnabled(items));
-          } else {
-            menu.dismiss();
-          }
+          toggle(menu, items);
           focusButton();
         }}
         onKeyDown={(event) => {
@@ -96,6 +109,7 @@ export function MenuButton(props: MenuButtonProps): JSX.Element {
         title={title}
         type="button"
       >
+        {props.glyphName === undefined ? null : <Glyph name={props.glyphName} />}
         {glyph}
       </button>
       {active === null ? null : <OpenMenu active={active} id={menuId} label={label} menu={menu} />}

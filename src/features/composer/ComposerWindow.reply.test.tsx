@@ -77,7 +77,7 @@ describe('the reply composer', () => {
     ).toBeVisible();
     expect(screen.queryByRole('combobox', { name: 'Post as' })).toBeNull();
     expect(field()).toHaveValue('@nine@pleroma.example ');
-    expect(screen.getByRole('combobox', { name: 'Visibility' })).toHaveValue('unlisted');
+    expect(screen.getByRole('button', { name: 'Audience: unlisted' })).toBeEnabled();
   });
 
   it('shows the warning in place of the words of a post behind one', () => {
@@ -99,7 +99,7 @@ describe('the reply composer', () => {
     renderReply(replying());
     fireEvent.change(field(), { target: { value: '@nine@pleroma.example hi' } });
 
-    fireEvent.click(screen.getByRole('button', { name: '[ send ]' }));
+    fireEvent.click(screen.getByRole('button', { name: 'send' }));
 
     await screen.findByText(/^status\|.*replied to @/u, { selector: '[data-testid="probe"]' });
 
@@ -124,7 +124,7 @@ describe('the reply composer', () => {
     renderReply(replying());
     fireEvent.change(field(), { target: { value: '@nine@pleroma.example hi' } });
 
-    fireEvent.click(screen.getByRole('button', { name: '[ send ]' }));
+    fireEvent.click(screen.getByRole('button', { name: 'send' }));
 
     await screen.findByText(/HTTP 500/u);
 

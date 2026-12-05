@@ -7,6 +7,8 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
+import { GLYPHS } from './glyphs';
+
 import { PostMeta } from './PostMeta';
 import type { PostMetaProps } from './PostMeta';
 
@@ -153,5 +155,36 @@ describe(PostMeta, () => {
     });
 
     expect(container.textContent).toBe(' direct✉  ↩2 ⟳1 ★5 🔥2 (edited)');
+  });
+});
+
+describe('PostMeta on a card', () => {
+  it.each([
+    ['unlisted', 'unlisted', GLYPHS.visibilityUnlisted],
+    ['private', 'followers only', GLYPHS.visibilityPrivate],
+    ['direct', 'direct', GLYPHS.visibilityDirect],
+  ] as const)('marks %s posts with a pixel glyph', (visibility, label, path) => {
+    render(<PostMeta {...NOTHING} card visibility={visibility} />);
+
+    expect(screen.getByTitle(label).querySelector('path')).toHaveAttribute('d', path);
+    expect(screen.getByText(label)).toBeInTheDocument();
+  });
+
+  it('keeps the text glyph for local', () => {
+    const { container } = render(<PostMeta {...NOTHING} card visibility="local" />);
+
+    expect(screen.getByText('◌')).toHaveAttribute('aria-hidden', 'true');
+    expect(container.querySelector('svg')).toBeNull();
+  });
+
+  it('draws the viewer’s bookmark as a glyph, keeping its words', () => {
+    render(<PostMeta {...NOTHING} card mine={{ ...NONE_DONE, bookmarked: true }} />);
+
+    expect(screen.getByTitle('you bookmarked this').querySelector('path')).toHaveAttribute(
+      'd',
+      GLYPHS.bookmark,
+    );
+    expect(screen.getByText('you bookmarked this')).toBeInTheDocument();
+    expect(screen.queryByText('🔖')).toBeNull();
   });
 });

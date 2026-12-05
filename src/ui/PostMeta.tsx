@@ -6,17 +6,20 @@
  * Which pieces exist is views/postView's reading of the status; here each one
  * only picks its glyph, its words and its colour — the viewer's own marks come
  * out in the accent colour, so each also carries the words colour alone cannot
- * tell assistive technology.
+ * tell assistive technology. A card draws the audience (./AudienceMark) and
+ * the bookmark with pixel glyphs; a line keeps text glyphs (decision 20).
  */
 import { Fragment } from 'react';
 import type { JSX, ReactNode } from 'react';
 
+import { AudienceMark } from './AudienceMark';
+import { Glyph } from './Glyph';
 import styles from './PostMeta.module.css';
 import { ReactionChip } from './ReactionChip';
 import type { PostReaction } from './ReactionChip';
 import { formatNumber } from '../i18n/format';
 import { useLocale, useT } from '../i18n/I18nProvider';
-import type { MessageKey, Translate } from '../i18n/messages';
+import type { Translate } from '../i18n/messages';
 
 /** The audiences a post can have: the ui twin of api's Visibility, which this
  * layer may not import (AGENTS.md "Layout"). */
@@ -61,23 +64,8 @@ type Token = {
   readonly title: string | null;
 };
 
-/** How an audience shows: its glyph, and the words the title and the hidden
- * text give. Public is not in this map: it shows nothing. */
-type Audience = {
-  readonly glyph: string;
-  readonly label: MessageKey;
-};
-
-/** The glyph and the words of each audience that is not the whole wired. */
-const AUDIENCE: Record<Exclude<PostVisibility, 'public'>, Audience> = {
-  unlisted: { glyph: '~', label: 'ui.post_meta.audience_unlisted' },
-  private: { glyph: '🔒', label: 'ui.post_meta.audience_private' },
-  direct: { glyph: '✉', label: 'ui.post_meta.audience_direct' },
-  local: { glyph: '◌', label: 'ui.post_meta.audience_local' },
-};
-
-/** What the suffix needs to speak the language in use: its words and its figures. */
-type Speech = { readonly t: Translate; readonly locale: string };
+/** What the suffix needs to speak: its words, its figures and whether it is a card's. */
+type Speech = { readonly t: Translate; readonly locale: string; readonly card: boolean };
 
 /** One tally piece that says nothing about the viewer. */
 function plain(key: string, text: ReactNode): Token {
@@ -87,6 +75,16 @@ function plain(key: string, text: ReactNode): Token {
 /** One tally piece the viewer's own mark lights up, naming itself to them. */
 function own(key: string, text: ReactNode, title: string): Token {
   return { key, text, own: true, title };
+}
+
+/** A card's bookmark: the pixel glyph, with the words as its hidden text. */
+function BookmarkGlyph({ label }: { readonly label: string }): JSX.Element {
+  return (
+    <span className={styles['bookmark']}>
+      <span className={styles['visuallyHidden']}>{label}</span>
+      <Glyph name="bookmark" />
+    </span>
+  );
 }
 
 /** The counters, each only above zero, and the viewer's bookmark. */
@@ -109,7 +107,8 @@ function tallyTokens(speech: Speech, counts: PostCounts, mine: PostMine): readon
     );
   }
   if (mine.bookmarked) {
-    tokens.push(own('bookmark', '🔖', t('ui.post_meta.you_bookmarked')));
+    const you = t('ui.post_meta.you_bookmarked');
+    tokens.push(own('bookmark', speech.card ? <BookmarkGlyph label={you} /> : '🔖', you));
   }
   return tokens;
 }
@@ -132,17 +131,6 @@ function allTokens(speech: Speech, props: PostMetaProps): readonly Token[] {
   return edited ? [...tokens, plain('edited', speech.t('ui.post_meta.edited'))] : tokens;
 }
 
-/** The audience glyph, with the plain word as its title and its hidden text. */
-function AudienceGlyph(props: { readonly audience: Audience }): JSX.Element {
-  const label = useT()(props.audience.label);
-  return (
-    <span className={styles['visibility']} title={label}>
-      <span className={styles['visuallyHidden']}>{label}</span>
-      <span aria-hidden="true">{props.audience.glyph}</span>
-    </span>
-  );
-}
-
 /** One tally piece, the viewer's own marks in the accent colour. */
 function TallyToken(props: { readonly token: Token }): JSX.Element {
   const { token } = props;
@@ -154,17 +142,18 @@ function TallyToken(props: { readonly token: Token }): JSX.Element {
 }
 
 /** Everything that follows a post's body: the audience, then the tallies. */
-export function PostMeta(props: PostMetaProps): JSX.Element {
+export function PostMeta(props: PostMetaProps & { readonly card?: boolean }): JSX.Element {
   const { visibility } = props;
+  const card = props.card === true;
   const locale = useLocale();
-  const tokens = allTokens({ t: useT(), locale }, props);
+  const tokens = allTokens({ t: useT(), locale, card }, props);
 
   return (
     <>
       {visibility === 'public' ? undefined : (
         <>
           {' '}
-          <AudienceGlyph audience={AUDIENCE[visibility]} />
+          <AudienceMark card={card} visibility={visibility} />
         </>
       )}
       {tokens.length === 0 ? undefined : (

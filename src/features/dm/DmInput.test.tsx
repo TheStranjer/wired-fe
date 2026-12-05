@@ -78,7 +78,7 @@ describe(DmInput, () => {
     expect(field()).toHaveValue('');
   });
 
-  it('sends with the [ send ] button too', async () => {
+  it('sends with the send button too', async () => {
     const bodies: unknown[] = [];
     server.use(
       http.post(CREATE_URL, async ({ request }) => {
@@ -90,7 +90,7 @@ describe(DmInput, () => {
     renderBox(conversation());
     type('hello');
 
-    fireEvent.click(screen.getByRole('button', { name: '[ send ]' }));
+    fireEvent.click(screen.getByRole('button', { name: 'send' }));
 
     await screen.findByText('0/500');
 
@@ -115,7 +115,7 @@ describe(DmInput, () => {
     const sent = fireEvent.keyDown(field(), { key: 'Enter' });
 
     expect(sent).toBe(false);
-    expect(screen.getByRole('button', { name: '[ send ]' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'send' })).toBeDisabled();
   });
 
   it('shows a failed send inside the box and keeps the text', async () => {

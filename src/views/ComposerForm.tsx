@@ -1,27 +1,30 @@
 /**
  * The composer's form (WFE-125, decision 13): a textarea for the text, a
- * content-warning line and a visibility select, over a live `n/max` character
- * counter that reads error-coloured past the limit, with `[ send ]` beside it
- * and the last failure under it. It is controlled: whoever renders it owns the
- * fields (the composer window keeps them in the app state) and decides what a
- * send does. Ctrl+Enter or the button asks to send, but only while the draft is
+ * content-warning line and an audience picker, over a live `n/max` character
+ * counter that reads error-coloured past the limit, with send beside it and the
+ * last failure under it. It is controlled: whoever renders it owns the fields
+ * (the composer window keeps them in the app state) and decides what a send
+ * does. Ctrl+Enter or the button asks to send, but only while the draft is
  * sendable: text, within the limit, a valid poll if one is open, nothing in
  * flight. The poll editor (./PollSection) needs the instance's poll limits;
  * attachments (WFE-205) go under the text; the compact form (WFE-207) is a DM chat line.
  * The text completes `@handles`, `#tags`, `:emoji:` and `[labels` through the
  * completion it is given (./PostText, WFE-302). A schedulable form also offers
  * a time to post at (./ScheduleControl, decision 25); with one set the button
- * reads `[ schedule ]`.
+ * reads `schedule`. Its controls are pixel glyphs unless the window draws IRC
+ * lines (decision 20).
  */
-import type { ChangeEvent, JSX, ReactNode } from 'react';
+import type { JSX, ReactNode } from 'react';
 
 import styles from './Composer.module.css';
 import { PollSection } from './PollSection';
 import { type PostCompletion, PostText } from './PostText';
 import { ScheduleControl } from './ScheduleControl';
+import { SendButton } from './SendButton';
 import { VisibilitySelect } from './VisibilitySelect';
+import { WarningField } from './WarningField';
 import type { PollLimits } from '../api/schemas/pollLimits';
-import { useT } from '../i18n/I18nProvider';
+import type { Visibility } from '../api/schemas/status';
 import type { ComposerFields } from '../state/draft';
 import { pollBlocksSend } from '../state/pollEditor';
 
@@ -44,8 +47,12 @@ export type ComposerFormProps = {
   readonly pollLimits?: PollLimits;
   /** Controls to show above the text, such as the "Post as" picker. */
   readonly header?: ReactNode;
-  /** The chat-style form: one growing line and `[ send ]`, Enter sends. */
+  /** The chat-style form: one growing line and send, Enter sends. */
   readonly compact?: boolean;
+  /** An IRC-line window: the controls are text, not glyphs. */
+  readonly lines?: boolean;
+  /** The reader's default audience; the picker lights up on any other. */
+  readonly defaultVisibility?: Visibility;
   /** The text gained focus; a window that owns the keyboard mode uses it to leave navigation. */
   readonly onFocus?: () => void;
   /** Controls to show under the text, such as the pane's attachments. */
@@ -62,23 +69,16 @@ export type ComposerFormProps = {
 
 /** The content-warning line and the audience: what the compact form leaves out. */
 function Audience(props: ComposerFormProps): JSX.Element {
-  const t = useT();
   return (
     <>
-      <input
-        aria-label={t('views.composer.content_warning')}
-        className={styles['warning']}
-        onChange={(event: ChangeEvent<HTMLInputElement>) => {
-          props.onChange({ spoiler: event.target.value });
+      <WarningField
+        lines={props.lines === true}
+        onChange={(spoiler) => {
+          props.onChange({ spoiler });
         }}
-        type="text"
         value={props.fields.spoiler}
       />
-      <VisibilitySelect
-        allowLocal={props.allowLocal}
-        fields={props.fields}
-        onChange={props.onChange}
-      />
+      <VisibilitySelect {...props} />
     </>
   );
 }
@@ -99,7 +99,6 @@ function Schedule(props: ComposerFormProps): JSX.Element | null {
 function OptionsRow(
   props: ComposerFormProps & { readonly sendable: boolean; readonly send: () => void },
 ): JSX.Element {
-  const t = useT();
   const { text } = props.fields;
   const over = text.length > props.maxCharacters;
   const timed = props.schedulable === true && (props.fields.scheduleAt ?? '') !== '';
@@ -110,14 +109,13 @@ function OptionsRow(
         {`${String(text.length)}/${String(props.maxCharacters)}`}
       </span>
       <Schedule {...props} />
-      <button
-        className={styles['send']}
+      <SendButton
         disabled={!props.sendable}
+        lines={props.lines === true}
         onClick={props.send}
-        type="button"
-      >
-        {timed ? t('views.composer.schedule') : t('views.composer.send')}
-      </button>
+        sending={props.sending}
+        timed={timed}
+      />
     </div>
   );
 }
@@ -128,6 +126,7 @@ function Poll(props: ComposerFormProps): JSX.Element | null {
   return pollLimits === undefined ? null : (
     <PollSection
       limits={pollLimits}
+      lines={props.lines === true}
       mediaCount={fields.mediaIds?.length ?? 0}
       onChange={(poll) => {
         onChange({ poll });

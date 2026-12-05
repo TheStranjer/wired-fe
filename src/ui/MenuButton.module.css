@@ -46,6 +46,20 @@
   cursor: pointer;
 }
 
+.item.iconRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space);
+}
+
+/* A row's icon takes a pixel glyph's width, text glyph or pixel, so labels line up. */
+.icon {
+  display: inline-flex;
+  justify-content: center;
+  inline-size: var(--size-glyph);
+  color: var(--color-icon-idle);
+}
+
 .item.apart {
   border-top: 1px solid var(--color-border-focus);
 }
@@ -60,4 +74,9 @@
   background: var(--color-fg);
   color: var(--color-bg);
   outline: none;
+}
+
+.item:focus .icon,
+.item:hover:not(:disabled) .icon {
+  color: inherit;
 }

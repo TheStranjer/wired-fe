@@ -14,6 +14,22 @@
   color: var(--color-accent);
 }
 
+/* A card's pixel glyphs (decision 20): the audience at rest, and the viewer's
+   own bookmark in the focus colour. */
+.pixel,
+.bookmark {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.pixel {
+  color: var(--color-icon-idle);
+}
+
+.bookmark {
+  color: var(--color-border-focus);
+}
+
 /* The standard clip pattern: invisible on screen, still announced by
    assistive technology. */
 .visuallyHidden {

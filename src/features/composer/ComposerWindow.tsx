@@ -34,17 +34,21 @@ import { BufferView } from '../../views/BufferView';
 import { ComposerForm } from '../../views/ComposerForm';
 import { MediaLines } from '../../views/MediaLines';
 import { useComposerMedia } from '../../views/useComposerMedia';
+import { useLinesDensity } from '../../views/useLinesDensity';
 import { usePaneDrop } from '../../views/usePaneDrop';
 
 /** The rows of the files the draft carries, under its text. */
 function WindowMedia({
   media,
+  lines,
 }: {
   readonly media: ReturnType<typeof useComposerMedia>;
+  readonly lines: boolean;
 }): JSX.Element {
   return (
     <MediaLines
       items={media.items}
+      lines={lines}
       onDescribe={media.describe}
       onFiles={media.add}
       onRemove={media.remove}
@@ -61,6 +65,7 @@ export function ComposerWindow({ windowId }: { readonly windowId: string }): JSX
   const limits = composerLimits(state, accountKey);
   const { fields, sending, error, send } = useComposerSend(windowId, accountKey);
   const media = useComposerMedia(windowId, accountKey);
+  const lines = useLinesDensity(windowId);
   const { dragging, ...drop } = usePaneDrop(media.add);
   const pick = useAccountPick(windowId, media.items.length > 0);
   const editing = fields.editing !== undefined;
@@ -71,8 +76,9 @@ export function ComposerWindow({ windowId }: { readonly windowId: string }): JSX
     <div className={[styles['window'], dragging ? styles['dropping'] : ''].join(' ')} {...drop}>
       <ComposerForm
         allowLocal={limits.allowLocal}
-        attachments={editing ? null : <WindowMedia media={media} />}
+        attachments={editing ? null : <WindowMedia lines={lines} media={media} />}
         completion={completion}
+        defaultVisibility={state.settings.defaultVisibility}
         error={error}
         fields={{ ...fields, mediaIds: [...(fields.mediaIds ?? []), ...mediaIdsOf(media.items)] }}
         header={
@@ -83,6 +89,7 @@ export function ComposerWindow({ windowId }: { readonly windowId: string }): JSX
             accounts={state.accounts}
           />
         }
+        lines={lines}
         maxCharacters={limits.maxCharacters}
         onChange={(patch) => {
           dispatch({ type: 'composerEdit', windowId, patch });

@@ -103,8 +103,7 @@ describe('the edit composer', () => {
   it('shows the audience read-only, and offers no attachments or poll', () => {
     renderEdit();
 
-    expect(screen.getByRole('combobox', { name: 'Visibility' })).toBeDisabled();
-    expect(screen.getByRole('combobox', { name: 'Visibility' })).toHaveValue('unlisted');
+    expect(screen.getByRole('button', { name: 'Audience: unlisted' })).toBeDisabled();
     expect(screen.queryByRole('button', { name: 'Attach media' })).toBeNull();
     expect(screen.queryByRole('button', { name: /poll/u })).toBeNull();
   });
@@ -127,7 +126,7 @@ describe('the edit composer', () => {
       target: { value: '' },
     });
 
-    fireEvent.click(screen.getByRole('button', { name: '[ send ]' }));
+    fireEvent.click(screen.getByRole('button', { name: 'send' }));
 
     await screen.findByText(/^status,home\|.*rewritten.*\|✎ edited \[a0\]$/u, {
       selector: '[data-testid="probe"]',
@@ -150,7 +149,7 @@ describe('the edit composer', () => {
     renderEdit();
     fireEvent.change(field(), { target: { value: 'rewritten' } });
 
-    fireEvent.click(screen.getByRole('button', { name: '[ send ]' }));
+    fireEvent.click(screen.getByRole('button', { name: 'send' }));
 
     await screen.findByText(/HTTP 500/u);
 
