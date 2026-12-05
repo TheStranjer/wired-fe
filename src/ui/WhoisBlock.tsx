@@ -13,6 +13,7 @@ import type { JSX } from 'react';
 
 import { RemoteHtml } from './RemoteHtml';
 import styles from './WhoisBlock.module.css';
+import { EditLine, ListensLine } from './WhoisButtons';
 import { WhoisLine } from './WhoisLine';
 import { formatDay } from '../i18n/format';
 import { useLocale, useT } from '../i18n/I18nProvider';
@@ -59,10 +60,12 @@ export type WhoisBlockProps = {
   readonly onShowList: (which: FollowList) => void;
   /** Set only on the viewer's own profile: adds the Edit profile button, which calls it. */
   readonly onEdit?: ((click: ClickModifiers) => void) | undefined;
+  /** Open the account's listens, as `/listens` would; absent, there is no button. */
+  readonly onShowListens?: (() => void) | undefined;
 };
 
 /** The account's own data in {@link WhoisBlockProps}: everything but the handlers. */
-export type WhoisData = Omit<WhoisBlockProps, 'onShowList' | 'onEdit'>;
+export type WhoisData = Omit<WhoisBlockProps, 'onShowList' | 'onEdit' | 'onShowListens'>;
 
 /** The relationships in speaking order, each with the words it speaks. */
 const RELATIONSHIPS: readonly [keyof WhoisBlockProps['relationships'], MessageKey][] = [
@@ -146,28 +149,10 @@ function CountsLine(
   );
 }
 
-/** The button of the viewer's own profile that opens its editor. */
-function EditLine(props: { readonly onEdit: (click: ClickModifiers) => void }): JSX.Element {
-  const t = useT();
-  return (
-    <WhoisLine indent>
-      <button
-        className={styles['edit']}
-        onClick={(event) => {
-          props.onEdit(event);
-        }}
-        type="button"
-      >
-        {t('ui.whois_block.edit_profile')}
-      </button>
-    </WhoisLine>
-  );
-}
-
 /** The account header of a profile window, IRC whois style. */
 export function WhoisBlock(props: WhoisBlockProps & { readonly card?: boolean }): JSX.Element {
   const { displayName, handle, bioHtml, fields, counts, joined, relationships, onShowList } = props;
-  const { card = false } = props;
+  const { card = false, onShowListens } = props;
   const t = useT();
   const words = relationshipWords(t, relationships);
   return (
@@ -182,6 +167,9 @@ export function WhoisBlock(props: WhoisBlockProps & { readonly card?: boolean })
         <FieldLine card={card} field={field} key={`${field.name}-${String(index)}`} />
       ))}
       <CountsLine counts={counts} handle={handle} joined={joined} onShowList={onShowList} />
+      {onShowListens === undefined ? undefined : (
+        <ListensLine handle={handle} onShow={onShowListens} />
+      )}
       {words.length === 0 ? undefined : <WhoisLine indent>{words.join(' · ')}</WhoisLine>}
       {props.onEdit === undefined ? undefined : <EditLine onEdit={props.onEdit} />}
     </div>

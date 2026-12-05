@@ -12,6 +12,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { windowKind } from './windowKind';
 import { accountKey, type StoredAccount } from '../../accounts/accountStore';
+import { capabilitiesOn } from '../../capabilities/testCapabilities';
 import { type AppState, coreReducer, initialAppState } from '../../state/appState';
 import { AppStateProvider } from '../../state/StateContext';
 import { status, TEST_DATE } from '../../test/fixtures';
@@ -143,6 +144,37 @@ describe('the profile window kind', () => {
       [{ line: '/followers @nine@pleroma.example', prefill: false }],
       [{ line: '/following @nine@pleroma.example', prefill: false }],
     ]);
+  });
+
+  it('runs /listens from its button, where the instance has scrobbles', async () => {
+    serveProfile();
+    const run = vi.fn();
+    const { Component } = windowKind;
+    const capabilities = capabilitiesOn('wired', ['scrobbles']);
+    const state = coreReducer(opened(), {
+      type: 'profile',
+      profile: { origin: ORIGIN, title: 'wired', capabilities },
+    });
+    render(
+      <PostActionsProvider actions={{ linesFor: () => ({}), run }}>
+        <AppStateProvider initial={state}>
+          <Component windowId={WINDOW} />
+        </AppStateProvider>
+      </PostActionsProvider>,
+    );
+
+    (await screen.findByRole('button', { name: /^Show listens of/u })).click();
+
+    expect(run).toHaveBeenCalledWith({ line: '/listens @nine@pleroma.example', prefill: false });
+  });
+
+  it('has no listens button without the capability', async () => {
+    serveProfile();
+    renderProfile(opened(), WINDOW);
+
+    await screen.findByText('not lain');
+
+    expect(screen.queryByRole('button', { name: /^Show listens of/u })).toBeNull();
   });
 
   it('names an unopened window’s log region plainly and fetches nothing', () => {

@@ -24,7 +24,7 @@ function spansAccounts(state: AppState, windowId: string): boolean {
 
 /** The keys of the accounts a feed line was seen by, the acting account first. */
 function seenBy(line: LineData | undefined): readonly string[] {
-  if (line === undefined || line.kind === 'system') {
+  if (line === undefined || line.kind === 'system' || line.kind === 'listen') {
     return [];
   }
   return line.seenBy ?? (line.accountKey === null ? [] : [line.accountKey]);

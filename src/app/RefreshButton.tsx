@@ -17,6 +17,7 @@ const CATCH_UP_KINDS: ReadonlySet<WindowKind> = new Set<WindowKind>([
   'feed',
   'hashtag',
   'home',
+  'listens',
   'local',
   'notifications',
   'profile',

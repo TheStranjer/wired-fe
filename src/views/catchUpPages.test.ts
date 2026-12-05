@@ -9,9 +9,11 @@ import type { PageRequest } from '../api/page';
 import type { PageCursor } from '../api/pagination';
 import { err, ok } from '../lib/result';
 import { appendSystem, EMPTY_BUFFER } from '../state/buffer';
+import { addListens } from '../state/bufferListens';
 import { addNotifications } from '../state/bufferNotifications';
 import { addStatuses } from '../state/bufferPosts';
 import { notification, status, TEST_DATE } from '../test/fixtures';
+import { listen } from '../test/listens';
 
 /** A list of string ids served as `pages`, then empty ones; the requests are recorded. */
 function served(pages: readonly (readonly string[])[], next: PageCursor | null = null) {
@@ -98,6 +100,12 @@ describe(newestId, () => {
     expect(newestId(appendSystem(posts, line, 1).lines)).toBe('2');
     expect(newestId(notified.lines)).toBe('7');
     expect(newestId(appendSystem(EMPTY_BUFFER, line, 1).lines)).toBeNull();
+  });
+
+  it('names the newest listen', () => {
+    const listens = addListens(EMPTY_BUFFER, [listen('9'), listen('8')], 'newer');
+
+    expect(newestId(listens.lines)).toBe('9');
   });
 });
 

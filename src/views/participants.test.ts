@@ -11,6 +11,7 @@ import type { Account } from '../api/schemas/account';
 import { type Buffer, EMPTY_BUFFER, type LineData } from '../state/buffer';
 import { postKey } from '../state/bufferPosts';
 import { status, TEST_DATE } from '../test/fixtures';
+import { listen } from '../test/listens';
 
 /** An author in the shape the Status schema reads. */
 function author(acct: string, id = acct): Account {
@@ -68,6 +69,12 @@ function bufferWith(lines: readonly LineData[]): Buffer {
 }
 
 describe(participants, () => {
+  it('names nobody for a listen line', () => {
+    const line: LineData = { kind: 'listen', key: 'listen:1', scrobble: listen('1') };
+
+    expect(participants(bufferWith([line]), 5)).toStrictEqual([]);
+  });
+
   it('lists nothing for an empty buffer', () => {
     expect(participants(bufferWith([]), 50)).toStrictEqual([]);
   });

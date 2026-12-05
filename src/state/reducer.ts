@@ -44,6 +44,7 @@ export type AppAction =
 const BUFFER_ACTION_TYPES: Record<BufferAction['type'], true> = {
   statuses: true,
   notifications: true,
+  listens: true,
   feed: true,
   feedLive: true,
   statusUpdated: true,

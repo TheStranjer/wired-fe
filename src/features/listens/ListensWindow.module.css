@@ -1,0 +1,5 @@
+/* The listens window (decision 23): its lines are src/ui/ListenLine's. */
+
+.notice {
+  color: var(--color-dim);
+}
