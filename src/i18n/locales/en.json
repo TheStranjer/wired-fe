@@ -156,6 +156,10 @@
         "usage": "/account [list] | /account switch '<n|handle>' | /account next | /account logout [n|handle]",
         "usage_error": "Usage: {usage}"
       },
+      "actors": {
+        "no_group": "No grouped notifications about {label} here",
+        "summary": "Show or hide everyone in a grouped notification"
+      },
       "as": {
         "posted": "posted as @{handle}",
         "summary": "Post one line as another account",
@@ -1250,12 +1254,16 @@
     },
     "notification_card": {
       "favourite": "favourited your post",
+      "favourite_group": "{others, plural, =0 {{name} favourited your post} one {{name} and # other favourited your post} other {{name} and # others favourited your post}}",
       "mention": "mentioned you",
       "poll": "a poll ended",
       "quote": "quoted you",
       "reaction": "reacted to your post",
+      "reaction_group": "{others, plural, =0 {{name} reacted to your post} one {{name} and # other reacted to your post} other {{name} and # others reacted to your post}}",
       "reblog": "boosted your post",
+      "reblog_group": "{others, plural, =0 {{name} boosted your post} one {{name} and # other boosted your post} other {{name} and # others boosted your post}}",
       "reply": "replied to you",
+      "show_all": "show all",
       "status": "posted",
       "update": "edited a post"
     },

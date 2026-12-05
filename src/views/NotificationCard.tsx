@@ -6,7 +6,8 @@
  * kind (★ ⟳ ☰ ✎ ●, the emoji for a reaction), who did what, the time and, when
  * there is a post, a dim one-line excerpt that opens its thread. The actor's
  * handle is a click target to their profile (WFE-106) wherever the sentence
- * names one. The IRC rendering stays in ./NotificationLine.
+ * names one. The IRC rendering stays in ./NotificationLine, and favourites,
+ * boosts and reactions on one post share ./NotificationGroupCard.
  */
 import type { JSX } from 'react';
 
@@ -63,7 +64,7 @@ function entryOf(notification: Notification, origin: string): Entry {
 }
 
 /** The `@handle` that leads a sentence: a button asking for the actor's profile window. */
-function ActorButton(props: {
+export function ActorButton(props: {
   readonly handle: string;
   readonly open: (click: ClickModifiers) => void;
 }): JSX.Element {
@@ -125,7 +126,7 @@ function Header(props: NotificationCardProps & { readonly marked: boolean }): JS
 }
 
 /** The post's words in one dim line; clicking it opens the post's thread. */
-function Excerpt(props: NotificationCardProps): JSX.Element | null {
+export function Excerpt(props: NotificationCardProps): JSX.Element | null {
   const state = useAppState();
   const dispatch = useAppDispatch();
   const { windowId, line } = props;
