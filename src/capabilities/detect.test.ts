@@ -1,8 +1,8 @@
 /**
- * Tests for instance detection (decision 5) over the shared MSW server: the
+ * Tests for instance detection (decision 5) against a fake instance: the
  * three documents go out at once and unauthenticated; a Wired instance yields
  * its NodeInfo features and the v1 `max_toot_chars` and title; a Mastodon one
- * takes title and limits from v2 and carries only `editing`; an unreadable
+ * takes title and limits from v2 and the flags of a Mastodon; an unreadable
  * NodeInfo fails the detection; failing documents leave the defaults behind,
  * titled by the NodeInfo `nodeName` or, failing that, by the hostname.
  */
@@ -13,30 +13,23 @@ import type { Backend } from './backend';
 import type { Capabilities, FeatureFlag } from './capabilities';
 import { type InstanceProfile, detectInstance } from './detect';
 import { capabilitiesOn } from './testCapabilities';
-import { NODEINFO_REL_21 } from '../api/nodeinfo';
 import { err, ok } from '../lib/result';
+import {
+  DISCOVERY_PATH,
+  ORIGIN,
+  TITLE,
+  V1_PATH,
+  V2_PATH,
+  serve,
+  serveNodeInfo,
+  serveTitles,
+} from '../test/fakeInstance';
 import { server } from '../test/server';
-
-const ORIGIN = 'https://wired.example';
-
-const DISCOVERY_PATH = '/.well-known/nodeinfo';
-
-const NODEINFO_PATH = '/nodeinfo/2.1';
-
-const V1_PATH = '/api/v1/instance';
-
-const V2_PATH = '/api/v2/instance';
-
-/** The title of the instance under test, and the hostname of {@link ORIGIN}. */
-const TITLE = 'The Wired Lounge';
-
-/** How a served document answers: its status, and the gate its request waits at. */
-type Serving = { readonly status?: number; readonly hold?: () => Promise<void> };
 
 /** The feature strings a Wired instance advertises in its NodeInfo metadata. */
 const WIRED_FEATURES: readonly string[] = ['pleroma_emoji_reactions', 'quote_posting', 'editing'];
 
-/** The flags {@link WIRED_FEATURES} turns on, plus the dialect's `localOnlyPosts` and `passwordResetApi`. */
+/** The flags {@link WIRED_FEATURES} turns on, then those every Wired has whatever it advertises. */
 const WIRED_FLAGS: readonly FeatureFlag[] = [
   'emojiReactions',
   'quotePosting',
@@ -45,7 +38,12 @@ const WIRED_FLAGS: readonly FeatureFlag[] = [
   'passwordResetApi',
   'settingsStore',
   'scrobbles',
+  'notificationsMarker',
+  'homeMarker',
 ];
+
+/** The flags every Mastodon has, whatever its API version. */
+const MASTODON_FLAGS: readonly FeatureFlag[] = ['editing', 'homeMarker', 'notificationsMarker'];
 
 /** The capabilities of a {@link backend} that advertises {@link flags} and no limits. */
 function capsWith(
@@ -62,52 +60,6 @@ function capsWith(
 /** The profile the detection is expected to answer for {@link ORIGIN}. */
 function profile(title: string, capabilities: Capabilities): InstanceProfile {
   return { origin: ORIGIN, title, capabilities };
-}
-
-/** Fails unless {@link request} was sent without a bearer token. */
-function expectAnonymous(request: Request): void {
-  expect(request.headers.has('Authorization')).toBe(false);
-}
-
-/** Serves {@link body} at {@link ORIGIN}${path}, answering as {@link serving} says. */
-function serve(path: string, body: Record<string, unknown>, serving: Serving = {}): void {
-  const gate = serving.hold;
-  server.use(
-    http.get(`${ORIGIN}${path}`, async ({ request }) => {
-      expectAnonymous(request);
-      if (gate !== undefined) {
-        await gate();
-      }
-
-      return HttpResponse.json(
-        body,
-        serving.status === undefined ? {} : { status: serving.status },
-      );
-    }),
-  );
-}
-
-/** Serves {@link TITLE} on both instance documents. */
-function serveTitles(): void {
-  serve(V1_PATH, { title: TITLE, version: '2.7.2' });
-  serve(V2_PATH, { title: TITLE, version: '2.7.2' });
-}
-
-/**
- * Serves a NodeInfo document naming {@link software} behind the discovery link.
- * Only discovery waits at {@link serving}'s gate: the document follows it.
- */
-function serveNodeInfo(
-  software: string,
-  metadata: Record<string, unknown> = {},
-  serving: Serving = {},
-): void {
-  serve(
-    DISCOVERY_PATH,
-    { links: [{ rel: NODEINFO_REL_21, href: `${ORIGIN}${NODEINFO_PATH}` }] },
-    serving,
-  );
-  serve(NODEINFO_PATH, { version: '2.1', software: { name: software }, metadata });
 }
 
 /**
@@ -171,7 +123,7 @@ describe(detectInstance, () => {
       ok(
         profile(
           'New Lounge',
-          capsWith('mastodon', ['editing', 'quotePosting'], {
+          capsWith('mastodon', [...MASTODON_FLAGS, 'quotePosting'], {
             maxCharacters: 5_000,
             maxMediaAttachments: 6,
           }),
@@ -236,6 +188,8 @@ describe(detectInstance, () => {
 
     const result = await detectInstance(ORIGIN);
 
-    expect(result).toStrictEqual(ok(profile('wired.example', capsWith('mastodon', ['editing']))));
+    expect(result).toStrictEqual(
+      ok(profile('wired.example', capsWith('mastodon', MASTODON_FLAGS))),
+    );
   });
 });
