@@ -7,6 +7,7 @@ import { type RefreshDeps, withFreshToken } from './refreshSession';
 import { accountByKey } from './selectors';
 import { getMarkers, saveMarkers } from '../api/endpoints/markers';
 import type { ApiError } from '../api/errors';
+import type { Markers } from '../api/schemas/marker';
 import { forgetMarkersIfUnsupported } from '../capabilities/forgetIfUnsupported';
 import type { ProfileStorage } from '../capabilities/profileCache';
 import type { PlaceTimeline } from '../lib/placeTimeline';
@@ -33,12 +34,20 @@ function refused({ refresh, profiles }: MarkerDeps, accountKey: string, error: A
   }
 }
 
-/** The server's places for `timelines`; null when they could not be read. */
+/** The place of each marker answered. */
+export function placesOf({ home, notifications }: Markers): Places {
+  return {
+    ...(home === undefined ? {} : { home: home.last_read_id }),
+    ...(notifications === undefined ? {} : { notifications: notifications.last_read_id }),
+  };
+}
+
+/** The server's markers for `timelines`; null when they could not be read. */
 export async function readMarkers(
   deps: MarkerDeps,
   accountKey: string,
   timelines: readonly PlaceTimeline[],
-): Promise<Places | null> {
+): Promise<Markers | null> {
   const answer = await withFreshToken(
     deps.refresh,
     accountKey,
@@ -48,25 +57,18 @@ export async function readMarkers(
     refused(deps, accountKey, answer.error);
     return null;
   }
-  const places: Places = {};
-  for (const timeline of timelines) {
-    const marker = answer.value[timeline];
-    if (marker !== undefined) {
-      places[timeline] = marker.last_read_id;
-    }
-  }
-  return places;
+  return answer.value;
 }
 
 /** One write: the places, and whether it must survive the page closing. */
 type Write = { readonly places: Places; readonly keepalive: boolean };
 
-/** Write the places to the server; whether it took them. */
+/** Write the places to the server; the markers it answers, or null when it did not take them. */
 export async function writeMarkers(
   deps: MarkerDeps,
   accountKey: string,
   { places, keepalive }: Write,
-): Promise<boolean> {
+): Promise<Markers | null> {
   const answer = await withFreshToken(
     deps.refresh,
     accountKey,
@@ -74,6 +76,7 @@ export async function writeMarkers(
   );
   if (!answer.ok) {
     refused(deps, accountKey, answer.error);
+    return null;
   }
-  return answer.ok;
+  return answer.value;
 }

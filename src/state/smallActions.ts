@@ -1,9 +1,9 @@
 /**
  * The app's small actions: sign-in, a saved profile, anonymous refusal, sync,
  * alerts, the notification relist, the reader's filters, the account picker, the
- * start menu, the language list, the report dialog, the unread counts, post
- * languages and the catch-up signals. Each is a one-line transition into its own
- * slice; ./reducer hands them here as one group.
+ * start menu, the language list, the report dialog, `/place`, the unread counts,
+ * post languages and the catch-up signals. Each is a one-line transition into its
+ * own slice; ./reducer hands them here as one group.
  * {@link SMALL_ACTION_TYPES} has to name every member of {@link SmallAction}
  * for this file to compile, and the switches behind {@link smallReducer} are
  * exhaustive, so a new small action cannot quietly find no home.
@@ -19,6 +19,7 @@ import type { CatchUpSignalAction } from './catchUpSignal';
 import { type FilterAction, filterReducer, isFilterAction } from './filterState';
 import { type LanguageMenuAction, languageMenuReducer } from './languageMenu';
 import { type RelistAction, relistReducer } from './notificationFilter';
+import { type PlaceRequestAction, placeRequestReducer } from './placeRequest';
 import { type PostLanguageAction, postLanguageReducer } from './postLanguage';
 import { type ReportAction, reportReducer } from './report';
 import { type SignInAction, signInReducer } from './signIn';
@@ -26,7 +27,7 @@ import { type StartMenuAction, startMenuReducer } from './startMenu';
 import { type SyncAction, syncReducer } from './syncStatus';
 import { isUnreadAction, type UnreadAction, unreadReducer } from './unreadCounts';
 
-/** The sign-in, saved profile, sync, alert, relist, filter, account picker, start menu, language list, report, unread count, post language and catch-up signal actions: each a one-line transition, handled by {@link smallReducer}. */
+/** The sign-in, saved profile, sync, alert, relist, filter, account picker, start menu, language list, report, `/place`, unread count, post language and catch-up signal actions: each a one-line transition, handled by {@link smallReducer}. */
 export type SmallAction =
   | SignInAction
   | AccountUpdatedAction
@@ -41,7 +42,8 @@ export type SmallAction =
   | ReportAction
   | UnreadAction
   | PostLanguageAction
-  | CatchUpSignalAction;
+  | CatchUpSignalAction
+  | PlaceRequestAction;
 
 /** The action types of {@link SmallAction}, every one of them by name. */
 const SMALL_ACTION_TYPES: Record<SmallAction['type'], true> = {
@@ -67,6 +69,7 @@ const SMALL_ACTION_TYPES: Record<SmallAction['type'], true> = {
   postLanguagePreferred: true,
   postLanguagePicked: true,
   catchUpSignal: true,
+  placeRequest: true,
 };
 
 /** Whether this action is one of the small slices' (sign-in, sync, alerts, filters, account picker). */
@@ -74,8 +77,9 @@ export function isSmallAction(action: { readonly type: string }): action is Smal
   return Object.hasOwn(SMALL_ACTION_TYPES, action.type);
 }
 
-/** The account picker, start menu, language list and report dialog actions. */
-type MenuAction = AccountPickAction | StartMenuAction | LanguageMenuAction | ReportAction;
+/** The account picker, start menu, language list, report dialog and `/place` actions. */
+type MenuAction =
+  AccountPickAction | StartMenuAction | LanguageMenuAction | ReportAction | PlaceRequestAction;
 
 /** The action types of {@link MenuAction}. */
 const MENU_ACTION_TYPES: ReadonlySet<string> = new Set([
@@ -84,6 +88,7 @@ const MENU_ACTION_TYPES: ReadonlySet<string> = new Set([
   'startMenu',
   'languageMenu',
   'report',
+  'placeRequest',
 ]);
 
 /** Whether this small action opens or closes a menu or dialog. */
@@ -96,6 +101,8 @@ function menuReducer(state: AppState, action: MenuAction): AppState {
   switch (action.type) {
     case 'report':
       return reportReducer(state, action);
+    case 'placeRequest':
+      return placeRequestReducer(state, action);
     case 'openAccountPick':
     case 'closeAccountPick':
       return accountPickReducer(state, action);

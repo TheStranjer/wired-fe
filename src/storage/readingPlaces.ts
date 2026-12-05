@@ -1,7 +1,8 @@
 /**
  * The reading places kept in this browser (decision 22): one entry id per
- * account (its key is origin plus account id) and timeline, and one place per
- * feed id, in the `places` namespace of ./store, validated on the way out.
+ * account (its key is origin plus account id) and timeline, one place per feed
+ * id, and per account the version of the home marker the reader chose to stay
+ * behind, in the `places` namespace of ./store, validated on the way out.
  */
 import * as v from 'valibot';
 
@@ -19,9 +20,17 @@ const FeedPlaceSchema = v.object({
   at: v.number(),
 });
 
+/** A stored marker version: a whole number, not negative. */
+const VersionSchema = v.pipe(v.number(), v.integer(), v.minValue(0));
+
 /** The key of one account's place in one timeline. */
 function keyOf(accountKey: string, timeline: PlaceTimeline): string {
   return `${timeline}:${accountKey}`;
+}
+
+/** The key of one account's dismissed home marker version. */
+function dismissedKeyOf(accountKey: string): string {
+  return `dismissed:${accountKey}`;
 }
 
 /** The places over {@link store}; `localStorage` unless a test says otherwise. */
@@ -34,6 +43,10 @@ export function createPlaceStore(store: Store = createStore('places')): PlaceSto
     getFeed: (feedId) => store.get(`feed:${feedId}`, FeedPlaceSchema),
     setFeed: (feedId, place) => {
       store.set(`feed:${feedId}`, place);
+    },
+    dismissed: (accountKey) => store.get(dismissedKeyOf(accountKey), VersionSchema),
+    dismiss: (accountKey, version) => {
+      store.set(dismissedKeyOf(accountKey), version);
     },
   };
 }

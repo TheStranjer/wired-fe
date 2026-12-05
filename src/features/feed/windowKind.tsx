@@ -8,7 +8,8 @@
  * plain text typed in it posts as the feed's posting account
  * (src/state/postAccountless): the feed's default, the global one, the only
  * account, or the one the reader picks in the account picker (WFE-284). It
- * keeps the reading place of its sources and its own (decision 22).
+ * keeps the reading place of its sources and its own, and can be taken to a
+ * place of a home it merges (decision 22).
  */
 
 import type { JSX } from 'react';

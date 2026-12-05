@@ -37,6 +37,22 @@ describe(createPlaceStore, () => {
     expect(places.getFeed('f2')).toBeUndefined();
   });
 
+  it('keeps the dismissed marker version of each account', () => {
+    const store = createStore('places', memoryBackend());
+
+    createPlaceStore(store).dismiss(ACCOUNT, 7);
+
+    expect(createPlaceStore(store).dismissed(ACCOUNT)).toBe(7);
+    expect(createPlaceStore(store).dismissed('https://other.example#1')).toBeUndefined();
+  });
+
+  it('reads an invalid stored version as none dismissed', () => {
+    const store = createStore('places', memoryBackend());
+    store.set(`dismissed:${ACCOUNT}`, 'seven');
+
+    expect(createPlaceStore(store).dismissed(ACCOUNT)).toBeUndefined();
+  });
+
   it('persists in localStorage by default, under its own namespace', () => {
     createPlaceStore().set(ACCOUNT, 'home', '11');
 

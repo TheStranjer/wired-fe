@@ -4,7 +4,7 @@
  * is left. Only places newer than what the server is known to hold, and only
  * for timelines it keeps, are sent; what fails stays queued for the next save.
  */
-import { type MarkerDeps, type Places, readMarkers, writeMarkers } from './placeMarkers';
+import { type MarkerDeps, type Places, placesOf, readMarkers, writeMarkers } from './placeMarkers';
 import { isNewer, keepsMarker, newerPlace, type PlaceTarget } from './readingPlace';
 import type { After } from '../api/streamTimer';
 import type { PlaceTimeline } from '../lib/placeTimeline';
@@ -25,6 +25,8 @@ type Box = {
   leaving: Places;
   /** Cancels the waiting throttled write; null when none waits. */
   cancel: (() => void) | null;
+  /** The version of the home marker this tab last wrote. */
+  written: number | undefined;
 };
 
 /** What the outbox needs. */
@@ -39,7 +41,13 @@ type Desk = { readonly deps: OutboxDeps; readonly boxes: Map<string, Box> };
 
 /** The account's box, made on first use. */
 function boxOf(desk: Desk, accountKey: string): Box {
-  const box = desk.boxes.get(accountKey) ?? { held: {}, pending: {}, leaving: {}, cancel: null };
+  const box = desk.boxes.get(accountKey) ?? {
+    held: {},
+    pending: {},
+    leaving: {},
+    cancel: null,
+    written: undefined,
+  };
   desk.boxes.set(accountKey, box);
   return box;
 }
@@ -89,15 +97,27 @@ async function post(desk: Desk, accountKey: string, keepalive: boolean): Promise
   if (keepalive) {
     box.leaving = places;
   }
-  const taken = await writeMarkers(desk.deps, accountKey, { places, keepalive });
+  const markers = await writeMarkers(desk.deps, accountKey, { places, keepalive });
   if (keepalive) {
     box.leaving = {};
   }
-  if (taken) {
-    learn(desk, accountKey, places);
-    if (places.notifications !== undefined) {
-      desk.deps.taken(accountKey);
-    }
+  if (markers !== null) {
+    took(desk, accountKey, { places, version: markers.home?.version });
+  }
+}
+
+/** The server took `places`; `version` is that of the home marker it answered. */
+function took(
+  desk: Desk,
+  accountKey: string,
+  { places, version }: { readonly places: Places; readonly version: number | undefined },
+): void {
+  learn(desk, accountKey, places);
+  if (places.home !== undefined) {
+    boxOf(desk, accountKey).written = version;
+  }
+  if (places.notifications !== undefined) {
+    desk.deps.taken(accountKey);
   }
 }
 
@@ -111,7 +131,7 @@ async function send(desk: Desk, accountKey: string): Promise<void> {
     return;
   }
   const server = await readMarkers(desk.deps, accountKey, wanted);
-  learn(desk, accountKey, server ?? {});
+  learn(desk, accountKey, server === null ? {} : placesOf(server));
   // Another client may already have taken the server past this place.
   if (wanted.includes('notifications') && !('notifications' in due(desk, accountKey, false))) {
     desk.deps.taken(accountKey);
@@ -142,6 +162,8 @@ function stop(desk: Desk): void {
 /** The writes of every account. */
 export type PlaceOutbox = {
   readonly learn: (accountKey: string, places: Places) => void;
+  /** The version of the home marker this tab last wrote for the account. */
+  readonly written: (accountKey: string) => number | undefined;
   readonly queue: (target: PlaceTarget, id: string) => void;
   /** Send everything due now, surviving the page closing. */
   readonly leave: () => void;
@@ -155,6 +177,7 @@ export function createPlaceOutbox(deps: OutboxDeps): PlaceOutbox {
     learn: (accountKey, places) => {
       learn(desk, accountKey, places);
     },
+    written: (accountKey) => boxOf(desk, accountKey).written,
     queue: (target, id) => {
       queue(desk, target, id);
     },

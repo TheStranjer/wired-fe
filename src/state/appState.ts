@@ -67,6 +67,7 @@ export function initialAppState(settings: Settings = DEFAULT_SETTINGS): AppState
     ...noUnread(),
     report: null,
     postLanguage: NO_POST_LANGUAGES,
+    placeRequest: null,
   };
 }
 
