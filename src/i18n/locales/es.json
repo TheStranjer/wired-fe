@@ -1107,7 +1107,8 @@
       "boost": "Promocionar la publicación {label}",
       "favourite": "Publicación favorita {label}",
       "group": "Acciones para la publicación {label}",
-      "sign_in": "Inicia sesión para usar esta acción"
+      "sign_in": "Inicia sesión para usar esta acción",
+      "quote": "Citar publicación {label}"
     },
     "post_actions_more": {
       "block": "Bloquear al autor",
@@ -1118,7 +1119,6 @@
       "mute": "Silenciar al autor",
       "open": "Abrir en el navegador",
       "pin": "Anclar",
-      "quote": "Cita",
       "thread": "Abrir hilo",
       "unpin": "Desanclar"
     },

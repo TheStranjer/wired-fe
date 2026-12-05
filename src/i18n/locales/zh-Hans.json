@@ -1107,7 +1107,8 @@
       "boost": "推广帖子 {label}",
       "favourite": "收藏的帖子 {label}",
       "group": "帖子 {label} 的操作",
-      "sign_in": "登录以使用此操作"
+      "sign_in": "登录以使用此操作",
+      "quote": "引用帖子 {label}"
     },
     "post_actions_more": {
       "block": "屏蔽作者",
@@ -1118,7 +1119,6 @@
       "mute": "屏蔽作者",
       "open": "在浏览器中打开",
       "pin": "固定",
-      "quote": "引用",
       "thread": "打开主题",
       "unpin": "取消固定"
     },

@@ -1107,7 +1107,8 @@
       "boost": "Beitrag {label} bewerben",
       "favourite": "Lieblingsbeitrag {label}",
       "group": "Aktionen für den Beitrag {label}",
-      "sign_in": "Melden Sie sich an, um diese Aktion zu verwenden."
+      "sign_in": "Melden Sie sich an, um diese Aktion zu verwenden.",
+      "quote": "Beitrag zitieren {label}"
     },
     "post_actions_more": {
       "block": "Autor blockieren",
@@ -1118,7 +1119,6 @@
       "mute": "Autor stummschalten",
       "open": "Im Browser öffnen",
       "pin": "Anheften",
-      "quote": "Zitat",
       "thread": "Thread öffnen",
       "unpin": "Anheften aufheben"
     },
