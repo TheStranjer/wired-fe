@@ -9,8 +9,10 @@
  * whose draft is still empty is focused instead of opening another. With no
  * argument the composer takes the command line's own plain text, so the chord
  * that runs this turns a half-typed post into a draft (insert `Ctrl+e`,
- * navigation `c`); a line that is a command is left where it is. `--at <time>`
- * sets the composer's schedule field (decision 25).
+ * navigation `c`); a line that is a command is left where it is. An unsent
+ * draft is restored into the composer in place of the argument (WFE-465); a
+ * line moved in stays under it. `--at <time>` sets the composer's schedule
+ * field (decision 25).
  */
 
 import type { StoredAccount } from '../../accounts/accountStore';
@@ -92,6 +94,7 @@ function compose({ rest: typed, at }: Timed, context: CommandContext): CommandOu
     context.dispatch({ type: 'composerAppend', windowId: id, text });
   }
   if (typed === '' && text !== '') {
+    context.dispatch({ type: 'composerEdit', windowId: id, patch: { moved: true } });
     context.setInput('');
   }
   return OK;

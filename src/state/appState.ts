@@ -20,8 +20,8 @@ import {
   withExpired,
 } from './appReducer';
 import type { Buffer } from './buffer';
+import { type ComposerSlice, initialComposers } from './composerDrafts';
 import type { CoreAction } from './coreActions';
-import type { ComposerFields, ComposerMedia } from './draft';
 import type { FollowOutcomes } from './followRequests';
 import { applyLayoutAction, applyWindowsAction } from './layoutSync';
 import { DEFAULT_SETTINGS, type Settings } from './settings';
@@ -48,7 +48,7 @@ export { printAction, type PrintAction } from './appPrint';
 export type { CoreAction } from './coreActions';
 
 /** Everything the shell renders, as one value. */
-export type AppState = {
+export type AppState = ComposerSlice & {
   /** The numbered windows and which one is shown (src/windows). */
   readonly windows: WindowsState;
   /** The desktops: split trees of panes and floats, one active (src/windows). */
@@ -67,10 +67,6 @@ export type AppState = {
   readonly profiles: ReadonlyMap<string, InstanceProfile>;
   /** The profiles saved this session, by profile url (./accountUpdated). */
   readonly savedProfiles: ReadonlyMap<string, Account>;
-  /** The pane composers' drafts, by window id (./composerActions). */
-  readonly composers: ReadonlyMap<string, ComposerFields>;
-  /** The pane composers' attachments, by window id (./composerMedia). */
-  readonly composerMedia: ReadonlyMap<string, readonly ComposerMedia[]>;
   readonly mode: InputModeState;
   readonly settings: Settings;
   /** What the desk sync reports about itself (decision 17). */
@@ -102,8 +98,7 @@ export function initialAppState(settings: Settings = DEFAULT_SETTINGS): AppState
     anonRefused: new Set<string>(),
     profiles: new Map<string, InstanceProfile>(),
     savedProfiles: new Map<string, Account>(),
-    composers: new Map<string, ComposerFields>(),
-    composerMedia: new Map<string, readonly ComposerMedia[]>(),
+    ...initialComposers(),
     mode: 'insert',
     settings,
     sync: INITIAL_SYNC,

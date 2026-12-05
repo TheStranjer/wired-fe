@@ -16,11 +16,13 @@
  * line it came from. An edit composer (WFE-268) is bound to the post it
  * rewrites the same way, its audience locked, and offers neither attachments
  * nor a poll, since the edit keeps the post's own. Every other composer can
- * schedule its post (decision 25).
+ * schedule its post (decision 25). A composer that restored an unsent draft
+ * says so above the form (WFE-465, ./ComposerDraftNote).
  */
 
 import type { JSX } from 'react';
 
+import { ComposerDraftNote } from './ComposerDraftNote';
 import { ComposerHeader } from './ComposerHeader';
 import styles from './ComposerWindow.module.css';
 import { useAccountPick } from './useAccountPick';
@@ -76,12 +78,15 @@ export function ComposerWindow({ windowId }: { readonly windowId: string }): JSX
         error={error}
         fields={{ ...fields, mediaIds: [...(fields.mediaIds ?? []), ...mediaIdsOf(media.items)] }}
         header={
-          <ComposerHeader
-            accountKey={accountKey}
-            fields={fields}
-            onPick={pick}
-            accounts={state.accounts}
-          />
+          <>
+            <ComposerDraftNote accountKey={accountKey} windowId={windowId} />
+            <ComposerHeader
+              accountKey={accountKey}
+              fields={fields}
+              onPick={pick}
+              accounts={state.accounts}
+            />
+          </>
         }
         maxCharacters={limits.maxCharacters}
         onChange={(patch) => {

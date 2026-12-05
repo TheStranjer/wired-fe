@@ -30,7 +30,8 @@ export type WindowKind =
   | 'follows'
   | 'requests'
   | 'scheduled'
-  | 'listens';
+  | 'listens'
+  | 'drafts';
 
 /** What a window shows. */
 export type WindowRef = {

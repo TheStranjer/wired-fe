@@ -59,6 +59,24 @@ type BoundPost = {
   readonly accountKey: string | null;
 };
 
+/** The fields of a box an unsent draft keeps (WFE-465); media are never among them. */
+export type DraftFields = {
+  readonly text: string;
+  readonly spoiler: string;
+  readonly visibility: Visibility;
+  readonly poll?: NonNullable<Draft['poll']>;
+};
+
+/** What a composer remembers for its unsent draft (WFE-465, ./composerDrafts). */
+export type BoxMemory = {
+  /** What the box was opened with: the prefill. */
+  readonly opened: DraftFields;
+  /** The draft restored into it, if one was; null otherwise. */
+  readonly restored: { readonly hadMedia: boolean } | null;
+  /** The box was changed since it was opened. */
+  readonly touched: boolean;
+};
+
 /** What a composer's fields hold: the text, the content-warning line and the audience. */
 export type ComposerFields = {
   readonly text: string;
@@ -80,6 +98,10 @@ export type ComposerFields = {
    * 20): absent while scheduling is off, empty while no time is picked yet.
    */
   readonly scheduleAt?: string | undefined;
+  /** The command line's half-typed post was moved in, so the text is no prefill (WFE-465). */
+  readonly moved?: boolean;
+  /** Set once the drafts keeper has looked at the box (WFE-465). */
+  readonly memory?: BoxMemory;
 };
 
 /**
