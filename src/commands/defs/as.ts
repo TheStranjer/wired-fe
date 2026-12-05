@@ -8,12 +8,8 @@
  * account stays where it was, and the status is not pushed into any
  * scrollback: the active window belongs to another account and shows its own
  * instance's stream.
- * `/followers`, `/following` and `/listens` are not posted: they open their
- * window as read by that account (../followListRun, ../listensRun). Nor is
- * `/profile edit`: it opens that account's profile editor (../editProfile).
- * `/scheduled` acts on that account's scheduled posts (../scheduledRun). The
- * follow request commands and `/drafts` (../asCommands) are likewise run as
- * that account: `/as 2 /accept @bob`. So is a command that declares `runAs`:
+ * Some commands are not posted: they run as that account (../asRun lists
+ * them), as in `/as 2 /accept @bob`. So is a command that declares `runAs`:
  * `/as 2 /bookmarks`.
  */
 
@@ -22,15 +18,11 @@ import { findAccount } from '../../accounts/findAccount';
 import { createStatus } from '../../api/endpoints/statusWrite';
 import { describeApiError } from '../../api/errors';
 import { t } from '../../i18n/translate';
-import { asCommand } from '../asCommands';
-import { editProfileAs } from '../editProfile';
-import { followListAs } from '../followListRun';
-import { listensAs } from '../listensRun';
+import { commandAs } from '../asRun';
 import { notSignedInAs } from '../notSignedInAs';
 import { OK, fail } from '../outcome';
 import { parseInput } from '../parseInput';
 import { lookupCommand } from '../registry';
-import { scheduledAs } from '../scheduledRun';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
 import { splitFirstWord } from '../words';
 
@@ -99,13 +91,7 @@ async function handle(args: string, context: CommandContext): Promise<CommandOut
   if (account === null) {
     return notSignedInAs(word, accounts);
   }
-  const opened =
-    editProfileAs(text, account, context) ??
-    followListAs(text, account, context) ??
-    listensAs(text, account, context) ??
-    scheduledAs(text, account, context) ??
-    asCommand(text, context, account.key);
-  return await (opened ?? sayAs(context, account, text));
+  return await (commandAs(text, account, context) ?? sayAs(context, account, text));
 }
 
 /** The `/as` definition. */
