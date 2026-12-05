@@ -10,7 +10,8 @@
  * instance's stream.
  * `/followers` and `/following` are not posted: they open the list as read by
  * that account (../followListRun). Nor is `/profile edit`: it opens that
- * account's profile editor (../editProfile).
+ * account's profile editor (../editProfile). `/as <account> /drafts` opens
+ * that account's unsent drafts instead (WFE-465).
  */
 
 import type { StoredAccount } from '../../accounts/accountStore';
@@ -62,6 +63,20 @@ async function postAs(
   return OK;
 }
 
+/** Run `/drafts` with {@link account} standing in as the active one. */
+async function draftsAs(
+  context: CommandContext,
+  account: StoredAccount,
+  args: string,
+): Promise<CommandOutcome> {
+  const drafts = context.registry.byName.get('drafts');
+  if (drafts === undefined) {
+    return fail(t('commands.not_available_here', { command: 'drafts' }));
+  }
+  const state = { ...context.state, activeAccountKey: account.key };
+  return await drafts.run(args, { ...context, state });
+}
+
 /** Find the named account and post once through it, or refuse. */
 async function handle(args: string, context: CommandContext): Promise<CommandOutcome> {
   const parts = splitAccountAndText(args);
@@ -73,6 +88,10 @@ async function handle(args: string, context: CommandContext): Promise<CommandOut
   const account = findAccount(accounts, word);
   if (account === null) {
     return notSignedInAs(word, accounts);
+  }
+  const [first, rest] = splitFirstWord(text);
+  if (first.toLowerCase() === '/drafts') {
+    return await draftsAs(context, account, rest);
   }
   const opened = editProfileAs(text, account, context) ?? followListAs(text, account, context);
   return await (opened ?? postAs(context, account, text));

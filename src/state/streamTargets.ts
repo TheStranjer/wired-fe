@@ -154,6 +154,7 @@ const TAKES_UPDATE: Record<WindowKind, TakesUpdate> = {
   people: TAKES_NOTHING,
   media: TAKES_NOTHING,
   follows: TAKES_NOTHING,
+  drafts: TAKES_NOTHING,
 };
 
 /**

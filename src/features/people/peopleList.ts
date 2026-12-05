@@ -39,6 +39,7 @@ export const PEOPLE_TITLES: Record<WindowKind, MessageKey | null> = {
   people: null,
   media: null,
   follows: null,
+  drafts: null,
 };
 
 /** The account's full handle as the window's account grounds it; alone if none. */

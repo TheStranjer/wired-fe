@@ -87,6 +87,7 @@ function askingRows(t: Translate): readonly Row[] {
 export function tailRows(t: Translate): readonly Row[] {
   return [
     plain('composer', t('app.menu_composer')),
+    plain('drafts', t('app.menu_drafts')),
     plain('home', t('app.menu_home')),
     plain('notifications', t('app.menu_notifications')),
     plain('local', t('app.menu_local')),
