@@ -1,6 +1,6 @@
 /**
  * Tests for `/notifications <filter>`: each word, the reactions gate, cycling,
- * placement, and the default `[` and `]` bindings.
+ * placement, and no default bindings of its own (`[` and `]` are `/tab`'s).
  */
 import { describe, expect, it, vi, type Mock } from 'vitest';
 
@@ -147,10 +147,7 @@ describe('/notifications next|prev', () => {
     expect(asked).not.toHaveBeenCalled();
   });
 
-  it('is bound to [ and ] in navigation mode', () => {
-    expect(command.bindings).toStrictEqual([
-      { mode: 'navigation', chord: '[', args: 'prev' },
-      { mode: 'navigation', chord: ']', args: 'next' },
-    ]);
+  it('declares no keys of its own: [ and ] are /tab’s', () => {
+    expect(command.bindings).toBeUndefined();
   });
 });

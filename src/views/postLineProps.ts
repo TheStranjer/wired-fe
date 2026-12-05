@@ -14,6 +14,7 @@ import type { Status } from '../api/schemas/status';
 import type { ClickModifiers } from '../lib/clickModifiers';
 import { anonOrigin } from '../state/anonAccount';
 import type { AppState } from '../state/appState';
+import { isPinned } from '../state/buffer';
 import { labelForStatus } from '../state/bufferSelection';
 import { clickOpen } from '../state/placementFromClick';
 import { profileWindowOpen } from '../state/profileWindow';
@@ -126,6 +127,7 @@ export function sharedPostProps(
     label: labelForStatus(buffer, status.id) ?? '',
     media: view.media,
     mine: view.mine,
+    pinned: buffer.lines.some((line) => line.key === lineKey && isPinned(line)),
     poll: view.poll,
     quote: view.quote,
     reactions: view.reactions,

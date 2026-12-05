@@ -82,6 +82,11 @@ function serveProfile(): void {
       const url = new URL(request.url);
 
       expect(url.pathname).toBe('/api/v1/accounts/9/statuses');
+
+      if (url.searchParams.get('pinned') === 'true') {
+        return HttpResponse.json([]);
+      }
+
       expect(url.searchParams.get('limit')).toBe('40');
 
       return HttpResponse.json([POST]);
@@ -114,6 +119,8 @@ describe('the profile window kind', () => {
     renderProfile(opened(), WINDOW);
 
     const log = await screen.findByRole('log', { name: '@nine@pleroma.example' });
+
+    await screen.findByText('present day');
 
     expect(log).toHaveTextContent('present day');
     expect(screen.getByText('Nine (@nine@pleroma.example)')).toBeInTheDocument();

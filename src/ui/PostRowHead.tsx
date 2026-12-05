@@ -19,6 +19,7 @@ export type PostRowHeadProps = {
   readonly date: Date;
   readonly clockFormat: ClockFormat;
   readonly via: Via | null;
+  readonly pinned?: boolean | undefined;
   readonly author: {
     readonly handle: string;
     readonly fullHandle: string;
@@ -28,7 +29,7 @@ export type PostRowHeadProps = {
   readonly onSelectAuthor: (click: ClickModifiers) => void;
 };
 
-/** The label, clock, account marker, nick and reply marker of a row. */
+/** The label, clock, pinned and account markers, nick and reply marker of a row. */
 export function PostRowHead(props: PostRowHeadProps): JSX.Element {
   const { label, date, clockFormat, via, author, replyTo, onSelectAuthor } = props;
   const t = useT();
@@ -36,6 +37,11 @@ export function PostRowHead(props: PostRowHeadProps): JSX.Element {
     <>
       <span className={styles['label']}>{`[${label}]`}</span>{' '}
       <Timestamp date={date} format={clockFormat} />{' '}
+      {props.pinned === true ? (
+        <>
+          <span className={styles['pinned']}>{t('ui.post_row_head.pinned')}</span>{' '}
+        </>
+      ) : undefined}
       {via === null ? undefined : (
         <>
           <ViaMark via={via} form="line" />{' '}
