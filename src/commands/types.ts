@@ -7,12 +7,12 @@
  *
  * This module holds the types of the layer, including the registry shape, so
  * that commands and the registry do not have to import each other; the
- * key-binding types live in bindingTypes.ts.
+ * key-binding types live in bindingTypes.ts, the stores in storeTypes.ts.
  */
 
 import type { CommandBinding, Keymap } from './bindingTypes';
-import type { AccountStore, StoredAccount } from '../accounts/accountStore';
-import type { SyncStore } from '../accounts/syncPrefs';
+import type { CommandStores } from './storeTypes';
+import type { StoredAccount } from '../accounts/accountStore';
 import type { Capabilities, FeatureFlag } from '../capabilities/capabilities';
 import type { WiredConfig } from '../config/schema';
 import type { DeviceClass } from '../lib/deviceClass';
@@ -21,7 +21,6 @@ import type { Draft } from '../state/draft';
 import type { Carried } from '../state/mediaReview';
 import type { AppAction } from '../state/reducer';
 import type { SyncRequest } from '../state/syncStatus';
-import type { Store } from '../storage/store';
 import type { WindowsState } from '../windows/model';
 import type { WindowsAction } from '../windows/reducer';
 
@@ -117,17 +116,10 @@ export type CommandContext = {
    * {@link dispatchWindows} as they are, whatever `--in` or the settings say.
    */
   readonly placedByCaller?: true;
+  /** The account `/as` runs this command as; absent, the active one. */
+  readonly asAccountKey?: string;
   /** The persisted stores a command may read and write (decision 10). */
-  readonly stores: {
-    readonly apps: Store;
-    readonly login: Store;
-    readonly accounts: AccountStore;
-    readonly settings: Store;
-    /** Which accounts hold the synced desk, local only (decision 17). */
-    readonly sync: SyncStore;
-    /** Per-session store (`sessionStorage`) of the instance profiles detected this session (decision 5). */
-    readonly profiles: Store;
-  };
+  readonly stores: CommandStores;
 };
 
 /** One command, exactly as a file in defs/ exports it. */

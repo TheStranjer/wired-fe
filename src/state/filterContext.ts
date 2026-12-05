@@ -7,7 +7,7 @@
 import type { AppState } from './appState';
 import type { LineData } from './buffer';
 import { postKey } from './bufferPosts';
-import type { FeedSource } from './feeds';
+import { type FeedSource, isListSource } from './feeds';
 import { type Verdict, verdictOf } from './filterMatch';
 import { shownKey } from './filterState';
 import { bufferFor, windowAccountKey } from './selectors';
@@ -18,6 +18,7 @@ import type { WindowKind } from '../windows/model';
 /** The context of each kind of window; a kind left out has none. */
 const KIND_CONTEXTS: Partial<Record<WindowKind, FilterContext>> = {
   home: 'home',
+  list: 'home',
   dm: 'home',
   notifications: 'notifications',
   local: 'public',
@@ -27,9 +28,9 @@ const KIND_CONTEXTS: Partial<Record<WindowKind, FilterContext>> = {
   profile: 'account',
 };
 
-/** The context of a feed source; DMs count as home, as on Mastodon. */
+/** The context of a feed source; DMs and lists count as home, as on Mastodon. */
 function sourceContext(source: FeedSource): FilterContext {
-  if (source === 'home' || source === 'dms') {
+  if (source === 'home' || source === 'dms' || isListSource(source)) {
     return 'home';
   }
   return source === 'mentions' || source === 'notifications' ? 'notifications' : 'public';

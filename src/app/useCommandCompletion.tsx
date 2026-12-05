@@ -74,7 +74,7 @@ export function useCommandCompletion(line: CommandCompletionLine): CommandComple
   const [caret, setCaret] = useState(0);
   const placer = usePendingCaret(inputRef);
   const searched = useHandleSearch(handleWordAt(value, caret));
-  const providers = useCompletionProviders(searched);
+  const providers = useCompletionProviders(searched, value);
   const onKeyDown = useCompletion({ ...line, providers, onShown: setShown });
   const completing = shown !== null && shown.text === value ? shown.state : null;
   const at = { text: value, cursor: caret };

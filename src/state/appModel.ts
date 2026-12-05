@@ -9,6 +9,7 @@ import type { Buffer } from './buffer';
 import type { DraftSlices } from './draftSlices';
 import type { FilterSlice } from './filterState';
 import type { FollowOutcomes } from './followRequests';
+import type { ListsSlice } from './lists';
 import type { PostLanguages } from './postLanguage';
 import type { ReportRequest } from './report';
 import type { Settings } from './settings';
@@ -30,6 +31,7 @@ export type InputModeState = 'insert' | 'navigation';
 /** Everything the shell renders, as one value. */
 export type AppState = DraftSlices &
   FilterSlice &
+  ListsSlice &
   UnreadState & {
     /** The numbered windows and which one is shown (src/windows). */
     readonly windows: WindowsState;
