@@ -1,22 +1,5 @@
-/* The follows window (WFE-460): one account per row, the whole row a button. */
+/* The follows window (WFE-460): what it says in place of rows. */
 
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1ch;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: start;
-  overflow-wrap: anywhere;
-  cursor: pointer;
-}
-
-.handle,
 .notice {
   color: var(--color-dim);
 }

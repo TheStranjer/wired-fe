@@ -8,11 +8,13 @@
  * given, so the app reducer can compose these freely.
  */
 
+import { joinBottom } from './bufferFooter';
 import type { FeedData } from './feedItem';
 import type { FollowData } from './followItem';
 import type { PageCursor } from '../api/pagination';
 import type { Account } from '../api/schemas/account';
 import type { Notification } from '../api/schemas/notification';
+import type { ReactionAccounts } from '../api/schemas/reactionAccounts';
 import type { ScheduledStatus } from '../api/schemas/scheduledStatus';
 import type { Scrobble } from '../api/schemas/scrobble';
 import type { Status } from '../api/schemas/status';
@@ -103,8 +105,10 @@ export type Buffer = {
   readonly catchUps: number;
   /** A feed window's merged items (those held back included) and its sources' paging; absent elsewhere. */
   readonly feed?: FeedData;
-  /** A follows window's accounts; absent elsewhere. */
+  /** The accounts of a follows or engagement window; absent elsewhere. */
   readonly follows?: FollowData;
+  /** An engagement window's reactions and who sent them; absent elsewhere. */
+  readonly reactionAccounts?: readonly ReactionAccounts[];
   /** Which list a notifications or profile window holds (./notificationFilter); absent: the default. */
   readonly listKey?: string;
   /** A follow requests window's accounts, in server order; absent elsewhere. */
@@ -141,20 +145,6 @@ export function capLines(lines: readonly LineData[]): readonly LineData[] {
     return lines;
   }
   return lines.slice(lines.length - SCROLLBACK_LIMIT);
-}
-
-/** Whether {@link line} belongs to the pinned footer. */
-export function isPinned(line: LineData): boolean {
-  return line.kind === 'post' && line.pinned === true;
-}
-
-/** {@link lines} with {@link added} at the bottom, above the pinned footer if there is one. */
-export function joinBottom(
-  lines: readonly LineData[],
-  added: readonly LineData[],
-): readonly LineData[] {
-  const footer = lines.findIndex(isPinned);
-  return footer < 0 ? [...lines, ...added] : lines.toSpliced(footer, 0, ...added);
 }
 
 /**

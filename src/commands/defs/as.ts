@@ -15,7 +15,7 @@
  * `/scrobble` posts or opens its window as that account (../scrobbleRun). The
  * follow request commands and `/drafts` (../asCommands) are likewise run as
  * that account: `/as 2 /accept @bob`. So is a command that declares `runAs`:
- * `/as 2 /bookmarks`.
+ * `/as 2 /bookmarks`, `/as 2 /who a3`.
  */
 
 import type { StoredAccount } from '../../accounts/accountStore';

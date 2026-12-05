@@ -624,6 +624,12 @@
         "summary": "Split the focused pane side by side",
         "usage": "/vsplit {views}"
       },
+      "who": {
+        "not_found": "@{handle}'s server can't find that post",
+        "summary": "See who favourited, boosted or reacted to a post",
+        "usage": "/who [label] [favs|boosts|reactions]",
+        "usage_error": "Usage: {usage}"
+      },
       "whois": {
         "summary": "Open an account's profile window; /profile {edit} changes your own",
         "usage": "/whois [label | @user@host] [posts|replies|media] | {edit}"
@@ -840,6 +846,15 @@
       "saved": "Profile saved.",
       "saving": "Saving…",
       "signed_out": "Sign in to edit this profile."
+    },
+    "engagement": {
+      "no_boosts": "Nobody has boosted this post yet.",
+      "no_favourites": "Nobody has favourited this post yet.",
+      "no_reactions": "Nobody has reacted to this post yet.",
+      "tab_boosts": "Boosts",
+      "tab_favourites": "Favourites",
+      "tab_reactions": "Reactions",
+      "tabs_label": "Engagement lists"
     },
     "external": {
       "asks_for": "This app asks for:",
@@ -1085,6 +1100,8 @@
     "duration_hours": "{count} h",
     "duration_minutes": "{count} min",
     "edit_profile_title": "edit profile · @{handle}",
+    "engagement_by_title": "who · post by @{handle}",
+    "engagement_title": "who · [{label}]",
     "feed_id_taken": "A feed with id {id} already exists",
     "feed_name_length": "A feed name is 1-{max} characters",
     "feed_name_taken": "A feed named \"{name}\" already exists",
@@ -1269,7 +1286,10 @@
       "open": "Open in browser",
       "pin": "Pin",
       "thread": "Open thread",
-      "unpin": "Unpin"
+      "unpin": "Unpin",
+      "who_boosted": "Who boosted",
+      "who_favourited": "Who favourited",
+      "who_reacted": "Who reacted"
     },
     "post_article": {
       "direct": "Direct message {label} from {handle}",
@@ -1289,6 +1309,10 @@
       "audience_private": "followers only",
       "audience_unlisted": "unlisted",
       "edited": "(edited)",
+      "see_boosted": "See who boosted, {count, plural, one {# person} other {# people}}",
+      "see_favourited": "See who favourited, {count, plural, one {# person} other {# people}}",
+      "see_reacted": "See who reacted with {name}, {count, plural, one {# person} other {# people}}",
+      "see_replies": "See the thread, {count, plural, one {# reply} other {# replies}}",
       "you_bookmarked": "you bookmarked this",
       "you_boosted": "you boosted this",
       "you_favourited": "you favourited this",
