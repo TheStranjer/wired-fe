@@ -517,6 +517,9 @@
         "no_tabs": "Esta ventana no tiene pestañas",
         "summary": "Recorrer las pestañas de la ventana enfocada",
         "which": "Di qué camino tomar"
+      },
+      "drafts": {
+        "summary": "Enumera tus borradores no enviados"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# panel} other {# paneles}}",
@@ -714,7 +717,8 @@
     "menu_edit_profile": "Editar perfil",
     "menu_requests": "Seguir solicitudes",
     "menu_scheduled": "Publicaciones programadas",
-    "menu_bookmarks": "Marcadores"
+    "menu_bookmarks": "Marcadores",
+    "menu_drafts": "Borradores"
   },
   "capabilities": {
     "cannot": {
@@ -1005,6 +1009,21 @@
     "bookmarks": {
       "log_label": "Marcadores",
       "topic": "tus marcadores"
+    },
+    "drafts": {
+      "age": "hace {age}",
+      "discard": "Descartar",
+      "discard_label": "Descartar borrador: {label}",
+      "edit": "Edición de tu publicación",
+      "empty": "No hay borradores sin enviar.",
+      "list_label": "Borradores sin enviar",
+      "message_to": "Mensaje para @{who}",
+      "new_post": "Nueva publicación",
+      "open": "Abrir",
+      "open_label": "Abrir borrador: {label}",
+      "quote_of": "Cita de la publicación de @{who}",
+      "reply_to": "Responder a @{who}",
+      "topic": "borradores no enviados"
     }
   },
   "format": {
@@ -1427,6 +1446,11 @@
     },
     "pinned": {
       "heading": "Anclado"
+    },
+    "draft": {
+      "discard": "Descartar",
+      "media_lost": "Los archivos adjuntos no se conservaron.",
+      "restored": "Se restauró tu borrador sin enviar."
     }
   },
   "windows": {

@@ -517,6 +517,9 @@
         "no_tabs": "Dieses Fenster hat keine Registerkarten",
         "summary": "Die Tabs des fokussierten Fensters zyklisch durchschalten",
         "which": "Sag mir, welchen Weg ich nehmen soll"
+      },
+      "drafts": {
+        "summary": "Liste deine nicht gesendeten Entwürfe auf"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# Bereich} other {# Bereiche}}",
@@ -714,7 +717,8 @@
     "menu_edit_profile": "Profil bearbeiten",
     "menu_requests": "Anfragen befolgen",
     "menu_scheduled": "Geplante Beiträge",
-    "menu_bookmarks": "Lesezeichen"
+    "menu_bookmarks": "Lesezeichen",
+    "menu_drafts": "Entwürfe"
   },
   "capabilities": {
     "cannot": {
@@ -1005,6 +1009,21 @@
     "bookmarks": {
       "log_label": "Lesezeichen",
       "topic": "deine Lesezeichen"
+    },
+    "drafts": {
+      "age": "vor {age}",
+      "discard": "Verwerfen",
+      "discard_label": "Entwurf verwerfen: {label}",
+      "edit": "Bearbeitung Ihres Beitrags",
+      "empty": "Keine ungesendeten Entwürfe.",
+      "list_label": "Ungesendete Entwürfe",
+      "message_to": "Nachricht an @{who}",
+      "new_post": "Neuer Beitrag",
+      "open": "Öffnen",
+      "open_label": "Entwurf öffnen: {label}",
+      "quote_of": "Zitat aus dem Beitrag von @{who}",
+      "reply_to": "Auf @{who} antworten",
+      "topic": "ungesendete Entwürfe"
     }
   },
   "format": {
@@ -1427,6 +1446,11 @@
     },
     "pinned": {
       "heading": "Angeheftet"
+    },
+    "draft": {
+      "discard": "Verwerfen",
+      "media_lost": "Anhänge wurden nicht beibehalten.",
+      "restored": "Dein ungesendeter Entwurf wurde wiederhergestellt."
     }
   },
   "windows": {

@@ -517,6 +517,9 @@
         "no_tabs": "このウィンドウにはタブがありません",
         "summary": "フォーカス中のウィンドウのタブを切り替える",
         "which": "どちらに行けばいいか教えてください"
+      },
+      "drafts": {
+        "summary": "未送信の下書きを一覧で表示してください"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# ペイン} other {# ペイン}}",
@@ -714,7 +717,8 @@
     "menu_edit_profile": "プロフィールを編集",
     "menu_requests": "リクエストに従う",
     "menu_scheduled": "予約投稿",
-    "menu_bookmarks": "ブックマーク"
+    "menu_bookmarks": "ブックマーク",
+    "menu_drafts": "下書き"
   },
   "capabilities": {
     "cannot": {
@@ -1005,6 +1009,21 @@
     "bookmarks": {
       "log_label": "ブックマーク",
       "topic": "あなたのブックマーク"
+    },
+    "drafts": {
+      "age": "{age}前",
+      "discard": "破棄",
+      "discard_label": "下書きを破棄: {label}",
+      "edit": "あなたの投稿の編集",
+      "empty": "未送信の下書きはありません。",
+      "list_label": "未送信の下書き",
+      "message_to": "@{who}へのメッセージ",
+      "new_post": "新しい投稿",
+      "open": "開く",
+      "open_label": "下書きを開く: {label}",
+      "quote_of": "@{who}の投稿の引用",
+      "reply_to": "@{who}に返信",
+      "topic": "未送信の下書き"
     }
   },
   "format": {
@@ -1427,6 +1446,11 @@
     },
     "pinned": {
       "heading": "ピン留め済み"
+    },
+    "draft": {
+      "discard": "破棄",
+      "media_lost": "添付ファイルは保存されませんでした。",
+      "restored": "送信されていない下書きを復元しました。"
     }
   },
   "windows": {

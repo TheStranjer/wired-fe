@@ -517,6 +517,9 @@
         "no_tabs": "此窗口没有标签页",
         "summary": "循环切换已聚焦窗口的标签页",
         "which": "告诉我该往哪走"
+      },
+      "drafts": {
+        "summary": "列出您未发送的草稿"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# 窗格} other {# 窗格}}",
@@ -714,7 +717,8 @@
     "menu_edit_profile": "编辑个人资料",
     "menu_requests": "遵循请求",
     "menu_scheduled": "定时发布",
-    "menu_bookmarks": "书签"
+    "menu_bookmarks": "书签",
+    "menu_drafts": "草稿"
   },
   "capabilities": {
     "cannot": {
@@ -1005,6 +1009,21 @@
     "bookmarks": {
       "log_label": "书签",
       "topic": "你的书签"
+    },
+    "drafts": {
+      "age": "{age}前",
+      "discard": "放弃",
+      "discard_label": "放弃草稿: {label}",
+      "edit": "编辑您的帖子",
+      "empty": "没有未发送的草稿。",
+      "list_label": "未发送的草稿",
+      "message_to": "发给 @{who} 的消息",
+      "new_post": "新建帖子",
+      "open": "打开",
+      "open_label": "打开草稿: {label}",
+      "quote_of": "引用 @{who} 的帖子",
+      "reply_to": "回复 @{who}",
+      "topic": "未发送的草稿"
     }
   },
   "format": {
@@ -1427,6 +1446,11 @@
     },
     "pinned": {
       "heading": "已固定"
+    },
+    "draft": {
+      "discard": "放弃",
+      "media_lost": "附件未被保留。",
+      "restored": "已恢复你的未发送草稿。"
     }
   },
   "windows": {
