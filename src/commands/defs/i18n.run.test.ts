@@ -56,7 +56,7 @@ describe('the account commands in the language in use', () => {
   it.each([
     { definition: account, args: 'sideways', message: '§ Usage: § /account [list]' },
     { definition: postAs, args: '', message: '§ Usage: § /as <handle|n> <text>' },
-    { definition: dm, args: '', message: '§ Usage: § /dm @user@host message' },
+    { definition: dm, args: '', message: '§ Usage: § /dm @user@host message [--lang <code>]' },
     { definition: cw, args: '', message: '§ Usage: /cw "warning" text' },
   ])('refuses a bad argument of /$definition.name with a marked usage line', async (row) => {
     markCommandMessages();

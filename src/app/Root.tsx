@@ -55,6 +55,7 @@ import { LineRunnerProvider } from '../views/LineRunnerContext';
 import { PostActionsProvider } from '../views/PostActionsContext';
 import { useComposerDrafts } from '../views/useComposerDrafts';
 import { useFilters } from '../views/useFilters';
+import { usePostLanguagePreferences } from '../views/usePostLanguagePreferences';
 import { useStreams } from '../views/useStreams';
 import { STATUS_WINDOW_ID } from '../windows/model';
 
@@ -89,7 +90,7 @@ function useLoadFailures(): void {
   }, [dispatch]);
 }
 
-/** Mirrors the state out, watches the tab, keeps drafts and streams, and keeps capabilities and filters fresh. */
+/** Mirrors the state out, watches the tab, keeps drafts and streams, refreshes capabilities, filters and posting languages. */
 function useBackgroundWork(state: AppState, ready: boolean): void {
   useStateMirrors(state, ready);
   useTabAttention();
@@ -97,6 +98,7 @@ function useBackgroundWork(state: AppState, ready: boolean): void {
   useStreams();
   useRedetect(ready);
   useFilters(ready, appStores().profiles);
+  usePostLanguagePreferences(ready);
 }
 
 /** The shell regions, filled from the app state above it. */

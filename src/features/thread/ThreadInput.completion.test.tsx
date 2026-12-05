@@ -248,6 +248,8 @@ describe('completion in the thread input', () => {
       expect(field()).toHaveValue('');
     });
 
-    expect(bodies).toStrictEqual([{ status: '@la', visibility: 'public', in_reply_to_id: '5' }]);
+    expect(bodies).toStrictEqual([
+      { status: '@la', visibility: 'public', language: 'en', in_reply_to_id: '5' },
+    ]);
   });
 });

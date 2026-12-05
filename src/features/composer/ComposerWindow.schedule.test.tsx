@@ -108,7 +108,9 @@ describe('scheduling in the composer', () => {
     const line = await screen.findByText(/Scheduled for 2026-12-05 10:00\./u);
 
     expect(line).toBeInTheDocument();
-    expect(bodies).toStrictEqual([{ status: 'later', visibility: 'public', scheduled_at: AT }]);
+    expect(bodies).toStrictEqual([
+      { status: 'later', visibility: 'public', language: 'en', scheduled_at: AT },
+    ]);
     expect(field()).toHaveValue('');
     expect(screen.queryByLabelText('Time to post at')).toBeNull();
   });

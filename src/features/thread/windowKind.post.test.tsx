@@ -140,6 +140,7 @@ describe('the thread window kind posting', () => {
       status: '@nine@pleroma.example @alice@wired.example hello',
       spoiler_text: 'gone',
       visibility: 'private',
+      language: 'en',
       in_reply_to_id: '5',
     });
     const state = showing(threadState(), [PRIVATE]);
@@ -160,6 +161,7 @@ describe('the thread window kind posting', () => {
       status: 'hello',
       spoiler_text: 'mine',
       visibility: 'public',
+      language: 'en',
       in_reply_to_id: '5',
     });
     const state = showing(threadState(), [OWNED]);

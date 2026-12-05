@@ -72,6 +72,7 @@ describe(DmInput, () => {
       {
         status: '@alice@other.example hello',
         visibility: 'direct',
+        language: 'en',
         in_reply_to_id: ALICE_REPLY.id,
       },
     ]);

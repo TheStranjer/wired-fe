@@ -63,7 +63,10 @@ describe('sending from the composer window', () => {
 
     expect(confirmation).toBeInTheDocument();
     expect(sent).toStrictEqual([
-      { auth: 'Bearer token-2', body: { status: 'hello from bob', visibility: 'public' } },
+      {
+        auth: 'Bearer token-2',
+        body: { status: 'hello from bob', visibility: 'public', language: 'en' },
+      },
     ]);
     expect(field()).toHaveValue('');
     expect(screen.getByRole('combobox', { name: 'Post as' })).toHaveValue(BOB.key);
@@ -89,7 +92,7 @@ describe('sending from the composer window', () => {
     await screen.findByText(/Posted as/u);
 
     expect(bodies).toStrictEqual([
-      { status: 'present day', spoiler_text: 'wired', visibility: 'public' },
+      { status: 'present day', spoiler_text: 'wired', visibility: 'public', language: 'en' },
     ]);
     expect(screen.getByRole('textbox', { name: 'Content warning' })).toHaveValue('');
   });

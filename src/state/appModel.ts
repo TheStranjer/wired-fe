@@ -9,6 +9,7 @@ import type { Buffer } from './buffer';
 import type { DraftSlices } from './draftSlices';
 import type { FilterSlice } from './filterState';
 import type { FollowOutcomes } from './followRequests';
+import type { PostLanguages } from './postLanguage';
 import type { ReportRequest } from './report';
 import type { Settings } from './settings';
 import type { SyncStatus } from './syncStatus';
@@ -66,4 +67,6 @@ export type AppState = DraftSlices &
     readonly followRequests: FollowOutcomes;
     /** The open report, or null. */
     readonly report: ReportRequest | null;
+    /** Each account's posting language, in memory (./postLanguage). */
+    readonly postLanguage: PostLanguages;
   };
