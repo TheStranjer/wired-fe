@@ -114,16 +114,15 @@ describe('the Posts tab', () => {
       return HttpResponse.json(posts);
     });
     showNine(Component);
+    // The first page is asked only once the pins are in and the page loader,
+    // with its catch-up, is mounted: one ask from here on is answered.
     await listed.opened;
-    await screen.findByText('pinned post');
+    expect(screen.getByText('pinned post')).toBeInTheDocument();
 
     posts = [status('3', { content: '<p>fresh news</p>' }), PINNED];
-    await vi.waitFor(() => {
-      press('catch up');
+    press('catch up');
 
-      expect(screen.getByText('fresh news')).toBeInTheDocument();
-    });
-
+    expect(await screen.findByText('fresh news')).toBeInTheDocument();
     expect(asked.slice(0, 3)).toStrictEqual([PINS, POSTS, POSTS]);
     expect(screen.getByRole('log').lastElementChild).toBe(footer());
   });
