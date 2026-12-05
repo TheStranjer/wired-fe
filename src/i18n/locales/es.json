@@ -471,6 +471,18 @@
       "refresh": {
         "summary": "Carga lo que la ventana enfocada no recibió; /refresh {all} actualiza todas las ventanas mostradas",
         "usage": "/actualizar [{all}]"
+      },
+      "accept": {
+        "summary": "Aceptar una solicitud de seguimiento",
+        "usage": "/accept [etiqueta | @user@host]"
+      },
+      "reject": {
+        "summary": "Rechazar una solicitud de seguimiento",
+        "usage": "/reject [etiqueta | @user@host]"
+      },
+      "requests": {
+        "summary": "Abre tus solicitudes de seguimiento pendientes",
+        "usage": "/requests [--in '<placement>']"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# panel} other {# paneles}}",
@@ -542,7 +554,12 @@
     "view_unknown": "Vista desconocida: {view}",
     "view_win_number": "win toma un número de ventana",
     "sign_in_to_act": "Inicia sesión para hacer eso: esta ventana es de solo lectura. Escribe /connect para iniciar sesión.",
-    "follow_list_usage": "Uso: {usage}"
+    "follow_list_usage": "Uso: {usage}",
+    "no_pending_request": "No hay solicitud de seguimiento pendiente de @{acct}",
+    "no_request_here": "No hay solicitud de seguimiento {label} aquí",
+    "request_accepted": "aceptó la solicitud de seguimiento de @{acct}",
+    "request_rejected": "rechazó la solicitud de seguimiento de @{acct}",
+    "select_request_first": "Seleccione primero una solicitud de seguimiento (j/k), o dé una etiqueta o @handle"
   },
   "accounts": {
     "login_expired": "El inicio de sesión expiró o no se inició aquí. Vuelve a intentarlo.",
@@ -660,7 +677,8 @@
     "tip_float": "Separar en una ventana flotante",
     "refresh_window": "Actualizar {title}",
     "tip_refresh": "Cargar lo que se perdió en esta ventana",
-    "menu_edit_profile": "Editar perfil"
+    "menu_edit_profile": "Editar perfil",
+    "menu_requests": "Seguir solicitudes"
   },
   "capabilities": {
     "cannot": {
@@ -916,6 +934,12 @@
       "saved": "Perfil guardado.",
       "saving": "Guardando…",
       "signed_out": "Inicia sesión para editar este perfil."
+    },
+    "requests": {
+      "empty": "No hay solicitudes de seguimiento pendientes.",
+      "list_label": "Solicitudes de seguimiento",
+      "more": "más",
+      "topic": "seguir solicitudes"
     }
   },
   "format": {
@@ -1228,7 +1252,7 @@
       "chat_mention": "{actor} te envió un mensaje de chat: {excerpt}",
       "favourite": "{actor} marcó {label} {excerpt} como favorito",
       "follow": "{actor} te siguió",
-      "follow_request": "{actor} quiere seguirte (/accept o /reject llegarán más tarde)",
+      "follow_request": "{actor} quiere seguirte {label}",
       "mention": "{actor} te mencionó en {label}: {excerpt}",
       "moderation_warning": "Has recibido una advertencia de moderación",
       "move": "{actor} se movió",
@@ -1294,6 +1318,14 @@
     },
     "catch_up": {
       "gap": "Algunas publicaciones entre aquí y las más recientes no se cargaron."
+    },
+    "follow_request": {
+      "accept": "Aceptar",
+      "accept_name": "Aceptar la solicitud de seguimiento de @{acct}",
+      "accepted": "aceptado",
+      "reject": "Rechazar",
+      "reject_name": "Rechazar la solicitud de seguimiento de @{acct}",
+      "rejected": "rechazado"
     }
   },
   "windows": {

@@ -471,6 +471,18 @@
       "refresh": {
         "summary": "フォーカスされたウィンドウが見逃したものを読み込む; /refresh {all} は表示されているすべてのウィンドウを更新します",
         "usage": "/更新 [{all}]"
+      },
+      "accept": {
+        "summary": "フォローリクエストを承認",
+        "usage": "/accept [ラベル | @user@host]"
+      },
+      "reject": {
+        "summary": "フォローリクエストを拒否する",
+        "usage": "/reject [ラベル | @user@host]"
+      },
+      "requests": {
+        "summary": "保留中のフォローリクエストを開く",
+        "usage": "/requests [--in '<placement>']"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# ペイン} other {# ペイン}}",
@@ -542,7 +554,12 @@
     "view_unknown": "不明なビュー: {view}",
     "view_win_number": "win はウィンドウ番号を受け取ります",
     "sign_in_to_act": "その操作を行うにはサインインしてください: このウィンドウは読み取り専用です。ログインするには /connect と入力してください。",
-    "follow_list_usage": "使用法: {usage}"
+    "follow_list_usage": "使用法: {usage}",
+    "no_pending_request": "@{acct}からの保留中のフォローリクエストはありません",
+    "no_request_here": "ここにはフォローリクエスト{label}はありません",
+    "request_accepted": "@{acct}からのフォローリクエストを承認しました",
+    "request_rejected": "@{acct}からのフォローリクエストを拒否しました",
+    "select_request_first": "まずフォローリクエストを選択してください (j/k)、またはラベルか@handleを指定してください"
   },
   "accounts": {
     "login_expired": "ログインの有効期限が切れたか、ここでログインが開始されていません。再度お試しください。",
@@ -660,7 +677,8 @@
     "tip_float": "フローティングウィンドウに切り離す",
     "refresh_window": "{title} を更新",
     "tip_refresh": "このウィンドウが見逃したものを読み込む",
-    "menu_edit_profile": "プロフィールを編集"
+    "menu_edit_profile": "プロフィールを編集",
+    "menu_requests": "リクエストに従う"
   },
   "capabilities": {
     "cannot": {
@@ -916,6 +934,12 @@
       "saved": "プロフィールが保存されました。",
       "saving": "保存中…",
       "signed_out": "このプロフィールを編集するにはサインインしてください。"
+    },
+    "requests": {
+      "empty": "保留中のフォローリクエストはありません。",
+      "list_label": "フォローリクエスト",
+      "more": "もっと",
+      "topic": "リクエストに従う"
     }
   },
   "format": {
@@ -1228,7 +1252,7 @@
       "chat_mention": "{actor}がチャットでメッセージを送信しました: {excerpt}",
       "favourite": "{actor}が{label} {excerpt}をお気に入りにしました",
       "follow": "{actor}があなたをフォローしました",
-      "follow_request": "{actor}があなたをフォローしたいです（/accept または /reject は後で）",
+      "follow_request": "{actor}があなたをフォローしたい {label}",
       "mention": "{actor}が{label}であなたをメンションしました：{excerpt}",
       "moderation_warning": "モデレーションによる警告を受け取りました",
       "move": "{actor}が移動しました",
@@ -1294,6 +1318,14 @@
     },
     "catch_up": {
       "gap": "ここから最新の投稿までの間の一部の投稿が読み込まれませんでした。"
+    },
+    "follow_request": {
+      "accept": "受け入れる",
+      "accept_name": "@{acct}からのフォローリクエストを承認する",
+      "accepted": "承認済み",
+      "reject": "拒否",
+      "reject_name": "@{acct}からのフォローリクエストを拒否する",
+      "rejected": "却下"
     }
   },
   "windows": {

@@ -471,6 +471,18 @@
       "refresh": {
         "summary": "Lade, was das fokussierte Fenster verpasst hat; /refresh {all} aktualisiert alle angezeigten Fenster",
         "usage": "/aktualisieren [{all}]"
+      },
+      "accept": {
+        "summary": "Folgeanfrage akzeptieren",
+        "usage": "/accept [Bezeichnung | @user@host]"
+      },
+      "reject": {
+        "summary": "Anfrage zum Folgen ablehnen",
+        "usage": "/reject [Bezeichnung | @user@host]"
+      },
+      "requests": {
+        "summary": "Öffne deine ausstehenden Folgeanfragen",
+        "usage": "/requests [--in '<placement>']"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# Bereich} other {# Bereiche}}",
@@ -542,7 +554,12 @@
     "view_unknown": "Unbekannte Ansicht: {view}",
     "view_win_number": "win nimmt eine Fensternummer an",
     "sign_in_to_act": "Melden Sie sich an, um das zu tun: Dieses Fenster ist schreibgeschützt. Geben Sie /connect ein, um sich anzumelden.",
-    "follow_list_usage": "Verwendung: {usage}"
+    "follow_list_usage": "Verwendung: {usage}",
+    "no_pending_request": "Keine ausstehende Folgeanfrage von @{acct}",
+    "no_request_here": "Hier gibt es keine Anfrage zum Folgen {label}",
+    "request_accepted": "hat die Follow-Anfrage von @{acct} akzeptiert",
+    "request_rejected": "Follow-Anfrage von @{acct} abgelehnt",
+    "select_request_first": "Wähle zuerst eine Follow-Anfrage aus (j/k), oder gib ein Label oder @handle an"
   },
   "accounts": {
     "login_expired": "Die Anmeldung ist abgelaufen oder wurde hier nicht gestartet. Bitte versuchen Sie es erneut.",
@@ -660,7 +677,8 @@
     "tip_float": "In ein schwebendes Fenster abtrennen",
     "refresh_window": "Aktualisieren {title}",
     "tip_refresh": "Lade, was dieses Fenster verpasst hat",
-    "menu_edit_profile": "Profil bearbeiten"
+    "menu_edit_profile": "Profil bearbeiten",
+    "menu_requests": "Anfragen befolgen"
   },
   "capabilities": {
     "cannot": {
@@ -916,6 +934,12 @@
       "saved": "Profil gespeichert.",
       "saving": "Speichern…",
       "signed_out": "Melden Sie sich an, um dieses Profil zu bearbeiten."
+    },
+    "requests": {
+      "empty": "Keine ausstehenden Anfragen zum Folgen.",
+      "list_label": "Anfragen zum Folgen",
+      "more": "mehr",
+      "topic": "Anfragen befolgen"
     }
   },
   "format": {
@@ -1228,7 +1252,7 @@
       "chat_mention": "{actor} hat dir eine Chatnachricht gesendet: {excerpt}",
       "favourite": "{actor} hat {label} {excerpt} als Favorit markiert",
       "follow": "{actor} hat dir gefolgt",
-      "follow_request": "{actor} möchte dir folgen (/accept oder /reject kommen später)",
+      "follow_request": "{actor} möchte dir folgen {label}",
       "mention": "{actor} hat dich in {label} erwähnt: {excerpt}",
       "moderation_warning": "Du hast eine Moderationswarnung erhalten",
       "move": "{actor} hat sich bewegt",
@@ -1294,6 +1318,14 @@
     },
     "catch_up": {
       "gap": "Einige Beiträge zwischen hier und den neuesten wurden nicht geladen."
+    },
+    "follow_request": {
+      "accept": "Akzeptieren",
+      "accept_name": "Folge-Anfrage von @{acct} akzeptieren",
+      "accepted": "akzeptiert",
+      "reject": "Ablehnen",
+      "reject_name": "Follow-Anfrage von @{acct} ablehnen",
+      "rejected": "abgelehnt"
     }
   },
   "windows": {

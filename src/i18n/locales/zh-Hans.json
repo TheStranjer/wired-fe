@@ -471,6 +471,18 @@
       "refresh": {
         "summary": "加载焦点窗口错过的内容; /refresh {all} 会刷新所有显示的窗口",
         "usage": "/刷新 [{all}]"
+      },
+      "accept": {
+        "summary": "接受关注请求",
+        "usage": "/accept [标签 | @user@host]"
+      },
+      "reject": {
+        "summary": "拒绝关注请求",
+        "usage": "/reject [标签 | @user@host]"
+      },
+      "requests": {
+        "summary": "打开你待处理的关注请求",
+        "usage": "/requests [--in '<placement>']"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# 窗格} other {# 窗格}}",
@@ -542,7 +554,12 @@
     "view_unknown": "未知视图: {view}",
     "view_win_number": "win 接受一个窗口编号",
     "sign_in_to_act": "请登录以执行该操作: 此窗口为只读。输入 /connect 以登录。",
-    "follow_list_usage": "用法: {usage}"
+    "follow_list_usage": "用法: {usage}",
+    "no_pending_request": "没有来自 @{acct} 的待处理关注请求",
+    "no_request_here": "这里没有关注请求 {label}",
+    "request_accepted": "已接受来自 @{acct} 的关注请求",
+    "request_rejected": "@{acct}的关注请求已被拒绝",
+    "select_request_first": "请先选择一个关注请求 (j/k)，或提供一个标签或 @handle"
   },
   "accounts": {
     "login_expired": "登录已过期或未在此处启动。请重试。",
@@ -660,7 +677,8 @@
     "tip_float": "弹出到浮动窗口",
     "refresh_window": "刷新 {title}",
     "tip_refresh": "加载此窗口错过的内容",
-    "menu_edit_profile": "编辑个人资料"
+    "menu_edit_profile": "编辑个人资料",
+    "menu_requests": "遵循请求"
   },
   "capabilities": {
     "cannot": {
@@ -916,6 +934,12 @@
       "saved": "个人资料已保存。",
       "saving": "保存中…",
       "signed_out": "登录以编辑此个人资料。"
+    },
+    "requests": {
+      "empty": "没有待处理的关注请求。",
+      "list_label": "关注请求",
+      "more": "更多",
+      "topic": "遵循请求"
     }
   },
   "format": {
@@ -1228,7 +1252,7 @@
       "chat_mention": "{actor} 给你发送了一条聊天消息：{excerpt}",
       "favourite": "{actor} 收藏了 {label} {excerpt}",
       "follow": "{actor} 关注了你",
-      "follow_request": "{actor} 想关注你（/accept 或 /reject 稍后可用）",
+      "follow_request": "{actor} 想关注你 {label}",
       "mention": "{actor} 在 {label} 提到你：{excerpt}",
       "moderation_warning": "您收到了一条审核警告",
       "move": "{actor} 已移动",
@@ -1294,6 +1318,14 @@
     },
     "catch_up": {
       "gap": "此处与最新帖子之间的一些帖子未加载。"
+    },
+    "follow_request": {
+      "accept": "接受",
+      "accept_name": "接受来自 @{acct} 的关注请求",
+      "accepted": "已接受",
+      "reject": "拒绝",
+      "reject_name": "拒绝来自 @{acct} 的关注请求",
+      "rejected": "已拒绝"
     }
   },
   "windows": {

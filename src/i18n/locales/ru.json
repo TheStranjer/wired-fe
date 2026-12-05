@@ -471,6 +471,18 @@
       "refresh": {
         "summary": "Загрузить то, что упустило фокусное окно; /refresh {all} обновляет все отображаемые окна",
         "usage": "/обновить [{all}]"
+      },
+      "accept": {
+        "summary": "Принять запрос на подписку",
+        "usage": "/accept [метка | @user@host]"
+      },
+      "reject": {
+        "summary": "Отклонить запрос на подписку",
+        "usage": "/reject [метка | @user@host]"
+      },
+      "requests": {
+        "summary": "Открой свои ожидающие запросы на подписку",
+        "usage": "/requests [--in '<placement>']"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# панель} other {# панелей}}",
@@ -542,7 +554,12 @@
     "view_unknown": "Неизвестное представление: {view}",
     "view_win_number": "win принимает номер окна",
     "sign_in_to_act": "Войдите, чтобы сделать это: это окно доступно только для чтения. Введите /connect, чтобы войти.",
-    "follow_list_usage": "Использование: {usage}"
+    "follow_list_usage": "Использование: {usage}",
+    "no_pending_request": "Нет ожидающего запроса на подписку от @{acct}",
+    "no_request_here": "Здесь нет запроса на подписку {label}",
+    "request_accepted": "принял(а) запрос на подписку от @{acct}",
+    "request_rejected": "отклонён запрос на подписку от @{acct}",
+    "select_request_first": "Сначала выберите запрос на подписку (j/k), или укажите метку или @handle"
   },
   "accounts": {
     "login_expired": "Вход истёк или не был начат здесь. Попробуйте ещё раз.",
@@ -660,7 +677,8 @@
     "tip_float": "Открепить в отдельное плавающее окно",
     "refresh_window": "Обновить {title}",
     "tip_refresh": "Загрузить то, что это окно пропустило",
-    "menu_edit_profile": "Редактировать профиль"
+    "menu_edit_profile": "Редактировать профиль",
+    "menu_requests": "Следовать запросам"
   },
   "capabilities": {
     "cannot": {
@@ -916,6 +934,12 @@
       "saved": "Профиль сохранён.",
       "saving": "Сохранение…",
       "signed_out": "Войдите, чтобы редактировать этот профиль."
+    },
+    "requests": {
+      "empty": "Нет ожидающих запросов на подписку.",
+      "list_label": "Запросы на подписку",
+      "more": "ещё",
+      "topic": "следовать запросам"
     }
   },
   "format": {
@@ -1228,7 +1252,7 @@
       "chat_mention": "{actor} отправил вам сообщение в чате: {excerpt}",
       "favourite": "{actor} добавил в избранное {label} {excerpt}",
       "follow": "{actor} подписался на вас",
-      "follow_request": "{actor} хочет подписаться на вас (/accept или /reject появятся позже)",
+      "follow_request": "{actor} хочет подписаться на вас {label}",
       "mention": "{actor} упомянул вас в {label}: {excerpt}",
       "moderation_warning": "Вы получили предупреждение модерации",
       "move": "{actor} переместился",
@@ -1294,6 +1318,14 @@
     },
     "catch_up": {
       "gap": "Некоторые сообщения между этим местом и самыми новыми не загрузились."
+    },
+    "follow_request": {
+      "accept": "Принять",
+      "accept_name": "Принять запрос на подписку от @{acct}",
+      "accepted": "принято",
+      "reject": "Отклонить",
+      "reject_name": "Отклонить запрос на подписку от @{acct}",
+      "rejected": "отклонено"
     }
   },
   "windows": {
