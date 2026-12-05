@@ -101,7 +101,7 @@ describe('the quote composer', () => {
     expect(sent).toStrictEqual([
       {
         auth: 'Bearer token-1',
-        body: { status: 'so true', visibility: 'public', quote_id: '7' },
+        body: { status: 'so true', visibility: 'public', language: 'en', quote_id: '7' },
       },
     ]);
   });

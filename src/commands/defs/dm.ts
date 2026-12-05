@@ -1,5 +1,5 @@
 /**
- * `/dm @user@host message` (alias `/msg`; decision 6, AGENTS.md "`/dm
+ * `/dm @user@host message [--lang <code>]` (alias `/msg`; decision 6, AGENTS.md "`/dm
  * @someone@example.com hey`"): say one line to somebody privately without
  * leaving the window you are in. The first word has to look like a handle —
  * `@user@host`, `user@host`, or `@user` for the acting instance's own people —
@@ -10,23 +10,28 @@
  * `-> *@user@host* <text>`, and when a `dm` window for that handle is already
  * open the status the instance answered with joins its scrollback too, so the
  * writer sees their own words where the conversation lives. A failed create
- * comes back as what {@link describeApiError} says of it.
+ * comes back as what {@link describeApiError} says of it. `--lang`, around the
+ * message, names its language (WFE-467).
  */
 
-import { createStatus } from '../../api/endpoints/statusWrite';
+import { type NewStatus, createStatus } from '../../api/endpoints/statusWrite';
 import { describeApiError } from '../../api/errors';
 import type { Status } from '../../api/schemas/status';
 import { t } from '../../i18n/translate';
+import { type Result, err, ok } from '../../lib/result';
+import { draftToNewStatus } from '../../state/draft';
 import { statusesAction } from '../../state/pageActions';
+import { withPostLanguage } from '../../state/postLanguage';
 import { sessionFor } from '../../state/selectors';
 import type { WindowState } from '../../windows/model';
 import { NOT_LOGGED_IN, OK, fail } from '../outcome';
+import { splitLanguage } from '../postLanguageFlag';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
 import { splitFirstWord } from '../words';
 
-/** The argument text was not a handle and a message. */
-function usageError(): CommandOutcome {
-  return fail(t('commands.defs.dm.usage_error', { usage: t('commands.defs.dm.usage') }));
+/** The refusal of argument text that was not a handle and a message. */
+function usageError(): string {
+  return t('commands.defs.dm.usage_error', { usage: t('commands.defs.dm.usage') });
 }
 
 /** A handle word: `@user@host`, `user@host`, or `@user` for the local instance. */
@@ -80,27 +85,65 @@ function addToDmWindow(context: CommandContext, mention: string, status: Status)
   context.dispatch(statusesAction(window.id, [status], 'newer'));
 }
 
+/** What to send: to whom, the words, and the language `--lang` asked for. */
+type Message = {
+  readonly word: string;
+  readonly text: string;
+  readonly language: string | undefined;
+};
+
+/** The message {@link args} holds, `--lang` read from either side of it, or the refusal. */
+function readMessage(args: string): Result<Message, string> {
+  const outer = splitLanguage(args);
+  if (!outer.ok) {
+    return outer;
+  }
+  const parts = splitHandleAndText(outer.value.rest);
+  if (parts === null) {
+    return err(usageError());
+  }
+  const [word, said] = parts;
+  const inner = splitLanguage(said);
+  if (!inner.ok) {
+    return inner;
+  }
+  const { rest: text, language = outer.value.language } = inner.value;
+  return text === '' ? err(usageError()) : ok({ word, text, language });
+}
+
+/** The create payload mentioning {@link mention} privately with {@link message}. */
+function payloadOf(context: CommandContext, mention: string, message: Message): NewStatus {
+  const { text, language } = message;
+  const draft = {
+    text: `${mention} ${text}`,
+    ...(language === undefined ? {} : { language }),
+  };
+  return draftToNewStatus(
+    withPostLanguage(context.state, context.state.activeAccountKey, draft),
+    'direct',
+  );
+}
+
 /** Send one direct mention as the active account, echo it, report failures. */
 async function handle(args: string, context: CommandContext): Promise<CommandOutcome> {
-  const parts = splitHandleAndText(args);
-  if (parts === null) {
-    return usageError();
+  const message = readMessage(args);
+  if (!message.ok) {
+    return fail(message.error);
   }
-  const [word, text] = parts;
-  const mention = mentionOf(word);
+  const mention = mentionOf(message.value.word);
   const session = sessionFor(context.state, context.state.activeAccountKey);
   if (session === null) {
     return NOT_LOGGED_IN;
   }
   const created = await createStatus(
     session,
-    { status: `${mention} ${text}`, visibility: 'direct' },
+    payloadOf(context, mention, message.value),
     crypto.randomUUID(),
   );
   if (!created.ok) {
     return fail(describeApiError(created.error));
   }
-  context.print(`-> *${mention}* ${text}`);
+  context.print(`-> *${mention}* ${message.value.text}`);
   addToDmWindow(context, mention, created.value);
   return OK;
 }

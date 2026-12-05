@@ -10,6 +10,7 @@
 
 import type { NewStatus } from '../api/endpoints/statusWrite';
 import type { Status, Visibility } from '../api/schemas/status';
+import { twoLetterCode } from '../lib/languageCode';
 
 /** One post in progress: the text plus everything optional about sending it. */
 export type Draft = {
@@ -27,12 +28,14 @@ export type Draft = {
   readonly inReplyToId?: string;
   /** The status this quotes. */
   readonly quoteId?: string;
+  /** The post's ISO 639-1 language; empty sends none, absent takes the default (./postLanguage). */
+  readonly language?: string;
 };
 
 /**
  * The {@link NewStatus} to send for {@link draft}: the text and the audience
  * (the draft's own when it names one, {@link defaultVisibility} otherwise),
- * plus every other field the draft set; an empty spoilerText counts as unset.
+ * plus every other field the draft set; an empty spoilerText or language counts as unset.
  */
 export function draftToNewStatus(draft: Draft, defaultVisibility: Visibility): NewStatus {
   return {
@@ -45,6 +48,7 @@ export function draftToNewStatus(draft: Draft, defaultVisibility: Visibility): N
     ...(draft.poll === undefined ? {} : { poll: draft.poll }),
     ...(draft.inReplyToId === undefined ? {} : { inReplyToId: draft.inReplyToId }),
     ...(draft.quoteId === undefined ? {} : { quoteId: draft.quoteId }),
+    ...(draft.language === undefined || draft.language === '' ? {} : { language: draft.language }),
   };
 }
 
@@ -72,7 +76,15 @@ export type ComposerFields = {
   readonly quoteOf?: BoundPost;
   /** The own post this rewrites, for an edit composer; absent for a plain one (WFE-268). */
   readonly editing?: BoundPost;
+  /** The language picked in this box; empty is "none", absent while nothing was picked. */
+  readonly language?: string;
 };
+
+/** The language the box picked, else the replied-to post's; nothing when neither has one. */
+function languageOf(fields: ComposerFields): Pick<Draft, 'language'> {
+  const language = fields.language ?? twoLetterCode(fields.inReplyTo?.status.language);
+  return language === null ? {} : { language };
+}
 
 /**
  * The draft the composer's fields stand for: the warning is dropped when
@@ -91,6 +103,7 @@ export function fieldsToDraft(fields: ComposerFields): Draft {
     ...(poll === undefined
       ? {}
       : { poll: { ...poll, options: poll.options.map((option) => option.trim()) } }),
+    ...languageOf(fields),
   };
 }
 

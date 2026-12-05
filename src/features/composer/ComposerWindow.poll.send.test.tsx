@@ -85,6 +85,7 @@ describe('sending a poll', () => {
       {
         status: 'which?',
         visibility: 'public',
+        language: 'en',
         poll: { options: ['cats', 'dogs'], expires_in: 3600, multiple: true, hide_totals: true },
       },
     ]);
