@@ -7,7 +7,9 @@
  * false/yes/no and prints as on/off — dispatching the `settings` action and
  * printing `<key> = <value>` back; ./useSettingsPersistence stores the new
  * record. An unknown key answers `No setting <key>. Try /set`, a refused word
- * lists the words the knob takes, and a third word echoes the usage.
+ * lists the words the knob takes, and a third word echoes the usage. The
+ * `listenMaxAge` age (decision 23) takes `30m`, `5h` or `2d` and refuses with
+ * its own usage; ../setTurns holds how every knob turns.
  * `openIn` is where new windows open (decision 13); `openIn.<kind>` is the
  * same per window kind (`/set openIn.thread vsplit`, `default` to take it
  * back), which ../setPlacement handles; `replyIn` is where the composer a
@@ -19,21 +21,14 @@
 import { requireFeature } from '../../capabilities/requireFeature';
 import { availableVisibilities } from '../../capabilities/visibilities';
 import { t } from '../../i18n/translate';
-import { PLACEMENTS } from '../../state/placement';
+import { formatListenMaxAge } from '../../state/listenAge';
 import { capabilitiesFor } from '../../state/selectors';
 import { SETTING_KEYS, type SettingKey } from '../../state/settingKeys';
-import {
-  BODY_FONTS,
-  CLOCK_FORMATS,
-  DENSITIES,
-  type Settings,
-  THEMES,
-  TIMESTAMP_STYLES,
-  VISIBILITIES,
-} from '../../state/settings';
-import { BOOLEAN_MEANINGS, BOOLEAN_WORDS, shown } from '../booleanWords';
+import type { Settings } from '../../state/settings';
+import { BOOLEAN_WORDS, shown } from '../booleanWords';
 import { OK, fail, syncRun } from '../outcome';
 import { listKindPlacements, setPerKind } from '../setPlacement';
+import { turnOf } from '../setTurns';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
 
 /** The command's one form. */
@@ -41,89 +36,18 @@ function usage(): string {
   return t('commands.defs.set.usage');
 }
 
-/** One knob turned: the patch for the reducer and the word that prints. */
-type Turn = { readonly patch: Partial<Settings>; readonly word: string };
-
-/** Whether {@link raw} is one of {@link values}, narrowed to their type. */
-function isOneOf<T extends string>(values: readonly T[], raw: string): raw is T {
-  const words: readonly string[] = values;
-  return words.includes(raw);
+/** How the value of {@link key} reads. */
+function valueWord(settings: Settings, key: SettingKey['key']): string {
+  return key === 'listenMaxAge' ? formatListenMaxAge(settings.listenMaxAge) : shown(settings[key]);
 }
 
 /** The listed line of {@link meta}, taken from {@link context}'s state. */
 function listed(context: CommandContext, meta: SettingKey): string {
   return t('commands.defs.set.listed', {
     key: meta.key,
-    value: shown(context.state.settings[meta.key]),
+    value: valueWord(context.state.settings, meta.key),
     description: meta.description,
   });
-}
-
-/** The listed keys whose value is a switch. */
-type BooleanKey = 'avatars' | 'effects' | 'expandMedia' | 'images';
-
-/** The listed keys whose value is one of a few words. */
-type EnumKey = Exclude<SettingKey['key'], BooleanKey>;
-
-/** The patch turning the boolean knob {@link key} to {@link value}. */
-function booleanPatch(key: BooleanKey, value: boolean): Partial<Settings> {
-  switch (key) {
-    case 'avatars':
-      return { avatars: value };
-    case 'effects':
-      return { effects: value };
-    case 'expandMedia':
-      return { expandMedia: value };
-    case 'images':
-      return { images: value };
-  }
-}
-
-/** Turn a boolean knob: the word's meaning becomes the patch, printed as on or off. */
-function booleanTurn(key: BooleanKey, raw: string): Turn | null {
-  const value = BOOLEAN_MEANINGS.get(raw);
-  if (value === undefined) {
-    return null;
-  }
-  return { patch: booleanPatch(key, value), word: shown(value) };
-}
-
-/** Turns one enum knob to a word, or null when the knob does not list it. */
-type Choose = (raw: string) => Turn | null;
-
-/** The turner of a knob taking one of {@link values}: the word becomes the patch and prints as itself. */
-function choice<T extends string>(
-  values: readonly T[],
-  patch: (value: T) => Partial<Settings>,
-): Choose {
-  return (raw) => (isOneOf(values, raw) ? { patch: patch(raw), word: raw } : null);
-}
-
-/** How each enum knob turns. */
-const ENUM_TURNS: Readonly<Record<EnumKey, Choose>> = {
-  bodyFont: choice(BODY_FONTS, (bodyFont) => ({ bodyFont })),
-  clockFormat: choice(CLOCK_FORMATS, (clockFormat) => ({ clockFormat })),
-  defaultVisibility: choice(VISIBILITIES, (defaultVisibility) => ({ defaultVisibility })),
-  density: choice(DENSITIES, (density) => ({ density })),
-  openIn: choice(PLACEMENTS, (openIn) => ({ openIn })),
-  replyIn: choice(PLACEMENTS, (replyIn) => ({ replyIn })),
-  theme: choice(THEMES, (theme) => ({ theme })),
-  timestamps: choice(TIMESTAMP_STYLES, (timestamps) => ({ timestamps })),
-};
-
-/** Whether {@link key} is one of the on/off knobs. */
-function isBooleanKey(key: SettingKey['key']): key is BooleanKey {
-  const keys: readonly string[] = ['avatars', 'effects', 'expandMedia', 'images'];
-  return keys.includes(key);
-}
-
-/** Turn {@link meta} to {@link raw}: the patch and print word, or null to refuse. */
-function turnOf(meta: SettingKey, raw: string): Turn | null {
-  const { key } = meta;
-  if (isBooleanKey(key)) {
-    return booleanTurn(key, raw);
-  }
-  return ENUM_TURNS[key](raw);
 }
 
 /** The words {@link meta} takes for the active account's backend: `local` only where it exists. */
@@ -132,6 +56,16 @@ function wordsFor(context: CommandContext, meta: SettingKey): readonly string[] 
     return meta.values;
   }
   return availableVisibilities(capabilitiesFor(context.state, context.state.activeAccountKey));
+}
+
+/** Why a value was refused: the age's usage, or the words the knob takes. */
+function refusal(context: CommandContext, meta: SettingKey): string {
+  if (meta.kind === 'age') {
+    return t('commands.defs.set.listen_max_age_usage');
+  }
+  const words = wordsFor(context, meta);
+  const list = words === undefined ? BOOLEAN_WORDS : words.join('|');
+  return t('commands.defs.set.takes', { key: meta.key, words: list });
 }
 
 /** Turn one knob: dispatch the patch and print the word, or refuse the value. */
@@ -144,9 +78,7 @@ function setOne(context: CommandContext, meta: SettingKey, raw: string): Command
   }
   const turned = turnOf(meta, raw);
   if (turned === null) {
-    const words = wordsFor(context, meta);
-    const list = words === undefined ? BOOLEAN_WORDS : words.join('|');
-    return fail(t('commands.defs.set.takes', { key: meta.key, words: list }));
+    return fail(refusal(context, meta));
   }
   context.dispatch({ type: 'settings', settings: turned.patch });
   context.print(`${meta.key} = ${turned.word}`);

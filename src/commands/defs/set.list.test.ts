@@ -21,6 +21,8 @@ const LINES = [
   '  effects = off  — The CRT/glitch effects (they never flash)',
   '  expandMedia = off  — Media behind a content warning starts open',
   '  images = on  — Show attachments inline instead of [IMG …] lines',
+  '  listenMaxAge = 2d  — The oldest listen a card shows: 30m, 5h or 2d',
+  '  listens = on  — Show an author’s latest listen on their cards',
   '  openIn = here  — Where new windows open: here, vsplit, split, float or hidden',
   '  replyIn = split  — Where a reply composer opens: here, vsplit, split, float or hidden',
   '  theme = wired  — The colors the shell is painted in',
@@ -69,8 +71,10 @@ describe('/set listing', () => {
       [LINES[7]],
       [LINES[8]],
       [LINES[9]],
-      ['  theme = lain  — The colors the shell is painted in'],
+      [LINES[10]],
       [LINES[11]],
+      ['  theme = lain  — The colors the shell is painted in'],
+      [LINES[13]],
     ]);
   });
 

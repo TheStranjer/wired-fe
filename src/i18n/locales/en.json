@@ -501,6 +501,7 @@
       },
       "set": {
         "listed": "  {key} = {value}  — {description}",
+        "listen_max_age_usage": "Usage: /set listenMaxAge 30m, 5h or 2d (1 to 99, then m, h or d)",
         "no_setting": "No setting {key}. Try /set",
         "summary": "Show or change your settings",
         "takes": "{key} takes {words}",
@@ -1046,6 +1047,7 @@
     }
   },
   "format": {
+    "age_ago": "{unit, select, now {just now} seconds {{n, plural, one {# second ago} other {# seconds ago}}} minutes {{n, plural, one {# minute ago} other {# minutes ago}}} hours {{n, plural, one {# hour ago} other {# hours ago}}} days {{n, plural, one {# day ago} other {# days ago}}} other {{date}}}",
     "age_date": "{date}",
     "age_days": "{n}d",
     "age_hours": "{n}h",
@@ -1120,6 +1122,8 @@
     "setting_effects": "The CRT/glitch effects (they never flash)",
     "setting_expand_media": "Media behind a content warning starts open",
     "setting_images": "Show attachments inline instead of [IMG …] lines",
+    "setting_listen_max_age": "The oldest listen a card shows: 30m, 5h or 2d",
+    "setting_listens": "Show an author’s latest listen on their cards",
     "setting_open_in": "Where new windows open: {here}, {vsplit}, {split}, {float} or {hidden}",
     "setting_reply_in": "Where a reply composer opens: {here}, {vsplit}, {split}, {float} or {hidden}",
     "setting_theme": "The colors the shell is painted in",
@@ -1208,6 +1212,7 @@
       "label": "Link: {title}, {provider}"
     },
     "listen_line": {
+      "spoken": "{hasArtist, select, no {Listening to {title}, {age}} other {Listening to {title} by {artist}, {age}}}",
       "untitled": "(untitled)"
     },
     "media_grid": {

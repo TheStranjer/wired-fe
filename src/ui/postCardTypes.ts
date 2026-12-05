@@ -2,6 +2,8 @@
  * The props of {@link PostCard} (decision 15), kept apart from the component so
  * the card's parts can name them without importing it back.
  */
+import type { ReactNode } from 'react';
+
 import type { ChatMark, DmRecipient } from './cardDm';
 import type { EmojiRef } from './emojify';
 import type { LinkCardData } from './LinkCard';
@@ -27,6 +29,8 @@ export type PostCardProps = Omit<PostRowProps, 'author' | 'boostedBy'> & {
   /** Who boosted the post, with their picture; null when nothing boosted it. */
   readonly boostedBy:
     (NonNullable<PostRowProps['boostedBy']> & { readonly avatar: AvatarUrls }) | null;
+  /** The author's latest listen, drawn under the top line (decision 23). */
+  readonly listen?: ReactNode;
   /** The preview of the page the post links to (decision 15); null without one. */
   readonly preview: LinkCardData | null;
   /** Whether avatars show; false leaves the card text-only. */

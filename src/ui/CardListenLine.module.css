@@ -1,0 +1,36 @@
+/* An author's latest listen (decision 23): one monospace line in the accent
+   colour, the track cut with an ellipsis and the age always kept. */
+
+.line {
+  display: block;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  font-family: var(--font-mono);
+  color: var(--color-border-focus);
+}
+
+.drawn {
+  display: flex;
+  align-items: center;
+  gap: var(--space);
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.track {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+
+.spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

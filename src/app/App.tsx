@@ -2,8 +2,8 @@
  * Root component: the visually hidden page heading, and the shell wired to
  * real state — <Root /> over the one application store (src/state), the
  * token refresher that lets it recover from an expired token, the shelf
- * unsent drafts are kept on (WFE-465), local to this browser, and the reading
- * places (decision 22).
+ * unsent drafts are kept on (WFE-465), local to this browser, the reading
+ * places (decision 22) and the cache of authors' latest listens (decision 23).
  */
 import { useState } from 'react';
 import type { JSX } from 'react';
@@ -20,6 +20,7 @@ import { createDraftShelf } from '../storage/draftShelf';
 import { createPlaceStore } from '../storage/readingPlaces';
 import { createStore } from '../storage/store';
 import { DraftShelfProvider } from '../views/DraftShelfContext';
+import { LatestListensProvider } from '../views/LatestListensContext';
 import { ReadingPlacesProvider } from '../views/ReadingPlaces';
 
 /** The whole application: the heading and the live shell below it. */
@@ -35,7 +36,9 @@ export function App(): JSX.Element {
         <RefresherProvider refresher={refresher}>
           <DraftShelfProvider shelf={drafts}>
             <ReadingPlacesProvider profiles={appStores().profiles} store={places}>
-              <Root />
+              <LatestListensProvider storage={appStores().profiles}>
+                <Root />
+              </LatestListensProvider>
             </ReadingPlacesProvider>
           </DraftShelfProvider>
         </RefresherProvider>
