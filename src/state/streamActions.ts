@@ -14,19 +14,24 @@
  * joins its account's notifications window, and when that window is not what
  * the reader is looking at and the notification is a mention, the fact is
  * printed where they are: `*** @ally@wired.example mentioned you [see notifs]`,
- * the sentence the window itself would have shown (src/views). Feed windows,
- * which have no account, hear both kinds of frame through their sources
- * (./streamFeeds).
+ * the sentence the window itself would have shown (src/views). A kind the
+ * window's filter leaves out is not added to it, only counted unread. Feed
+ * windows, which have no account, hear both kinds of frame through their
+ * sources (./streamFeeds).
  */
 
 import { type AppState, printAction } from './appState';
 import type { BufferAction } from './bufferActions';
+import { isHighlight } from './bufferUnread';
+import { notificationFilterOf } from './notificationFilter';
 import { statusesAction } from './pageActions';
 import type { AppAction } from './reducer';
 import { accountByKey } from './selectors';
 import { liveFeedActions } from './streamFeeds';
 import { type Update, updateTargets } from './streamTargets';
+import type { StoredAccount } from '../accounts/accountStore';
 import { fullHandle } from '../accounts/handle';
+import { matchesFilter } from '../api/endpoints/notificationFilter';
 import type { Notification } from '../api/schemas/notification';
 import type { StreamEvent } from '../api/streaming';
 import { t } from '../i18n/translate';
@@ -76,6 +81,27 @@ function arriving(windowId: string, notification: Notification): NotificationsAc
 /** The notifications action, named for {@link arriving}'s return. */
 type NotificationsAction = Extract<BufferAction, { readonly type: 'notifications' }>;
 
+/** One streamed notification at the open window of the account it is for. */
+type Arrival = {
+  readonly windowId: string;
+  readonly notification: Notification;
+  readonly account: StoredAccount;
+};
+
+/**
+ * What the notifications window does with an arrival: shows it, or, when its
+ * filter leaves the kind out, only counts it unread.
+ */
+function atWindow(state: AppState, { windowId, notification, account }: Arrival): AppAction {
+  if (matchesFilter(notificationFilterOf(state, windowId), notification.kind)) {
+    return arriving(windowId, notification);
+  }
+  const accountKey = account.key;
+  const line = { kind: 'notification', key: notification.id, notification, accountKey } as const;
+  const highlight = isHighlight(line, account.accountId);
+  return { type: 'windows', action: { type: 'markUnread', id: windowId, count: 1, highlight } };
+}
+
 /**
  * The sentence that says an account was mentioned, the actor as the window
  * names them, with the hint that sends the reader to the window they are not
@@ -100,7 +126,7 @@ function notificationActions(
   const shown = notificationsWindow(state, accountKey);
   const actions: AppAction[] = [];
   if (shown !== null) {
-    actions.push(arriving(shown.id, notification));
+    actions.push(atWindow(state, { windowId: shown.id, notification, account }));
   }
   if (notification.kind === 'mention' && state.windows.activeId !== shown?.id) {
     actions.push(printAction(null, 'info', mentionLine(notification, account.origin)));

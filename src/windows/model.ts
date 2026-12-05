@@ -5,6 +5,8 @@
  * transitions live in the reducer and navigation next door.
  */
 
+import type { NotificationFilter } from '../lib/notificationFilter';
+
 /** The kinds of view a window can hold. */
 export type WindowKind =
   | 'status'
@@ -51,6 +53,8 @@ export type WindowState = {
   readonly highlight: boolean;
   /** This window's display overrides; empty by default (inherit everything). */
   readonly display: DisplayOverrides;
+  /** A notifications window's filter; absent shows everything. */
+  readonly filter?: NotificationFilter;
 };
 
 /** The layer's whole state: windows in display order, plus the active one. */

@@ -9,6 +9,7 @@ import { HttpResponse, http } from 'msw';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { POLL_INTERVAL_MS, intervalScheduler, startPollFallback } from './pollFallback';
+import { type AppState, coreReducer } from '../state/appState';
 import type { AppAction } from '../state/reducer';
 import type { RefreshDeps } from '../state/refreshSession';
 import { notification, status } from '../test/fixtures';
@@ -113,6 +114,44 @@ describe(startPollFallback, () => {
     });
 
     expect(dispatched[0]).toMatchObject({ type: 'notifications' });
+  });
+
+  it('asks for the window’s filter, dropping a page whose filter changed meanwhile', async () => {
+    const filtered = (filter: 'boosts' | 'polls'): AppState =>
+      coreReducer(offscreen(NOTIFS), {
+        type: 'windows',
+        action: { type: 'setFilter', id: windowId(NOTIFS), filter },
+      });
+    let state = filtered('boosts');
+    const types: string[][] = [];
+    const dispatched: AppAction[] = [];
+    server.use(
+      http.get(`${ORIGIN}/api/v1/timelines/home`, () => HttpResponse.json([])),
+      http.get(`${ORIGIN}/api/v1/notifications`, ({ request }) => {
+        types.push(new URL(request.url).searchParams.getAll('types[]'));
+        state = filtered('polls');
+
+        return HttpResponse.json([notification('9', null)]);
+      }),
+    );
+    const clock = manualScheduler();
+    const refresh: RefreshDeps = {
+      refresher: null,
+      getState: () => state,
+      dispatch: (action) => dispatched.push(action),
+    };
+    startPollFallback(refresh, MINE, clock.schedule);
+    clock.tick();
+    await vi.waitFor(() => {
+      expect(types).toStrictEqual([['reblog']]);
+    });
+    clock.tick();
+    await vi.waitFor(() => {
+      expect(dispatched).toContainEqual(expect.objectContaining({ type: 'notifications' }));
+    });
+
+    expect(types).toStrictEqual([['reblog'], ['poll']]);
+    expect(dispatched.filter((action) => action.type === 'notifications')).toHaveLength(1);
   });
 
   it('stops through the scheduler', () => {

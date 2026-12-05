@@ -1,0 +1,7 @@
+/* The chips keep their height; the scrollback takes the rest and scrolls. */
+
+.window {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100%;
+}

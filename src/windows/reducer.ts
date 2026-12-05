@@ -7,10 +7,12 @@
 
 import { setDisplay } from './display';
 import type { DisplayChange } from './display';
+import { setFilter } from './filter';
 import { STATUS_WINDOW_ID, withAccountKey, withActive, withTitle, windowId } from './model';
 import type { WindowRef, WindowsState, WindowState } from './model';
 import { activateNext, activateNumber, activatePrevious, moveWindow } from './navigation';
 import { markRead, markUnread } from './unread';
+import type { NotificationFilter } from '../lib/notificationFilter';
 
 /** One thing that can happen to the window list. */
 export type WindowsAction =
@@ -30,7 +32,8 @@ export type WindowsAction =
       readonly highlight: boolean;
     }
   | { readonly type: 'markRead'; readonly id: string }
-  | { readonly type: 'setDisplay'; readonly id: string; readonly overrides: DisplayChange };
+  | { readonly type: 'setDisplay'; readonly id: string; readonly overrides: DisplayChange }
+  | { readonly type: 'setFilter'; readonly id: string; readonly filter: NotificationFilter };
 
 /** The two actions that track what a window has unread. */
 type UnreadAction = Extract<WindowsAction, { readonly type: 'markUnread' | 'markRead' }>;
@@ -71,6 +74,8 @@ export function windowsReducer(state: WindowsState, action: WindowsAction): Wind
       return withTitle(state, action.id, action.title);
     case 'setDisplay':
       return setDisplay(state, action.id, action.overrides);
+    case 'setFilter':
+      return setFilter(state, action.id, action.filter);
   }
 }
 
