@@ -25,7 +25,7 @@ function iso(hour: number, minute: number, day = 5): string {
 describe('/post', () => {
   it('declares its name, grammar and summary', () => {
     expect(command.name).toBe('post');
-    expect(command.usage).toBe('/post [--at <time>] <text>');
+    expect(command.usage).toBe('/post [--at <time>] [--lang <code>] <text>');
     expect(command.summary).toBe('Post, now or at a later time');
   });
 
@@ -47,6 +47,12 @@ describe('/post', () => {
     expect(post).toHaveBeenCalledWith({ text: 'hi', scheduledAt });
   });
 
+  it('names the language of the post', async () => {
+    const { post } = await run('hallo --lang de');
+
+    expect(post).toHaveBeenCalledWith({ text: 'hallo', language: 'de' });
+  });
+
   it.each(['--at later hi', 'hi --at', '--at +1m hi'])('refuses %j unsent', async (args) => {
     const { outcome, post } = await run(args);
 
@@ -60,7 +66,7 @@ describe('/post', () => {
 
     expect(empty.outcome).toStrictEqual({
       ok: false,
-      message: 'Usage: /post [--at <time>] <text>',
+      message: 'Usage: /post [--at <time>] [--lang <code>] <text>',
     });
     expect(media.post).toHaveBeenCalledWith({ text: '' });
   });

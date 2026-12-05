@@ -33,7 +33,7 @@ const QUOTING = capabilitiesOn('wired', ['quotePosting']);
 
 /** The body a quote of {@link POST} sends: the text, the default audience and the quoted id. */
 function quoteBody(text: string): Record<string, unknown> {
-  return { status: text, visibility: 'public', quote_id: 'p' };
+  return { status: text, visibility: 'public', language: 'en', quote_id: 'p' };
 }
 
 describe('/quote', () => {

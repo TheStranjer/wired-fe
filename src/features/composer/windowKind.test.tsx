@@ -77,3 +77,19 @@ describe('a scheduled post typed at a composer', () => {
     });
   });
 });
+
+describe('a post in a named language typed at a composer', () => {
+  it('picks that language for the draft', async () => {
+    const dispatch = vi.fn<PostContext['dispatch']>();
+    const state = openedComposer();
+    const win = activeWindow(state.windows);
+
+    await post({ text: 'hallo', language: 'de' }, win, { state, dispatch, now: () => new Date() });
+
+    expect(dispatch).toHaveBeenLastCalledWith({
+      type: 'composerEdit',
+      windowId: win.id,
+      patch: { language: 'de' },
+    });
+  });
+});

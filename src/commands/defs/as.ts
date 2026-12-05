@@ -22,6 +22,8 @@ import { findAccount } from '../../accounts/findAccount';
 import { createStatus } from '../../api/endpoints/statusWrite';
 import { describeApiError } from '../../api/errors';
 import { t } from '../../i18n/translate';
+import { draftToNewStatus } from '../../state/draft';
+import { withPostLanguage } from '../../state/postLanguage';
 import { asCommand } from '../asCommands';
 import { editProfileAs } from '../editProfile';
 import { followListAs } from '../followListRun';
@@ -61,7 +63,10 @@ async function postAs(
 ): Promise<CommandOutcome> {
   const created = await createStatus(
     { origin: account.origin, token: account.token },
-    { status: text, visibility: context.state.settings.defaultVisibility },
+    draftToNewStatus(
+      withPostLanguage(context.state, account.key, { text }),
+      context.state.settings.defaultVisibility,
+    ),
     crypto.randomUUID(),
   );
   if (!created.ok) {

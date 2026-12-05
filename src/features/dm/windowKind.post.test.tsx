@@ -77,6 +77,7 @@ describe('the dm window kind posting', () => {
     serveCreate({
       status: '@alice@other.example hello',
       visibility: 'direct',
+      language: 'en',
       in_reply_to_id: ALICE_REPLY.id,
     });
     const state = showing(dmState(), [SHOUT, ...ALICE_THREAD.toReversed()]);
@@ -96,6 +97,7 @@ describe('the dm window kind posting', () => {
     serveCreate({
       status: 'Hi @Alice@Other.Example!',
       visibility: 'direct',
+      language: 'en',
     });
     const state = showing(dmState(), []);
     const { context } = postContext(state);
@@ -110,6 +112,7 @@ describe('the dm window kind posting', () => {
       status: '@alice@other.example hello',
       spoiler_text: 'mine',
       visibility: 'direct',
+      language: 'en',
       media_ids: ['m1'],
     });
     const state = showing(dmState(), []);
@@ -120,8 +123,21 @@ describe('the dm window kind posting', () => {
     ).resolves.toBeNull();
   });
 
+  it('answers in the language of the direct post it replies to (WFE-467)', async () => {
+    serveCreate({
+      status: '@alice@other.example hallo',
+      visibility: 'direct',
+      language: 'de',
+      in_reply_to_id: ALICE_REPLY.id,
+    });
+    const state = showing(dmState(), [{ ...ALICE_REPLY, language: 'de' }]);
+    const { context } = postContext(state);
+
+    await expect(post({ text: 'hallo' }, dmWindow(state), context)).resolves.toBeNull();
+  });
+
   it('says the text plainly, still only to them, when the window has no target', async () => {
-    serveCreate({ status: 'hello', visibility: 'direct' });
+    serveCreate({ status: 'hello', visibility: 'direct', language: 'en' });
     const ref = { ...DM_REF, target: null };
     const state = appReducer(dmState(), {
       type: 'windows',
