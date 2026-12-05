@@ -6,7 +6,7 @@
  * hostile markup never surviving into the DOM.
  */
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { WhoisBlock } from './WhoisBlock';
 import type { WhoisBlockProps } from './WhoisBlock';
@@ -24,6 +24,7 @@ const BASE_PROPS: WhoisBlockProps = {
   counts: { posts: 120, following: 80, followers: 300 },
   joined: new Date('2024-01-02T10:00:00.000Z'),
   relationships: NOBODY,
+  onShowList: () => undefined,
 };
 
 /** The text of the block's lines, top to bottom. */
@@ -77,6 +78,18 @@ describe(WhoisBlock, () => {
     expect(lines(container)[4]).toBe(
       '***   posts 120 · following 80 · followers 300 · joined 2024-01-02',
     );
+  });
+
+  it('makes the follow counts buttons that name and open their lists', () => {
+    const onShowList = vi.fn();
+    render(<WhoisBlock {...BASE_PROPS} onShowList={onShowList} />);
+
+    screen.getByRole('button', { name: 'Show 300 followers of @lain@wired.example' }).click();
+    screen
+      .getByRole('button', { name: 'Show 80 accounts followed by @lain@wired.example' })
+      .click();
+
+    expect(onShowList.mock.calls).toStrictEqual([['followers'], ['following']]);
   });
 
   it('says nothing about relationships when none of them hold', () => {

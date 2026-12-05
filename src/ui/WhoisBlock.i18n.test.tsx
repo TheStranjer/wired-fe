@@ -34,6 +34,7 @@ describe(WhoisBlock, () => {
           fields={[{ name: 'site', valueHtml: 'x', verified: true }]}
           handle="lain@wired.example"
           joined={new Date(2024, 0, 2)}
+          onShowList={() => undefined}
           relationships={{ following: true, followedBy: true, blocked: true, muted: true }}
         />
       </I18nProvider>,

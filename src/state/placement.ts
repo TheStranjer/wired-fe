@@ -43,6 +43,7 @@ export const PLACEABLE_KINDS: readonly WindowKind[] = [
   'feed',
   'people',
   'media',
+  'follows',
 ];
 
 /** The per-kind placements a reader has chosen; a kind not listed follows the default. */

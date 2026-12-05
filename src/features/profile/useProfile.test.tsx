@@ -17,7 +17,7 @@ import { accountKey, type StoredAccount } from '../../accounts/accountStore';
 import { type AppState, coreReducer, initialAppState } from '../../state/appState';
 import { AppStateProvider, type Dispatch } from '../../state/StateContext';
 import { server } from '../../test/server';
-import type { WhoisBlockProps } from '../../ui/WhoisBlock';
+import type { WhoisData } from '../../ui/WhoisBlock';
 import { BufferView } from '../../views/BufferView';
 import { type WindowRef, windowId } from '../../windows/model';
 
@@ -72,7 +72,7 @@ function opened(account: StoredAccount | null): AppState {
 }
 
 /** What the hook returned, spelled out for the assertions. */
-function Probe(props: { readonly whois: WhoisBlockProps | null }): JSX.Element {
+function Probe(props: { readonly whois: WhoisData | null }): JSX.Element {
   const whois = props.whois;
   if (whois === null) {
     return <span>nothing</span>;

@@ -22,7 +22,7 @@ import { anonKey, isRefusedAnon } from '../../state/anonAccount';
 import { sessionFor, windowAccountKey } from '../../state/selectors';
 import type { Dispatch } from '../../state/StateContext';
 import { useAppDispatch, useAppState } from '../../state/StateContext';
-import type { WhoisBlockProps } from '../../ui/WhoisBlock';
+import type { WhoisData } from '../../ui/WhoisBlock';
 import { printToJob } from '../../views/useOneShotLoad';
 
 /** What one profile fetch answers: the account, and how far the viewer knows it. */
@@ -42,11 +42,7 @@ export type WhoisJob = {
 };
 
 /** Map {@link account} and the viewer's {@link relationship} onto the whois lines. */
-function whoisView(
-  account: Account,
-  relationship: Relationship | null,
-  origin: string,
-): WhoisBlockProps {
+function whoisView(account: Account, relationship: Relationship | null, origin: string): WhoisData {
   return {
     displayName: account.display_name === '' ? account.username : account.display_name,
     handle: fullHandle(account, origin),
@@ -115,7 +111,7 @@ export async function fetchWhois(job: WhoisJob): Promise<void> {
  * fetch runs once per target through the window's own account and aborts with
  * the window; the relationship rides along when the instance reports one.
  */
-export function useProfile(windowId: string): WhoisBlockProps | null {
+export function useProfile(windowId: string): WhoisData | null {
   const state = useAppState();
   const dispatch = useAppDispatch();
   const target = state.windows.windows.find((win) => win.id === windowId)?.ref.target ?? null;

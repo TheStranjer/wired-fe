@@ -103,23 +103,8 @@ describe('the words around the figures', () => {
   });
 
   it('writes the whois counters with the grouping of the language', () => {
-    installFakeLocale(
-      {
-        format: {
-          whois_counts:
-            'Beiträge {posts, number} · folgt {following, number} · Follower {followers, number} · seit {joined}',
-        },
-      },
-      'de',
-    );
+    installFakeLocale({ format: { whois_followers: 'Follower {count, number}' } }, 'de');
 
-    expect(
-      translate('de', 'format.whois_counts', {
-        posts: 1234,
-        following: 2,
-        followers: 12345,
-        joined: formatDay('de', new Date(Date.UTC(2026, 10, 24))),
-      }),
-    ).toBe('Beiträge 1.234 · folgt 2 · Follower 12.345 · seit 24.11.2026');
+    expect(translate('de', 'format.whois_followers', { count: 12345 })).toBe('Follower 12.345');
   });
 });

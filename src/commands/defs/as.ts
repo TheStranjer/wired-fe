@@ -8,6 +8,8 @@
  * account stays where it was, and the status is not pushed into any
  * scrollback: the active window belongs to another account and shows its own
  * instance's stream.
+ * `/followers` and `/following` are not posted: they open the list as read by
+ * that account (../followListRun).
  */
 
 import type { StoredAccount } from '../../accounts/accountStore';
@@ -15,6 +17,7 @@ import { findAccount } from '../../accounts/findAccount';
 import { createStatus } from '../../api/endpoints/statusWrite';
 import { describeApiError } from '../../api/errors';
 import { t } from '../../i18n/translate';
+import { followListAs } from '../followListRun';
 import { notSignedInAs } from '../notSignedInAs';
 import { OK, fail } from '../outcome';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
@@ -69,7 +72,7 @@ async function handle(args: string, context: CommandContext): Promise<CommandOut
   if (account === null) {
     return notSignedInAs(word, accounts);
   }
-  return await postAs(context, account, text);
+  return await (followListAs(text, account, context) ?? postAs(context, account, text));
 }
 
 /** The `/as` definition. */

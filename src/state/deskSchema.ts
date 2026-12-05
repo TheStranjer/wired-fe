@@ -29,6 +29,7 @@ const KindSchema = v.picklist([
   'feed',
   'feedEditor',
   'media',
+  'follows',
 ]);
 
 /** What a window shows. */
@@ -36,6 +37,7 @@ const WindowRefSchema: v.GenericSchema<unknown, WindowRef> = v.object({
   kind: KindSchema,
   accountKey: v.nullable(v.string()),
   target: v.nullable(v.string()),
+  which: v.exactOptional(v.picklist(['followers', 'following'])),
 });
 
 /** A window's display overrides; a missing key inherits the setting. */

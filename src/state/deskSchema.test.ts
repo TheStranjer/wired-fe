@@ -61,6 +61,19 @@ describe('the desk snapshot schema', () => {
     expect(valid({ ...stored(), windows: [window] })).toBe(true);
   });
 
+  it('keeps which list a follows window shows through a parse', () => {
+    const window = {
+      id: 'follows:k:9:following',
+      title: 'following · @nine@m.example',
+      ref: { kind: 'follows', accountKey: 'k', target: '9', which: 'following' },
+      display: {},
+    };
+
+    expect(v.parse(DeskSnapshotSchema, { ...stored(), windows: [window] }).windows).toStrictEqual([
+      window,
+    ]);
+  });
+
   it('accepts a window of the media kind and keeps it through a parse', () => {
     const window = {
       id: 'media:k:109:2',

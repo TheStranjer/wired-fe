@@ -1,0 +1,26 @@
+{
+  "link": "<https://wired.example/api/v1/accounts/1/followers?max_id=7001>; rel=\"next\"",
+  "accounts": [
+    {
+      "id": "31",
+      "username": "alice",
+      "acct": "alice",
+      "fqn": "alice@wired.example",
+      "display_name": "Alice",
+      "locked": false,
+      "bot": false,
+      "created_at": "2024-03-01T00:00:00.000Z",
+      "note": "",
+      "url": "https://wired.example/@alice",
+      "uri": "https://wired.example/users/alice",
+      "avatar": "https://wired.example/images/avi.png",
+      "header": "https://wired.example/images/banner.png",
+      "followers_count": 1,
+      "following_count": 2,
+      "statuses_count": 3,
+      "emojis": [],
+      "fields": []
+    }
+  ],
+  "hidden": { "error": "This list is hidden" }
+}

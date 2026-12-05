@@ -26,8 +26,10 @@ const GERMAN = {
     reply_to_counted:
       'Antwort auf Beitrag {label} ({count, plural, one {# Antwort} other {# Antworten}})',
     vote_count: '{count, plural, one {# Stimme} other {# Stimmen}}',
-    whois_counts:
-      'Beiträge {posts, number} · folgt {following, number} · Follower {followers, number} · seit {joined}',
+    whois_followers: 'Follower {count, number}',
+    whois_following: 'folgt {count, number}',
+    whois_joined: 'seit {joined}',
+    whois_posts: 'Beiträge {count, number}',
   },
 };
 
@@ -99,8 +101,9 @@ describe('a poll in another language', () => {
 
 describe('a profile header in another language', () => {
   it('writes the counters, the joined day and the words in the language in use', () => {
-    renderGerman(
+    const container = renderGerman(
       <WhoisBlock
+        onShowList={() => undefined}
         bioHtml=""
         counts={{ posts: 1234, following: 2, followers: 12345 }}
         displayName="Lain"
@@ -111,9 +114,9 @@ describe('a profile header in another language', () => {
       />,
     );
 
-    expect(
-      screen.getByText('Beiträge 1.234 · folgt 2 · Follower 12.345 · seit 24.11.2026'),
-    ).toBeInTheDocument();
+    expect(container).toHaveTextContent(
+      'Beiträge 1.234 · folgt 2 · Follower 12.345 · seit 24.11.2026',
+    );
   });
 
   it('follows a switch of language', () => {
@@ -125,23 +128,22 @@ describe('a profile header in another language', () => {
       handle: 'lain@wired.example',
       joined: new Date(Date.UTC(2026, 10, 24, 12)),
       relationships: { following: false, followedBy: false, blocked: false, muted: false },
+      onShowList: () => undefined,
     };
-    render(
+    const { container } = render(
       <I18nProvider>
         <WhoisBlock {...props} />
       </I18nProvider>,
     );
 
-    expect(
-      screen.getByText('posts 1,234 · following 2 · followers 3 · joined 2026-11-24'),
-    ).toBeInTheDocument();
+    expect(container).toHaveTextContent(
+      'posts 1,234 · following 2 · followers 3 · joined 2026-11-24',
+    );
 
     act(() => {
       installFakeLocale(GERMAN, 'de');
     });
 
-    expect(
-      screen.getByText('Beiträge 1.234 · folgt 2 · Follower 3 · seit 24.11.2026'),
-    ).toBeInTheDocument();
+    expect(container).toHaveTextContent('Beiträge 1.234 · folgt 2 · Follower 3 · seit 24.11.2026');
   });
 });

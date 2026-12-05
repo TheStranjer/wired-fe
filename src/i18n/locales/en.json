@@ -290,6 +290,14 @@
         "summary": "Follow an account",
         "usage": "/follow [target]"
       },
+      "followers": {
+        "summary": "List who follows an account",
+        "usage": "/followers [label | @user@host]"
+      },
+      "following": {
+        "summary": "List whom an account follows",
+        "usage": "/following [label | @user@host]"
+      },
       "forgot": {
         "letter": "If that account exists, a reset letter is on its way.",
         "summary": "Mail a password-reset letter",
@@ -575,6 +583,7 @@
     "feed_reads_none": "~{name} reads none of {sources}",
     "feed_renamed": "Renamed ~{old} to ~{name}",
     "feed_reserved": "\"{name}\" is a /feed word; pick another name",
+    "follow_list_usage": "Usage: {usage}",
     "follow_requested": "follow requested",
     "help_topics": {
       "feeds": {
@@ -771,6 +780,12 @@
       "sources_label": "Sources by account",
       "tags_label": "Tags of @{handle}"
     },
+    "follows": {
+      "hidden": "@{handle} hides this list.",
+      "log_label": "follow list",
+      "no_followers": "No followers.",
+      "no_following": "Not following anyone."
+    },
     "hashtag": {
       "log_label": "hashtag"
     },
@@ -870,7 +885,10 @@
     "reply_to": "Reply to post {label}",
     "reply_to_counted": "Reply to post {label} ({count, plural, one {# reply} other {# replies}})",
     "vote_count": "{count, plural, one {# vote} other {# votes}}",
-    "whois_counts": "posts {posts, number} · following {following, number} · followers {followers, number} · joined {joined}"
+    "whois_followers": "followers {count, number}",
+    "whois_following": "following {count, number}",
+    "whois_joined": "joined {joined}",
+    "whois_posts": "posts {count, number}"
   },
   "keys": {
     "already_bound": "/{command}: {chord} already bound to {line}",
@@ -891,6 +909,8 @@
     "feed_id_taken": "A feed with id {id} already exists",
     "feed_name_length": "A feed name is 1-{max} characters",
     "feed_name_taken": "A feed named \"{name}\" already exists",
+    "followers_title": "followers · @{handle}",
+    "following_title": "following · @{handle}",
     "mentioned_you": "@{handle} mentioned you [see notifs]",
     "no_account_signed_in": "No account is signed in",
     "no_feed_with_id": "No feed with id {id}",
@@ -1101,6 +1121,8 @@
       "followed_by": "they follow you",
       "following": "you follow them",
       "muted": "muted",
+      "show_followers": "Show {count, plural, one {# follower} other {# followers}} of @{handle}",
+      "show_following": "Show {count, plural, one {# account} other {# accounts}} followed by @{handle}",
       "verified": "verified",
       "verified_title": "verified link"
     }

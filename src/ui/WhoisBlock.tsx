@@ -15,6 +15,7 @@ import styles from './WhoisBlock.module.css';
 import { formatDay } from '../i18n/format';
 import { useLocale, useT } from '../i18n/I18nProvider';
 import type { MessageKey, Translate } from '../i18n/messages';
+import type { FollowList } from '../lib/followList';
 
 /** One profile metadata row, as the whois block shows it. */
 type WhoisField = {
@@ -51,7 +52,12 @@ export type WhoisBlockProps = {
     readonly blocked: boolean;
     readonly muted: boolean;
   };
+  /** Open the list a counter names, as `/followers` or `/following` would. */
+  readonly onShowList: (which: FollowList) => void;
 };
+
+/** The account's own data in {@link WhoisBlockProps}: everything but the handlers. */
+export type WhoisData = Omit<WhoisBlockProps, 'onShowList'>;
 
 /** The relationships in speaking order, each with the words it speaks. */
 const RELATIONSHIPS: readonly [keyof WhoisBlockProps['relationships'], MessageKey][] = [
@@ -101,10 +107,51 @@ function FieldLine(props: { readonly field: WhoisField }): JSX.Element {
   );
 }
 
+/** One counter that opens its list, named for what a press shows. */
+function CountButton(
+  props: Pick<WhoisBlockProps, 'handle' | 'onShowList'> & {
+    readonly which: FollowList;
+    readonly count: number;
+  },
+): JSX.Element {
+  const { which, count, handle, onShowList } = props;
+  const t = useT();
+  return (
+    <button
+      aria-label={t(`ui.whois_block.show_${which}`, { count, handle })}
+      className={styles['count']}
+      onClick={() => {
+        onShowList(which);
+      }}
+      type="button"
+    >
+      {t(`format.whois_${which}`, { count })}
+    </button>
+  );
+}
+
+/** The counters and the joined day, the two follow counts opening their lists. */
+function CountsLine(
+  props: Pick<WhoisBlockProps, 'counts' | 'joined' | 'handle' | 'onShowList'>,
+): JSX.Element {
+  const { counts, joined, handle, onShowList } = props;
+  const locale = useLocale();
+  const t = useT();
+  const shared = { handle, onShowList };
+  return (
+    <WhoisLine indent>
+      {`${t('format.whois_posts', { count: counts.posts })} · `}
+      <CountButton {...shared} count={counts.following} which="following" />
+      {' · '}
+      <CountButton {...shared} count={counts.followers} which="followers" />
+      {` · ${t('format.whois_joined', { joined: formatDay(locale, joined) })}`}
+    </WhoisLine>
+  );
+}
+
 /** The account header of a profile window, IRC whois style. */
 export function WhoisBlock(props: WhoisBlockProps): JSX.Element {
-  const { displayName, handle, bioHtml, fields, counts, joined, relationships } = props;
-  const locale = useLocale();
+  const { displayName, handle, bioHtml, fields, counts, joined, relationships, onShowList } = props;
   const t = useT();
   const words = relationshipWords(t, relationships);
   return (
@@ -118,9 +165,7 @@ export function WhoisBlock(props: WhoisBlockProps): JSX.Element {
       {fields.map((field, index) => (
         <FieldLine field={field} key={`${field.name}-${String(index)}`} />
       ))}
-      <WhoisLine indent>
-        {t('format.whois_counts', { ...counts, joined: formatDay(locale, joined) })}
-      </WhoisLine>
+      <CountsLine counts={counts} handle={handle} joined={joined} onShowList={onShowList} />
       {words.length === 0 ? undefined : <WhoisLine indent>{words.join(' · ')}</WhoisLine>}
     </div>
   );
