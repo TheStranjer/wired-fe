@@ -20,7 +20,7 @@
  * says so above the form (WFE-465, ./ComposerDraftNote).
  */
 
-import type { JSX } from 'react';
+import type { ComponentProps, JSX } from 'react';
 
 import { ComposerDraftNote } from './ComposerDraftNote';
 import { ComposerHeader } from './ComposerHeader';
@@ -36,21 +36,38 @@ import { BufferView } from '../../views/BufferView';
 import { ComposerForm } from '../../views/ComposerForm';
 import { MediaLines } from '../../views/MediaLines';
 import { useComposerMedia } from '../../views/useComposerMedia';
+import { useLinesDensity } from '../../views/useLinesDensity';
 import { usePaneDrop } from '../../views/usePaneDrop';
 
 /** The rows of the files the draft carries, under its text. */
 function WindowMedia({
   media,
+  lines,
 }: {
   readonly media: ReturnType<typeof useComposerMedia>;
+  readonly lines: boolean;
 }): JSX.Element {
   return (
     <MediaLines
       items={media.items}
+      lines={lines}
       onDescribe={media.describe}
       onFiles={media.add}
       onRemove={media.remove}
     />
+  );
+}
+
+/** The restored-draft note over the picker, or over the post the composer is bound to. */
+function WindowHeader({
+  windowId,
+  ...header
+}: ComponentProps<typeof ComposerHeader> & { readonly windowId: string }): JSX.Element {
+  return (
+    <>
+      <ComposerDraftNote accountKey={header.accountKey} windowId={windowId} />
+      <ComposerHeader {...header} />
+    </>
   );
 }
 
@@ -63,6 +80,7 @@ export function ComposerWindow({ windowId }: { readonly windowId: string }): JSX
   const limits = composerLimits(state, accountKey);
   const { fields, sending, error, send } = useComposerSend(windowId, accountKey);
   const media = useComposerMedia(windowId, accountKey);
+  const lines = useLinesDensity(windowId);
   const { dragging, ...drop } = usePaneDrop(media.add);
   const pick = useAccountPick(windowId, media.items.length > 0);
   const editing = fields.editing !== undefined;
@@ -73,21 +91,21 @@ export function ComposerWindow({ windowId }: { readonly windowId: string }): JSX
     <div className={[styles['window'], dragging ? styles['dropping'] : ''].join(' ')} {...drop}>
       <ComposerForm
         allowLocal={limits.allowLocal}
-        attachments={editing ? null : <WindowMedia media={media} />}
+        attachments={editing ? null : <WindowMedia lines={lines} media={media} />}
         completion={completion}
+        defaultVisibility={state.settings.defaultVisibility}
         error={error}
         fields={{ ...fields, mediaIds: [...(fields.mediaIds ?? []), ...mediaIdsOf(media.items)] }}
         header={
-          <>
-            <ComposerDraftNote accountKey={accountKey} windowId={windowId} />
-            <ComposerHeader
-              accountKey={accountKey}
-              fields={fields}
-              onPick={pick}
-              accounts={state.accounts}
-            />
-          </>
+          <WindowHeader
+            accountKey={accountKey}
+            accounts={state.accounts}
+            fields={fields}
+            onPick={pick}
+            windowId={windowId}
+          />
         }
+        lines={lines}
         maxCharacters={limits.maxCharacters}
         onChange={(patch) => {
           dispatch({ type: 'composerEdit', windowId, patch });

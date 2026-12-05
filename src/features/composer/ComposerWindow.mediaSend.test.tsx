@@ -48,14 +48,14 @@ function show(): void {
   );
 }
 
-/** Type {@link text} into the post textarea and press `[ send ]`. */
+/** Type {@link text} into the post textarea and press send. */
 function write(text: string): void {
   fireEvent.change(screen.getByRole('textbox', { name: 'Post text' }), { target: { value: text } });
 }
 
-/** Press `[ send ]`. */
+/** Press send. */
 function send(): void {
-  fireEvent.click(screen.getByRole('button', { name: '[ send ]' }));
+  fireEvent.click(screen.getByRole('button', { name: 'send' }));
 }
 
 describe('sending media from the composer window', () => {
@@ -116,12 +116,12 @@ describe('sending media from the composer window', () => {
     write('look');
     choose([picture('cat.png')]);
 
-    expect(screen.getByRole('button', { name: '[ send ]' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'send' })).toBeDisabled();
 
     release();
     await screen.findByText('ready');
 
-    expect(screen.getByRole('button', { name: '[ send ]' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'send' })).toBeEnabled();
   });
 
   it('leaves a failed upload out of the post', async () => {

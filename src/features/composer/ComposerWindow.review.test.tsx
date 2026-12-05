@@ -58,9 +58,9 @@ async function readyToSend(review: ReviewMedia): Promise<void> {
   });
 }
 
-/** Press `[ send ]`. */
+/** Press send. */
 function send(): void {
-  fireEvent.click(screen.getByRole('button', { name: '[ send ]' }));
+  fireEvent.click(screen.getByRole('button', { name: 'send' }));
 }
 
 describe('reviewing the alt text of the composer window', () => {
@@ -91,7 +91,7 @@ describe('reviewing the alt text of the composer window', () => {
     expect(calls).toStrictEqual([]);
     expect(screen.getByRole('textbox', { name: 'Post text' })).toHaveValue('look');
     expect(screen.getByRole('textbox', { name: 'Description for cat.png' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '[ send ]' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'send' })).toBeEnabled();
   });
 
   it('posts described media without a review', async () => {

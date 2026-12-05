@@ -41,7 +41,7 @@ async function sendQuote(page: Page): Promise<void> {
   const composer = pane(page, 'compose');
   await expect(composer.getByText(/^Quoting @/u)).toBeVisible();
   await composer.getByRole('textbox', { name: 'Post text' }).fill(COMMENT);
-  await composer.getByRole('button', { name: '[ send ]' }).click();
+  await composer.getByRole('button', { name: 'send', exact: true }).click();
   await expect(pane(page, 'compose')).toHaveCount(0);
 }
 

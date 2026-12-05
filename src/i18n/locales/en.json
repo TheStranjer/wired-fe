@@ -1394,7 +1394,9 @@
       "post_suggestions": "Post suggestions",
       "post_text": "Post text",
       "schedule": "[ schedule ]",
-      "send": "[ send ]"
+      "schedule_word": "schedule",
+      "send": "[ send ]",
+      "send_word": "send"
     },
     "confirm": {
       "block": "Block",
@@ -1510,6 +1512,7 @@
       "unavailable": "Streaming unavailable for @{handle}; polling every minute"
     },
     "visibility": {
+      "current": "Audience: {audience}",
       "direct": "direct",
       "label": "Visibility",
       "local": "local",

@@ -106,7 +106,7 @@ describe('the composer’s unsent draft', () => {
     shelf.put(LAIN.key, savedDraft());
     show(shelf);
 
-    press('[ send ]');
+    press('send');
     await screen.findByText(/Posted as @lain/u);
     press('close it');
 

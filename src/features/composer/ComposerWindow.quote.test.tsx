@@ -92,7 +92,7 @@ describe('the quote composer', () => {
     renderQuote(quoting());
     fireEvent.change(field(), { target: { value: 'so true' } });
 
-    fireEvent.click(screen.getByRole('button', { name: '[ send ]' }));
+    fireEvent.click(screen.getByRole('button', { name: 'send' }));
 
     await screen.findByText(/^status\|.*quoted @nine@pleroma\.example/u, {
       selector: '[data-testid="probe"]',
@@ -115,7 +115,7 @@ describe('the quote composer', () => {
     renderQuote(quoting());
     fireEvent.change(field(), { target: { value: 'so true' } });
 
-    fireEvent.click(screen.getByRole('button', { name: '[ send ]' }));
+    fireEvent.click(screen.getByRole('button', { name: 'send' }));
 
     await screen.findByText(/HTTP 500/u);
 

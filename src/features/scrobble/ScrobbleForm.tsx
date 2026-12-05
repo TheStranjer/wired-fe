@@ -65,6 +65,7 @@ export function ScrobbleForm(props: {
         <VisibilitySelect
           allowLocal={false}
           fields={{ visibility }}
+          lines
           onChange={(patch) => {
             edit({ visibility: scrobbleAudience(patch.visibility) });
           }}

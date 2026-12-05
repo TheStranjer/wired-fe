@@ -23,7 +23,7 @@ describe('validation', () => {
     typeInto('Option 1', 'cats');
 
     expect(screen.getByText('Option 2 is empty')).toBeInTheDocument();
-    expect(button('[ send ]')).toBeDisabled();
+    expect(button('send')).toBeDisabled();
   });
 
   it('shows a repeated option inline and keeps send off', () => {
@@ -34,7 +34,7 @@ describe('validation', () => {
     typeInto('Option 2', 'Cats');
 
     expect(screen.getByText('Option 2 repeats option 1')).toBeInTheDocument();
-    expect(button('[ send ]')).toBeDisabled();
+    expect(button('send')).toBeDisabled();
   });
 
   it('shows an over-long option with its counter and keeps send off', () => {
@@ -45,7 +45,7 @@ describe('validation', () => {
     typeInto('Option 1', 'x'.repeat(51));
 
     expect(screen.getByText('Option 1 is over 50 characters')).toBeInTheDocument();
-    expect(button('[ send ]')).toBeDisabled();
+    expect(button('send')).toBeDisabled();
   });
 
   it('enables send once every option is fine', () => {
@@ -54,7 +54,7 @@ describe('validation', () => {
 
     fillValid();
 
-    expect(button('[ send ]')).toBeEnabled();
+    expect(button('send')).toBeEnabled();
   });
 });
 
@@ -77,7 +77,7 @@ describe('sending a poll', () => {
     fireEvent.click(screen.getByRole('checkbox', { name: 'Multiple choice' }));
     fireEvent.click(screen.getByRole('checkbox', { name: 'Hide totals' }));
 
-    fireEvent.click(button('[ send ]'));
+    fireEvent.click(button('send'));
 
     await screen.findByText(/Posted as/u);
 
@@ -113,10 +113,10 @@ describe('media and a poll', () => {
     renderComposer(withMedia(true));
     typeInto('Post text', 'which?');
 
-    expect(button('[ send ]')).toBeDisabled();
+    expect(button('send')).toBeDisabled();
 
     openPoll();
 
-    expect(button('[ send ]')).toBeEnabled();
+    expect(button('send')).toBeEnabled();
   });
 });

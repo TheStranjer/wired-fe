@@ -1,0 +1,74 @@
+/* The composer's glyph controls in a card window (decision 20): idle at rest,
+   the focus border colour while active, dim while disabled. */
+
+.send {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space);
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--color-accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+/* The word keeps a text colour; only the glyph rests in the icon one. */
+.send > svg {
+  color: var(--color-icon-idle);
+}
+
+.send:disabled {
+  color: var(--color-dim);
+  cursor: default;
+}
+
+.send:disabled > svg {
+  color: inherit;
+}
+
+/* The content-warning glyph before its line, lit while the line holds text. */
+.warningField {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space);
+  min-width: 0;
+}
+
+.mark {
+  color: var(--color-icon-idle);
+}
+
+.mark[data-on='true'] {
+  color: var(--color-border-focus);
+}
+
+/* The audience menu's button, lit while the audience is not the default. */
+.audience,
+.audienceChanged {
+  display: inline-flex;
+  align-items: center;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--color-icon-idle);
+  font: inherit;
+  cursor: pointer;
+}
+
+.audienceChanged {
+  color: var(--color-border-focus);
+}
+
+.audience:disabled,
+.audienceChanged:disabled {
+  color: var(--color-dim);
+  cursor: default;
+}
+
+.send:focus-visible,
+.audience:focus-visible,
+.audienceChanged:focus-visible {
+  outline: 1px solid var(--color-accent);
+}

@@ -101,7 +101,7 @@ describe('the composer window sending', () => {
     renderRoot(SIGNED_IN);
 
     submit('/compose hello');
-    fireEvent.click(await screen.findByRole('button', { name: '[ send ]' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'send' }));
 
     const posted = await screen.findByText(/Posted as/u);
 
@@ -119,7 +119,7 @@ describe('the composer window sending', () => {
     renderRoot(SIGNED_IN);
 
     submit('/compose shout');
-    fireEvent.click(await screen.findByRole('button', { name: '[ send ]' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'send' }));
 
     const failure = await screen.findByText(/HTTP 500/u);
 
@@ -135,7 +135,10 @@ describe('the composer window sending', () => {
     const counter = await screen.findByText('0/30');
 
     expect(counter).toBeInTheDocument();
-    expect(screen.getByRole('option', { name: 'local' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /^Audience: /u }));
+
+    expect(screen.getByRole('menuitem', { name: 'local' })).toBeInTheDocument();
   });
 
   it('reads the counter over the limit and keeps the send off', async () => {
@@ -147,6 +150,6 @@ describe('the composer window sending', () => {
 
     expect(field).toHaveValue('x'.repeat(31));
     expect(screen.getByText('31/30')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '[ send ]' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'send' })).toBeDisabled();
   });
 });

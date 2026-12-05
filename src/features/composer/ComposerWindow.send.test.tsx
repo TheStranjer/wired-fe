@@ -36,9 +36,9 @@ function type(text: string): void {
   fireEvent.change(field(), { target: { value: text } });
 }
 
-/** Press `[ send ]`. */
+/** Press send. */
 function send(): void {
-  fireEvent.click(screen.getByRole('button', { name: '[ send ]' }));
+  fireEvent.click(screen.getByRole('button', { name: 'send' }));
 }
 
 describe('sending from the composer window', () => {
@@ -109,7 +109,7 @@ describe('sending from the composer window', () => {
 
     expect(failure).toBeInTheDocument();
     expect(field()).toHaveValue('this will fail');
-    expect(screen.getByRole('button', { name: '[ send ]' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'send' })).toBeEnabled();
   });
 
   it('clears an earlier failure once a retry goes through', async () => {

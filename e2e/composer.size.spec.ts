@@ -41,7 +41,7 @@ async function resizeFloat(page: Page, dh: string): Promise<void> {
 /** Asserts the send button lies inside {@link float} without the pane scrolling. */
 async function expectSendVisible(float: Locator): Promise<void> {
   const frame = await boxOf(float);
-  const send = await boxOf(float.getByRole('button', { name: '[ send ]' }));
+  const send = await boxOf(float.getByRole('button', { name: 'send', exact: true }));
   expect(send.y).toBeGreaterThanOrEqual(frame.y);
   expect(send.y + send.height).toBeLessThanOrEqual(frame.y + frame.height);
   const scrolls = await float.evaluate((element) =>

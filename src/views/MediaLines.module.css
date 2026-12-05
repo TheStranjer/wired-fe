@@ -16,7 +16,17 @@
   cursor: pointer;
 }
 
-.attach:focus-visible {
+/* The card window's button: the `media` glyph at rest (decision 20). */
+.attachGlyph {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--color-icon-idle);
+  cursor: pointer;
+}
+
+.attach:focus-visible,
+.attachGlyph:focus-visible {
   outline: 1px solid var(--color-accent);
 }
 
