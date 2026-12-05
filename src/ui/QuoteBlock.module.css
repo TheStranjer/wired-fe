@@ -5,3 +5,8 @@
 .quote {
   color: var(--color-dim);
 }
+
+.content {
+  font-family: var(--font-content);
+  line-height: var(--line-height-content);
+}

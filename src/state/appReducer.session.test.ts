@@ -117,6 +117,7 @@ describe(mergedSettings, () => {
 
     expect(mergedSettings(DEFAULT_SETTINGS, patch)).toStrictEqual({
       avatars: true,
+      bodyFont: 'mono',
       clockFormat: '12h',
       defaultVisibility: 'public',
       density: 'cards',
@@ -154,15 +155,18 @@ describe(mergedSettings, () => {
     );
   });
 
-  it.each<Partial<Settings>>([{ avatars: true }, { density: 'cards' }, { images: true }])(
-    'hands back the very same record when %o asks for what is already set',
-    (patch) => {
-      expect(mergedSettings(DEFAULT_SETTINGS, patch)).toBe(DEFAULT_SETTINGS);
-    },
-  );
+  it.each<Partial<Settings>>([
+    { avatars: true },
+    { bodyFont: 'mono' },
+    { density: 'cards' },
+    { images: true },
+  ])('hands back the very same record when %o asks for what is already set', (patch) => {
+    expect(mergedSettings(DEFAULT_SETTINGS, patch)).toBe(DEFAULT_SETTINGS);
+  });
 
   it.each<Partial<Settings>>([
     { avatars: false },
+    { bodyFont: 'prose' },
     { density: 'lines' },
     { images: false },
     { timestamps: 'clock' },

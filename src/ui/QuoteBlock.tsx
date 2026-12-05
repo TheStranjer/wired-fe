@@ -24,16 +24,19 @@ export type QuoteBlockProps = {
   readonly excerpt: string;
 };
 
-/** One quoted post: the tree glyph, its label, its nick and its excerpt. */
-export function QuoteBlock(props: QuoteBlockProps): JSX.Element {
-  const { label, author, excerpt } = props;
+/**
+ * One quoted post: the tree glyph, its label, its nick and its excerpt. In a
+ * card the excerpt is content, so it follows the `bodyFont` setting.
+ */
+export function QuoteBlock(props: QuoteBlockProps & { readonly card?: boolean }): JSX.Element {
+  const { label, author, excerpt, card = false } = props;
 
   return (
     <div className={styles['quote']}>
       <span aria-hidden="true">{'     ┌ '}</span>
       {label === null ? undefined : `[${label}] `}
-      <Nick handle={author.handle} fullHandle={author.fullHandle} self={false} />
-      {` ${excerpt}`}
+      <Nick handle={author.handle} fullHandle={author.fullHandle} self={false} />{' '}
+      <span className={card ? styles['content'] : undefined}>{excerpt}</span>
     </div>
   );
 }

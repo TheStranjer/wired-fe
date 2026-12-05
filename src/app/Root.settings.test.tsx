@@ -52,6 +52,7 @@ describe('the shell persisting settings', () => {
     expect(echo).toBeInTheDocument();
     expect(settingsStore.get('settings', SettingsSchema)).toStrictEqual({
       avatars: true,
+      bodyFont: 'mono',
       clockFormat: '24h',
       defaultVisibility: 'public',
       density: 'cards',
@@ -69,6 +70,20 @@ describe('the shell persisting settings', () => {
       theme: 'wired',
       timestamps: 'age',
     });
+  });
+
+  it('marks the root element while /set bodyFont is prose, and unmarks it for mono', async () => {
+    renderShell();
+
+    submit('/set bodyFont prose');
+    await screen.findByText('bodyFont = prose');
+
+    expect(document.documentElement).toHaveAttribute('data-body-font', 'prose');
+
+    submit('/set bodyFont mono');
+    await screen.findByText('bodyFont = mono');
+
+    expect(document.documentElement).not.toHaveAttribute('data-body-font');
   });
 
   it('writes nothing for a session that changes nothing', () => {

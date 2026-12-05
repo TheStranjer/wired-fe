@@ -30,10 +30,15 @@ export type Theme = 'wired' | 'lain' | 'bnet';
 /** How a window renders posts: as cards, or as IRC lines (decision 15). */
 export type Density = 'cards' | 'lines';
 
+/** The face content people read is set in; the chrome is always monospace (decision 16). */
+export type BodyFont = 'mono' | 'prose';
+
 /** What the reader can change, one value per knob. */
 export type Settings = {
   /** Whether posts show the author's avatar (decision 15). */
   readonly avatars: boolean;
+  /** Whether post bodies and bios are monospace or proportional in cards (decision 16). */
+  readonly bodyFont: BodyFont;
   /** How every timestamp in the scrollback is rendered (src/lib/time). */
   readonly clockFormat: ClockFormat;
   /** The audience a post gets when the command naming it says nothing else. */
@@ -71,6 +76,7 @@ export type Settings = {
 /** A session that has changed nothing: a 24-hour clock, public posts, no effects. */
 export const DEFAULT_SETTINGS: Settings = {
   avatars: true,
+  bodyFont: 'mono',
   clockFormat: '24h',
   defaultVisibility: 'public',
   density: 'cards',
@@ -110,6 +116,9 @@ export const DENSITIES = ['cards', 'lines'] as const satisfies readonly Density[
 /** What cards can show for a post's moment, the default first (decision 15). */
 export const TIMESTAMP_STYLES = ['age', 'clock'] as const satisfies readonly TimestampStyle[];
 
+/** The faces content can be set in, the default first (decision 16). */
+export const BODY_FONTS = ['mono', 'prose'] as const satisfies readonly BodyFont[];
+
 /** One stored key override, as the reader's own bindings come back from storage. */
 const KeyOverrideSchema = v.object({
   mode: v.picklist(['insert', 'navigation']),
@@ -120,6 +129,7 @@ const KeyOverrideSchema = v.object({
 /** Stored settings: every field optional on input, every default filled on read. */
 export const SettingsSchema: v.GenericSchema<unknown, Settings> = v.object({
   avatars: v.optional(v.boolean(), DEFAULT_SETTINGS.avatars),
+  bodyFont: v.optional(v.picklist(BODY_FONTS), DEFAULT_SETTINGS.bodyFont),
   clockFormat: v.optional(v.picklist(CLOCK_FORMATS), DEFAULT_SETTINGS.clockFormat),
   defaultVisibility: v.optional(v.picklist(VISIBILITIES), DEFAULT_SETTINGS.defaultVisibility),
   density: v.optional(v.picklist(DENSITIES), DEFAULT_SETTINGS.density),

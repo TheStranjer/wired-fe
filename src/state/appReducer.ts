@@ -1,9 +1,9 @@
 /**
  * The piecewise transitions the core reducer is built from (AGENTS.md "Layout").
- * Each one takes the smallest thing it needs — a window list, the buffer map,
- * the account list, the settings — and hands back the very same object when its
- * request changes nothing, so React can compare by identity. Nothing here names
- * the whole app state: ./appState does, and it is the only caller.
+ * Each one takes the smallest thing it needs — a window list, the buffer map or
+ * the account list — and hands back the very same object when its request
+ * changes nothing, so React can compare by identity. Nothing here names the
+ * whole app state: ./appState does, and it is the only caller.
  */
 
 import { type Buffer, EMPTY_BUFFER, clearBuffer } from './buffer';

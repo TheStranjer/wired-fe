@@ -11,7 +11,7 @@
  */
 import { PLAIN_SOURCES } from '../state/feeds';
 import { PLACEMENTS } from '../state/placement';
-import { CLOCK_FORMATS, DENSITIES, THEMES, VISIBILITIES } from '../state/settings';
+import { BODY_FONTS, CLOCK_FORMATS, DENSITIES, THEMES, VISIBILITIES } from '../state/settings';
 
 /** Subcommand and `/set`, `/display` words that are not an enum of the settings. */
 const SUBCOMMANDS = [
@@ -43,6 +43,7 @@ const SUBCOMMANDS = [
 const LITERALS: ReadonlySet<string> = new Set<string>([
   ...SUBCOMMANDS,
   ...PLACEMENTS,
+  ...BODY_FONTS,
   ...DENSITIES,
   ...THEMES,
   ...VISIBILITIES,

@@ -22,6 +22,12 @@ describe(QuoteBlock, () => {
     expect(container.textContent).toBe('     ┌ [a4] <bob> present day, present time…');
   });
 
+  it('reads the same in a card', () => {
+    const { container } = render(<QuoteBlock {...BASE_PROPS} card />);
+
+    expect(container.textContent).toBe('     ┌ [a4] <bob> present day, present time…');
+  });
+
   it('leaves the label out when the quote has none', () => {
     const { container } = render(<QuoteBlock {...BASE_PROPS} label={null} />);
 

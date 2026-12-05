@@ -8,6 +8,7 @@ import type { Settings } from './settings';
 function sameLook(a: Settings, b: Settings): boolean {
   return (
     a.avatars === b.avatars &&
+    a.bodyFont === b.bodyFont &&
     a.clockFormat === b.clockFormat &&
     a.density === b.density &&
     a.images === b.images &&

@@ -57,7 +57,10 @@
   color: var(--color-dim);
 }
 
+/* Content people read follows the `bodyFont` setting; IRC rows never do. */
 .body {
+  font-family: var(--font-content);
+  line-height: var(--line-height-content);
   white-space: pre-wrap;
 }
 
