@@ -129,7 +129,7 @@ describe('/whois', () => {
   it('is also /wi and /profile, bound to navigation Shift+w', () => {
     expect(command.name).toBe('whois');
     expect(command.aliases).toStrictEqual(['wi', 'profile']);
-    expect(command.usage).toBe('/whois [label | @user@host | edit]');
+    expect(command.usage).toBe('/whois [label | @user@host] [posts|replies|media] | edit');
     expect(command.summary).toBe(
       "Open an account's profile window; /profile edit changes your own",
     );

@@ -46,6 +46,8 @@ export type PostRowProps = {
   /** The account a multi-account feed's item came through, drawn dim after the
    * clock; null in every other window. */
   readonly via: Via | null;
+  /** True on a line of a profile's pinned footer, which says so. */
+  readonly pinned?: boolean | undefined;
   /** The author, shown by {@link Nick}. */
   readonly author: {
     readonly handle: string;
@@ -133,6 +135,7 @@ function PostLine(props: LineProps): JSX.Element {
         date={props.date}
         label={props.label}
         onSelectAuthor={props.onSelectAuthor}
+        pinned={props.pinned}
         replyTo={props.replyTo}
         via={props.via}
       />

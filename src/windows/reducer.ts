@@ -11,12 +11,20 @@ import { setFilter } from './filter';
 import { STATUS_WINDOW_ID, withAccountKey, withActive, withTitle, windowId } from './model';
 import type { WindowRef, WindowsState, WindowState } from './model';
 import { activateNext, activateNumber, activatePrevious, moveWindow } from './navigation';
+import { setTab } from './tab';
 import { markRead, markUnread } from './unread';
 import type { NotificationFilter } from '../lib/notificationFilter';
+import type { ProfileTab } from '../lib/profileTab';
 
 /** One thing that can happen to the window list. */
 export type WindowsAction =
-  | { readonly type: 'open'; readonly ref: WindowRef; readonly title: string }
+  | {
+      readonly type: 'open';
+      readonly ref: WindowRef;
+      readonly title: string;
+      /** The profile tab to show; absent keeps the window's own. */
+      readonly tab?: ProfileTab;
+    }
   | { readonly type: 'close'; readonly id: string }
   | { readonly type: 'activate'; readonly id: string }
   | { readonly type: 'setAccount'; readonly id: string; readonly accountKey: string }
@@ -33,7 +41,8 @@ export type WindowsAction =
     }
   | { readonly type: 'markRead'; readonly id: string }
   | { readonly type: 'setDisplay'; readonly id: string; readonly overrides: DisplayChange }
-  | { readonly type: 'setFilter'; readonly id: string; readonly filter: NotificationFilter };
+  | { readonly type: 'setFilter'; readonly id: string; readonly filter: NotificationFilter }
+  | { readonly type: 'setTab'; readonly id: string; readonly tab: ProfileTab };
 
 /** The two actions that track what a window has unread. */
 type UnreadAction = Extract<WindowsAction, { readonly type: 'markUnread' | 'markRead' }>;
@@ -61,9 +70,12 @@ export function windowsReducer(state: WindowsState, action: WindowsAction): Wind
   if (isNavigation(action)) {
     return navigate(state, action);
   }
+  if (isPreference(action)) {
+    return prefer(state, action);
+  }
   switch (action.type) {
     case 'open':
-      return openWindow(state, action.ref, action.title);
+      return openWindow(state, action);
     case 'close':
       return closeWindow(state, action.id);
     case 'activate':
@@ -72,10 +84,29 @@ export function windowsReducer(state: WindowsState, action: WindowsAction): Wind
       return withAccountKey(state, action.id, action.accountKey);
     case 'retitle':
       return withTitle(state, action.id, action.title);
+  }
+}
+
+/** The actions that change how one window shows what it shows. */
+type PreferenceAction = Extract<
+  WindowsAction,
+  { readonly type: 'setDisplay' | 'setFilter' | 'setTab' }
+>;
+
+/** Whether {@link action} is one of the {@link PreferenceAction}s. */
+function isPreference(action: WindowsAction): action is PreferenceAction {
+  return action.type === 'setDisplay' || action.type === 'setFilter' || action.type === 'setTab';
+}
+
+/** Apply a window's own preference. */
+function prefer(state: WindowsState, action: PreferenceAction): WindowsState {
+  switch (action.type) {
     case 'setDisplay':
       return setDisplay(state, action.id, action.overrides);
     case 'setFilter':
       return setFilter(state, action.id, action.filter);
+    case 'setTab':
+      return setTab(state, action.id, action.tab);
   }
 }
 
@@ -111,14 +142,20 @@ function navigate(state: WindowsState, action: NavigationAction): WindowsState {
 
 /**
  * Show a view: activate the window that already has it, keeping its title, or
- * append a fresh one at the end of the list and make it active.
+ * append a fresh one at the end of the list and make it active. A tab the open
+ * asks for is set either way.
  */
-function openWindow(state: WindowsState, ref: WindowRef, title: string): WindowsState {
+function openWindow(
+  state: WindowsState,
+  action: Extract<WindowsAction, { readonly type: 'open' }>,
+): WindowsState {
+  const { ref, title, tab } = action;
   const id = windowId(ref);
   if (state.windows.some((win) => win.id === id)) {
-    return withActive(state, id);
+    return withActive(setTab(state, id, tab), id);
   }
-  const fresh: WindowState = { id, ref, title, unread: 0, highlight: false, display: {} };
+  const base = { id, ref, title, unread: 0, highlight: false, display: {} };
+  const fresh: WindowState = { ...base, ...(tab === undefined ? {} : { tab }) };
   return { windows: [...state.windows, fresh], activeId: id };
 }
 
