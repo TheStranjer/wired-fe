@@ -20,7 +20,8 @@
  * (WFE-290, src/state/mediaReview): cancelling it sends nothing and keeps the
  * fields and the attachments, with the descriptions typed there. A time in the
  * schedule field (decision 25) is checked before anything is sent; what a send
- * leaves behind is ./composerSent.
+ * leaves behind is ./composerSent. A send that went through, posted or
+ * scheduled, deletes the composer's unsent draft (WFE-465).
  */
 
 import { useState } from 'react';
@@ -38,6 +39,7 @@ import {
   type Draft,
   fieldsToDraft,
 } from '../../state/draft';
+import { composerTarget, draftContext } from '../../state/drafts';
 import { editPost } from '../../state/editPost';
 import { type ReviewMedia, reviewed } from '../../state/mediaReview';
 import { createPost } from '../../state/postStatus';
@@ -45,6 +47,7 @@ import { useRefreshDeps } from '../../state/RefreshContext';
 import { withSchedule } from '../../state/schedule';
 import { useAppDispatch, useAppState } from '../../state/StateContext';
 import type { PostContext } from '../../state/windowKind';
+import { useDraftShelf } from '../../views/DraftShelfContext';
 import { useReviewMedia } from '../../views/MediaReviewContext';
 
 /** What the form needs of a send: whether one is in flight, its failure, and the trigger. */
@@ -115,6 +118,7 @@ export function useComposerSend(windowId: string, accountKey: string | null): Co
   const dispatch = useAppDispatch();
   const refresh = useRefreshDeps();
   const review = useReviewMedia();
+  const shelf = useDraftShelf();
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fields = composerFields(state, windowId);
@@ -138,6 +142,7 @@ export function useComposerSend(windowId: string, accountKey: string | null): Co
       return;
     }
     setError(null);
+    shelf.remove(accountKey, draftContext(composerTarget(fields)));
     sent(dispatch, { windowId, fields, state }, created.value);
   }
 

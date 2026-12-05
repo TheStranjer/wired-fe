@@ -27,7 +27,7 @@ export function DmWindow({ windowId }: { readonly windowId: string }): JSX.Eleme
     return <BufferView windowId={windowId} label={logLabel} />;
   }
   return (
-    <DockedInput input={<DmInput win={win} />} onFiles={media.add}>
+    <DockedInput input={<DmInput key={win.id} win={win} />} onFiles={media.add}>
       <BufferView windowId={windowId} label={win.title} />
     </DockedInput>
   );
