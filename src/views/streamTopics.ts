@@ -50,6 +50,7 @@ const NEEDS: Record<WindowKind, Needs> = {
   composer: NOTHING,
   feed: NOTHING, // a feed has no account: its sources ask, see feedNeeds
   feedEditor: NOTHING,
+  editProfile: NOTHING,
   people: NOTHING,
   media: NOTHING,
   follows: NOTHING,

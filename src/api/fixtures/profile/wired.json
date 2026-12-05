@@ -1,0 +1,31 @@
+{
+  "id": "1",
+  "username": "lain",
+  "acct": "lain",
+  "display_name": "Lain",
+  "locked": false,
+  "bot": false,
+  "created_at": "2026-11-12T00:00:00.000Z",
+  "note": "<p>present <strong>day</strong></p>",
+  "url": "https://wired.example/users/lain",
+  "avatar": "https://wired.example/images/avi.png",
+  "header": "https://wired.example/images/banner.png",
+  "followers_count": 3,
+  "following_count": 2,
+  "statuses_count": 1,
+  "fields": [{ "name": "site", "value": "<a href=\"https://lain.example\">lain.example</a>" }],
+  "source": {
+    "privacy": "public",
+    "sensitive": false,
+    "language": null,
+    "note": "present **day**",
+    "fields": [{ "name": "site", "value": "https://lain.example" }],
+    "follow_requests_count": 0,
+    "pleroma": {
+      "show_role": true,
+      "no_rich_text": false,
+      "discoverable": true,
+      "actor_type": "Person"
+    }
+  }
+}

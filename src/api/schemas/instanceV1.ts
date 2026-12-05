@@ -12,9 +12,10 @@ import * as v from 'valibot';
 import { stringList } from './common';
 import { extractPollLimits, nonNegativeInt, readKey } from './pollLimits';
 import type { PollLimits } from './pollLimits';
+import { type PublishedProfileLimits, pleromaProfileLimits } from './profileLimits';
 
 /** What WiredFE reads out of any backend's v1 instance document. */
-export type InstanceV1 = {
+export type InstanceV1 = PublishedProfileLimits & {
   readonly title: string;
   readonly version: string;
   readonly maxCharacters: number | null;
@@ -52,6 +53,7 @@ export const InstanceV1Schema: v.GenericSchema<unknown, InstanceV1> = v.pipe(
         extractPollLimits(doc.poll_limits, 'max_option_chars'),
       features: stringList(readKey(metadata, 'features')),
       postFormats: stringList(readKey(metadata, 'post_formats')),
+      ...pleromaProfileLimits(readKey(metadata, 'fields_limits')),
     };
   }),
 );

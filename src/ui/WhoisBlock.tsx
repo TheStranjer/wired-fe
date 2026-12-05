@@ -8,13 +8,15 @@
  * field values are hostile remote HTML and render only through
  * {@link RemoteHtml} (decision 10).
  */
-import type { JSX, ReactNode } from 'react';
+import type { JSX } from 'react';
 
 import { RemoteHtml } from './RemoteHtml';
 import styles from './WhoisBlock.module.css';
+import { WhoisLine } from './WhoisLine';
 import { formatDay } from '../i18n/format';
 import { useLocale, useT } from '../i18n/I18nProvider';
 import type { MessageKey, Translate } from '../i18n/messages';
+import type { ClickModifiers } from '../lib/clickModifiers';
 import type { FollowList } from '../lib/followList';
 
 /** One profile metadata row, as the whois block shows it. */
@@ -54,10 +56,12 @@ export type WhoisBlockProps = {
   };
   /** Open the list a counter names, as `/followers` or `/following` would. */
   readonly onShowList: (which: FollowList) => void;
+  /** Set only on the viewer's own profile: adds the Edit profile button, which calls it. */
+  readonly onEdit?: ((click: ClickModifiers) => void) | undefined;
 };
 
 /** The account's own data in {@link WhoisBlockProps}: everything but the handlers. */
-export type WhoisData = Omit<WhoisBlockProps, 'onShowList'>;
+export type WhoisData = Omit<WhoisBlockProps, 'onShowList' | 'onEdit'>;
 
 /** The relationships in speaking order, each with the words it speaks. */
 const RELATIONSHIPS: readonly [keyof WhoisBlockProps['relationships'], MessageKey][] = [
@@ -70,23 +74,6 @@ const RELATIONSHIPS: readonly [keyof WhoisBlockProps['relationships'], MessageKe
 /** The words of the relationships that hold, in that order; empty if none. */
 function relationshipWords(t: Translate, rel: WhoisBlockProps['relationships']): readonly string[] {
   return RELATIONSHIPS.filter(([flag]) => rel[flag]).map(([, key]) => t(key));
-}
-
-/** One `***` line of the block; detail lines indent past the marker. */
-function WhoisLine(props: {
-  readonly indent?: boolean;
-  readonly children: ReactNode;
-}): JSX.Element {
-  const { indent = false, children } = props;
-  return (
-    <div className={styles['line']}>
-      <span aria-hidden="true" className={styles['marker']}>
-        ***
-      </span>
-      {indent ? '   ' : ' '}
-      {children}
-    </div>
-  );
 }
 
 /** One profile metadata row: its name, its sanitized value, and its mark. */
@@ -149,6 +136,24 @@ function CountsLine(
   );
 }
 
+/** The button of the viewer's own profile that opens its editor. */
+function EditLine(props: { readonly onEdit: (click: ClickModifiers) => void }): JSX.Element {
+  const t = useT();
+  return (
+    <WhoisLine indent>
+      <button
+        className={styles['edit']}
+        onClick={(event) => {
+          props.onEdit(event);
+        }}
+        type="button"
+      >
+        {t('ui.whois_block.edit_profile')}
+      </button>
+    </WhoisLine>
+  );
+}
+
 /** The account header of a profile window, IRC whois style. */
 export function WhoisBlock(props: WhoisBlockProps): JSX.Element {
   const { displayName, handle, bioHtml, fields, counts, joined, relationships, onShowList } = props;
@@ -167,6 +172,7 @@ export function WhoisBlock(props: WhoisBlockProps): JSX.Element {
       ))}
       <CountsLine counts={counts} handle={handle} joined={joined} onShowList={onShowList} />
       {words.length === 0 ? undefined : <WhoisLine indent>{words.join(' · ')}</WhoisLine>}
+      {props.onEdit === undefined ? undefined : <EditLine onEdit={props.onEdit} />}
     </div>
   );
 }

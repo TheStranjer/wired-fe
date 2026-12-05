@@ -30,6 +30,19 @@
   color: var(--color-ok);
 }
 
+.edit {
+  padding: 0 var(--space);
+  border: var(--border-width) solid var(--color-border-idle);
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font: inherit;
+  cursor: pointer;
+}
+
+.edit:focus-visible {
+  outline: var(--border-width-focus) solid var(--color-accent);
+}
+
 /* The standard clip pattern: invisible on screen, still announced by
    assistive technology. */
 .visuallyHidden {

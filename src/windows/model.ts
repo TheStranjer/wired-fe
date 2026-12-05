@@ -22,6 +22,7 @@ export type WindowKind =
   | 'composer'
   | 'feed'
   | 'feedEditor'
+  | 'editProfile'
   | 'people'
   | 'media'
   | 'follows';

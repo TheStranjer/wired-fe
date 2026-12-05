@@ -14,6 +14,7 @@
  */
 
 import { type AccountPickAction, accountPickReducer } from './accountPick';
+import { type AccountUpdatedAction, accountUpdatedReducer } from './accountUpdated';
 import { type AlertAction, withAlertDismissed } from './alerts';
 import { type AnonRefusalAction, anonRefusalReducer } from './anonRefusal';
 import { type AppState, type CoreAction, coreReducer } from './appState';
@@ -37,6 +38,7 @@ export type AppAction =
   | SyncAction
   | AlertAction
   | AccountPickAction
+  | AccountUpdatedAction
   | StartMenuAction
   | LanguageMenuAction
   | PlaceAction
@@ -70,6 +72,7 @@ const COMPOSER_ACTION_TYPES: Record<ComposerAction['type'], true> = {
 /** The sign-in, sync, alert, account picker, start menu and language list actions: each a one-line transition, handled by {@link smallReducer}. */
 type SmallAction =
   | SignInAction
+  | AccountUpdatedAction
   | AnonRefusalAction
   | SyncAction
   | AlertAction
@@ -80,6 +83,7 @@ type SmallAction =
 /** The action types of {@link SmallAction}, every one of them by name. */
 const SMALL_ACTION_TYPES: Record<SmallAction['type'], true> = {
   signedIn: true,
+  accountUpdated: true,
   anonRefused: true,
   anonHandled: true,
   sync: true,
@@ -133,6 +137,8 @@ function smallReducer(state: AppState, action: SmallAction): AppState {
   switch (action.type) {
     case 'signedIn':
       return signInReducer(state, action);
+    case 'accountUpdated':
+      return accountUpdatedReducer(state, action);
     case 'anonRefused':
     case 'anonHandled':
       return anonRefusalReducer(state, action);

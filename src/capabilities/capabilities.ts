@@ -7,6 +7,7 @@
  * answers 404/501 is dropped by its caller with {@link withoutFeature}.
  */
 import { type Backend, identifyBackend, speaksPleromaDialect } from './backend';
+import { derivedProfileLimits } from './profileLimits';
 import {
   type AnonymousReads,
   NO_ANONYMOUS_READS,
@@ -16,6 +17,7 @@ import type { InstanceV1 } from '../api/schemas/instanceV1';
 import type { InstanceV2 } from '../api/schemas/instanceV2';
 import type { NodeInfo } from '../api/schemas/nodeinfo';
 import type { PollLimits } from '../api/schemas/pollLimits';
+import type { ProfileLimits } from '../api/schemas/profileLimits';
 
 /** Nothing published about signed-out reads: what a Capabilities built by hand holds. */
 export { NO_ANONYMOUS_READS };
@@ -44,6 +46,8 @@ export type Capabilities = {
   readonly maxCharacters: number;
   readonly maxMediaAttachments: number;
   readonly pollLimits: PollLimits;
+  /** Absent when the instance publishes none: read it with `profileLimitsOf`. */
+  readonly profileLimits?: ProfileLimits;
   readonly features: ReadonlySet<FeatureFlag>;
   /**
    * What the backend publishes about signed-out reads of posts, profiles and
@@ -161,6 +165,7 @@ export function deriveCapabilities(input: {
       DEFAULT_MAX_MEDIA_ATTACHMENTS,
     ),
     pollLimits: pick(v2?.pollLimits, v1?.pollLimits, DEFAULT_POLL_LIMITS),
+    ...derivedProfileLimits(v1, v2),
     features: new Set(flagsFor(backend, advertised, { v1, v2 })),
     anonymousReads: readsOf(nodeInfo, v2),
   };
