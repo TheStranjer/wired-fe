@@ -78,7 +78,7 @@ describe.each([
 
     expect(outcome).toStrictEqual({ ok: true });
     expect(context.dispatchWindows).toHaveBeenCalledTimes(1);
-    expect(bodies).toStrictEqual([{ status: 'sup', visibility: 'public' }]);
+    expect(bodies).toStrictEqual([{ status: 'sup', visibility: 'public', language: 'en' }]);
     expect(context.dispatch).toHaveBeenCalledWith({
       type: 'statuses',
       windowId: expectedId,
@@ -95,7 +95,7 @@ describe.each([
 
     expect(outcome).toStrictEqual({ ok: true });
     expect(context.dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: 'openPlaced' }));
-    expect(bodies).toStrictEqual([{ status: 'sup', visibility: 'public' }]);
+    expect(bodies).toStrictEqual([{ status: 'sup', visibility: 'public', language: 'en' }]);
   });
 
   it('posts nothing without text', async () => {
@@ -132,7 +132,9 @@ describe.each([
 
     await command.run('sup', context);
 
-    expect(bodies).toStrictEqual([{ status: 'sup', visibility: 'public', media_ids: ['12'] }]);
+    expect(bodies).toStrictEqual([
+      { status: 'sup', visibility: 'public', language: 'en', media_ids: ['12'] },
+    ]);
     expect(clear).toHaveBeenCalledTimes(1);
   });
 
@@ -156,7 +158,7 @@ describe('/notifications <text>', () => {
 
     expect(outcome).toStrictEqual({ ok: true });
     expect(context.dispatchWindows).toHaveBeenCalledTimes(1);
-    expect(bodies).toStrictEqual([{ status: 'sup', visibility: 'public' }]);
+    expect(bodies).toStrictEqual([{ status: 'sup', visibility: 'public', language: 'en' }]);
     expect(context.dispatch).not.toHaveBeenCalledWith(
       expect.objectContaining({ type: 'statuses' }),
     );
