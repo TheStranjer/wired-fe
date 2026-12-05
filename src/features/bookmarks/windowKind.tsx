@@ -16,7 +16,7 @@ import { useT } from '../../i18n/I18nProvider';
 import { t } from '../../i18n/translate';
 import { postAsWindowAccount } from '../../state/postAsWindowAccount';
 import type { WindowKindDefinition } from '../../state/windowKind';
-import { TimelineWindow } from '../../views/TimelineWindow';
+import { TimelineCatchUp, TimelineWindow } from '../../views/TimelineWindow';
 import type { FetchPage } from '../../views/useTimeline';
 
 /** One page of the window account's bookmarks. */
@@ -31,10 +31,16 @@ function BookmarksWindow({ windowId }: { readonly windowId: string }): JSX.Eleme
   );
 }
 
+/** The bookmarks window's catch-up while no pane draws it. */
+function BookmarksCatchUp({ windowId }: { readonly windowId: string }): JSX.Element {
+  return <TimelineCatchUp fetchPage={fetchBookmarksPage} newestOnly windowId={windowId} />;
+}
+
 /** The self-registered definition src/app/windowKinds.ts collects. */
 export const windowKind: WindowKindDefinition = {
   kind: 'bookmarks',
   topic: () => t('features.bookmarks.topic'),
   Component: BookmarksWindow,
+  CatchUp: BookmarksCatchUp,
   onPost: postAsWindowAccount,
 };

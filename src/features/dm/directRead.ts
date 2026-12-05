@@ -27,6 +27,8 @@ export type DirectJob = {
   readonly windowId: string;
   readonly signal: AbortSignal;
   readonly dispatch: Dispatch;
+  /** Nobody is looking at the window, so reading it marks nothing read. */
+  readonly unseen?: boolean;
 };
 
 /** Whether {@link conversation} is the one-on-one with {@link wanted} that can show a word. */

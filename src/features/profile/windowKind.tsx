@@ -18,7 +18,7 @@
 
 import type { JSX } from 'react';
 
-import { ProfileFeed } from './ProfileFeed';
+import { ProfileCatchUp, ProfileFeed } from './ProfileFeed';
 import { ProfileTabs } from './ProfileTabs';
 import { useEditOwnProfile } from './useEditOwnProfile';
 import { useProfile } from './useProfile';
@@ -103,5 +103,6 @@ export const windowKind: WindowKindDefinition = {
   kind: 'profile',
   topic: (window) => window.title,
   Component: ProfileWindow,
+  CatchUp: ProfileCatchUp,
   onPost: postAsWindowAccount,
 };
