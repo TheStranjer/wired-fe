@@ -136,7 +136,8 @@
       "password_reset_api": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} can't reset passwords",
       "quote_posting": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} can't quote posts",
       "scrobbles": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} can't share listens",
-      "settings_store": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} can't sync settings"
+      "settings_store": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} can't sync settings",
+      "unread_count": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} can't count unread notifications"
     }
   },
   "commands": {
@@ -1450,6 +1451,7 @@
       "posting_as": "Posting as {label}, change",
       "sync_failed": "Sync failed",
       "sync_pending": "Sync pending",
+      "unread_notifications": "{capped, select, true {{count, number}+ unread notifications} other {{count, plural, one {# unread notification} other {# unread notifications}}}}",
       "window": "Window {number}: {title}{unread, plural, =0 {} other {, {unread} unread}}{highlight, select, true {, highlighted} other {}}"
     },
     "via_mark": {

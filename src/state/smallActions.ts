@@ -1,7 +1,7 @@
 /**
  * The app's small actions: sign-in, a saved profile, anonymous refusal, sync,
  * alerts, the notification relist, the reader's filters, the account picker, the
- * start menu, the language list and the report dialog. Each is a one-line
+ * start menu, the language list, the report dialog and the unread counts. Each is a one-line
  * transition into its own slice; ./reducer hands them here as one group.
  * {@link SMALL_ACTION_TYPES} has to name every member of {@link SmallAction}
  * for this file to compile, and the switches behind {@link smallReducer} are
@@ -20,6 +20,7 @@ import { type ReportAction, reportReducer } from './report';
 import { type SignInAction, signInReducer } from './signIn';
 import { type StartMenuAction, startMenuReducer } from './startMenu';
 import { type SyncAction, syncReducer } from './syncStatus';
+import { isUnreadAction, type UnreadAction, unreadReducer } from './unreadCounts';
 
 /** The sign-in, saved profile, sync, alert, relist, filter, account picker, start menu, language list and report actions: each a one-line transition, handled by {@link smallReducer}. */
 export type SmallAction =
@@ -33,7 +34,8 @@ export type SmallAction =
   | AccountPickAction
   | StartMenuAction
   | LanguageMenuAction
-  | ReportAction;
+  | ReportAction
+  | UnreadAction;
 
 /** The action types of {@link SmallAction}, every one of them by name. */
 const SMALL_ACTION_TYPES: Record<SmallAction['type'], true> = {
@@ -52,6 +54,10 @@ const SMALL_ACTION_TYPES: Record<SmallAction['type'], true> = {
   startMenu: true,
   languageMenu: true,
   report: true,
+  unreadCounted: true,
+  unreadArrived: true,
+  unreadRead: true,
+  streamStatus: true,
 };
 
 /** Whether this action is one of the small slices' (sign-in, sync, alerts, filters, account picker). */
@@ -93,14 +99,17 @@ function menuReducer(state: AppState, action: MenuAction): AppState {
 
 /** The transition of one {@link SmallAction}. */
 export function smallReducer(state: AppState, action: SmallAction): AppState {
+  if (isUnreadAction(action)) {
+    return unreadReducer(state, action);
+  }
   if (isMenuAction(action)) {
     return menuReducer(state, action);
   }
   return isFilterAction(action) ? filterReducer(state, action) : sliceReducer(state, action);
 }
 
-/** The small actions that are neither a menu's nor the filters'. */
-type SliceAction = Exclude<SmallAction, MenuAction | FilterAction>;
+/** The small actions that are neither a menu's, the filters' nor the unread counts'. */
+type SliceAction = Exclude<SmallAction, MenuAction | FilterAction | UnreadAction>;
 
 /** The transition of one {@link SliceAction}. */
 function sliceReducer(state: AppState, action: SliceAction): AppState {

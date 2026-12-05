@@ -28,6 +28,7 @@ import { NO_FILTERS } from './filterState';
 import { DEFAULT_SETTINGS, type Settings } from './settings';
 import { dropSignedOut } from './signedOut';
 import { INITIAL_SYNC } from './syncStatus';
+import { keptUnread, noUnread } from './unreadCounts';
 import type { Account } from '../api/schemas/account';
 import type { InstanceProfile } from '../capabilities/detect';
 import { initialDesktops } from '../windows/desktops';
@@ -62,6 +63,7 @@ export function initialAppState(settings: Settings = DEFAULT_SETTINGS): AppState
     languageMenu: false,
     followRequests: new Map(),
     ...NO_FILTERS,
+    ...noUnread(),
     report: null,
   };
 }
@@ -78,8 +80,10 @@ export function coreReducer(state: AppState, action: CoreAction): AppState {
     case 'clear':
       return applyClear(state, action.windowId);
     case 'accounts':
-      return withoutLonelyPick(
-        dropSignedOut(state, withAccounts(state, action.accounts, action.activeKey)),
+      return keptUnread(
+        withoutLonelyPick(
+          dropSignedOut(state, withAccounts(state, action.accounts, action.activeKey)),
+        ),
       );
     case 'accountExpired':
       return { ...state, expired: withExpired(state.expired, action.accountKey) };

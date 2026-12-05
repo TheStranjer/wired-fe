@@ -40,6 +40,7 @@ const WIRED_FLAGS: readonly FeatureFlag[] = [
   'scrobbles',
   'notificationsMarker',
   'homeMarker',
+  'unreadCount',
   'filtersV1',
 ];
 
@@ -49,6 +50,7 @@ const MASTODON_FLAGS: readonly FeatureFlag[] = [
   'homeMarker',
   'notificationsMarker',
   'filtersV1',
+  'unreadCount',
 ];
 
 /** The capabilities of a {@link backend} that advertises {@link flags} and no limits. */

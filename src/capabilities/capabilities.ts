@@ -36,6 +36,7 @@ export const FEATURE_FLAGS = [
   'homeMarker',
   'notificationsMarker',
   'filtersV1',
+  'unreadCount',
 ] as const;
 
 /** A UI feature WiredFE can switch on (decision 5); never a raw feature string. */
@@ -90,7 +91,7 @@ function pick<T>(first: T | null | undefined, second: T | null | undefined, fall
   return first ?? second ?? fallback;
 }
 
-/** The flags of a Mastodon: editing, v1 filters and both markers always, quoting from API version 7 on (4.5). */
+/** A Mastodon's flags: editing, v1 filters, both markers and the unread count; quoting from API 7 (4.5). */
 function mastodonFlags(v2: InstanceV2 | null): readonly FeatureFlag[] {
   const quotes = (v2?.mastodonApiVersion ?? 0) >= MASTODON_QUOTE_API_VERSION;
   const always: readonly FeatureFlag[] = [
@@ -98,6 +99,7 @@ function mastodonFlags(v2: InstanceV2 | null): readonly FeatureFlag[] {
     'homeMarker',
     'notificationsMarker',
     'filtersV1',
+    'unreadCount',
   ];
   return quotes ? [...always, 'quotePosting'] : always;
 }
@@ -112,8 +114,8 @@ function mastodonFlags(v2: InstanceV2 | null): readonly FeatureFlag[] {
  * always present: Wired serves it and Pleroma and Akkoma have for longer than
  * any version supported. `scrobbles` (decision 23) and `notificationsMarker`
  * (decision 22) are always on too: nothing advertises them, and Wired, Pleroma
- * and Akkoma all serve their endpoints, as they do `filtersV1`. `homeMarker` is
- * not the dialect's (see {@link flagsFor}).
+ * and Akkoma all serve their endpoints, as they do `filtersV1`. `homeMarker` and
+ * `unreadCount` are not the dialect's (see {@link flagsFor}).
  */
 function pleromaFlags(
   advertised: ReadonlySet<string>,
@@ -143,8 +145,8 @@ function flagsFor(
 ): readonly FeatureFlag[] {
   if (speaksPleromaDialect(family)) {
     const flags = pleromaFlags(advertised, docs.v1);
-    // Of the dialect only Wired keeps a home marker; Pleroma's markers are notifications only.
-    return family === 'wired' ? [...flags, 'homeMarker'] : flags;
+    // Only Wired of the dialect keeps a home marker and serves an unread count.
+    return family === 'wired' ? [...flags, 'homeMarker', 'unreadCount'] : flags;
   }
   return family === 'mastodon' ? mastodonFlags(docs.v2) : [];
 }

@@ -4,7 +4,8 @@
  * where it stands — not yet up, live, or down with the polling fallback
  * (./pollFallback) running. What it reports is printed once per change in the
  * status window; what it delivers goes through `streamActions` against the
- * newest state and is dispatched.
+ * newest state and is dispatched. The unread counts hear whether it is open and
+ * what it was notified of (decision 22).
  */
 
 import { type Scheduler, startPollFallback } from './pollFallback';
@@ -49,6 +50,10 @@ export class StreamEntry implements Joined {
     this.account = account;
     this.connection = env.deps.connect(this.session(), {
       onEvent: (event) => {
+        if (event.kind === 'notification') {
+          const { id } = event.notification;
+          env.refresh.dispatch({ type: 'unreadArrived', accountKey: account.key, id });
+        }
         for (const action of streamActions(env.refresh.getState(), account.key, event)) {
           env.refresh.dispatch(action);
         }
@@ -81,6 +86,11 @@ export class StreamEntry implements Joined {
     this.env.refresh.dispatch(printAction(STATUS_WINDOW_ID, level, text));
   }
 
+  /** Note in the app state whether the stream is open. */
+  private mark(open: boolean): void {
+    this.env.refresh.dispatch({ type: 'streamStatus', accountKey: this.account.key, open });
+  }
+
   private endPolling(): void {
     this.stopPolling?.();
     this.stopPolling = null;
@@ -93,6 +103,7 @@ export class StreamEntry implements Joined {
     }
     const key = this.phase === 'down' ? 'views.stream.restored' : 'views.stream.live';
     this.phase = 'live';
+    this.mark(true);
     this.endPolling();
     this.say('info', t(key, { handle: this.account.handle }));
   }
@@ -103,6 +114,7 @@ export class StreamEntry implements Joined {
       return;
     }
     this.phase = 'down';
+    this.mark(false);
     this.say('warn', t('views.stream.unavailable', { handle: this.account.handle }));
     const { env } = this;
     this.stopPolling = startPollFallback(env.refresh, this.account.key, env.deps.schedule);

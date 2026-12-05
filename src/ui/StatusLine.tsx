@@ -1,6 +1,6 @@
 /**
  * The status line just above the command line, like a WM bar: the clock, the
- * active account, one clickable entry per desktop with the unread of what it
+ * active account and its unread notifications, one clickable entry per desktop with the unread of what it
  * shows, after a `│` the windows with unread that the active desktop does not
  * show (IRC-style activity), the count of media waiting for the next post
  * (WFE-126) when there is any, and the hotkey mode. Presentational only;
@@ -13,6 +13,7 @@ import { Desktops, HiddenWindows, PostingAs } from './StatusLineEntries';
 import type { StatusLineDesktop, StatusLinePostingAs, StatusLineWindow } from './statusLineTypes';
 import { useT } from '../i18n/I18nProvider';
 import type { MessageKey } from '../i18n/messages';
+import { unreadBadge } from '../lib/unreadBadge';
 
 /** Props of {@link StatusLine}. */
 export type StatusLineProps = {
@@ -20,6 +21,8 @@ export type StatusLineProps = {
   readonly clock: string;
   /** The active account, e.g. "@lain@wired.example"; null when logged out. */
   readonly accountLabel: string | null;
+  /** The active account's unread notifications; absent, null or 0 shows nothing. */
+  readonly unread?: { readonly count: number; readonly capped: boolean } | null;
   /** Who plain text posts as in a window with no account of its own, and how to change it; absent or null shows nothing (WFE-285). */
   readonly postingAs?: StatusLinePostingAs | null;
   /** The desktops, in number order. */
@@ -52,6 +55,24 @@ const MODE_LABEL: Record<StatusLineProps['mode'], string> = {
 
 /** What the account group shows while logged out. */
 const NO_ACCOUNT = '-';
+
+/** `(3)` after the account, named "3 unread notifications", or nothing. */
+function Unread(props: { readonly unread: StatusLineProps['unread'] }): JSX.Element | null {
+  const t = useT();
+  const { count, capped } = props.unread ?? { count: 0, capped: false };
+  const badge = unreadBadge(count, capped);
+  if (badge === null) {
+    return null;
+  }
+  const name = t('ui.status_line.unread_notifications', { capped: String(capped), count });
+  return (
+    <>
+      <span role="img" aria-label={name}>
+        {badge}
+      </span>{' '}
+    </>
+  );
+}
 
 /**
  * The pending-media group between the windows and the mode, or nothing
@@ -126,6 +147,7 @@ export function StatusLine(props: StatusLineProps): JSX.Element {
   return (
     <div className={styles['line']}>
       <span>{`[${clock}]`}</span> <span>{`[${accountLabel ?? NO_ACCOUNT}]`}</span>{' '}
+      <Unread unread={props.unread} />
       <PostingAs posting={props.postingAs ?? null} />
       <span>
         <Desktops

@@ -12,6 +12,7 @@ import type { FollowOutcomes } from './followRequests';
 import type { ReportRequest } from './report';
 import type { Settings } from './settings';
 import type { SyncStatus } from './syncStatus';
+import type { UnreadState } from './unreadCounts';
 import type { StoredAccount } from '../accounts/accountStore';
 import type { Account } from '../api/schemas/account';
 import type { InstanceProfile } from '../capabilities/detect';
@@ -27,7 +28,8 @@ export type InputModeState = 'insert' | 'navigation';
 
 /** Everything the shell renders, as one value. */
 export type AppState = DraftSlices &
-  FilterSlice & {
+  FilterSlice &
+  UnreadState & {
     /** The numbered windows and which one is shown (src/windows). */
     readonly windows: WindowsState;
     /** The desktops: split trees of panes and floats, one active (src/windows). */

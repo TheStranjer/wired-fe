@@ -1,7 +1,8 @@
 /**
  * The reading places of one browser session (decision 22): a place only moves
  * forward, is stored locally at once and queued for the server
- * (./placeOutbox), and each window is restored once.
+ * (./placeOutbox), and each window is restored once. Listeners hear the
+ * notifications place advance, here and on the server (the unread counts).
  */
 import { readMarkers } from './placeMarkers';
 import { createPlaceOutbox, type OutboxDeps } from './placeOutbox';
@@ -10,7 +11,13 @@ import { compareIds } from '../lib/compareIds';
 import type { PlaceStore } from '../lib/placeTimeline';
 
 /** What the keeper needs: local storage on top of what the server writes need. */
-type KeeperDeps = OutboxDeps & { readonly store: PlaceStore };
+type KeeperDeps = Omit<OutboxDeps, 'taken'> & { readonly store: PlaceStore };
+
+/** How far a notifications place has got: stored here, or held by the server. */
+export type PlaceReach = 'local' | 'server';
+
+/** Told when an account's notifications place advances. */
+type PlaceListener = (accountKey: string, reach: PlaceReach) => void;
 
 /** The session's reading places. */
 export type PlaceKeeper = {
@@ -18,6 +25,8 @@ export type PlaceKeeper = {
   readonly advance: (target: PlaceTarget, id: string) => void;
   /** The place to restore: the newer of the server's marker and the local one. */
   readonly read: (target: PlaceTarget) => Promise<string | undefined>;
+  /** Hear the notifications places advance; the returned function stops it. */
+  readonly watch: (listener: PlaceListener) => () => void;
   readonly isRestored: (windowId: string) => boolean;
   readonly markRestored: (windowId: string) => void;
   /** The page is being left: write to the server now. */
@@ -25,10 +34,34 @@ export type PlaceKeeper = {
   readonly stop: () => void;
 };
 
+/** The listeners to the notifications places, and the way to tell them all. */
+function listening(): { readonly tell: PlaceListener; readonly watch: PlaceKeeper['watch'] } {
+  const listeners = new Set<PlaceListener>();
+  return {
+    tell: (accountKey, reach) => {
+      for (const listener of listeners) {
+        listener(accountKey, reach);
+      }
+    },
+    watch: (listener) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+  };
+}
+
 /** A keeper that has restored no window yet. */
 export function createPlaceKeeper(deps: KeeperDeps): PlaceKeeper {
   const { store } = deps;
-  const outbox = createPlaceOutbox(deps);
+  const { tell, watch } = listening();
+  const outbox = createPlaceOutbox({
+    ...deps,
+    taken: (accountKey) => {
+      tell(accountKey, 'server');
+    },
+  });
   const restored = new Set<string>();
   return {
     advance: (target, id) => {
@@ -39,6 +72,9 @@ export function createPlaceKeeper(deps: KeeperDeps): PlaceKeeper {
       }
       if (id !== stored) {
         store.set(accountKey, timeline, id);
+        if (timeline === 'notifications') {
+          tell(accountKey, 'local');
+        }
       }
       outbox.queue(target, id);
     },
@@ -50,6 +86,7 @@ export function createPlaceKeeper(deps: KeeperDeps): PlaceKeeper {
       outbox.learn(accountKey, server ?? {});
       return newerPlace(server?.[timeline], store.get(accountKey, timeline));
     },
+    watch,
     isRestored: (windowId) => restored.has(windowId),
     markRestored: (windowId) => {
       restored.add(windowId);
