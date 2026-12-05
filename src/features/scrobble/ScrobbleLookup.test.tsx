@@ -67,6 +67,19 @@ describe('the scrobble window’s lookup', () => {
     expect(screen.queryByText(GUESSED)).not.toBeInTheDocument();
   });
 
+  it('names SoundCloud when the track came from there', async () => {
+    answerFetch({ title: 'Flickermood by Forss', author_name: 'Forss' });
+    show();
+
+    lookUp('https://soundcloud.com/forss/flickermood');
+
+    await screen.findByText('Filled in from SoundCloud.');
+
+    expect(screen.getByText('Filled in from SoundCloud.')).toBeInTheDocument();
+    expect(field('Title')).toHaveValue('Flickermood');
+    expect(field('Artist')).toHaveValue('Forss');
+  });
+
   it('notes a guessed artist until the artist is edited', async () => {
     answerFetch(split);
     show();
