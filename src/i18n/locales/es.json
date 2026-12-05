@@ -499,6 +499,10 @@
         "summary": "Listar, mover o cancelar publicaciones programadas",
         "usage": "/scheduled [cancelar '<n>' | mover '<n>' '<time>']",
         "usage_error": "Uso: {usage}"
+      },
+      "listens": {
+        "summary": "Abrir el historial de escucha de una cuenta",
+        "usage": "/listens [etiqueta | @user@host]"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# panel} other {# paneles}}",
@@ -971,6 +975,10 @@
       "move_time": "Nueva hora",
       "reschedule": "Reprogramar",
       "warning": "Aviso de contenido: {warning}"
+    },
+    "listens": {
+      "empty": "@{handle} aún no ha publicado ninguna escucha.",
+      "log_label": "escucha"
     }
   },
   "format": {
@@ -1236,10 +1244,15 @@
       "verified_title": "enlace verificado",
       "show_followers": "Mostrar {count, plural, one {# seguidor} other {# seguidores}} de @{handle}",
       "show_following": "Mostrar {count, plural, one {# cuenta} other {# cuentas}} seguido de @{handle}",
-      "edit_profile": "Editar perfil"
+      "edit_profile": "Editar perfil",
+      "listens": "escucha",
+      "show_listens": "Mostrar reproducciones de @{handle}"
     },
     "link_card": {
       "label": "Enlace: {title}, {provider}"
+    },
+    "listen_line": {
+      "untitled": "(sin título)"
     }
   },
   "views": {

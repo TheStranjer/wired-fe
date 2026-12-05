@@ -499,6 +499,10 @@
         "summary": "Geplante Beiträge auflisten, verschieben oder abbrechen",
         "usage": "/scheduled [abbrechen '<n>' | verschieben '<n>' '<time>']",
         "usage_error": "Verwendung: {usage}"
+      },
+      "listens": {
+        "summary": "Den Hörverlauf eines Kontos öffnen",
+        "usage": "/listens [Bezeichnung | @user@host]"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# Bereich} other {# Bereiche}}",
@@ -971,6 +975,10 @@
       "move_time": "Neue Zeit",
       "reschedule": "Verschieben",
       "warning": "Inhaltswarnung: {warning}"
+    },
+    "listens": {
+      "empty": "@{handle} hat noch keine Wiedergaben gepostet.",
+      "log_label": "hört"
     }
   },
   "format": {
@@ -1236,10 +1244,15 @@
       "verified_title": "verifizierter Link",
       "show_followers": "Zeige {count, plural, one {# Follower} other {# Follower}} von @{handle}",
       "show_following": "Zeige {count, plural, one {# Konto} other {# Konten}} gefolgt von @{handle}",
-      "edit_profile": "Profil bearbeiten"
+      "edit_profile": "Profil bearbeiten",
+      "listens": "hört",
+      "show_listens": "Zeige Wiedergaben von @{handle}"
     },
     "link_card": {
       "label": "Link: {title}, {provider}"
+    },
+    "listen_line": {
+      "untitled": "(ohne Titel)"
     }
   },
   "views": {

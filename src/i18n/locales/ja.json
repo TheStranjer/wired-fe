@@ -499,6 +499,10 @@
         "summary": "スケジュールされた投稿を一覧表示、移動、またはキャンセルする",
         "usage": "/scheduled [キャンセル '<n>' | 移動 '<n>' '<time>']",
         "usage_error": "使用法: {usage}"
+      },
+      "listens": {
+        "summary": "アカウントの再生履歴を開く",
+        "usage": "/listens [ラベル | @user@host]"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# ペイン} other {# ペイン}}",
@@ -971,6 +975,10 @@
       "move_time": "新しい時間",
       "reschedule": "予定を変更する",
       "warning": "コンテンツ警告: {warning}"
+    },
+    "listens": {
+      "empty": "@{handle}はまだ再生を投稿していません。",
+      "log_label": "聞く"
     }
   },
   "format": {
@@ -1236,10 +1244,15 @@
       "verified_title": "確認済みのリンク",
       "show_followers": "@{handle}の{count, plural, one {# フォロワー} other {# フォロワー}}を表示",
       "show_following": "表示 {count, plural, one {# アカウント} other {# アカウント}} の後に @{handle}",
-      "edit_profile": "プロフィールを編集"
+      "edit_profile": "プロフィールを編集",
+      "listens": "聴く",
+      "show_listens": "@{handle} の再生回数を表示"
     },
     "link_card": {
       "label": "リンク: {title}, {provider}"
+    },
+    "listen_line": {
+      "untitled": "(無題)"
     }
   },
   "views": {

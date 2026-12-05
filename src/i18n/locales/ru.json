@@ -499,6 +499,10 @@
         "summary": "Просмотреть, переместить или отменить запланированные публикации",
         "usage": "/scheduled [отменить '<n>' | переместить '<n>' '<time>']",
         "usage_error": "Использование: {usage}"
+      },
+      "listens": {
+        "summary": "Открыть историю прослушиваний аккаунта",
+        "usage": "/listens [метка | @user@host]"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# панель} other {# панелей}}",
@@ -971,6 +975,10 @@
       "move_time": "Новое время",
       "reschedule": "Перенести",
       "warning": "Предупреждение о содержании: {warning}"
+    },
+    "listens": {
+      "empty": "@{handle} ещё не опубликовал(а) ни одного прослушивания.",
+      "log_label": "слушает"
     }
   },
   "format": {
@@ -1236,10 +1244,15 @@
       "verified_title": "проверенная ссылка",
       "show_followers": "Показать {count, plural, one {# подписчик} other {# подписчиков}} пользователя @{handle}",
       "show_following": "Показать {count, plural, one {# аккаунт} other {# аккаунтов}} затем @{handle}",
-      "edit_profile": "Редактировать профиль"
+      "edit_profile": "Редактировать профиль",
+      "listens": "слушает",
+      "show_listens": "Показать прослушивания @{handle}"
     },
     "link_card": {
       "label": "Ссылка: {title}, {provider}"
+    },
+    "listen_line": {
+      "untitled": "(без названия)"
     }
   },
   "views": {
