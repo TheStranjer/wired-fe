@@ -543,6 +543,11 @@
         "summary": "Перечислить, добавить и удалить фильтры ключевых слов",
         "usage": "/filters [добавить '<phrase>' [--context '<list>'] [--whole] [--expires '<time>'] | удалить '<phrase>'|#'<n>'] [--in '<placement>']",
         "usage_error": "Использование: {usage}"
+      },
+      "jump": {
+        "nothing": "Нет ничего нового, к чему можно перейти",
+        "summary": "Прокрутить сфокусированное окно до первого нового сообщения",
+        "usage": "/перейти {new}"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# панель} other {# панелей}}",
@@ -1577,7 +1582,10 @@
     },
     "reading_place": {
       "too_far": "Ваша позиция чтения находится раньше последних {count} сообщений."
-    }
+    },
+    "jump_new": "{count, plural, one {Перейти к # новому сообщению} other {Перейти к # новым сообщениям}}",
+    "new_divider": "{count, plural, one {# новый} other {# новых}}",
+    "new_posts": "{count, plural, one {# новая публикация} few {# новые публикации} many {# новых публикаций} other {# новых публикации}}"
   },
   "windows": {
     "desktop_empty": "Рабочий стол {count} пуст: {last, select, yes {положите на него что-нибудь} other {используйте его}} перед созданием другого",

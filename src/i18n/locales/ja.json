@@ -543,6 +543,11 @@
         "summary": "キーワードフィルターの一覧表示、追加、削除",
         "usage": "/filters [追加 '<phrase>' [--context '<list>'] [--whole] [--expires '<time>'] | 削除 '<phrase>'|#'<n>'] [--in '<placement>']",
         "usage_error": "使用法: {usage}"
+      },
+      "jump": {
+        "nothing": "移動できる新しい項目はありません",
+        "summary": "フォーカスされているウィンドウを最初の新しい投稿までスクロールする",
+        "usage": "/ジャンプ {new}"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# ペイン} other {# ペイン}}",
@@ -1577,7 +1582,10 @@
     },
     "reading_place": {
       "too_far": "あなたの閲覧位置は直近の{count}件の投稿よりも前にあります。"
-    }
+    },
+    "jump_new": "{count, plural, one {新しい投稿#へジャンプ} other {新しい投稿#へジャンプ}}",
+    "new_divider": "{count, plural, one {# 新しい} other {# 新しい}}",
+    "new_posts": "{count, plural, one {#件の新しい投稿} other {#件の新しい投稿}}"
   },
   "windows": {
     "desktop_empty": "デスクトップ {count} は空です: {last, select, yes {何か置いてください} other {使ってください}} 別のものを作る前に",

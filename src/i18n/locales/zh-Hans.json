@@ -543,6 +543,11 @@
         "summary": "列出、添加和删除关键字过滤器",
         "usage": "/filters [添加 '<phrase>' [--context '<list>'] [--whole] [--expires '<time>'] | 删除 '<phrase>'|#'<n>'] [--in '<placement>']",
         "usage_error": "用法: {usage}"
+      },
+      "jump": {
+        "nothing": "没有新的可跳转项",
+        "summary": "将焦点窗口滚动到第一个新帖子",
+        "usage": "/跳转 {new}"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# 窗格} other {# 窗格}}",
@@ -1577,7 +1582,10 @@
     },
     "reading_place": {
       "too_far": "您的阅读位置早于最近的{count}条帖子。"
-    }
+    },
+    "jump_new": "{count, plural, one {跳转到#条新帖子} other {跳转到#条新帖子}}",
+    "new_divider": "{count, plural, one {# 新} other {# 新}}",
+    "new_posts": "{count, plural, one {# 条新帖子} other {# 条新帖子}}"
   },
   "windows": {
     "desktop_empty": "桌面 {count} 为空: {last, select, yes {在上面放点东西} other {使用它}} 在创建另一个之前",

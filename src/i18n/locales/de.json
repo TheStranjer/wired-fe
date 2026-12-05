@@ -543,6 +543,11 @@
         "summary": "Schlüsselwortfilter auflisten, hinzufügen und entfernen",
         "usage": "/filters [hinzufügen '<phrase>' [--context '<list>'] [--whole] [--expires '<time>'] | entfernen '<phrase>'|#'<n>'] [--in '<placement>']",
         "usage_error": "Verwendung: {usage}"
+      },
+      "jump": {
+        "nothing": "Keine neuen Sprungziele vorhanden",
+        "summary": "Das fokussierte Fenster zum ersten neuen Beitrag scrollen",
+        "usage": "/springen {new}"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# Bereich} other {# Bereiche}}",
@@ -1577,7 +1582,10 @@
     },
     "reading_place": {
       "too_far": "Ihre Leseposition liegt weiter zurück als die letzten {count} Beiträge."
-    }
+    },
+    "jump_new": "{count, plural, one {Springe zu # neuem Beitrag} other {Springe zu # neuen Beiträgen}}",
+    "new_divider": "{count, plural, one {# neu} other {# neu}}",
+    "new_posts": "{count, plural, one {# neuer Beitrag} other {# neue Beiträge}}"
   },
   "windows": {
     "desktop_empty": "Desktop {count} ist leer: {last, select, yes {leg etwas darauf} other {benutze ihn}} bevor du einen weiteren erstellst",

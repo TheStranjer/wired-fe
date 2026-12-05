@@ -543,6 +543,11 @@
         "summary": "Listar, añadir y eliminar filtros de palabras clave",
         "usage": "/filters [añadir '<phrase>' [--context '<list>'] [--whole] [--expires '<time>'] | eliminar '<phrase>'|#'<n>'] [--in '<placement>']",
         "usage_error": "Uso: {usage}"
+      },
+      "jump": {
+        "nothing": "No hay nada nuevo a lo que saltar",
+        "summary": "Desplazar la ventana enfocada hasta su primer mensaje nuevo",
+        "usage": "/saltar {new}"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# panel} other {# paneles}}",
@@ -1577,7 +1582,10 @@
     },
     "reading_place": {
       "too_far": "Tu lugar de lectura está más atrás que las últimas {count} publicaciones."
-    }
+    },
+    "jump_new": "{count, plural, one {Ir a la # nueva publicación} other {Ir a las # nuevas publicaciones}}",
+    "new_divider": "{count, plural, one {# nuevo} other {# nuevos}}",
+    "new_posts": "{count, plural, one {# nueva publicación} other {# nuevas publicaciones}}"
   },
   "windows": {
     "desktop_empty": "Escritorio {count} está vacío: {last, select, yes {pon algo en él} other {úsalo}} antes de crear otro",
