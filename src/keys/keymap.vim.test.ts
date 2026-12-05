@@ -38,6 +38,7 @@ const SEQUENCES: readonly (readonly [string, string])[] = [
   ['w f', '/float'],
   ['w d', '/dock'],
   ['w x', '/swap right'],
+  ['w r', '/refresh'],
 ];
 
 describe('the vim-style layout keys', () => {

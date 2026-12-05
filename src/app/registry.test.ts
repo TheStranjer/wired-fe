@@ -35,6 +35,7 @@ const EXPECTED = [
   'pop',
   'query',
   'raise',
+  'refresh',
   'select',
   'split',
   'tag',

@@ -61,6 +61,7 @@ const BUFFER_ACTION_TYPES: Record<BufferAction['type'], true> = {
   toggleReveal: true,
   load: true,
   requestOlder: true,
+  catchUp: true,
 };
 
 /** The action types the composer reducer owns, every one of them by name. */

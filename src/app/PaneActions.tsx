@@ -9,7 +9,8 @@
  * posts are drawn; `✕` closes it. A tree pane also has `⧉`, a plain button
  * that tears the pane off into a float (`/float`, WFE-299); a float has `⇲`
  * (`/dock`) instead, and no split buttons (WFE-230). Every button has a
- * `title` naming its action, command and keys (WFE-312). In both split menus
+ * `title` naming its action, command and keys (WFE-312). A window that can
+ * catch up has `↻` (`/refresh`, ./RefreshButton). In both split menus
  * `Existing window…` swaps the rows for a list of the other open windows and
  * runs `/vsplit win N` (or `/split`) for the one chosen (WFE-270). Opening a
  * view as a float is the start menu's job (./StartMenu).
@@ -19,6 +20,7 @@ import type { JSX } from 'react';
 
 import { displayItems, displayLine, showsPosts } from './displayMenu';
 import styles from './PaneActions.module.css';
+import { RefreshButton } from './RefreshButton';
 import { TreeButtons } from './TreeButtons';
 import { useCommandTip } from './useCommandTip';
 import { useRunOnPane } from './useRunOnPane';
@@ -137,6 +139,7 @@ export function PaneActions(props: {
   }, [runOnPane]);
   return (
     <>
+      <RefreshButton paneId={paneId} win={win} />
       <EditFeedButton paneId={paneId} win={win} />
       {showsPosts(win) ? <DisplayMenu paneId={paneId} win={win} /> : null}
       {floating ? (

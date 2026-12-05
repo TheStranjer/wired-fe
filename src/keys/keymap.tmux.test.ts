@@ -41,6 +41,7 @@ const SEQUENCES: readonly (readonly [string, string])[] = [
   ['p', '/desktop prev'],
   ['>', '/followers'],
   ['<', '/following'],
+  ['r', '/refresh'],
   ['0', '/desktop 10'],
   ...Array.from({ length: 9 }, (_, index): readonly [string, string] => [
     String(index + 1),

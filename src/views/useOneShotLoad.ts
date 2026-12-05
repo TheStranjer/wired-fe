@@ -12,6 +12,7 @@
 
 import { useEffect, useRef } from 'react';
 
+import { useCatchUp } from './useCatchUp';
 import { type ApiError, describeApiError } from '../api/errors';
 import { printAction } from '../state/appState';
 import type { LineLevel } from '../state/buffer';
@@ -83,4 +84,27 @@ export function useOneShotLoad(windowId: string, run: OneShotRun): void {
       dispatch,
     });
   }, [load, target, ownerKey, windowId, dispatch, refresh, run]);
+}
+
+/**
+ * Run {@link run} for the targeted window {@link windowId} each time it is
+ * asked to catch up (decision 21), with the same job its first load gets.
+ */
+export function useOneShotCatchUp(windowId: string, run: OneShotRun): void {
+  const state = useAppState();
+  const dispatch = useAppDispatch();
+  const refresh = useRefreshDeps();
+  const target = state.windows.windows.find((win) => win.id === windowId)?.ref.target ?? null;
+  const ownerKey = loadKeyFor(state, windowId);
+  useCatchUp(windowId, async (signal) => {
+    if (target !== null && ownerKey !== null) {
+      await run({
+        withToken: async (call) => await withFreshToken(refresh, ownerKey, call),
+        target,
+        windowId,
+        signal,
+        dispatch,
+      });
+    }
+  });
 }
