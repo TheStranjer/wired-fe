@@ -27,6 +27,8 @@ const ALL_FLAGS: Readonly<Record<FeatureFlag, true>> = {
   passwordResetApi: true,
   settingsStore: true,
   scrobbles: true,
+  homeMarker: true,
+  notificationsMarker: true,
 };
 
 const FLAGS = Object.keys(ALL_FLAGS) as FeatureFlag[];

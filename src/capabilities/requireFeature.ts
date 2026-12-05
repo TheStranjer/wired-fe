@@ -41,6 +41,8 @@ const FEATURE_MESSAGES: Readonly<Record<FeatureFlag, MessageKey>> = {
   passwordResetApi: 'capabilities.cannot.password_reset_api',
   settingsStore: 'capabilities.cannot.settings_store',
   scrobbles: 'capabilities.cannot.scrobbles',
+  homeMarker: 'capabilities.cannot.home_marker',
+  notificationsMarker: 'capabilities.cannot.notifications_marker',
 };
 
 /** How a backend family is named on screen; null where the family says nothing. */
