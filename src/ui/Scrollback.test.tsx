@@ -1,7 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { adjustedScrollTop, isAtBottom, Scrollback } from './Scrollback';
+import { isAtBottom } from './atBottom';
+import { adjustedScrollTop, Scrollback } from './Scrollback';
 
 /** Metrics for a scrolled element, as a browser would report them. */
 function metrics(scrollTop: number, clientHeight: number, scrollHeight: number) {

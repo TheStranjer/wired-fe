@@ -7,27 +7,43 @@
  * Scrolling to the very top asks the reducer for that window's older history;
  * whichever loader owns the window answers the ask (see ./useTimeline). In
  * cards density, favourites, boosts and reactions on one post are drawn as one
- * group (decision 15); IRC lines show every notification.
+ * group (decision 15); IRC lines show every notification. A window keeping a
+ * reading place passes `tracking`, and each line or group is then marked with
+ * an entry id, a group with its newest member's (decision 22).
  */
 import type { JSX } from 'react';
 
 import { LineView } from './LineView';
 import { NotificationGroupCard } from './NotificationGroupCard';
-import { groupNotifications } from '../state/notificationGroups';
+import { groupNotifications, type NotificationGroup } from '../state/notificationGroups';
+import type { LineData } from '../state/buffer';
+import { entryIdOf } from '../state/readingPlace';
 import { bufferFor, displayFor } from '../state/selectors';
 import { useAppDispatch, useAppState } from '../state/StateContext';
 import { Scrollback } from '../ui/Scrollback';
+import type { ScrollTracking } from '../ui/useScrollTracking';
 
 /** Props of {@link BufferView}: the window to show and the region's name. */
 type BufferViewProps = {
   readonly windowId: string;
   /** Accessible name of the log region, e.g. "home timeline". */
   readonly label: string;
+  /** The window's reading place link; absent for windows that keep none. */
+  readonly tracking?: ScrollTracking | undefined;
 };
+
+/** One line, or one group of notifications, as it is drawn. */
+function drawn(item: LineData | NotificationGroup, windowId: string): JSX.Element {
+  return item.kind === 'group' ? (
+    <NotificationGroupCard group={item} key={item.key} windowId={windowId} />
+  ) : (
+    <LineView key={item.key} line={item} windowId={windowId} />
+  );
+}
 
 /** The scrollback of one window: its buffer's lines, oldest first. */
 export function BufferView(props: BufferViewProps): JSX.Element {
-  const { windowId, label } = props;
+  const { windowId, label, tracking } = props;
   const dispatch = useAppDispatch();
   const state = useAppState();
   const { lines } = bufferFor(state, windowId);
@@ -38,12 +54,15 @@ export function BufferView(props: BufferViewProps): JSX.Element {
       onReachTop={(): void => {
         dispatch({ type: 'requestOlder', windowId });
       }}
+      tracking={tracking}
     >
       {(cards ? groupNotifications(lines) : lines).map((item) =>
-        item.kind === 'group' ? (
-          <NotificationGroupCard group={item} key={item.key} windowId={windowId} />
+        tracking === undefined ? (
+          drawn(item, windowId)
         ) : (
-          <LineView key={item.key} line={item} windowId={windowId} />
+          <div data-entry-id={entryIdOf(item.kind === 'group' ? item.newest : item)} key={item.key}>
+            {drawn(item, windowId)}
+          </div>
         ),
       )}
     </Scrollback>
