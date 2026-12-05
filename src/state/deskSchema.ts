@@ -29,6 +29,7 @@ const KindSchema = v.picklist([
   'composer',
   'feed',
   'feedEditor',
+  'editProfile',
   'media',
   'follows',
 ]);

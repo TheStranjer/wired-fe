@@ -1,0 +1,33 @@
+{
+  "id": "109",
+  "username": "lain",
+  "acct": "lain",
+  "display_name": "Lain",
+  "locked": true,
+  "bot": false,
+  "discoverable": false,
+  "created_at": "2026-11-12T00:00:00.000Z",
+  "note": "<p>present day</p>",
+  "url": "https://mastodon.example/@lain",
+  "avatar": "https://mastodon.example/avatar.png",
+  "header": "https://mastodon.example/header.png",
+  "followers_count": 3,
+  "following_count": 2,
+  "statuses_count": 1,
+  "fields": [
+    {
+      "name": "site",
+      "value": "<a href=\"https://lain.example\">lain.example</a>",
+      "verified_at": null
+    }
+  ],
+  "source": {
+    "privacy": "public",
+    "sensitive": false,
+    "language": "en",
+    "note": "present day",
+    "fields": [{ "name": "site", "value": "https://lain.example", "verified_at": null }],
+    "discoverable": false,
+    "indexable": false
+  }
+}

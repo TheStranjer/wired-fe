@@ -1,0 +1,100 @@
+/* The edit-profile window: a column of labelled inputs, small picture
+   previews and the save row. Tokens only. */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space);
+  padding: var(--space);
+  font-family: var(--font-mono);
+  color: var(--color-fg);
+}
+
+.inputs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space);
+}
+
+.check {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  padding: 0 var(--space);
+  border: var(--border-width) solid var(--color-border-idle);
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font: inherit;
+}
+
+.input:focus-visible {
+  outline: var(--border-width-focus) solid var(--color-accent);
+}
+
+.counter {
+  color: var(--color-dim);
+}
+
+.over {
+  color: var(--color-error);
+}
+
+.preview {
+  width: calc(var(--space) * 8);
+  height: calc(var(--space) * 8);
+  border: var(--border-width) solid var(--color-border-idle);
+  object-fit: cover;
+}
+
+.button {
+  align-self: flex-start;
+  padding: 0 var(--space);
+  border: var(--border-width) solid var(--color-border-idle);
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font: inherit;
+  cursor: pointer;
+}
+
+.button:focus-visible {
+  outline: var(--border-width-focus) solid var(--color-accent);
+}
+
+.button:disabled {
+  color: var(--color-dim);
+  cursor: default;
+}
+
+.notice {
+  margin: 0;
+  padding: 0 var(--space);
+  color: var(--color-dim);
+}
+
+.error {
+  margin: 0;
+  padding: 0 var(--space);
+  color: var(--color-error);
+}

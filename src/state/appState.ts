@@ -20,13 +20,14 @@ import {
   withAccounts,
   withExpired,
 } from './appReducer';
-import type { Buffer, LineLevel } from './buffer';
+import type { Buffer } from './buffer';
 import type { ComposerFields, ComposerMedia } from './draft';
 import { applyLayoutAction, applyWindowsAction } from './layoutSync';
 import { DEFAULT_SETTINGS, type Settings } from './settings';
 import { dropSignedOut } from './signedOut';
 import { INITIAL_SYNC, type SyncStatus } from './syncStatus';
 import type { StoredAccount } from '../accounts/accountStore';
+import type { Account } from '../api/schemas/account';
 import type { InstanceProfile } from '../capabilities/detect';
 import { initialDesktops } from '../windows/desktops';
 import type { DesktopsState } from '../windows/desktops';
@@ -60,6 +61,8 @@ export type AppState = {
   readonly anonRefused: ReadonlySet<string>;
   /** What each instance turned out to be, by origin (decision 5). */
   readonly profiles: ReadonlyMap<string, InstanceProfile>;
+  /** The profiles saved this session, by profile url (./accountUpdated). */
+  readonly savedProfiles: ReadonlyMap<string, Account>;
   /** The pane composers' drafts, by window id (./composerActions). */
   readonly composers: ReadonlyMap<string, ComposerFields>;
   /** The pane composers' attachments, by window id (./composerMedia). */
@@ -96,13 +99,7 @@ export type CoreAction =
   | { readonly type: 'mode'; readonly mode: InputModeState }
   | { readonly type: 'settings'; readonly settings: Partial<Settings> };
 
-/** The print action, named so its fields can be passed around as one. */
-export type PrintAction = Extract<CoreAction, { readonly type: 'print' }>;
-
-/** The action that prints a client line into a window (the active one for null), stamped now. */
-export function printAction(windowId: string | null, level: LineLevel, text: string): PrintAction {
-  return { type: 'print', windowId, date: new Date(), level, text };
-}
+export { printAction, type PrintAction } from './appPrint';
 
 /** The starting state: window 1, nobody signed in, insert mode, default settings. */
 export function initialAppState(settings: Settings = DEFAULT_SETTINGS): AppState {
@@ -116,6 +113,7 @@ export function initialAppState(settings: Settings = DEFAULT_SETTINGS): AppState
     expired: new Set<string>(),
     anonRefused: new Set<string>(),
     profiles: new Map<string, InstanceProfile>(),
+    savedProfiles: new Map<string, Account>(),
     composers: new Map<string, ComposerFields>(),
     composerMedia: new Map<string, readonly ComposerMedia[]>(),
     mode: 'insert',

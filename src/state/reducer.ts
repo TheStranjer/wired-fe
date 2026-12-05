@@ -15,6 +15,7 @@
  */
 
 import type { AccountPickAction } from './accountPick';
+import type { AccountUpdatedAction } from './accountUpdated';
 import type { AlertAction } from './alerts';
 import type { AnonRefusalAction } from './anonRefusal';
 import { type AppState, type CoreAction, coreReducer } from './appState';
@@ -40,6 +41,7 @@ export type AppAction =
   | SyncAction
   | AlertAction
   | RelistAction
+  | AccountUpdatedAction
   | AccountPickAction
   | StartMenuAction
   | LanguageMenuAction

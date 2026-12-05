@@ -1,5 +1,5 @@
 /**
- * The app's small actions: sign-in, anonymous refusal, sync, alerts, the
+ * The app's small actions: sign-in, a saved profile, anonymous refusal, sync, alerts, the
  * notification relist, the account picker, the start menu and the language
  * list. Each is a one-line transition into its own slice; ./reducer hands them
  * here as one group. {@link SMALL_ACTION_TYPES} has to name every member of
@@ -8,6 +8,7 @@
  */
 
 import { type AccountPickAction, accountPickReducer } from './accountPick';
+import { type AccountUpdatedAction, accountUpdatedReducer } from './accountUpdated';
 import { type AlertAction, withAlertDismissed } from './alerts';
 import { type AnonRefusalAction, anonRefusalReducer } from './anonRefusal';
 import type { AppState } from './appState';
@@ -17,9 +18,10 @@ import { type SignInAction, signInReducer } from './signIn';
 import { type StartMenuAction, startMenuReducer } from './startMenu';
 import { type SyncAction, syncReducer } from './syncStatus';
 
-/** The sign-in, sync, alert, relist, account picker, start menu and language list actions: each a one-line transition, handled by {@link smallReducer}. */
+/** The sign-in, saved profile, sync, alert, relist, account picker, start menu and language list actions: each a one-line transition, handled by {@link smallReducer}. */
 type SmallAction =
   | SignInAction
+  | AccountUpdatedAction
   | AnonRefusalAction
   | SyncAction
   | AlertAction
@@ -31,6 +33,7 @@ type SmallAction =
 /** The action types of {@link SmallAction}, every one of them by name. */
 const SMALL_ACTION_TYPES: Record<SmallAction['type'], true> = {
   signedIn: true,
+  accountUpdated: true,
   anonRefused: true,
   anonHandled: true,
   sync: true,
@@ -85,6 +88,8 @@ export function smallReducer(state: AppState, action: SmallAction): AppState {
   switch (action.type) {
     case 'signedIn':
       return signInReducer(state, action);
+    case 'accountUpdated':
+      return accountUpdatedReducer(state, action);
     case 'anonRefused':
     case 'anonHandled':
       return anonRefusalReducer(state, action);

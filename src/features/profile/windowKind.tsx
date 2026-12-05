@@ -9,11 +9,13 @@
  * The block's follow counts run `/followers` and `/following` for the
  * account. Plain text typed here posts as the window's account, not into the
  * profile's posts (src/state/postAsWindowAccount): a `posted as @handle` line
- * confirms it.
+ * confirms it. The viewer's own profile adds an Edit profile button
+ * (./useEditOwnProfile).
  */
 
 import type { JSX } from 'react';
 
+import { useEditOwnProfile } from './useEditOwnProfile';
 import { useProfile } from './useProfile';
 import { accountStatuses } from '../../api/endpoints/accountRead';
 import { useT } from '../../i18n/I18nProvider';
@@ -34,6 +36,7 @@ function ProfileWindow({ windowId }: { readonly windowId: string }): JSX.Element
   const whois = useProfile(windowId);
   const { run } = usePostActions();
   const card = displayFor(state, windowId).density === 'cards';
+  const onEdit = useEditOwnProfile(windowId);
   const logLabel = useT()('features.profile.log_label');
   const fetchPage: FetchPage = async (session, page, signal) =>
     await accountStatuses(session, target, page === undefined ? {} : { page }, signal);
@@ -43,6 +46,7 @@ function ProfileWindow({ windowId }: { readonly windowId: string }): JSX.Element
         <WhoisBlock
           {...whois}
           card={card}
+          onEdit={onEdit}
           onShowList={(which) => {
             run({ line: `/${which} @${whois.handle}`, prefill: false });
           }}

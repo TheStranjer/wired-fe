@@ -1,6 +1,6 @@
 /**
- * The print transition of the core reducer (AGENTS.md "Layout"): one client
- * message at the bottom of the window that takes it. Like ./appReducer it
+ * The print action of the core reducer (AGENTS.md "Layout") and its
+ * transition: one client message at the bottom of the window that takes it. Like ./appReducer it
  * names only the slice of the app state it needs, and hands that slice back
  * with the line added.
  */
@@ -22,6 +22,14 @@ export type PrintLine = {
   /** Where a feed keeps a catch-up's gap line (./buffer). */
   readonly gapAt?: number;
 };
+
+/** The print action, named so its fields can be passed around as one. */
+export type PrintAction = { readonly type: 'print' } & PrintLine;
+
+/** The action that prints a client line into a window (the active one for null), stamped now. */
+export function printAction(windowId: string | null, level: LineLevel, text: string): PrintAction {
+  return { type: 'print', windowId, date: new Date(), level, text };
+}
 
 /** What printing reads and writes: the windows, their scrollbacks and the counter. */
 export type PrintSlice = {

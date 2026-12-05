@@ -35,6 +35,7 @@ export const PEOPLE_TITLES: Record<WindowKind, MessageKey | null> = {
   composer: null,
   feed: null,
   feedEditor: null,
+  editProfile: null,
   people: null,
   media: null,
   follows: null,

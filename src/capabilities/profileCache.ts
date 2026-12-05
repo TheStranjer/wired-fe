@@ -36,12 +36,22 @@ const PollLimitsWireSchema = v.object({
   maxExpiration: v.number(),
 });
 
+/** {@link ProfileLimits} as stored. */
+const ProfileLimitsWireSchema = v.object({
+  maxFields: v.number(),
+  nameLength: v.number(),
+  valueLength: v.number(),
+  bioLength: v.number(),
+  displayNameLength: v.number(),
+});
+
 /** Capabilities as stored: the feature set is a list of known flags. */
 const CapabilitiesWireSchema = v.object({
   backend: v.picklist(BACKENDS),
   maxCharacters: v.number(),
   maxMediaAttachments: v.number(),
   pollLimits: PollLimitsWireSchema,
+  profileLimits: v.exactOptional(ProfileLimitsWireSchema),
   features: v.array(v.picklist(FEATURE_FLAGS)),
   /** Absent in an entry cached before the field existed: read as nothing published. */
   anonymousReads: v.optional(AnonymousReadsWireSchema),

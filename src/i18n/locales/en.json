@@ -71,6 +71,7 @@
     "menu_composer": "Composer",
     "menu_dm": "DM…",
     "menu_dms": "Direct messages",
+    "menu_edit_profile": "Edit profile",
     "menu_existing_window": "Existing window…",
     "menu_federated": "Federated",
     "menu_feed": "Feed: {name}",
@@ -564,8 +565,8 @@
         "usage": "/vsplit {views}"
       },
       "whois": {
-        "summary": "Open an account's profile window",
-        "usage": "/whois [label | @user@host]"
+        "summary": "Open an account's profile window; /profile {edit} changes your own",
+        "usage": "/whois [label | @user@host | {edit}]"
       },
       "win": {
         "cannot_move": "Can't move this window there",
@@ -732,6 +733,29 @@
       "no_messages": "No messages with @{target} yet. Type to start one.",
       "topic": "dm",
       "topic_with": "private conversation with {mention}"
+    },
+    "edit_profile": {
+      "add_field": "Add field",
+      "avatar": "Avatar",
+      "avatar_preview": "Avatar preview",
+      "bio": "Bio",
+      "bot": "This is a bot account",
+      "discoverable": "List this account in directories",
+      "field_name": "Field {number} name",
+      "field_value": "Field {number} value",
+      "fields": "Fields",
+      "form_label": "Edit profile",
+      "header": "Header",
+      "header_preview": "Header preview",
+      "loading": "Loading your profile…",
+      "locked": "Approve followers manually",
+      "name": "Display name",
+      "remove_field": "Remove field {number}",
+      "revert": "Revert",
+      "save": "Save",
+      "saved": "Profile saved.",
+      "saving": "Saving…",
+      "signed_out": "Sign in to edit this profile."
     },
     "external": {
       "asks_for": "This app asks for:",
@@ -932,6 +956,7 @@
     "duration_days": "{count} d",
     "duration_hours": "{count} h",
     "duration_minutes": "{count} min",
+    "edit_profile_title": "edit profile · @{handle}",
     "feed_id_taken": "A feed with id {id} already exists",
     "feed_name_length": "A feed name is 1-{max} characters",
     "feed_name_taken": "A feed named \"{name}\" already exists",
@@ -1149,6 +1174,7 @@
     },
     "whois_block": {
       "blocked": "blocked",
+      "edit_profile": "Edit profile",
       "followed_by": "they follow you",
       "following": "you follow them",
       "muted": "muted",
