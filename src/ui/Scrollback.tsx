@@ -4,15 +4,14 @@
  * already at the bottom; scrolling up detaches until they return. Scrolling on
  * up past the first line asks for older history through `onReachTop`, and when
  * older lines do arrive above the top the view keeps its place: it is pushed
- * down by exactly the height the new lines added.
+ * down by exactly the height the new lines added. A caller keeping the reading
+ * place hands in `tracking` (./useScrollTracking, decision 22).
  */
 import { isValidElement, useLayoutEffect, useRef } from 'react';
 import type { JSX, ReactNode } from 'react';
 
 import styles from './Scrollback.module.css';
-
-/** How close to the bottom still counts as being there, in pixels. */
-const DEFAULT_BOTTOM_THRESHOLD = 4;
+import { type ScrollTracking, useScrollTracking } from './useScrollTracking';
 
 /** Props of {@link Scrollback}. */
 export type ScrollbackProps = {
@@ -22,6 +21,8 @@ export type ScrollbackProps = {
   readonly children: ReactNode;
   /** Ask for the lines above the top; called when the user scrolls to it. */
   readonly onReachTop?: (() => void) | undefined;
+  /** Reports what the reader sees, and takes asks to scroll to an entry. */
+  readonly tracking?: ScrollTracking | undefined;
 };
 
 /** Where the view stood at the render the last layout effect measured. */
@@ -31,18 +32,6 @@ type Anchor = {
   /** The key of its first line, null when that line had none. */
   readonly firstKey: string | null;
 };
-
-/** True when the view is within `threshold` pixels of the bottom. */
-export function isAtBottom(
-  metrics: {
-    readonly scrollTop: number;
-    readonly clientHeight: number;
-    readonly scrollHeight: number;
-  },
-  threshold = DEFAULT_BOTTOM_THRESHOLD,
-): boolean {
-  return metrics.scrollHeight - metrics.scrollTop - metrics.clientHeight <= threshold;
-}
 
 /**
  * The scroll position that keeps the same lines on screen when the content
@@ -68,11 +57,17 @@ function firstChildKey(children: ReactNode): string | null {
   return isValidElement(first) ? first.key : null;
 }
 
+/** The key of the last line; null when the scrollback is empty or its lines are unkeyed. */
+function lastChildKey(children: ReactNode): string | null {
+  const last = isNodeList(children) ? children.at(-1) : children;
+  return isValidElement(last) ? last.key : null;
+}
+
 /** A scrollable log region that sticks to the bottom while it follows output. */
 export function Scrollback(props: ScrollbackProps): JSX.Element {
-  const { children, label, onReachTop } = props;
+  const { children, label, onReachTop, tracking } = props;
   const scrollRef = useRef<HTMLDivElement | null>(null);
-  const wasAtBottomRef = useRef(true);
+  const [wasAtBottomRef, tracker] = useScrollTracking(scrollRef, tracking);
   const anchorRef = useRef<Anchor>({ height: 0, firstKey: null });
 
   useLayoutEffect(() => {
@@ -93,6 +88,7 @@ export function Scrollback(props: ScrollbackProps): JSX.Element {
     } else if (firstKey !== previousKey) {
       element.scrollTop = adjustedScrollTop(height, scrollHeight, scrollTop);
     }
+    tracker.committed(element, scrollTop, lastChildKey(children));
   });
 
   return (
@@ -102,7 +98,7 @@ export function Scrollback(props: ScrollbackProps): JSX.Element {
       className={styles['scrollback']}
       onScroll={(event) => {
         const element = event.currentTarget;
-        wasAtBottomRef.current = isAtBottom(element);
+        tracker.scrolled(element);
         if (element.scrollTop === 0) {
           onReachTop?.();
         }
