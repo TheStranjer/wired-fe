@@ -1,6 +1,6 @@
 /**
- * The pinned footer of a profile's scrollback: which lines belong to it, and
- * how lines join the bottom without going under it.
+ * The pinned footer of a scrollback (WFE-459): which lines make it up, and how
+ * new lines join the bottom of the list without going below it.
  */
 
 import type { LineData } from './buffer';

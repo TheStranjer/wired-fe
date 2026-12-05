@@ -27,6 +27,7 @@ import {
   isFollowRequestAction,
 } from './followRequests';
 import { type PlaceAction, placeReducer } from './placeAction';
+import { type ReactionAccountsAction, applyReactionAccounts } from './reactionActions';
 import { type ScheduledAction, applyListAction } from './scheduledActions';
 import { type SmallAction, isSmallAction, smallReducer } from './smallActions';
 
@@ -40,6 +41,7 @@ export type AppAction =
   | BufferAction
   | FollowAction
   | ScheduledAction
+  | ReactionAccountsAction
   | DraftAction
   | FreshAction;
 
@@ -61,11 +63,28 @@ const BUFFER_ACTION_TYPES: Record<BufferAction['type'], true> = {
   catchUp: true,
 };
 
-/** What the follows, follow requests and scheduled windows' lists take. */
-function listReducer(
-  state: AppState,
-  action: FollowAction | FollowRequestAction | ScheduledAction,
-): AppState {
+/** An action for the list a follows, engagement, follow requests or scheduled window holds. */
+type ListAction = FollowAction | FollowRequestAction | ScheduledAction | ReactionAccountsAction;
+
+/** The action types of {@link ListAction}, every one of them by name. */
+const LIST_ACTION_TYPES: Record<ListAction['type'], true> = {
+  followPages: true,
+  followRequestAnswered: true,
+  followRequestsPage: true,
+  scheduled: true,
+  reactionAccounts: true,
+};
+
+/** Whether this action belongs to one of those lists. */
+function isListAction(action: AppAction): action is ListAction {
+  return Object.hasOwn(LIST_ACTION_TYPES, action.type);
+}
+
+/** What the lists of those windows take. */
+function listReducer(state: AppState, action: ListAction): AppState {
+  if (action.type === 'reactionAccounts') {
+    return applyReactionAccounts(state, action);
+  }
   return isFollowRequestAction(action)
     ? followRequestReducer(state, action)
     : applyListAction(state, action);
@@ -89,11 +108,7 @@ function routeAction(state: AppState, action: Exclude<AppAction, FreshAction>): 
   if (isDraftAction(action)) {
     return draftReducer(state, action);
   }
-  if (
-    action.type === 'followPages' ||
-    action.type === 'scheduled' ||
-    isFollowRequestAction(action)
-  ) {
+  if (isListAction(action)) {
     return listReducer(state, action);
   }
   if (action.type === 'restore') {

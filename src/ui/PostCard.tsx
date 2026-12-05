@@ -10,8 +10,8 @@
  * one, sits under those (decision 23). A link preview ({@link LinkCard}) sits under
  * the body unless the post has attachments, a quote or a closed content
  * warning. The bar of {@link PostActions} closes the
- * card and carries the tallies; the audience, the reactions and the edit mark
- * stay above it in {@link PostMeta}.
+ * card and carries the counts; the audience, the pressable tallies, the
+ * reactions and the edit mark stay above it in {@link CardMeta}.
  */
 import type { JSX } from 'react';
 
@@ -19,6 +19,7 @@ import { Avatar } from './Avatar';
 import { CardBoost } from './CardBoost';
 import { cardClassKeys, dmStrip } from './cardDm';
 import { CardHead } from './CardHead';
+import { CardMeta } from './CardMeta';
 import { LinkCard } from './LinkCard';
 import { MediaGrid } from './MediaGrid';
 import { MediaList } from './MediaList';
@@ -28,18 +29,11 @@ import { PostBody } from './PostBody';
 import styles from './PostCard.module.css';
 import { CardIdentity } from './PostCardParts';
 import type { PostCardProps } from './postCardTypes';
-import { PostMeta } from './PostMeta';
 import { QuoteBlock } from './QuoteBlock';
 import { postArticleProps } from './rowClick';
 import { useT } from '../i18n/I18nProvider';
 
 export type { PostCardProps } from './postCardTypes';
-
-/** No tallies: the action bar carries them, so the metadata line leaves them out. */
-const NO_COUNTS = { replies: 0, boosts: 0, favourites: 0 };
-
-/** No marks of the viewer's own: the action bar's pressed buttons show them. */
-const NO_MARKS = { boosted: false, favourited: false, bookmarked: false };
 
 /** The attachments: a grid of images, or the row's placeholder lines without images. */
 function CardMedia(props: PostCardProps): JSX.Element {
@@ -97,14 +91,7 @@ function CardContent(props: PostCardProps): JSX.Element {
       )}
       <CardMedia {...props} />
       <div className={styles['meta']}>
-        <PostMeta
-          card
-          counts={NO_COUNTS}
-          edited={props.edited}
-          mine={NO_MARKS}
-          reactions={props.reactions}
-          visibility={props.visibility}
-        />
+        <CardMeta {...props} />
       </div>
       <PostActions
         counts={props.counts}

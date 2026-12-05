@@ -52,6 +52,7 @@ export const PLACEABLE_KINDS: readonly WindowKind[] = [
   'drafts',
   'scrobble',
   'filters',
+  'engagement',
 ];
 
 /** The per-kind placements a reader has chosen; a kind not listed follows the default. */

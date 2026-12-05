@@ -161,6 +161,7 @@ const TAKES_UPDATE: Record<WindowKind, TakesUpdate> = {
   drafts: TAKES_NOTHING,
   scrobble: TAKES_NOTHING,
   filters: TAKES_NOTHING,
+  engagement: TAKES_NOTHING,
 };
 
 /**

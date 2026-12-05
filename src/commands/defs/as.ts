@@ -10,7 +10,7 @@
  * instance's stream.
  * Some commands are not posted: they run as that account (../asRun lists
  * them), as in `/as 2 /accept @bob`. So is a command that declares `runAs`:
- * `/as 2 /bookmarks`.
+ * `/as 2 /bookmarks`, `/as 2 /who a3`.
  */
 
 import type { StoredAccount } from '../../accounts/accountStore';
