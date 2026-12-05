@@ -23,6 +23,7 @@ import type { CoreAction } from './coreActions';
 import { type DraftSlices, emptyDrafts } from './draftSlices';
 import { type FilterSlice, NO_FILTERS } from './filterState';
 import type { FollowOutcomes } from './followRequests';
+import { NO_POST_LANGUAGES, type PostLanguages } from './postLanguage';
 import type { ReportRequest } from './report';
 import { DEFAULT_SETTINGS, type Settings } from './settings';
 import { dropSignedOut } from './signedOut';
@@ -84,6 +85,8 @@ export type AppState = FilterSlice &
     readonly followRequests: FollowOutcomes;
     /** The open report, or null. */
     readonly report: ReportRequest | null;
+    /** Each account's posting language, in memory (./postLanguage). */
+    readonly postLanguage: PostLanguages;
   };
 
 /** The starting state: window 1, nobody signed in, insert mode, default settings. */
@@ -111,6 +114,7 @@ export function initialAppState(settings: Settings = DEFAULT_SETTINGS): AppState
     followRequests: new Map(),
     ...NO_FILTERS,
     report: null,
+    postLanguage: NO_POST_LANGUAGES,
   };
 }
 

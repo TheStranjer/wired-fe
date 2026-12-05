@@ -6,7 +6,8 @@
  */
 
 import { isAnonKey } from './anonAccount';
-import type { BoxMemory, ComposerFields, ComposerMedia } from './draft';
+import type { BoxMemory } from './boxMemory';
+import type { ComposerFields, ComposerMedia } from './draft';
 import {
   type BoxSnapshot,
   type SavedDraft,
@@ -52,6 +53,8 @@ export function openedFields(fields: ComposerFields, saved: SavedDraft | null): 
     return { ...fields, memory: { opened, restored: null, touched: false } };
   }
   return {
+    ...(saved.language === undefined ? {} : { language: saved.language }),
+    // After the draft's language: one `--lang` gave on opening wins.
     ...fields,
     text: moved ? `${saved.text}\n${fields.text}` : saved.text,
     spoiler: saved.spoiler,
@@ -80,6 +83,7 @@ export function discardedFields(fields: ComposerFields): ComposerFields {
     ...fields,
     ...opened,
     poll: opened.poll,
+    language: opened.language,
     memory: { opened, restored: null, touched: false },
   };
 }

@@ -127,7 +127,7 @@ function serveCreate(expected: string): void {
     http.post(CREATE_URL, async ({ request }) => {
       const sent: unknown = await request.json();
 
-      expect(sent).toStrictEqual({ status: expected, visibility: 'public' });
+      expect(sent).toStrictEqual({ status: expected, visibility: 'public', language: 'en' });
 
       return HttpResponse.json(CREATED);
     }),

@@ -63,6 +63,8 @@ export type ComposerFormProps = {
   readonly placeholder?: string;
   /** Offer to post later (decision 25). */
   readonly schedulable?: boolean;
+  /** The post language control (WFE-467), beside the counter; DM boxes have none. */
+  readonly language?: ReactNode;
   /** What completes the text (WFE-302): the list of suggestions for the word at the caret. */
   readonly completion?: PostCompletion;
 };
@@ -105,6 +107,7 @@ function OptionsRow(
   return (
     <div className={styles['options']}>
       {props.compact === true ? null : <Audience {...props} />}
+      {props.language}
       <span className={over ? styles['countOver'] : styles['count']}>
         {`${String(text.length)}/${String(props.maxCharacters)}`}
       </span>
