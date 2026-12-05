@@ -2,7 +2,7 @@
  * What the profile tab tests share (WFE-459): lain's session with nine's
  * profile window, nine's endpoints recording each statuses query, and a screen
  * with the window's component beside buttons that switch its tab and ask it to
- * catch up.
+ * catch up, and a line telling how far the window's first page has come.
  */
 import { fireEvent, render, screen } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
@@ -15,7 +15,8 @@ import { accountKey, type StoredAccount } from '../accounts/accountStore';
 import { PROFILE_TABS, type ProfileTab } from '../lib/profileTab';
 import { initialAppState } from '../state/appState';
 import { type AppAction, appReducer } from '../state/reducer';
-import { AppStateProvider, useAppDispatch } from '../state/StateContext';
+import { bufferFor } from '../state/selectors';
+import { AppStateProvider, useAppDispatch, useAppState } from '../state/StateContext';
 import { type WindowRef, windowId } from '../windows/model';
 
 const ORIGIN = 'https://wired.example';
@@ -105,6 +106,14 @@ function TabButtons(): JSX.Element {
   );
 }
 
+/**
+ * The window's load, as `load loaded` and the like: an ask to catch up is
+ * dropped until the first page is in, so a test waits for this before asking.
+ */
+function LoadLine(): JSX.Element {
+  return <p>load {bufferFor(useAppState(), NINE_WINDOW).load}</p>;
+}
+
 /** What {@link showNine} shows besides the window's component. */
 type Shown = { readonly tab?: ProfileTab; readonly extra?: readonly AppAction[] };
 
@@ -123,6 +132,7 @@ export function showNine(
       <Component windowId={NINE_WINDOW} />
       <TabButtons />
       <CatchUpButton windowId={NINE_WINDOW} />
+      <LoadLine />
     </AppStateProvider>,
   );
 }
