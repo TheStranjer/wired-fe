@@ -7,6 +7,7 @@ import { StrictMode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ScrobbleWindow } from './ScrobbleWindow';
+import itunes from '../../api/fixtures/trackLookup/itunesLookup.json';
 import split from '../../api/fixtures/trackLookup/youtubeSplit.json';
 import topic from '../../api/fixtures/trackLookup/youtubeTopic.json';
 import { WIRED_CAPABILITIES } from '../../capabilities/testCapabilities';
@@ -78,6 +79,19 @@ describe('the scrobble window’s lookup', () => {
     expect(field('Link')).toHaveValue(CANONICAL);
     expect(field('Title')).toHaveValue('Get Lucky');
     expect(field('Artist')).toHaveValue('Daft Punk');
+    expect(screen.queryByText(GUESSED)).not.toBeInTheDocument();
+  });
+
+  it('names Apple Music as the source of an Apple link', async () => {
+    answerFetch(itunes);
+    show();
+
+    lookUp('https://music.apple.com/us/album/get-lucky/617154241?i=617154366');
+
+    await screen.findByText('Filled in from Apple Music.');
+
+    expect(field('Album')).toHaveValue('Random Access Memories');
+    expect(field('Length')).toHaveValue('6:09');
     expect(screen.queryByText(GUESSED)).not.toBeInTheDocument();
   });
 

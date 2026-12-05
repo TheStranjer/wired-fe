@@ -1,0 +1,32 @@
+{
+  "resultCount": 3,
+  "results": [
+    {
+      "wrapperType": "collection",
+      "collectionType": "Album",
+      "artistName": "Daft Punk",
+      "collectionName": "Random Access Memories",
+      "trackCount": 13
+    },
+    {
+      "wrapperType": "track",
+      "kind": "song",
+      "trackName": "  ",
+      "artistName": "Nobody"
+    },
+    {
+      "wrapperType": "track",
+      "kind": "song",
+      "artistId": 5468295,
+      "collectionId": 617154241,
+      "trackId": 617154366,
+      "artistName": "Daft Punk",
+      "collectionName": "Random Access Memories",
+      "trackName": "Get Lucky (feat. Pharrell Williams & Nile Rodgers)",
+      "trackViewUrl": "https://music.apple.com/us/album/get-lucky/617154241?i=617154366&uo=4",
+      "trackTimeMillis": 369626,
+      "country": "USA",
+      "primaryGenreName": "Pop"
+    }
+  ]
+}
