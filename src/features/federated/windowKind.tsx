@@ -14,7 +14,7 @@ import { publicTimeline } from '../../api/endpoints/timelines';
 import { useT } from '../../i18n/I18nProvider';
 import { t } from '../../i18n/translate';
 import { type WindowKindDefinition, postToWindow } from '../../state/windowKind';
-import { TimelineWindow } from '../../views/TimelineWindow';
+import { TimelineCatchUp, TimelineWindow } from '../../views/TimelineWindow';
 import type { FetchPage } from '../../views/useTimeline';
 
 /** Every post the public timeline carries: `local` left off every request. */
@@ -27,10 +27,16 @@ function FederatedWindow({ windowId }: { readonly windowId: string }): JSX.Eleme
   return <TimelineWindow fetchPage={fetchFederatedPage} label={label} windowId={windowId} />;
 }
 
+/** The federated window's catch-up while no pane draws it. */
+function FederatedCatchUp({ windowId }: { readonly windowId: string }): JSX.Element {
+  return <TimelineCatchUp fetchPage={fetchFederatedPage} windowId={windowId} />;
+}
+
 /** The self-registered definition src/app/windowKinds.ts collects. */
 export const windowKind: WindowKindDefinition = {
   kind: 'federated',
   topic: () => t('features.federated.topic'),
   Component: FederatedWindow,
+  CatchUp: FederatedCatchUp,
   onPost: postToWindow,
 };

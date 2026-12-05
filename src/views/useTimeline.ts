@@ -6,8 +6,8 @@
  * signal; an arrived page lands as a `statuses` action on the window's buffer.
  */
 
-import type { FetchPageOf } from './pagedFetch';
-import { usePagedBuffer } from './usePagedBuffer';
+import type { FetchPageOf, PageLoader } from './pagedFetch';
+import { usePagedBuffer, useUndrawnCatchUp } from './usePagedBuffer';
 import type { Status } from '../api/schemas/status';
 import { statusesAction } from '../state/pageActions';
 
@@ -17,15 +17,25 @@ export type FetchPage = FetchPageOf<Status>;
 /** How many statuses one timeline page asks for. */
 export const TIMELINE_PAGE_SIZE = 40;
 
+/** How a timeline pages: {@link fetchPage}'s statuses, onto the window's buffer. */
+function timelineLoader(fetchPage: FetchPage): PageLoader<Status> {
+  return {
+    deliver: (items, where, at) => statusesAction(at, items, where),
+    fetchPage,
+    pageSize: TIMELINE_PAGE_SIZE,
+  };
+}
+
 /**
  * Keep one window's timeline filled: the first page when its buffer is idle,
  * each older page when the buffer asks for one, every outcome through the
  * application's reducer, and the page still in flight aborted on unmount.
  */
 export function useTimeline(windowId: string, fetchPage: FetchPage): void {
-  usePagedBuffer(windowId, {
-    deliver: (items, where, at) => statusesAction(at, items, where),
-    fetchPage,
-    pageSize: TIMELINE_PAGE_SIZE,
-  });
+  usePagedBuffer(windowId, timelineLoader(fetchPage));
+}
+
+/** Only the catch-up of {@link useTimeline}, for a window no pane draws. */
+export function useTimelineCatchUp(windowId: string, fetchPage: FetchPage): void {
+  useUndrawnCatchUp(windowId, timelineLoader(fetchPage));
 }

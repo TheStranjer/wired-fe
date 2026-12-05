@@ -99,6 +99,8 @@ export type Buffer = {
   readonly olderRequests: number;
   /** Bumped to ask the window to fetch what is newer than it shows (decision 21). */
   readonly catchUps: number;
+  /** A feed window's asks of single sources, by `sourceKey` (./bufferAsks); absent until one is made. */
+  readonly sourceCatchUps?: ReadonlyMap<string, number>;
   /** A feed window's merged items (those held back included) and its sources' paging; absent elsewhere. */
   readonly feed?: FeedData;
   /** A follows window's accounts; absent elsewhere. */
