@@ -5,8 +5,7 @@
  */
 
 import type { ScrobbleForm, TrackText } from './scrobbleForm';
-import type { LookupFailure, LookupResult } from '../api/trackLookup/chain';
-import type { TrackGuess } from '../lib/trackGuess';
+import type { GapField, LookupFailure, LookupResult } from '../api/trackLookup/chain';
 import { formatLength } from '../lib/trackLength';
 
 /** Where a form's lookup stands. */
@@ -24,14 +23,31 @@ export const IDLE: LookupState = { kind: 'idle' };
 /** Every track field. */
 const FIELDS: readonly (keyof TrackText)[] = ['link', 'title', 'artist', 'album', 'length'];
 
-/** The user typing {@link value} into field {@link name}; the artist's own text needs no checking. */
+/** Every field MusicBrainz may fill. */
+const GAPS: readonly GapField[] = ['album', 'length'];
+
+/** The marks of {@link form} without field {@link name}'s, when it has one. */
+function unmarked(form: ScrobbleForm, name: keyof TrackText): Partial<ScrobbleForm> {
+  const marks = form.fromMusicBrainz;
+  const gap = GAPS.find((candidate) => candidate === name);
+  if (gap === undefined || marks?.has(gap) !== true) {
+    return {};
+  }
+  return { fromMusicBrainz: new Set([...marks].filter((mark) => mark !== gap)) };
+}
+
+/** The user typing {@link value} into field {@link name}; their own text needs no checking. */
 export function typedPatch(
   form: ScrobbleForm,
   name: keyof TrackText,
   value: string,
 ): Partial<ScrobbleForm> {
   const { lookup } = form;
-  const patch: Partial<ScrobbleForm> = { [name]: value, typed: new Set(form.typed).add(name) };
+  const patch: Partial<ScrobbleForm> = {
+    [name]: value,
+    typed: new Set(form.typed).add(name),
+    ...unmarked(form, name),
+  };
   return name === 'artist' && lookup?.kind === 'filled'
     ? { ...patch, lookup: { ...lookup, artistGuessed: false } }
     : patch;
@@ -44,8 +60,26 @@ export function startedPatch(form: ScrobbleForm, request: AbortController): Part
   return { lookup: { kind: 'running', request }, asked: false, typed };
 }
 
-/** {@link guess} written into every field the user has not typed in. */
-function filledPatch(form: ScrobbleForm, guess: TrackGuess): Partial<ScrobbleForm> {
+/** The fields to mark as MusicBrainz's once {@link written} is in {@link form}. */
+function marksAfter(
+  form: ScrobbleForm,
+  written: Partial<TrackText>,
+  guessed: readonly GapField[],
+): ReadonlySet<GapField> {
+  return new Set(
+    GAPS.filter((name) =>
+      written[name] === undefined
+        ? form.fromMusicBrainz?.has(name) === true
+        : guessed.includes(name),
+    ),
+  );
+}
+
+/** The track found, written into every field the user has not typed in. */
+function filledPatch(
+  form: ScrobbleForm,
+  { guess, fromMusicBrainz = [] }: Extract<LookupResult, { kind: 'found' }>,
+): Partial<ScrobbleForm> {
   const found: Record<keyof TrackText, string | null> = {
     link: guess.externalLink,
     title: guess.title,
@@ -61,14 +95,18 @@ function filledPatch(form: ScrobbleForm, guess: TrackGuess): Partial<ScrobbleFor
     }
   }
   const artistGuessed = guess.artistGuessed && filled.artist !== undefined;
-  return { ...filled, lookup: { kind: 'filled', source: guess.source, artistGuessed } };
+  return {
+    ...filled,
+    fromMusicBrainz: marksAfter(form, filled, fromMusicBrainz),
+    lookup: { kind: 'filled', source: guess.source, artistGuessed },
+  };
 }
 
 /** What the end of a lookup does to {@link form}. */
 export function lookedUpPatch(form: ScrobbleForm, result: LookupResult): Partial<ScrobbleForm> {
   switch (result.kind) {
     case 'found':
-      return filledPatch(form, result.guess);
+      return filledPatch(form, result);
     case 'notHandled':
       return { lookup: { kind: 'notHandled' } };
     case 'failed':

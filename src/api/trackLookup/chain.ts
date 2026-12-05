@@ -8,9 +8,17 @@ import type { TrackGuess } from '../../lib/trackGuess';
 /** Why a service gave no track. */
 export type LookupFailure = 'network' | 'notFound' | 'unreadable';
 
+/** A form field another database may fill when the service left it out. */
+export type GapField = 'album' | 'length';
+
 /** How a lookup ended. */
 export type LookupResult =
-  | { readonly kind: 'found'; readonly guess: TrackGuess }
+  | {
+      readonly kind: 'found';
+      readonly guess: TrackGuess;
+      /** The gaps of {@link guess} that MusicBrainz filled (./musicbrainz). */
+      readonly fromMusicBrainz?: readonly GapField[];
+    }
   | { readonly kind: 'notHandled' }
   | { readonly kind: 'failed'; readonly reason: LookupFailure };
 

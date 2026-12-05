@@ -4,17 +4,19 @@
  */
 import { fireEvent, render, screen } from '@testing-library/react';
 import { StrictMode } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ScrobbleWindow } from './ScrobbleWindow';
 import spotify from '../../api/fixtures/trackLookup/spotify.json';
 import split from '../../api/fixtures/trackLookup/youtubeSplit.json';
 import topic from '../../api/fixtures/trackLookup/youtubeTopic.json';
+import { MUSIC_BRAINZ_GATE } from '../../api/trackLookup/musicbrainz';
 import { WIRED_CAPABILITIES } from '../../capabilities/testCapabilities';
 import type { AppAction } from '../../state/reducer';
 import { AppStateProvider } from '../../state/StateContext';
 import { SCROBBLE_WINDOW, scrobbleState, serveScrobble } from '../../test/scrobble';
 import { answerFetch, hangFetch } from '../../test/trackLookup';
+import { button, field, lookUp, type } from '../../test/trackLookupFields';
 
 const LINK = 'https://youtu.be/dQw4w9WgXcQ';
 const CANONICAL = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
@@ -33,28 +35,11 @@ function show(actions: readonly AppAction[] = []): void {
   );
 }
 
-/** The text input labelled {@link name}. */
-function field(name: string): HTMLElement {
-  return screen.getByRole('textbox', { name });
-}
-
-/** Type {@link value} into the field labelled {@link name}. */
-function type(name: string, value: string): void {
-  fireEvent.change(field(name), { target: { value } });
-}
-
-/** The Look up button. */
-function button(): HTMLElement {
-  return screen.getByRole('button', { name: 'Look up' });
-}
-
-/** Type {@link link} and press Look up. */
-function lookUp(link = LINK): void {
-  type('Link', link);
-  fireEvent.click(button());
-}
-
 describe('the scrobble window’s lookup', () => {
+  beforeEach(() => {
+    MUSIC_BRAINZ_GATE.reset();
+  });
+
   it('says it is looking, with the button off, until the answer', () => {
     hangFetch();
     show();
@@ -123,10 +108,11 @@ describe('the scrobble window’s lookup', () => {
     lookUp();
     await screen.findByText(FILLED);
 
+    MUSIC_BRAINZ_GATE.reset();
     fireEvent.click(button());
     await screen.findByText(FILLED);
 
-    expect(fetched).toHaveBeenCalledTimes(2);
+    expect(fetched.mock.calls.filter(([url]) => url === OEMBED)).toHaveLength(2);
     expect(field('Title')).toHaveValue('My title');
     expect(field('Artist')).toHaveValue('Rick Astley');
   });
@@ -195,7 +181,8 @@ describe('the scrobble window’s lookup', () => {
     await screen.findByText(FILLED);
 
     expect(screen.getByText(FILLED)).toBeInTheDocument();
-    expect(fetched).toHaveBeenCalledExactlyOnceWith(OEMBED, expect.anything());
+    expect(fetched.mock.calls.filter(([url]) => url === OEMBED)).toHaveLength(1);
+    expect(fetched).toHaveBeenCalledTimes(2);
   });
 
   it('starts over after a send', async () => {

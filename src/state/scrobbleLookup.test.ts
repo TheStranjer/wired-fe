@@ -14,7 +14,7 @@ import { SCROBBLE_WINDOW, scrobbleState } from '../test/scrobble';
 const BASE = scrobbleState(WIRED_CAPABILITIES);
 const EMPTY = scrobbleForm(BASE, SCROBBLE_WINDOW);
 
-const FOUND: LookupResult = {
+const FOUND: Extract<LookupResult, { kind: 'found' }> = {
   kind: 'found',
   guess: {
     title: 'Duvet',
@@ -35,6 +35,7 @@ describe(lookedUpPatch, () => {
       artist: 'bôa',
       album: 'Twilight',
       length: '3:22',
+      fromMusicBrainz: new Set(),
       lookup: { kind: 'filled', source: 'youtube', artistGuessed: true },
     });
   });
@@ -56,6 +57,32 @@ describe(lookedUpPatch, () => {
     ],
   ] as const)('records %j', (result, lookup) => {
     expect(lookedUpPatch(EMPTY, result)).toStrictEqual({ lookup });
+  });
+});
+
+describe('the fields MusicBrainz filled', () => {
+  const guessed: LookupResult = { ...FOUND, fromMusicBrainz: ['album', 'length'] };
+  const marked = { ...EMPTY, ...lookedUpPatch(EMPTY, guessed) };
+
+  it('are marked, but not one the user typed in', () => {
+    const typed = { ...EMPTY, ...typedPatch(EMPTY, 'album', 'mine') };
+
+    expect(marked.fromMusicBrainz).toStrictEqual(new Set(['album', 'length']));
+    expect(lookedUpPatch(typed, guessed).fromMusicBrainz).toStrictEqual(new Set(['length']));
+  });
+
+  it('lose their mark when edited, or filled by the service itself', () => {
+    const edited = typedPatch(marked, 'album', 'mine');
+
+    expect(edited.fromMusicBrainz).toStrictEqual(new Set(['length']));
+    expect(typedPatch(marked, 'title', 'x')).not.toHaveProperty('fromMusicBrainz');
+    expect(lookedUpPatch(marked, FOUND).fromMusicBrainz).toStrictEqual(new Set());
+  });
+
+  it('keep their mark while a later answer leaves them be', () => {
+    const bare: LookupResult = { ...FOUND, guess: { ...FOUND.guess, album: null } };
+
+    expect(lookedUpPatch(marked, bare).fromMusicBrainz).toStrictEqual(new Set(['album']));
   });
 });
 
