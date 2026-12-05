@@ -8,6 +8,7 @@ import { HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
 
 import { windowKind } from './windowKind';
+import { loadAction, statusesAction } from '../../state/pageActions';
 import { gate } from '../../test/catchUp';
 import { status } from '../../test/fixtures';
 import {
@@ -104,18 +105,22 @@ describe('the Posts tab', () => {
   });
 
   it('catches up above the footer, reading one page while only pins are shown', async () => {
-    let posts = [PINNED];
-    const asked = serveNine((query) =>
-      HttpResponse.json(query['pinned'] === 'true' ? [PINNED] : posts),
+    const asked = serveNine(() =>
+      HttpResponse.json([status('3', { content: '<p>fresh news</p>' }), PINNED]),
     );
-    showNine(Component);
-    // An ask to catch up is dropped until the first page is in.
-    await screen.findByText('load loaded');
+    // Start where the Posts tab stands once its pins and a first page holding
+    // only the pinned post are in (the first test covers fetching those), so
+    // the catch-up is the only request here and a failed one can be asked again.
+    showNine(Component, {
+      extra: [
+        statusesAction(NINE_WINDOW, [PINNED], 'pinned'),
+        statusesAction(NINE_WINDOW, [PINNED], 'newer'),
+        loadAction(NINE_WINDOW, 'loaded', { exhausted: true, olderCursor: null }),
+      ],
+    });
 
     expect(screen.getByText('pinned post')).toBeInTheDocument();
-    expect(asked).toStrictEqual([PINS, POSTS]);
 
-    posts = [status('3', { content: '<p>fresh news</p>' }), PINNED];
     // A catch-up whose request fails prints why and leaves the window as it
     // was, so ask again until one is answered.
     await vi.waitFor(() => {
@@ -124,7 +129,8 @@ describe('the Posts tab', () => {
       expect(screen.getByText('fresh news')).toBeInTheDocument();
     });
 
-    expect(asked.slice(0, 3)).toStrictEqual([PINS, POSTS, POSTS]);
+    // With only the pins shown there is nothing to read from: the newest page.
+    expect(asked[0]).toStrictEqual(POSTS);
     expect(screen.getByRole('log').lastElementChild).toBe(footer());
   });
 });
