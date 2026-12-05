@@ -1094,7 +1094,7 @@
       "look_up": "Найти",
       "looking_up": "Ищу…",
       "lookup_failed": "Не удалось найти эту ссылку. {reason, select, network {Сервис не ответил.} notFound {Трек не был найден.} other {Ответ не удалось прочитать.}}",
-      "lookup_filled": "Заполнено из {source, select, youtube {YouTube} spotify {Spotify} other {ссылки}}.",
+      "lookup_filled": "Заполнено из {source, select, youtube {YouTube} spotify {Spotify} itunes {Apple Music} other {the link}}.",
       "lookup_not_handled": "По этой ссылке нельзя выполнить поиск. Заполните поля самостоятельно.",
       "artist_missing_spotify": "Spotify не указывает исполнителя — заполните его.",
       "musicbrainz_guessed": "Определено по MusicBrainz — проверьте."

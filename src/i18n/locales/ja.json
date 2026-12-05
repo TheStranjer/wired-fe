@@ -1094,7 +1094,7 @@
       "look_up": "検索",
       "looking_up": "検索中…",
       "lookup_failed": "このリンクを検索できませんでした。 {reason, select, network {サービスが応答しませんでした。} notFound {トラックが見つかりませんでした。} other {応答を読み取れませんでした。}}",
-      "lookup_filled": "{source, select, youtube {YouTube} spotify {Spotify} other {リンク}} から入力されました。",
+      "lookup_filled": "次のソースから入力されました: {source, select, youtube {YouTube} spotify {Spotify} itunes {Apple Music} other {the link}}.",
       "lookup_not_handled": "このリンクは参照できません。フィールドはご自身で入力してください。",
       "artist_missing_spotify": "Spotifyはアーティスト情報を共有していません — 入力してください。",
       "musicbrainz_guessed": "MusicBrainzから推測されました — 確認してください。"
