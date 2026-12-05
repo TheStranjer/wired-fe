@@ -1,0 +1,7 @@
+/* A pixel icon the size of the text around it. */
+
+.glyph {
+  width: 1em;
+  height: 1em;
+  vertical-align: middle;
+}

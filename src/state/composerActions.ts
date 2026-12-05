@@ -55,7 +55,7 @@ export function composerFields(state: AppState, windowId: string): ComposerField
   );
 }
 
-/** Whether window {@link windowId}'s draft holds nothing yet: no text, no warning, no poll, no media, and not bound to a post to answer or quote. */
+/** Whether window {@link windowId}'s draft holds nothing yet: no text, no warning, no poll, no media, no schedule, and not bound to a post to answer or quote. */
 export function composerIsEmpty(state: AppState, windowId: string): boolean {
   const { text, spoiler, poll, ...bound } = composerFields(state, windowId);
   const media = state.composerMedia.get(windowId) ?? [];
@@ -64,7 +64,8 @@ export function composerIsEmpty(state: AppState, windowId: string): boolean {
     bare &&
     bound.inReplyTo === undefined &&
     bound.quoteOf === undefined &&
-    bound.editing === undefined
+    bound.editing === undefined &&
+    bound.scheduleAt === undefined
   );
 }
 

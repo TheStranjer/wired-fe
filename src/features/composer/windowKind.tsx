@@ -10,6 +10,7 @@
 
 import { ComposerWindow } from './ComposerWindow';
 import { t } from '../../i18n/translate';
+import { localInputValue } from '../../lib/scheduleTime';
 import { accountByKey } from '../../state/selectors';
 import type { WindowKindDefinition } from '../../state/windowKind';
 
@@ -25,6 +26,10 @@ export const windowKind: WindowKindDefinition = {
   Component: ComposerWindow,
   onPost: async (draft, win, context) => {
     context.dispatch({ type: 'composerAppend', windowId: win.id, text: draft.text });
+    if (draft.scheduledAt !== undefined) {
+      const scheduleAt = localInputValue(new Date(draft.scheduledAt));
+      context.dispatch({ type: 'composerEdit', windowId: win.id, patch: { scheduleAt } });
+    }
     return await Promise.resolve(null);
   },
 };

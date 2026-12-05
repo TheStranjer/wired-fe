@@ -60,3 +60,20 @@ describe('the composer window kind', () => {
     });
   });
 });
+
+describe('a scheduled post typed at a composer', () => {
+  it('puts the text and the time into the draft', async () => {
+    const dispatch = vi.fn<PostContext['dispatch']>();
+    const state = openedComposer();
+    const win = activeWindow(state.windows);
+    const scheduledAt = new Date(2026, 11, 5, 10, 0).toISOString();
+
+    await post({ text: 'later', scheduledAt }, win, { state, dispatch, now: () => new Date() });
+
+    expect(dispatch).toHaveBeenLastCalledWith({
+      type: 'composerEdit',
+      windowId: win.id,
+      patch: { scheduleAt: '2026-12-05T10:00' },
+    });
+  });
+});
