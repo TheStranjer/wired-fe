@@ -890,7 +890,14 @@
     "whois_followers": "粉丝 {count, number}",
     "whois_following": "关注中 {count, number}",
     "whois_joined": "{joined} 已加入",
-    "whois_posts": "帖子 {count, number}"
+    "whois_posts": "帖子 {count, number}",
+    "age_date": "{date}",
+    "age_days": "{n}d",
+    "age_hours": "{n}小时",
+    "age_minutes": "{n}m",
+    "age_now": "现在",
+    "age_seconds": "{n}s",
+    "age_spoken": "{unit, select, now {刚刚, {moment}} seconds {{n, plural, one {# 秒前} other {# 秒前}}, {moment}} minutes {{n, plural, one {# 分钟前} other {# 分钟前}}, {moment}} hours {{n, plural, one {# 小时前} other {# 小时前}}, {moment}} days {{n, plural, one {# 天前} other {# 天前}}, {moment}} other {{moment}}}"
   },
   "keys": {
     "already_bound": "/{command}: {chord} 已经绑定到 {line}",
@@ -949,7 +956,8 @@
     "sync_trimmed": "同步：桌面很大，所以服务器上的副本省略了 {dropped}；此设备会保留它们。",
     "sync_unsupported": "同步：服务器没有设置存储；已停止同步",
     "followers_title": "粉丝 · @{handle}",
-    "following_title": "关注中 · @{handle}"
+    "following_title": "关注中 · @{handle}",
+    "setting_timestamps": "帖子显示哪种时间卡片：{age} 还是 {clock}？"
   },
   "ui": {
     "account_picker_dialog": {

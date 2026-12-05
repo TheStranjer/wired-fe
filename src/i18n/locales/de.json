@@ -890,7 +890,14 @@
     "whois_followers": "Abonnenten {count, number}",
     "whois_following": "Folgt {count, number}",
     "whois_joined": "{joined} ist beigetreten",
-    "whois_posts": "Beiträge {count, number}"
+    "whois_posts": "Beiträge {count, number}",
+    "age_date": "{date}",
+    "age_days": "{n}d",
+    "age_hours": "{n}h",
+    "age_minutes": "{n}m",
+    "age_now": "jetzt",
+    "age_seconds": "{n}s",
+    "age_spoken": "{unit, select, now {gerade eben, {moment}} seconds {{n, plural, one {vor # Sekunde} other {vor # Sekunden}}, {moment}} minutes {{n, plural, one {vor # Minute} other {vor # Minuten}}, {moment}} hours {{n, plural, one {vor # Stunde} other {vor # Stunden}}, {moment}} days {{n, plural, one {vor # Tag} other {vor # Tagen}}, {moment}} other {{moment}}}"
   },
   "keys": {
     "already_bound": "/{command}: {chord} ist bereits an {line} gebunden",
@@ -949,7 +956,8 @@
     "sync_trimmed": "Synchronisierung: der Schreibtisch ist groß, deshalb lässt die Kopie auf dem Server {dropped} weg; dieses Gerät bewahrt sie.",
     "sync_unsupported": "Synchronisierung: Der Server hat keinen Einstellungs-Speicher; die Synchronisierung wurde gestoppt",
     "followers_title": "Follower · @{handle}",
-    "following_title": "folgt · @{handle}"
+    "following_title": "folgt · @{handle}",
+    "setting_timestamps": "Welche Karten werden für die Zeit eines Beitrags angezeigt: {age} oder {clock}?"
   },
   "ui": {
     "account_picker_dialog": {

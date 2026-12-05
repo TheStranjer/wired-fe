@@ -890,7 +890,14 @@
     "whois_followers": "подписчики {count, number}",
     "whois_following": "подписки {count, number}",
     "whois_joined": "присоединился {joined}",
-    "whois_posts": "публикации {count, number}"
+    "whois_posts": "публикации {count, number}",
+    "age_date": "{date}",
+    "age_days": "{n}d",
+    "age_hours": "{n}ч",
+    "age_minutes": "{n}m",
+    "age_now": "сейчас",
+    "age_seconds": "{n}s",
+    "age_spoken": "{unit, select, now {только что, {moment}} seconds {{n, plural, one {# секунду назад} other {# секунд назад}}, {moment}} minutes {{n, plural, one {# минуту назад} other {# минут назад}}, {moment}} hours {{n, plural, one {# час назад} other {# часов назад}}, {moment}} days {{n, plural, one {# день назад} other {# дней назад}}, {moment}} other {{moment}}}"
   },
   "keys": {
     "already_bound": "/{command}: {chord} уже назначен на {line}",
@@ -949,7 +956,8 @@
     "sync_trimmed": "Синхронизация: стол большой, поэтому копия на сервере пропускает {dropped}; это устройство сохраняет их.",
     "sync_unsupported": "Синхронизация: на сервере нет хранилища настроек; синхронизация остановлена",
     "followers_title": "подписчики · @{handle}",
-    "following_title": "подписан(а) · @{handle}"
+    "following_title": "подписан(а) · @{handle}",
+    "setting_timestamps": "Какие карточки показываются для времени поста: {age} или {clock}?"
   },
   "ui": {
     "account_picker_dialog": {

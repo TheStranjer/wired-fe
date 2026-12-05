@@ -890,7 +890,14 @@
     "whois_followers": "フォロワー {count, number}",
     "whois_following": "フォロー中 {count, number}",
     "whois_joined": "{joined}が参加しました",
-    "whois_posts": "投稿 {count, number}"
+    "whois_posts": "投稿 {count, number}",
+    "age_date": "{date}",
+    "age_days": "{n}d",
+    "age_hours": "{n}時間",
+    "age_minutes": "{n}m",
+    "age_now": "今",
+    "age_seconds": "{n}s",
+    "age_spoken": "{unit, select, now {たった今, {moment}} seconds {{n, plural, one {# 秒前} other {# 秒前}}, {moment}} minutes {{n, plural, one {# 分前} other {# 分前}}, {moment}} hours {{n, plural, one {# 時間前} other {# 時間前}}, {moment}} days {{n, plural, one {# 日前} other {# 日前}}, {moment}} other {{moment}}}"
   },
   "keys": {
     "already_bound": "/{command}: {chord} は既に {line} に割り当てられています",
@@ -949,7 +956,8 @@
     "sync_trimmed": "同期: デスクが大きいため、サーバー上のコピーは {dropped} を省きます。こちらの端末はそれらを保持します。",
     "sync_unsupported": "同期: サーバーに設定ストアがありません; 同期が停止しました",
     "followers_title": "フォロワー · @{handle}",
-    "following_title": "フォロー中 · @{handle}"
+    "following_title": "フォロー中 · @{handle}",
+    "setting_timestamps": "投稿の時間に表示されるカードはどれですか: {age} または {clock}?"
   },
   "ui": {
     "account_picker_dialog": {

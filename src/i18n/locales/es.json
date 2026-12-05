@@ -890,7 +890,14 @@
     "whois_followers": "seguidores {count, number}",
     "whois_following": "siguiendo {count, number}",
     "whois_joined": "se unió {joined}",
-    "whois_posts": "publicaciones {count, number}"
+    "whois_posts": "publicaciones {count, number}",
+    "age_date": "{date}",
+    "age_days": "{n}d",
+    "age_hours": "{n}h",
+    "age_minutes": "{n}m",
+    "age_now": "ahora",
+    "age_seconds": "{n}s",
+    "age_spoken": "{unit, select, now {justo ahora, {moment}} seconds {{n, plural, one {hace # segundo} other {hace # segundos}}, {moment}} minutes {{n, plural, one {hace # minuto} other {hace # minutos}}, {moment}} hours {{n, plural, one {hace # hora} other {hace # horas}}, {moment}} days {{n, plural, one {hace # día} other {hace # días}}, {moment}} other {{moment}}}"
   },
   "keys": {
     "already_bound": "/{command}: {chord} ya está asignado a {line}",
@@ -949,7 +956,8 @@
     "sync_trimmed": "Sincronización: el escritorio es grande, por lo que la copia en el servidor omite {dropped}; este dispositivo los conserva.",
     "sync_unsupported": "Sincronización: el servidor no tiene un almacén de configuración; la sincronización se detuvo",
     "followers_title": "seguidores · @{handle}",
-    "following_title": "siguiendo · @{handle}"
+    "following_title": "siguiendo · @{handle}",
+    "setting_timestamps": "¿Qué tarjetas se muestran para la hora de una publicación: {age} o {clock}?"
   },
   "ui": {
     "account_picker_dialog": {
