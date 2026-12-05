@@ -1078,8 +1078,9 @@
       "look_up": "Buscar",
       "looking_up": "Buscando…",
       "lookup_failed": "No se pudo buscar este enlace. {reason, select, network {El servicio no respondió.} notFound {No se encontró la pista.} other {No se pudo leer la respuesta.}}",
-      "lookup_filled": "Rellenado desde {source, select, youtube {YouTube} other {the link}}.",
-      "lookup_not_handled": "No se puede consultar este enlace. Rellena los campos tú mismo."
+      "lookup_filled": "Rellenado desde {source, select, youtube {YouTube} spotify {Spotify} other {el enlace}}.",
+      "lookup_not_handled": "No se puede consultar este enlace. Rellena los campos tú mismo.",
+      "artist_missing_spotify": "Spotify no comparte el artista — complétalo."
     },
     "report": {
       "no_rule": "Marca al menos una regla.",
