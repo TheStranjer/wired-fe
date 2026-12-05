@@ -109,6 +109,10 @@
     "split_side_by_side_tip": "Split side by side with a view",
     "split_stacked": "Split stacked",
     "split_stacked_tip": "Split stacked with a view",
+    "start_back": "‹ Back",
+    "start_lists": "Lists",
+    "start_lists_label": "Open a list as a float",
+    "start_manage_lists": "Manage lists",
     "start_menu_label": "[≡ wired] start menu",
     "sync_took_newer": "Sync: took the newer desk from the server",
     "sync_up_to_date": "Sync: up to date",
@@ -348,9 +352,17 @@
         "unknown": "No language {input}. Choose auto or one of: {choices}",
         "usage": "/lang [code|name|auto]"
       },
+      "list": {
+        "summary": "Open a list's timeline, and make, rename, delete and fill lists",
+        "usage": "/list '<title|id>' | /list open '<list>' | /list new '<title>' [--replies followed|list|none] | /list rename '<list> <title>' | /list delete '<list>' | /list add|remove '<list>' @user"
+      },
       "listens": {
         "summary": "Open an account's listening history",
         "usage": "/listens [label | @user@host]"
+      },
+      "lists": {
+        "summary": "Show your lists and manage them",
+        "usage": "/lists [--in '<placement>']"
       },
       "local": {
         "summary": "Open the local timeline",
@@ -678,6 +690,12 @@
     "invalid_name": "Invalid command name: /{name}",
     "key_in_mode": "{chord} ({mode, select, insert {insert} other {navigation}})",
     "keys": "Keys: {keys}",
+    "list_added": "added @{acct} to {title}",
+    "list_made": "made the list {title}",
+    "list_not_found": "No list {name}",
+    "list_removed": "removed @{acct} from {title}",
+    "list_renamed": "renamed the list {old} to {title}",
+    "list_replies": "--replies takes {words}",
     "missing_name": "Missing command name after /",
     "no_account_lookup": "No account {handle}: {error}",
     "no_pending_request": "No pending follow request from @{acct}",
@@ -852,6 +870,7 @@
       "add_button": "[ add ]",
       "add_button_label": "Add tag for @{handle}",
       "add_label": "add tag for @{handle}",
+      "add_list": "Add list of @{handle}",
       "add_placeholder": "add tag",
       "cancel_button": "[ cancel ]",
       "cell_name": "{source} of @{handle}",
@@ -863,8 +882,12 @@
       "delete_yes": "[ yes, delete ]",
       "feed_name": "Feed name",
       "gone": "This feed no longer exists",
+      "lists_label": "Chosen lists of @{handle}",
+      "lists_loading": "Loading…",
       "name_has_spaces": "A feed name has no spaces",
+      "no_lists": "No lists yet",
       "not_a_tag": "Not a tag: \"{text}\"",
+      "remove_list": "Remove list {name} of @{handle}",
       "remove_tag": "Remove tag {tag} of @{handle}",
       "save_button": "[ save ]",
       "saved": "Saved",
@@ -888,6 +911,37 @@
     "listens": {
       "empty": "@{handle} hasn't posted any listens.",
       "log_label": "listens"
+    },
+    "lists": {
+      "add": "Add",
+      "add_label": "Add an @handle",
+      "back": "Back to the lists",
+      "cancel": "Cancel",
+      "create": "Create",
+      "delete": "Delete",
+      "delete_label": "Delete {title}",
+      "label": "Lists",
+      "loading": "Loading…",
+      "members": "Members",
+      "members_label": "Members of {title}",
+      "members_of": "Accounts in {title}",
+      "new_list": "New list",
+      "new_title": "Title of the new list",
+      "new_title_of": "New title of {title}",
+      "no_account": "No account for this window",
+      "no_members": "Nobody is in this list",
+      "none": "No lists yet",
+      "open": "Open",
+      "open_label": "Open {title}",
+      "remove": "Remove",
+      "remove_label": "Remove @{acct}",
+      "rename": "Rename",
+      "rename_label": "Rename {title}",
+      "replies_followed": "Replies to people you follow",
+      "replies_label": "Show replies",
+      "replies_list": "Replies to members",
+      "replies_none": "No replies",
+      "save": "Save"
     },
     "local": {
       "log_label": "local",
@@ -937,7 +991,10 @@
       "window_closed": "window closed"
     },
     "profile": {
+      "add_to_list": "Add to list…",
+      "lists_loading": "Loading…",
       "log_label": "profile",
+      "no_lists": "No lists yet",
       "tab": {
         "media": "Media",
         "posts": "Posts",
@@ -1052,6 +1109,8 @@
     "feed_name_taken": "A feed named \"{name}\" already exists",
     "followers_title": "followers · @{handle}",
     "following_title": "following · @{handle}",
+    "list_source_one_account": "A list belongs to one account, so name it: {example}",
+    "list_window_title": "list · {title}",
     "mentioned_you": "@{handle} mentioned you [see notifs]",
     "no_account_signed_in": "No account is signed in",
     "no_feed_with_id": "No feed with id {id}",
@@ -1338,6 +1397,12 @@
       "reject": "Reject",
       "reject_name": "Reject follow request from @{acct}",
       "rejected": "rejected"
+    },
+    "list_delete": {
+      "confirm": "Delete",
+      "done": "deleted the list {title}",
+      "message": "The accounts stay followed; only the list is gone.",
+      "title": "Delete list {title}?"
     },
     "media": {
       "attach": "Attach media",

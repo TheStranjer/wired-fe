@@ -1,13 +1,15 @@
 /**
  * What each feed source reads (decision 14): one page of one source, fetched as
  * one account through the endpoint the matching window already uses — the home,
- * local, federated and hashtag timelines, the bookmark list, the notification
- * list (narrowed to mentions for `mentions`) and, for `dms`, the last word of
- * each conversation — and tagged as feed items for the merge engine. Failures pass through as the
+ * local, federated, hashtag and list timelines, the bookmark list, the
+ * notification list (narrowed to mentions for `mentions`) and, for `dms`, the
+ * last word of each conversation — and tagged as feed items for the merge
+ * engine. Failures pass through as the
  * endpoint's own {@link ApiError}.
  */
 
 import { listConversations } from '../../api/endpoints/conversations';
+import { listTimeline } from '../../api/endpoints/lists';
 import { listNotifications } from '../../api/endpoints/notifications';
 import {
   bookmarks,
@@ -23,7 +25,7 @@ import type { Status } from '../../api/schemas/status';
 import type { ApiSession } from '../../api/session';
 import { type Result, ok } from '../../lib/result';
 import { type FeedItem, notificationItem, postItem } from '../../state/feedItem';
-import type { FeedSource, FeedSourceRef } from '../../state/feeds';
+import { type FeedSource, type FeedSourceRef, isListSource, LIST_PREFIX } from '../../state/feeds';
 
 /** One page of a source as feed items. */
 export type SourcePage = Result<Page<FeedItem>, ApiError>;
@@ -36,7 +38,7 @@ export type Ask = {
 };
 
 /** The sources that take no argument. */
-type PlainSource = Exclude<FeedSource, `tag:${string}`>;
+type PlainSource = Exclude<FeedSource, `tag:${string}` | `list:${string}`>;
 
 /** How one source is read as one account. */
 type Fetcher = (ref: FeedSourceRef, ask: Ask) => Promise<SourcePage>;
@@ -106,6 +108,10 @@ export async function fetchSourcePage(ref: FeedSourceRef, ask: Ask): Promise<Sou
   if (isTag(source)) {
     const name = source.slice('tag:'.length);
     return mapPage(await tagTimeline(ask.session, name, ask.page, ask.signal), posts(ref));
+  }
+  if (isListSource(source)) {
+    const id = source.slice(LIST_PREFIX.length);
+    return mapPage(await listTimeline(ask.session, id, ask.page, ask.signal), posts(ref));
   }
   return await PLAIN_SOURCES[source](ref, ask);
 }
