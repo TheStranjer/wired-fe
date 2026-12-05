@@ -39,6 +39,7 @@ function lineStatusOf(line: LineData): LineStatus | null {
         ? null
         : { status: line.notification.status, accountKey: line.accountKey };
     case 'system':
+    case 'listen':
       return null;
   }
 }

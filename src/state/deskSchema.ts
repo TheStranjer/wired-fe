@@ -32,6 +32,7 @@ const KindSchema = v.picklist([
   'editProfile',
   'media',
   'follows',
+  'listens',
 ]);
 
 /** What a window shows. */

@@ -26,9 +26,9 @@ describe(setFeedLines, () => {
     const next = setFeedLines(EMPTY_BUFFER, [post('new', 5, B_HOME), post('old', 1, A_HOME)]);
 
     expect(next.lines.map((line) => line.key)).toStrictEqual(['post:old', 'post:new']);
-    expect(
-      next.lines.map((line) => (line.kind === 'system' ? null : line.accountKey)),
-    ).toStrictEqual([A_HOME.accountKey, B_HOME.accountKey]);
+    expect(next.lines.map((line) => ('accountKey' in line ? line.accountKey : null))).toStrictEqual(
+      [A_HOME.accountKey, B_HOME.accountKey],
+    );
   });
 
   it('records every account that saw a post or a notification on its line', () => {
@@ -39,7 +39,7 @@ describe(setFeedLines, () => {
     ];
     const next = setFeedLines(EMPTY_BUFFER, items);
 
-    expect(next.lines.map((line) => (line.kind === 'system' ? null : line.seenBy))).toStrictEqual([
+    expect(next.lines.map((line) => ('seenBy' in line ? line.seenBy : null))).toStrictEqual([
       seen,
       seen,
     ]);

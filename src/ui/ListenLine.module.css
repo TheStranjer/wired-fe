@@ -1,0 +1,14 @@
+/* One listen (decision 23): a line of the scrollback, never truncated. */
+
+.line {
+  overflow-wrap: anywhere;
+}
+
+.note {
+  color: var(--color-accent);
+}
+
+.link {
+  color: inherit;
+  text-decoration: underline;
+}

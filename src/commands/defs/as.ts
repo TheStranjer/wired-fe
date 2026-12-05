@@ -8,9 +8,9 @@
  * account stays where it was, and the status is not pushed into any
  * scrollback: the active window belongs to another account and shows its own
  * instance's stream.
- * `/followers` and `/following` are not posted: they open the list as read by
- * that account (../followListRun). Nor is `/profile edit`: it opens that
- * account's profile editor (../editProfile).
+ * `/followers`, `/following` and `/listens` are not posted: they open their
+ * window as read by that account (../followListRun, ../listensRun). Nor is
+ * `/profile edit`: it opens that account's profile editor (../editProfile).
  */
 
 import type { StoredAccount } from '../../accounts/accountStore';
@@ -20,6 +20,7 @@ import { describeApiError } from '../../api/errors';
 import { t } from '../../i18n/translate';
 import { editProfileAs } from '../editProfile';
 import { followListAs } from '../followListRun';
+import { listensAs } from '../listensRun';
 import { notSignedInAs } from '../notSignedInAs';
 import { OK, fail } from '../outcome';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
@@ -74,7 +75,10 @@ async function handle(args: string, context: CommandContext): Promise<CommandOut
   if (account === null) {
     return notSignedInAs(word, accounts);
   }
-  const opened = editProfileAs(text, account, context) ?? followListAs(text, account, context);
+  const opened =
+    editProfileAs(text, account, context) ??
+    followListAs(text, account, context) ??
+    listensAs(text, account, context);
   return await (opened ?? postAs(context, account, text));
 }
 

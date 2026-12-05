@@ -61,13 +61,22 @@ export async function fetchSince<T>(since: Since<T>): Promise<Result<Caught<T>, 
   return ok({ items, gap: true });
 }
 
-/** The id of the newest post or notification on {@link lines}; null when they hold neither. */
+/** The id of what one line that is not a client message shows. */
+function lineItemId(line: Exclude<LineData, { readonly kind: 'system' }>): string {
+  switch (line.kind) {
+    case 'post':
+      return line.status.id;
+    case 'notification':
+      return line.notification.id;
+    case 'listen':
+      return line.scrobble.id;
+  }
+}
+
+/** The id of the newest post, notification or listen on {@link lines}; null when they hold none. */
 export function newestId(lines: readonly LineData[]): string | null {
   const line = lines.findLast((one) => one.kind !== 'system');
-  if (line === undefined) {
-    return null;
-  }
-  return line.kind === 'post' ? line.status.id : line.notification.id;
+  return line === undefined ? null : lineItemId(line);
 }
 
 /** The line marking where posts were skipped; {@link gapAt} places it in a feed. */

@@ -332,6 +332,10 @@
         "unknown": "No language {input}. Choose auto or one of: {choices}",
         "usage": "/lang [code|name|auto]"
       },
+      "listens": {
+        "summary": "Open an account's listening history",
+        "usage": "/listens [label | @user@host]"
+      },
       "local": {
         "summary": "Open the local timeline",
         "usage": "/local [text] [--in '<placement>']"
@@ -826,6 +830,10 @@
       "log_label": "home",
       "topic": "home timeline"
     },
+    "listens": {
+      "empty": "@{handle} hasn't posted any listens.",
+      "log_label": "listens"
+    },
     "local": {
       "log_label": "local",
       "topic": "local timeline"
@@ -1064,6 +1072,9 @@
     "link_card": {
       "label": "Link: {title}, {provider}"
     },
+    "listen_line": {
+      "untitled": "(untitled)"
+    },
     "media_grid": {
       "alt_line": "[ALT {number}] {text}",
       "more": "Show {count} more attachments",
@@ -1177,9 +1188,11 @@
       "edit_profile": "Edit profile",
       "followed_by": "they follow you",
       "following": "you follow them",
+      "listens": "listens",
       "muted": "muted",
       "show_followers": "Show {count, plural, one {# follower} other {# followers}} of @{handle}",
       "show_following": "Show {count, plural, one {# account} other {# accounts}} followed by @{handle}",
+      "show_listens": "Show listens of @{handle}",
       "verified": "verified",
       "verified_title": "verified link"
     }

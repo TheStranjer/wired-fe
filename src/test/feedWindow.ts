@@ -77,6 +77,8 @@ export function readLines(buffer: Buffer): string {
           return `notification ${line.notification.id}@${line.accountKey ?? '-'}`;
         case 'system':
           return `system ${line.text}`;
+        case 'listen':
+          return `listen ${line.scrobble.id}`;
       }
     })
     .join(' | ');

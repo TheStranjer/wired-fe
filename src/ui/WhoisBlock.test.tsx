@@ -123,4 +123,17 @@ describe(WhoisBlock, () => {
 
     expect(lines(container)[5]).toBe('***   you follow them · they follow you · blocked · muted');
   });
+
+  it('has a listens button only when it can open them', () => {
+    const onShowListens = vi.fn();
+    const { rerender } = render(<WhoisBlock {...BASE_PROPS} />);
+    const name = 'Show listens of @lain@wired.example';
+
+    expect(screen.queryByRole('button', { name })).toBeNull();
+
+    rerender(<WhoisBlock {...BASE_PROPS} onShowListens={onShowListens} />);
+    screen.getByRole('button', { name }).click();
+
+    expect(onShowListens).toHaveBeenCalledExactlyOnceWith();
+  });
 });
