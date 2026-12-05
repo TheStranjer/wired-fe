@@ -503,6 +503,10 @@
       "listens": {
         "summary": "打开账户的收听历史",
         "usage": "/listens [标签 | @user@host]"
+      },
+      "bookmarks": {
+        "summary": "打开你的书签",
+        "usage": "/bookmarks [text] [--in '<placement>']"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# 窗格} other {# 窗格}}",
@@ -699,7 +703,8 @@
     "tip_refresh": "加载此窗口错过的内容",
     "menu_edit_profile": "编辑个人资料",
     "menu_requests": "遵循请求",
-    "menu_scheduled": "定时发布"
+    "menu_scheduled": "定时发布",
+    "menu_bookmarks": "书签"
   },
   "capabilities": {
     "cannot": {
@@ -979,6 +984,10 @@
     "listens": {
       "empty": "@{handle}还没有发布任何收听。",
       "log_label": "听"
+    },
+    "bookmarks": {
+      "log_label": "书签",
+      "topic": "你的书签"
     }
   },
   "format": {
@@ -1066,7 +1075,8 @@
     "edit_profile_title": "编辑资料 · @{handle}",
     "schedule_invalid": "不是有效的时间：{word}。试试 {examples}。",
     "schedule_too_soon": "安排至少需要5分钟: 最早时间是{time}。",
-    "scheduled_for": "定于{time}。"
+    "scheduled_for": "定于{time}。",
+    "bookmarks_title": "书签 · @{handle}"
   },
   "ui": {
     "account_picker_dialog": {

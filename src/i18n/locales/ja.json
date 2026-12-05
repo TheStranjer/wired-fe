@@ -503,6 +503,10 @@
       "listens": {
         "summary": "アカウントの再生履歴を開く",
         "usage": "/listens [ラベル | @user@host]"
+      },
+      "bookmarks": {
+        "summary": "ブックマークを開いてください",
+        "usage": "/bookmarks [text] [--in '<placement>']"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# ペイン} other {# ペイン}}",
@@ -699,7 +703,8 @@
     "tip_refresh": "このウィンドウが見逃したものを読み込む",
     "menu_edit_profile": "プロフィールを編集",
     "menu_requests": "リクエストに従う",
-    "menu_scheduled": "予約投稿"
+    "menu_scheduled": "予約投稿",
+    "menu_bookmarks": "ブックマーク"
   },
   "capabilities": {
     "cannot": {
@@ -979,6 +984,10 @@
     "listens": {
       "empty": "@{handle}はまだ再生を投稿していません。",
       "log_label": "聞く"
+    },
+    "bookmarks": {
+      "log_label": "ブックマーク",
+      "topic": "あなたのブックマーク"
     }
   },
   "format": {
@@ -1066,7 +1075,8 @@
     "edit_profile_title": "プロフィールを編集 · @{handle}",
     "schedule_invalid": "時間ではありません: {word}。{examples} を試してください。",
     "schedule_too_soon": "スケジューリングには少なくとも5分必要です: 最も早いのは{time}です。",
-    "scheduled_for": "予定は{time}です。"
+    "scheduled_for": "予定は{time}です。",
+    "bookmarks_title": "ブックマーク · @{handle}"
   },
   "ui": {
     "account_picker_dialog": {

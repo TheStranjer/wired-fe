@@ -503,6 +503,10 @@
       "listens": {
         "summary": "Открыть историю прослушиваний аккаунта",
         "usage": "/listens [метка | @user@host]"
+      },
+      "bookmarks": {
+        "summary": "Открой свои закладки",
+        "usage": "/bookmarks [text] [--in '<placement>']"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# панель} other {# панелей}}",
@@ -699,7 +703,8 @@
     "tip_refresh": "Загрузить то, что это окно пропустило",
     "menu_edit_profile": "Редактировать профиль",
     "menu_requests": "Следовать запросам",
-    "menu_scheduled": "Запланированные публикации"
+    "menu_scheduled": "Запланированные публикации",
+    "menu_bookmarks": "Закладки"
   },
   "capabilities": {
     "cannot": {
@@ -979,6 +984,10 @@
     "listens": {
       "empty": "@{handle} ещё не опубликовал(а) ни одного прослушивания.",
       "log_label": "слушает"
+    },
+    "bookmarks": {
+      "log_label": "Закладки",
+      "topic": "ваши закладки"
     }
   },
   "format": {
@@ -1066,7 +1075,8 @@
     "edit_profile_title": "редактировать профиль · @{handle}",
     "schedule_invalid": "Не время: {word}. Попробуйте {examples}.",
     "schedule_too_soon": "Планирование требует как минимум 5 минут: самое раннее — {time}.",
-    "scheduled_for": "Запланировано на {time}."
+    "scheduled_for": "Запланировано на {time}.",
+    "bookmarks_title": "закладки · @{handle}"
   },
   "ui": {
     "account_picker_dialog": {

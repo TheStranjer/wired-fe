@@ -503,6 +503,10 @@
       "listens": {
         "summary": "Den Hörverlauf eines Kontos öffnen",
         "usage": "/listens [Bezeichnung | @user@host]"
+      },
+      "bookmarks": {
+        "summary": "Öffne deine Lesezeichen",
+        "usage": "/bookmarks [text] [--in '<placement>']"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# Bereich} other {# Bereiche}}",
@@ -699,7 +703,8 @@
     "tip_refresh": "Lade, was dieses Fenster verpasst hat",
     "menu_edit_profile": "Profil bearbeiten",
     "menu_requests": "Anfragen befolgen",
-    "menu_scheduled": "Geplante Beiträge"
+    "menu_scheduled": "Geplante Beiträge",
+    "menu_bookmarks": "Lesezeichen"
   },
   "capabilities": {
     "cannot": {
@@ -979,6 +984,10 @@
     "listens": {
       "empty": "@{handle} hat noch keine Wiedergaben gepostet.",
       "log_label": "hört"
+    },
+    "bookmarks": {
+      "log_label": "Lesezeichen",
+      "topic": "deine Lesezeichen"
     }
   },
   "format": {
@@ -1066,7 +1075,8 @@
     "edit_profile_title": "Profil bearbeiten · @{handle}",
     "schedule_invalid": "Keine gültige Uhrzeit: {word}. Versuche {examples}.",
     "schedule_too_soon": "Für die Planung werden mindestens 5 Minuten benötigt: der früheste Zeitpunkt ist {time}.",
-    "scheduled_for": "Geplant für {time}."
+    "scheduled_for": "Geplant für {time}.",
+    "bookmarks_title": "Lesezeichen · @{handle}"
   },
   "ui": {
     "account_picker_dialog": {

@@ -503,6 +503,10 @@
       "listens": {
         "summary": "Abrir el historial de escucha de una cuenta",
         "usage": "/listens [etiqueta | @user@host]"
+      },
+      "bookmarks": {
+        "summary": "Abre tus marcadores",
+        "usage": "/bookmarks [text] [--in '<placement>']"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# panel} other {# paneles}}",
@@ -699,7 +703,8 @@
     "tip_refresh": "Cargar lo que se perdió en esta ventana",
     "menu_edit_profile": "Editar perfil",
     "menu_requests": "Seguir solicitudes",
-    "menu_scheduled": "Publicaciones programadas"
+    "menu_scheduled": "Publicaciones programadas",
+    "menu_bookmarks": "Marcadores"
   },
   "capabilities": {
     "cannot": {
@@ -979,6 +984,10 @@
     "listens": {
       "empty": "@{handle} aún no ha publicado ninguna escucha.",
       "log_label": "escucha"
+    },
+    "bookmarks": {
+      "log_label": "Marcadores",
+      "topic": "tus marcadores"
     }
   },
   "format": {
@@ -1066,7 +1075,8 @@
     "edit_profile_title": "editar perfil · @{handle}",
     "schedule_invalid": "No es una hora: {word}. Prueba {examples}.",
     "schedule_too_soon": "La programación requiere al menos 5 minutos: lo más temprano es {time}.",
-    "scheduled_for": "Programado para {time}."
+    "scheduled_for": "Programado para {time}.",
+    "bookmarks_title": "marcadores · @{handle}"
   },
   "ui": {
     "account_picker_dialog": {
