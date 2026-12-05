@@ -548,6 +548,12 @@
         "nothing": "No hay nada nuevo a lo que saltar",
         "summary": "Desplazar la ventana enfocada hasta su primer mensaje nuevo",
         "usage": "/saltar {new}"
+      },
+      "who": {
+        "not_found": "El servidor de @{handle} no puede encontrar esa publicación",
+        "summary": "Ver quién marcó una publicación como favorita, quién la impulsó (boost) o quién reaccionó a ella",
+        "usage": "/who [etiqueta] [favoritos|impulsos|reacciones]",
+        "usage_error": "Uso: {usage}"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# panel} other {# paneles}}",
@@ -763,7 +769,8 @@
       "scrobbles": "{owner, select, handle {el servidor de @{handle}} other {Este servidor}}{brand} no puede compartir escuchas",
       "home_marker": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} no puede mantener tu lugar en la cronología principal",
       "notifications_marker": "{owner, select, handle {@{handle}'s server} other {Este servidor}}{brand} no puede mantener tu lugar en las notificaciones",
-      "filters_v1": "{owner, select, handle {@{handle}'s server} other {Este servidor}}{brand} no puede listar tus filtros"
+      "filters_v1": "{owner, select, handle {@{handle}'s server} other {Este servidor}}{brand} no puede listar tus filtros",
+      "unread_count": "{owner, select, handle {@{handle}'s servidor} other {Este servidor}}{brand} no puede contar las notificaciones no leídas"
     }
   },
   "features": {
@@ -1066,7 +1073,13 @@
       "log_label": "Registrar mensajes",
       "send": "Enviar",
       "signed_out": "Inicia sesión para scrobblear.",
-      "title": "Título"
+      "title": "Título",
+      "artist_guessed": "Lo deduje del vídeo — compruébalo.",
+      "look_up": "Buscar",
+      "looking_up": "Buscando…",
+      "lookup_failed": "No se pudo buscar este enlace. {reason, select, network {El servicio no respondió.} notFound {No se encontró la pista.} other {No se pudo leer la respuesta.}}",
+      "lookup_filled": "Rellenado desde {source, select, youtube {YouTube} other {the link}}.",
+      "lookup_not_handled": "No se puede consultar este enlace. Rellena los campos tú mismo."
     },
     "report": {
       "no_rule": "Marca al menos una regla.",
@@ -1108,6 +1121,15 @@
       "save": "Guardar",
       "whole_word": "Palabra completa",
       "whole_word_mark": "palabra completa"
+    },
+    "engagement": {
+      "no_boosts": "Nadie ha promocionado esta publicación todavía.",
+      "no_favourites": "Nadie ha marcado esta publicación como favorita todavía.",
+      "no_reactions": "Nadie ha reaccionado a esta publicación todavía.",
+      "tab_boosts": "Mejoras",
+      "tab_favourites": "Favoritos",
+      "tab_reactions": "Reacciones",
+      "tabs_label": "Listas de interacción"
     }
   },
   "format": {
@@ -1211,7 +1233,9 @@
     "filters_stale": "El cambio se guardó, pero no se pudo volver a cargar la lista de filtros: {error}",
     "filters_title": "filtros · @{handle}",
     "setting_listen_max_age": "La antigüedad máxima que muestra una tarjeta: 30m, 5h o 2d",
-    "setting_listens": "Muestra la última reproducción de un autor en sus tarjetas"
+    "setting_listens": "Muestra la última reproducción de un autor en sus tarjetas",
+    "engagement_by_title": "quién · publicación de @{handle}",
+    "engagement_title": "quién · [{label}]"
   },
   "ui": {
     "account_picker_dialog": {
@@ -1333,7 +1357,10 @@
       "pin": "Anclar",
       "thread": "Abrir hilo",
       "unpin": "Desanclar",
-      "report": "Informe…"
+      "report": "Informe…",
+      "who_boosted": "¿Quién impulsó?",
+      "who_favourited": "Quién marcó como favorito",
+      "who_reacted": "¿Quién reaccionó?"
     },
     "post_article": {
       "direct": "Mensaje directo {label} de {handle}",
@@ -1356,7 +1383,11 @@
       "you_bookmarked": "Has guardado esto en tus marcadores",
       "you_boosted": "Has promocionado esto",
       "you_favourited": "Has marcado esto como favorito",
-      "you_reacted": "Has reaccionado con {name}"
+      "you_reacted": "Has reaccionado con {name}",
+      "see_boosted": "Ver quién impulsó, {count, plural, one {# persona} other {# personas}}",
+      "see_favourited": "Ver quién marcó como favorito, {count, plural, one {# person} other {# people}}",
+      "see_reacted": "Ver quién reaccionó con {name}, {count, plural, one {# persona} other {# personas}}",
+      "see_replies": "Ver el hilo, {count, plural, one {# respuesta} other {# respuestas}}"
     },
     "post_row_head": {
       "reply_to": "↳ respecto a {label}:",
@@ -1380,7 +1411,8 @@
       "posting_as": "Publicando como {label}, cambiar",
       "sync_failed": "Sincronización fallida",
       "sync_pending": "Sincronización pendiente",
-      "window": "Ventana {number}: {title}{unread, plural, =0 {} other {, {unread} sin leer}}{highlight, select, true {, resaltado} other {}}"
+      "window": "Ventana {number}: {title}{unread, plural, =0 {} other {, {unread} sin leer}}{highlight, select, true {, resaltado} other {}}",
+      "unread_notifications": "{capped, select, true {{count, number}+ notificaciones sin leer} other {{count, plural, one {# notificación sin leer} other {# notificaciones sin leer}}}}"
     },
     "via_mark": {
       "label": "vía {accounts}"

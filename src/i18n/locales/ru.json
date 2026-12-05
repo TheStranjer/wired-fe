@@ -548,6 +548,12 @@
         "nothing": "Нет ничего нового, к чему можно перейти",
         "summary": "Прокрутить сфокусированное окно до первого нового сообщения",
         "usage": "/перейти {new}"
+      },
+      "who": {
+        "not_found": "Сервер @{handle} не может найти этот пост",
+        "summary": "Посмотреть, кто добавил запись в избранное, кто поделился ею (boost) и кто на неё отреагировал",
+        "usage": "/who [метка] [избранное|репосты|реакции]",
+        "usage_error": "Использование: {usage}"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# панель} other {# панелей}}",
@@ -763,7 +769,8 @@
       "scrobbles": "{owner, select, handle {сервер @{handle}} other {Этот сервер}}{brand} не может делиться прослушиваниями",
       "home_marker": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} не может сохранить ваше место в домашней ленте",
       "notifications_marker": "{owner, select, handle {@{handle}'s server} other {Этот сервер}}{brand} не может сохранить ваше место в уведомлениях",
-      "filters_v1": "{owner, select, handle {@{handle}'s server} other {Этот сервер}}{brand} не может перечислить ваши фильтры"
+      "filters_v1": "{owner, select, handle {@{handle}'s server} other {Этот сервер}}{brand} не может перечислить ваши фильтры",
+      "unread_count": "{owner, select, handle {@{handle}'s сервер} other {Этот сервер}}{brand} не может посчитать непрочитанные уведомления"
     }
   },
   "features": {
@@ -1066,7 +1073,13 @@
       "log_label": "Регистрировать сообщения",
       "send": "Отправить",
       "signed_out": "Войдите, чтобы скробблить.",
-      "title": "Заголовок"
+      "title": "Заголовок",
+      "artist_guessed": "Я догадался по видео — проверь это.",
+      "look_up": "Найти",
+      "looking_up": "Ищу…",
+      "lookup_failed": "Не удалось найти эту ссылку. {reason, select, network {Сервис не ответил.} notFound {Трек не был найден.} other {Ответ не удалось прочитать.}}",
+      "lookup_filled": "Заполнено из {source, select, youtube {YouTube} other {the link}}.",
+      "lookup_not_handled": "По этой ссылке нельзя выполнить поиск. Заполните поля самостоятельно."
     },
     "report": {
       "no_rule": "Отметьте как минимум одно правило.",
@@ -1108,6 +1121,15 @@
       "save": "Сохранить",
       "whole_word": "Целое слово",
       "whole_word_mark": "целое слово"
+    },
+    "engagement": {
+      "no_boosts": "Никто ещё не продвинул этот пост.",
+      "no_favourites": "Никто ещё не добавил этот пост в избранное.",
+      "no_reactions": "Никто ещё не отреагировал на этот пост.",
+      "tab_boosts": "Усиления",
+      "tab_favourites": "Избранное",
+      "tab_reactions": "Реакции",
+      "tabs_label": "Списки вовлечённости"
     }
   },
   "format": {
@@ -1211,7 +1233,9 @@
     "filters_stale": "Изменение было сохранено, но список фильтров не удалось перезагрузить: {error}",
     "filters_title": "фильтры · @{handle}",
     "setting_listen_max_age": "Самое старое прослушивание, которое отображает карточка: 30m, 5h или 2d",
-    "setting_listens": "Покажите последнее прослушивание автора на его карточках"
+    "setting_listens": "Покажите последнее прослушивание автора на его карточках",
+    "engagement_by_title": "кто · сообщение от @{handle}",
+    "engagement_title": "кто · [{label}]"
   },
   "ui": {
     "account_picker_dialog": {
@@ -1333,7 +1357,10 @@
       "pin": "Закрепить",
       "thread": "Открыть тему",
       "unpin": "Открепить",
-      "report": "Отчёт…"
+      "report": "Отчёт…",
+      "who_boosted": "Кто сделал буст?",
+      "who_favourited": "Кто добавил в избранное",
+      "who_reacted": "Кто отреагировал?"
     },
     "post_article": {
       "direct": "Прямое сообщение {label} от {handle}",
@@ -1356,7 +1383,11 @@
       "you_bookmarked": "Вы добавили это в закладки",
       "you_boosted": "Вы продвинули это",
       "you_favourited": "Вы добавили это в избранное",
-      "you_reacted": "Вы отреагировали реакцией {name}"
+      "you_reacted": "Вы отреагировали реакцией {name}",
+      "see_boosted": "Посмотреть, кто поддержал, {count, plural, one {# человек} other {# человек}}",
+      "see_favourited": "Посмотреть, кто добавил в избранное, {count, plural, one {# person} other {# people}}",
+      "see_reacted": "Посмотреть, кто отреагировал реакцией {name}, {count, plural, one {# человек} other {# людей}}",
+      "see_replies": "Посмотрите ветку, {count, plural, one {# ответ} few {# ответа} many {# ответов} other {# ответов}}"
     },
     "post_row_head": {
       "reply_to": "↳ по поводу {label}:",
@@ -1380,7 +1411,8 @@
       "posting_as": "Публикую как {label}, изменить",
       "sync_failed": "Синхронизация не удалась",
       "sync_pending": "Синхронизация ожидается",
-      "window": "Окно {number}: {title}{unread, plural, =0 {} other {, {unread} непрочитанных}}{highlight, select, true {, выделено} other {}}"
+      "window": "Окно {number}: {title}{unread, plural, =0 {} other {, {unread} непрочитанных}}{highlight, select, true {, выделено} other {}}",
+      "unread_notifications": "{capped, select, true {{count, number}+ непрочитанных уведомлений} other {{count, plural, one {# непрочитанное уведомление} few {# непрочитанных уведомления} many {# непрочитанных уведомлений} other {# непрочитанных уведомлений}}}}"
     },
     "via_mark": {
       "label": "через {accounts}"

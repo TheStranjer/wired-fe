@@ -548,6 +548,12 @@
         "nothing": "Keine neuen Sprungziele vorhanden",
         "summary": "Das fokussierte Fenster zum ersten neuen Beitrag scrollen",
         "usage": "/springen {new}"
+      },
+      "who": {
+        "not_found": "Der Server von @{handle} kann diesen Beitrag nicht finden",
+        "summary": "Ansehen, wer einen Beitrag als Favorit markiert, wer ihn geboostet hat oder wer darauf reagiert hat",
+        "usage": "/who [Label] [Favoriten|Boosts|Reaktionen]",
+        "usage_error": "Verwendung: {usage}"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# Bereich} other {# Bereiche}}",
@@ -763,7 +769,8 @@
       "scrobbles": "{owner, select, handle {der Server von @{handle}} other {Dieser Server}}{brand} kann keine Wiedergaben teilen",
       "home_marker": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} kann deinen Platz in der Home-Timeline nicht behalten",
       "notifications_marker": "{owner, select, handle {@{handle}'s server} other {Dieser Server}}{brand} kann deinen Platz in den Benachrichtigungen nicht freihalten",
-      "filters_v1": "{owner, select, handle {@{handle}'s server} other {Dieser Server}}{brand} kann deine Filter nicht auflisten"
+      "filters_v1": "{owner, select, handle {@{handle}'s server} other {Dieser Server}}{brand} kann deine Filter nicht auflisten",
+      "unread_count": "{owner, select, handle {@{handle}'s Server} other {Dieser Server}}{brand} kann ungelesene Benachrichtigungen nicht zählen"
     }
   },
   "features": {
@@ -1066,7 +1073,13 @@
       "log_label": "Nachrichten aufzeichnen",
       "send": "Senden",
       "signed_out": "Melde dich an, um zu scrobbeln.",
-      "title": "Titel"
+      "title": "Titel",
+      "artist_guessed": "Habe es aus dem Video geschlossen — überprüfe es.",
+      "look_up": "Suchen",
+      "looking_up": "Suche…",
+      "lookup_failed": "Konnte diesen Link nicht abrufen. {reason, select, network {Der Dienst hat nicht geantwortet.} notFound {Die Spur wurde nicht gefunden.} other {Die Antwort konnte nicht gelesen werden.}}",
+      "lookup_filled": "Ausgefüllt von {source, select, youtube {YouTube} other {the link}}.",
+      "lookup_not_handled": "Dieser Link kann nicht abgerufen werden. Füllen Sie die Felder selbst aus."
     },
     "report": {
       "no_rule": "Wählen Sie mindestens eine Regel aus.",
@@ -1108,6 +1121,15 @@
       "save": "Speichern",
       "whole_word": "Ganzes Wort",
       "whole_word_mark": "Ganzes Wort"
+    },
+    "engagement": {
+      "no_boosts": "Niemand hat diesen Beitrag bisher gefördert.",
+      "no_favourites": "Niemand hat diesen Beitrag bisher als Favorit markiert.",
+      "no_reactions": "Noch hat niemand auf diesen Beitrag reagiert.",
+      "tab_boosts": "Verbesserungen",
+      "tab_favourites": "Favoriten",
+      "tab_reactions": "Reaktionen",
+      "tabs_label": "Interaktionslisten"
     }
   },
   "format": {
@@ -1211,7 +1233,9 @@
     "filters_stale": "Die Änderung wurde gespeichert, aber die Filterliste konnte nicht neu geladen werden: {error}",
     "filters_title": "Filter · @{handle}",
     "setting_listen_max_age": "Die älteste Wiedergabe, die eine Karte anzeigt: 30m, 5h oder 2d",
-    "setting_listens": "Zeige die letzte Wiedergabe eines Autors auf seinen Karten an"
+    "setting_listens": "Zeige die letzte Wiedergabe eines Autors auf seinen Karten an",
+    "engagement_by_title": "wer · Beitrag von @{handle}",
+    "engagement_title": "wer · [{label}]"
   },
   "ui": {
     "account_picker_dialog": {
@@ -1333,7 +1357,10 @@
       "pin": "Anheften",
       "thread": "Thread öffnen",
       "unpin": "Anheften aufheben",
-      "report": "Bericht…"
+      "report": "Bericht…",
+      "who_boosted": "Wer hat geboostet?",
+      "who_favourited": "Wer hat es als Favorit markiert",
+      "who_reacted": "Wer hat reagiert?"
     },
     "post_article": {
       "direct": "Direktnachricht {label} von {handle}",
@@ -1356,7 +1383,11 @@
       "you_bookmarked": "Du hast dies zu deinen Lesezeichen hinzugefügt",
       "you_boosted": "Du hast das beworben",
       "you_favourited": "Du hast dies zu deinen Favoriten hinzugefügt",
-      "you_reacted": "Du hast mit {name} reagiert"
+      "you_reacted": "Du hast mit {name} reagiert",
+      "see_boosted": "Sehen, wer geboostet hat, {count, plural, one {# Person} other {# Personen}}",
+      "see_favourited": "Sehen, wer es favorisiert hat, {count, plural, one {# person} other {# people}}",
+      "see_reacted": "Sehen, wer mit {name} reagiert hat, {count, plural, one {# Person} other {# Personen}}",
+      "see_replies": "Siehe den Thread, {count, plural, one {# Antwort} other {# Antworten}}"
     },
     "post_row_head": {
       "reply_to": "↳ bezüglich {label}:",
@@ -1380,7 +1411,8 @@
       "posting_as": "Als {label} posten, ändern",
       "sync_failed": "Synchronisierung fehlgeschlagen",
       "sync_pending": "Synchronisierung ausstehend",
-      "window": "Fenster {number}: {title}{unread, plural, =0 {} other {, {unread} ungelesen}}{highlight, select, true {, markiert} other {}}"
+      "window": "Fenster {number}: {title}{unread, plural, =0 {} other {, {unread} ungelesen}}{highlight, select, true {, markiert} other {}}",
+      "unread_notifications": "{capped, select, true {{count, number}+ ungelesene Benachrichtigungen} other {{count, plural, one {# ungelesene Benachrichtigung} other {# ungelesene Benachrichtigungen}}}}"
     },
     "via_mark": {
       "label": "über {accounts}"

@@ -548,6 +548,12 @@
         "nothing": "移動できる新しい項目はありません",
         "summary": "フォーカスされているウィンドウを最初の新しい投稿までスクロールする",
         "usage": "/ジャンプ {new}"
+      },
+      "who": {
+        "not_found": "@{handle}のサーバーはその投稿を見つけられません",
+        "summary": "投稿を誰がお気に入りにしたか、誰がブーストしたか、誰がリアクションしたかを確認する",
+        "usage": "/who [ラベル] [お気に入り|ブースト|リアクション]",
+        "usage_error": "使用法: {usage}"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# ペイン} other {# ペイン}}",
@@ -763,7 +769,8 @@
       "scrobbles": "{owner, select, handle {@{handle}のサーバー} other {このサーバー}}{brand}は再生を共有できません",
       "home_marker": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} はホームタイムラインであなたの位置を保持できません",
       "notifications_marker": "{owner, select, handle {@{handle}'s server} other {このサーバー}}{brand} は通知であなたの順番を保持できません",
-      "filters_v1": "{owner, select, handle {@{handle}'s server} other {このサーバー}}{brand} はあなたのフィルターを一覧表示できません"
+      "filters_v1": "{owner, select, handle {@{handle}'s server} other {このサーバー}}{brand} はあなたのフィルターを一覧表示できません",
+      "unread_count": "{owner, select, handle {@{handle}'s サーバー} other {このサーバー}}{brand} は未読の通知をカウントできません"
     }
   },
   "features": {
@@ -1066,7 +1073,13 @@
       "log_label": "メッセージを記録する",
       "send": "送信",
       "signed_out": "再生履歴を記録するにはサインインしてください。",
-      "title": "タイトル"
+      "title": "タイトル",
+      "artist_guessed": "動画から推測しました — 確認してください。",
+      "look_up": "検索",
+      "looking_up": "検索中…",
+      "lookup_failed": "このリンクを検索できませんでした。 {reason, select, network {サービスが応答しませんでした。} notFound {トラックが見つかりませんでした。} other {応答を読み取れませんでした。}}",
+      "lookup_filled": "次の出典から入力されました: {source, select, youtube {YouTube} other {the link}}.",
+      "lookup_not_handled": "このリンクは参照できません。フィールドはご自身で入力してください。"
     },
     "report": {
       "no_rule": "少なくとも1つのルールにチェックしてください。",
@@ -1108,6 +1121,15 @@
       "save": "保存",
       "whole_word": "単語全体",
       "whole_word_mark": "単語全体"
+    },
+    "engagement": {
+      "no_boosts": "この投稿はまだブーストされていません。",
+      "no_favourites": "この投稿をお気に入りに追加したユーザーはいません。",
+      "no_reactions": "この投稿にはまだリアクションがありません。",
+      "tab_boosts": "ブースト",
+      "tab_favourites": "お気に入り",
+      "tab_reactions": "リアクション",
+      "tabs_label": "エンゲージメント一覧"
     }
   },
   "format": {
@@ -1211,7 +1233,9 @@
     "filters_stale": "変更は保存されましたが、フィルターリストを再読み込みできませんでした: {error}",
     "filters_title": "フィルター · @{handle}",
     "setting_listen_max_age": "カードが表示する最も古い再生: 30m、5hまたは2d",
-    "setting_listens": "作者の最新の再生をカードに表示する"
+    "setting_listens": "作者の最新の再生をカードに表示する",
+    "engagement_by_title": "誰 · @{handle}の投稿",
+    "engagement_title": "誰 · [{label}]"
   },
   "ui": {
     "account_picker_dialog": {
@@ -1333,7 +1357,10 @@
       "pin": "ピン留めする",
       "thread": "スレッドを開く",
       "unpin": "ピン留めを解除",
-      "report": "報告…"
+      "report": "報告…",
+      "who_boosted": "誰がブーストした？",
+      "who_favourited": "誰がお気に入りにしましたか",
+      "who_reacted": "誰が反応しましたか？"
     },
     "post_article": {
       "direct": "ダイレクトメッセージ {label}（{handle}から）",
@@ -1356,7 +1383,11 @@
       "you_bookmarked": "これをブックマークしました",
       "you_boosted": "これをブーストしました",
       "you_favourited": "これをお気に入りにしました",
-      "you_reacted": "あなたは{ name }で反応しました"
+      "you_reacted": "あなたは{ name }で反応しました",
+      "see_boosted": "誰がブーストしたかを見る, {count, plural, one {# 人} other {# 人}}",
+      "see_favourited": "お気に入りにした人を見る, {count, plural, one {# person} other {# people}}",
+      "see_reacted": "{name}にリアクションした人を見る、{count, plural, one {# 人} other {# 人}}",
+      "see_replies": "スレッドを確認してください、{count, plural, one {# 件の返信} other {# 件の返信}}"
     },
     "post_row_head": {
       "reply_to": "↳ {label}について:",
@@ -1380,7 +1411,8 @@
       "posting_as": "{label}として投稿中, 変更",
       "sync_failed": "同期に失敗しました",
       "sync_pending": "同期保留中",
-      "window": "ウィンドウ {number}: {title}{unread, plural, =0 {} other {, {unread}件の未読}}{highlight, select, true {, 強調表示} other {}}"
+      "window": "ウィンドウ {number}: {title}{unread, plural, =0 {} other {, {unread}件の未読}}{highlight, select, true {, 強調表示} other {}}",
+      "unread_notifications": "{capped, select, true {{count, number}+件の未読通知} other {{count, plural, one {# 件の未読通知} other {# 件の未読通知}}}}"
     },
     "via_mark": {
       "label": "{accounts}経由"

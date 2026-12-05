@@ -548,6 +548,12 @@
         "nothing": "没有新的可跳转项",
         "summary": "将焦点窗口滚动到第一个新帖子",
         "usage": "/跳转 {new}"
+      },
+      "who": {
+        "not_found": "@{handle}的服务器找不到该帖子",
+        "summary": "查看谁将帖子标为收藏、谁转发（boost）了该帖子或谁对其做出了反应",
+        "usage": "/who [标签] [收藏|转发|反应]",
+        "usage_error": "用法: {usage}"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# 窗格} other {# 窗格}}",
@@ -763,7 +769,8 @@
       "scrobbles": "{owner, select, handle {@{handle} 的服务器} other {此服务器}}{brand} 无法共享收听记录",
       "home_marker": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} 无法在主时间线中为你保留位置",
       "notifications_marker": "{owner, select, handle {@{handle}'s server} other {此服务器}}{brand} 无法在通知中为你保留位置",
-      "filters_v1": "{owner, select, handle {@{handle}'s server} other {此服务器}}{brand} 无法列出你的筛选器"
+      "filters_v1": "{owner, select, handle {@{handle}'s server} other {此服务器}}{brand} 无法列出你的筛选器",
+      "unread_count": "{owner, select, handle {@{handle}'s 服务器} other {此服务器}}{brand} 无法计算未读通知"
     }
   },
   "features": {
@@ -1066,7 +1073,13 @@
       "log_label": "记录消息",
       "send": "发送",
       "signed_out": "登录以开始记录播放（scrobble）。",
-      "title": "标题"
+      "title": "标题",
+      "artist_guessed": "从视频猜的——检查一下。",
+      "look_up": "查找",
+      "looking_up": "正在查找…",
+      "lookup_failed": "无法查找此链接。 {reason, select, network {服务没有响应。} notFound {未找到该曲目。} other {无法读取响应。}}",
+      "lookup_filled": "已从 {source, select, youtube {YouTube} other {the link}} 填写。",
+      "lookup_not_handled": "无法查找此链接。请自己填写字段。"
     },
     "report": {
       "no_rule": "请至少勾选一条规则。",
@@ -1108,6 +1121,15 @@
       "save": "保存",
       "whole_word": "整词",
       "whole_word_mark": "整词"
+    },
+    "engagement": {
+      "no_boosts": "还没有人推广这篇帖子。",
+      "no_favourites": "还没有人将此帖子标为收藏。",
+      "no_reactions": "还没有人对这条帖子做出反应。",
+      "tab_boosts": "提升",
+      "tab_favourites": "收藏",
+      "tab_reactions": "反应",
+      "tabs_label": "参与列表"
     }
   },
   "format": {
@@ -1211,7 +1233,9 @@
     "filters_stale": "更改已保存，但无法重新加载筛选器列表: {error}",
     "filters_title": "筛选 · @{handle}",
     "setting_listen_max_age": "卡片显示的最早收听时间：30m、5h 或 2d",
-    "setting_listens": "在其卡片上显示作者的最近一次收听"
+    "setting_listens": "在其卡片上显示作者的最近一次收听",
+    "engagement_by_title": "谁 · @{handle} 的帖子",
+    "engagement_title": "谁 · [{label}]"
   },
   "ui": {
     "account_picker_dialog": {
@@ -1333,7 +1357,10 @@
       "pin": "固定",
       "thread": "打开主题",
       "unpin": "取消固定",
-      "report": "报告…"
+      "report": "报告…",
+      "who_boosted": "谁提升了？",
+      "who_favourited": "谁收藏了",
+      "who_reacted": "谁做出了反应？"
     },
     "post_article": {
       "direct": "来自{handle}的直接消息 {label}",
@@ -1356,7 +1383,11 @@
       "you_bookmarked": "你已将此加入书签",
       "you_boosted": "你已推广此内容",
       "you_favourited": "你已将其加入收藏",
-      "you_reacted": "你用{name}做了反应"
+      "you_reacted": "你用{name}做了反应",
+      "see_boosted": "查看谁助推了, {count, plural, one {# 人} other {# 人}}",
+      "see_favourited": "查看谁收藏了, {count, plural, one {# person} other {# people}}",
+      "see_reacted": "查看谁用 {name} 做了反应，{count, plural, one {# 人} other {# 人}}",
+      "see_replies": "查看该主题，{count, plural, one {# 条回复} other {# 条回复}}"
     },
     "post_row_head": {
       "reply_to": "↳ 关于 {label}:",
@@ -1380,7 +1411,8 @@
       "posting_as": "以 {label} 身份发布, 更改",
       "sync_failed": "同步失败",
       "sync_pending": "同步等待中",
-      "window": "窗口 {number}: {title}{unread, plural, =0 {} other {, {unread} 未读}}{highlight, select, true {, 已突出显示} other {}}"
+      "window": "窗口 {number}: {title}{unread, plural, =0 {} other {, {unread} 未读}}{highlight, select, true {, 已突出显示} other {}}",
+      "unread_notifications": "{capped, select, true {{count, number}+ 条未读通知} other {{count, plural, one {# 条未读通知} other {# 条未读通知}}}}"
     },
     "via_mark": {
       "label": "通过 {accounts}"
