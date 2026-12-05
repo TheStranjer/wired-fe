@@ -138,6 +138,14 @@ describe('theme tokens', () => {
     expect(lacking).toStrictEqual([]);
   });
 
+  it('defines the proportional font, apart from the monospace one, in every theme', () => {
+    const lacking = [...themes]
+      .filter(([, defined]) => !defined.has('--font-prose') || !defined.has('--font-mono'))
+      .map(([theme]) => theme);
+
+    expect(lacking).toStrictEqual([]);
+  });
+
   it('resolves every var() in every stylesheet in every theme', () => {
     const sheets = { ...MODULE_CSS, ...THEME_CSS };
 

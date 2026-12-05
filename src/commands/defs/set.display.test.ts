@@ -60,6 +60,30 @@ describe('/set density', () => {
   });
 });
 
+describe('/set bodyFont', () => {
+  it.each(['mono', 'prose'])('sets %s, dispatches the patch and prints it back', async (word) => {
+    const { context, print } = contextWith();
+
+    const outcome = await command.run(`bodyFont ${word}`, context);
+
+    expect(outcome).toStrictEqual({ ok: true });
+    expect(context.dispatch).toHaveBeenCalledWith({
+      type: 'settings',
+      settings: { bodyFont: word },
+    });
+    expect(print).toHaveBeenCalledWith(`bodyFont = ${word}`);
+  });
+
+  it('refuses a word the knob does not list, naming the ones it does', async () => {
+    const { context } = contextWith();
+
+    const outcome = await command.run('bodyFont serif', context);
+
+    expect(outcome).toStrictEqual({ ok: false, message: 'bodyFont takes mono|prose' });
+    expect(context.dispatch).not.toHaveBeenCalled();
+  });
+});
+
 describe.each(['avatars', 'images'])('/set %s', (key) => {
   it('prints the knob’s one line as on by default and off once turned', async () => {
     const off = contextWith({ ...DEFAULT_SETTINGS, avatars: false, images: false });

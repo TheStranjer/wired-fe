@@ -6,20 +6,14 @@
  * pseudomonochrome (decision 16), near-black with grey-white text, lime kept
  * for `--color-accent` and the borders. `lain` is the pink-and-dark
  * Wicked-Lain palette, `bnet` the Battle.net blue-and-gold one. Warnings and
- * errors stay amber and red (kept readable in each theme) so they read as
- * different from ordinary text.
+ * errors stay amber and red so they read as different from ordinary text.
  *
- * The focused thing glows: `--color-border-focus` is the bright accent border
- * of whatever holds focus (the focused pane or float, dialogs, open menus),
- * and `--color-border-idle` is a dimmer version of it for everything else
- * (unfocused panes, split gutters, title-bar rules, dividers; focus is also
- * marked by `[*]` in the title, never by colour alone). Borders are not text,
- * so they are exempt from the 4.5:1 rule below, but each keeps at least 3:1
- * against `--color-bg` (WCAG 1.4.11) and the two stay visibly distinct.
- * `--color-border-popup` is the neutral grey frame of the suggestion list
- * (WFE-303): the same in every theme, so it is neither the accent nor the
- * error red. `--border-width` and `--border-width-focus` are the matching
- * thicknesses.
+ * `--color-border-focus` frames whatever holds focus, `--color-border-idle`
+ * everything else (decision 16), `--border-width` and `--border-width-focus`
+ * are the matching thicknesses, and `--color-border-popup` is the suggestion
+ * list's grey frame (WFE-303), the same in every theme. Borders are not text,
+ * so they are exempt from the 4.5:1 rule below, but the focus and idle ones
+ * keep at least 3:1 against `--color-bg` (WCAG 1.4.11).
  *
  * Every color here is text on `--color-bg` or on `--color-bar-bg` somewhere in
  * the shell, so every one of them clears 4.5:1 against both (WCAG 2.1 AA at the
@@ -52,10 +46,21 @@
   --effect-glow: #33dd6659;
   --effect-scanline: #00000026;
   --font-mono: ui-monospace, 'DejaVu Sans Mono', 'Liberation Mono', monospace;
+  --font-prose:
+    system-ui, -apple-system, 'Segoe UI', 'Roboto', 'Noto Sans', 'Liberation Sans', sans-serif;
+  --font-content: var(--font-mono);
   --font-size: 14px;
   --line-height: 1.4;
+  --line-height-prose: 1.5;
+  --line-height-content: var(--line-height);
   --space: 0.5rem;
   --link-card-thumb: 72px;
+}
+
+/* `bodyFont: 'prose'` (decision 16), set by src/app/useTheme. */
+:root[data-body-font='prose'] {
+  --font-content: var(--font-prose);
+  --line-height-content: var(--line-height-prose);
 }
 
 /* lain: near-black behind soft rose text, the accent a hot pink. */

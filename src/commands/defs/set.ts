@@ -23,6 +23,7 @@ import { PLACEMENTS } from '../../state/placement';
 import { capabilitiesFor } from '../../state/selectors';
 import { SETTING_KEYS, type SettingKey } from '../../state/settingKeys';
 import {
+  BODY_FONTS,
   CLOCK_FORMATS,
   DENSITIES,
   type Settings,
@@ -100,6 +101,7 @@ function choice<T extends string>(
 
 /** How each enum knob turns. */
 const ENUM_TURNS: Readonly<Record<EnumKey, Choose>> = {
+  bodyFont: choice(BODY_FONTS, (bodyFont) => ({ bodyFont })),
   clockFormat: choice(CLOCK_FORMATS, (clockFormat) => ({ clockFormat })),
   defaultVisibility: choice(VISIBILITIES, (defaultVisibility) => ({ defaultVisibility })),
   density: choice(DENSITIES, (density) => ({ density })),

@@ -8,6 +8,7 @@
 
 import { PLACEMENTS } from './placement';
 import {
+  BODY_FONTS,
   CLOCK_FORMATS,
   DENSITIES,
   type Settings,
@@ -43,6 +44,14 @@ export const SETTING_KEYS: readonly SettingKey[] = [
     kind: 'boolean',
     get description(): string {
       return t('state.setting_avatars');
+    },
+  },
+  {
+    key: 'bodyFont',
+    kind: 'enum',
+    values: BODY_FONTS,
+    get description(): string {
+      return t('state.setting_body_font');
     },
   },
   {
