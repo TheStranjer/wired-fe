@@ -431,6 +431,10 @@
         "summary": "Reply in one line; with no text, open a composer (r prefills, Shift+r composes)",
         "usage": "/reply [label] [text]"
       },
+      "report": {
+        "summary": "Report an account to the moderators",
+        "usage": "/report [label|@user] [comment]"
+      },
       "resize": {
         "nothing_to_resize": "Nothing to resize",
         "summary": "Resize the focused pane by percentage points, or set its share",
@@ -867,6 +871,12 @@
       "waiting_approval": "Account created. It is awaiting approval by a moderator.",
       "waiting_confirmation": "Account created. Check your email to confirm your address, then log in."
     },
+    "report": {
+      "no_rule": "Check at least one rule.",
+      "no_text": "(no text)",
+      "post_not_found": "A checked post could not be found on your server.",
+      "sent": "Report sent to the moderators of {server}."
+    },
     "route": {
       "follow_hint": "Type /follow to follow @{acct}",
       "no_account": "Not signed in to {host}. Type /connect to log in there.",
@@ -1097,6 +1107,7 @@
       "open": "Open in browser",
       "pin": "Pin",
       "quote": "Quote",
+      "report": "Report…",
       "thread": "Open thread",
       "unpin": "Unpin"
     },
@@ -1132,6 +1143,28 @@
     "react_button": {
       "label": "React to post {label}"
     },
+    "report_dialog": {
+      "cancel": "Cancel",
+      "categories": "Category",
+      "category_legal": "Illegal content",
+      "category_other": "Other",
+      "category_spam": "Spam",
+      "category_violation": "Breaks server rules",
+      "comment": "Comment",
+      "counter": "{used}/{max}",
+      "forward": "Forward to {domain}",
+      "posts": "Posts",
+      "rules": "Broken rules",
+      "send": "Send",
+      "sending": "Sending the report",
+      "title": "Report @{handle}"
+    },
+    "report_follow_up": {
+      "block": "Block",
+      "mute": "Mute",
+      "not_now": "Not now",
+      "title": "Also mute or block @{handle}?"
+    },
     "status_line": {
       "close_desktop": "Close desktop {number}",
       "desktop": "Desktop {number}{active, select, true {, active} other {}}{unread, plural, =0 {} other {, {unread} unread}}{highlight, select, true {, highlighted} other {}}",
@@ -1151,7 +1184,9 @@
       "blocked": "blocked",
       "followed_by": "they follow you",
       "following": "you follow them",
+      "menu": "More actions for @{handle}",
       "muted": "muted",
+      "report": "Report @{handle}…",
       "show_followers": "Show {count, plural, one {# follower} other {# followers}} of @{handle}",
       "show_following": "Show {count, plural, one {# account} other {# accounts}} followed by @{handle}",
       "verified": "verified",

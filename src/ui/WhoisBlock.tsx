@@ -11,6 +11,7 @@
  */
 import type { JSX, ReactNode } from 'react';
 
+import { ProfileMenu } from './ProfileMenu';
 import { RemoteHtml } from './RemoteHtml';
 import styles from './WhoisBlock.module.css';
 import { formatDay } from '../i18n/format';
@@ -55,10 +56,12 @@ export type WhoisBlockProps = {
   };
   /** Open the list a counter names, as `/followers` or `/following` would. */
   readonly onShowList: (which: FollowList) => void;
+  /** Report the account; absent (your own, or signed out) shows no menu. */
+  readonly onReport?: (() => void) | undefined;
 };
 
 /** The account's own data in {@link WhoisBlockProps}: everything but the handlers. */
-export type WhoisData = Omit<WhoisBlockProps, 'onShowList'>;
+export type WhoisData = Omit<WhoisBlockProps, 'onShowList' | 'onReport'>;
 
 /** The relationships in speaking order, each with the words it speaks. */
 const RELATIONSHIPS: readonly [keyof WhoisBlockProps['relationships'], MessageKey][] = [
@@ -162,7 +165,7 @@ function CountsLine(
 /** The account header of a profile window, IRC whois style. */
 export function WhoisBlock(props: WhoisBlockProps & { readonly card?: boolean }): JSX.Element {
   const { displayName, handle, bioHtml, fields, counts, joined, relationships, onShowList } = props;
-  const { card = false } = props;
+  const { card = false, onReport } = props;
   const t = useT();
   const words = relationshipWords(t, relationships);
   return (
@@ -178,6 +181,7 @@ export function WhoisBlock(props: WhoisBlockProps & { readonly card?: boolean })
       ))}
       <CountsLine counts={counts} handle={handle} joined={joined} onShowList={onShowList} />
       {words.length === 0 ? undefined : <WhoisLine indent>{words.join(' · ')}</WhoisLine>}
+      {onReport === undefined ? undefined : <ProfileMenu handle={handle} onReport={onReport} />}
     </div>
   );
 }

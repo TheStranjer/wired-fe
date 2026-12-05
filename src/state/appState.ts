@@ -1,10 +1,8 @@
 /**
  * The whole application as one immutable value, and the reducer that moves it
- * (AGENTS.md "Layout": src/state is the pure app state). Windows and their
- * scrollbacks, the accounts, what their instances turned out to be, the
- * keyboard's mode and the settings sit in one place so a command, a hotkey and
- * a click ask for one transition. Every case returns the state it was handed
- * when the action changes nothing; the pieces live in ./appReducer.
+ * (AGENTS.md "Layout": src/state is the pure app state), so a command, a hotkey
+ * and a click ask for one transition. Every case returns the state it was
+ * handed when the action changes nothing; the pieces live in ./appReducer.
  */
 
 import { type AccountPick, withoutLonelyPick } from './accountPick';
@@ -23,6 +21,7 @@ import {
 import type { Buffer, LineLevel } from './buffer';
 import type { ComposerFields, ComposerMedia } from './draft';
 import { applyLayoutAction, applyWindowsAction } from './layoutSync';
+import type { ReportRequest } from './report';
 import { DEFAULT_SETTINGS, type Settings } from './settings';
 import { dropSignedOut } from './signedOut';
 import { INITIAL_SYNC, type SyncStatus } from './syncStatus';
@@ -78,6 +77,8 @@ export type AppState = {
   readonly startMenu: boolean;
   /** Whether the language list is open (WFE-310). */
   readonly languageMenu: boolean;
+  /** The open report, or null. */
+  readonly report: ReportRequest | null;
 };
 
 /** One thing that can happen to the application as a whole. */
@@ -126,6 +127,7 @@ export function initialAppState(settings: Settings = DEFAULT_SETTINGS): AppState
     accountPick: null,
     startMenu: false,
     languageMenu: false,
+    report: null,
   };
 }
 

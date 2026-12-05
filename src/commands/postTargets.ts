@@ -28,6 +28,7 @@ export const POST_TARGET_COMMANDS: readonly string[] = [
   'quote',
   'react',
   'reply',
+  'report',
   'select',
   'thread',
   'unblock',

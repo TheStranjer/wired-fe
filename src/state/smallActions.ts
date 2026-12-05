@@ -1,8 +1,8 @@
 /**
  * The app's small actions: sign-in, anonymous refusal, sync, alerts, the
- * notification relist, the account picker, the start menu and the language
- * list. Each is a one-line transition into its own slice; ./reducer hands them
- * here as one group. {@link SMALL_ACTION_TYPES} has to name every member of
+ * notification relist, the account picker, the start menu, the language list
+ * and the report dialog. Each is a one-line transition into its own slice;
+ * ./reducer hands them here as one group. {@link SMALL_ACTION_TYPES} has to name every member of
  * {@link SmallAction} for this file to compile, and {@link smallReducer}'s
  * switches are exhaustive, so a new small action cannot quietly find no home.
  */
@@ -13,11 +13,12 @@ import { type AnonRefusalAction, anonRefusalReducer } from './anonRefusal';
 import type { AppState } from './appState';
 import { type LanguageMenuAction, languageMenuReducer } from './languageMenu';
 import { type RelistAction, relistReducer } from './notificationFilter';
+import { type ReportAction, reportReducer } from './report';
 import { type SignInAction, signInReducer } from './signIn';
 import { type StartMenuAction, startMenuReducer } from './startMenu';
 import { type SyncAction, syncReducer } from './syncStatus';
 
-/** The sign-in, sync, alert, relist, account picker, start menu and language list actions: each a one-line transition, handled by {@link smallReducer}. */
+/** The sign-in, sync, alert, relist, account picker, start menu, language list and report actions: each a one-line transition, handled by {@link smallReducer}. */
 type SmallAction =
   | SignInAction
   | AnonRefusalAction
@@ -26,7 +27,8 @@ type SmallAction =
   | RelistAction
   | AccountPickAction
   | StartMenuAction
-  | LanguageMenuAction;
+  | LanguageMenuAction
+  | ReportAction;
 
 /** The action types of {@link SmallAction}, every one of them by name. */
 const SMALL_ACTION_TYPES: Record<SmallAction['type'], true> = {
@@ -41,6 +43,7 @@ const SMALL_ACTION_TYPES: Record<SmallAction['type'], true> = {
   closeAccountPick: true,
   startMenu: true,
   languageMenu: true,
+  report: true,
 };
 
 /** Whether this action is one of the small slices' (sign-in, sync, alerts, account picker). */
@@ -95,5 +98,7 @@ export function smallReducer(state: AppState, action: SmallAction): AppState {
       return withAlertDismissed(state);
     case 'relist':
       return relistReducer(state, action);
+    case 'report':
+      return reportReducer(state, action);
   }
 }

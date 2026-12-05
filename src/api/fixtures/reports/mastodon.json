@@ -1,0 +1,18 @@
+{
+  "report": {
+    "id": "48914",
+    "action_taken": false,
+    "action_taken_at": null,
+    "category": "violation",
+    "comment": "spam links",
+    "forwarded": true,
+    "created_at": "2026-12-04T10:15:00.000Z",
+    "status_ids": ["108882889550545820"],
+    "rule_ids": ["2"],
+    "target_account": { "id": "108366", "username": "spammer", "acct": "spammer@other.example" }
+  },
+  "rules": [
+    { "id": "1", "text": "Be kind.", "hint": "No harassment." },
+    { "id": "2", "text": "No spam.", "hint": "" }
+  ]
+}
