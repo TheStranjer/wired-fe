@@ -19,6 +19,7 @@ import type { Relationship } from '../../api/schemas/relationship';
 import type { ApiSession } from '../../api/session';
 import type { Result } from '../../lib/result';
 import { anonKey, isRefusedAnon } from '../../state/anonAccount';
+import { withProfile } from '../../state/bufferAccount';
 import { sessionFor, windowAccountKey } from '../../state/selectors';
 import type { Dispatch } from '../../state/StateContext';
 import { useAppDispatch, useAppState } from '../../state/StateContext';
@@ -139,5 +140,11 @@ export function useProfile(windowId: string): WhoisData | null {
     };
   }, [target, standing, origin, token, windowId, dispatch]);
 
-  return loaded === null ? null : whoisView(loaded.account, loaded.relationship, origin);
+  if (loaded === null) {
+    return null;
+  }
+  // A profile saved since this fetch (src/state/accountUpdated) wins over what was fetched.
+  const saved = state.savedProfiles.get(loaded.account.url);
+  const account = saved === undefined ? loaded.account : withProfile(loaded.account, saved);
+  return whoisView(account, loaded.relationship, origin);
 }

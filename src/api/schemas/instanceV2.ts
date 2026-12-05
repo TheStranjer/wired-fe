@@ -11,9 +11,10 @@ import * as v from 'valibot';
 import { type AnonymousReads, timelinesAccessReads } from './anonymousReads';
 import { extractPollLimits, nonNegativeInt, readKey } from './pollLimits';
 import type { PollLimits } from './pollLimits';
+import { type PublishedProfileLimits, mastodonProfileLimits } from './profileLimits';
 
 /** What WiredFE reads out of a v2 instance document. */
-export type InstanceV2 = {
+export type InstanceV2 = PublishedProfileLimits & {
   readonly title: string;
   readonly version: string;
   readonly mastodonApiVersion: number | null;
@@ -48,6 +49,7 @@ export const InstanceV2Schema: v.GenericSchema<unknown, InstanceV2> = v.pipe(
         'max_characters_per_option',
       ),
       anonymousReads: timelinesAccessReads(readKey(doc.configuration, 'timelines_access')),
+      ...mastodonProfileLimits(readKey(doc.configuration, 'accounts')),
     };
   }),
 );

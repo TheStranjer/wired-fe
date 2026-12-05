@@ -76,7 +76,6 @@ const WORDED_USAGE: readonly CommandDefinition[] = [
   unreact,
   vis,
   vote,
-  whois,
   win,
 ];
 
@@ -90,6 +89,8 @@ function catalog(): Messages {
     const views = VIEW_USAGE_COMMANDS.some((command) => command.name === name) ? ' {views}' : '';
     defs[name] = { summary: `summary of ${name}`, usage: `usage of ${name}${views}` };
   }
+  // `/whois` names its `edit` word as an argument, which a translation must keep.
+  defs[whois.name] = { summary: 'summary of whois {edit}', usage: 'usage of whois {edit}' };
   return { commands: { defs } };
 }
 
@@ -111,6 +112,13 @@ describe('commands /postas through /win in another language', () => {
       expect(command.usage).toBe(`usage of ${name}`);
     },
   );
+
+  it('puts the edit word into the summary and usage of /whois', () => {
+    installFakeLocale(catalog());
+
+    expect(whois.summary).toBe('summary of whois edit');
+    expect(whois.usage).toBe('usage of whois edit');
+  });
 
   it.each(VIEW_USAGE_COMMANDS.map((command) => [command.name, command] as const))(
     'puts the views into the usage of /%s',

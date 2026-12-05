@@ -6,6 +6,7 @@
  * the pane menus' dialog. Whether it is open lives in the app state, so
  * `/start`, its hotkeys and a click on the button all open the same menu; Esc
  * closes it and gives focus back to the button, as does a click outside it.
+ * While someone is signed in, `Edit profile` runs `/profile edit --in float`.
  * Its last row, `Language…` (WFE-310), runs `/lang --pick`, which swaps the
  * views for the list of interface languages (./LanguageList, the
  * `languageMenu` flag of the app state) until a language is chosen, whose
@@ -39,6 +40,12 @@ function languageEntry(label: string): PaneMenuEntry {
   };
 }
 
+/** The row that edits the signed-in profile, as a float like the views; none while signed out. */
+function profileEntries(signedIn: boolean, label: string): readonly PaneMenuEntry[] {
+  const text = '/profile edit --in float';
+  return signedIn ? [{ id: 'editProfile', label, text, literal: true, pick: null, ask: null }] : [];
+}
+
 /** The way to close both lists of the menu. */
 function useClose(): () => void {
   const dispatch = useAppDispatch();
@@ -51,16 +58,17 @@ function useClose(): () => void {
 /** The open list of views, id `id`: it takes focus on its first row as it opens, and a chosen row closes the menu and runs its line. */
 function StartPopup(props: { readonly id: string; readonly close: () => void }): JSX.Element {
   const registry = useAvailableRegistry();
-  const { settings } = useAppState();
+  const { settings, accounts } = useAppState();
   const { run } = usePostActions();
   const popupRef = useRef<HTMLDivElement | null>(null);
   const t = useT();
   const entries = useMemo(
     () => [
       ...startMenuEntries(paneMenuEntries(registry, settings.feeds, t)),
+      ...profileEntries(accounts.length > 0, t('app.menu_edit_profile')),
       languageEntry(t('app.language_row')),
     ],
-    [registry, settings.feeds, t],
+    [registry, settings.feeds, accounts.length, t],
   );
   useEffect(() => {
     popupRef.current?.querySelector('button')?.focus();

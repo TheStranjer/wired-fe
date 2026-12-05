@@ -1,0 +1,23 @@
+{
+  "id": "A1b2",
+  "username": "lain",
+  "acct": "lain",
+  "display_name": "Lain",
+  "locked": false,
+  "bot": true,
+  "created_at": "2026-11-12T00:00:00.000Z",
+  "note": "present day",
+  "url": "https://pleroma.example/users/lain",
+  "avatar": "https://pleroma.example/images/avi.png",
+  "header": "https://pleroma.example/images/banner.png",
+  "followers_count": 3,
+  "following_count": 2,
+  "statuses_count": 1,
+  "fields": [],
+  "source": {
+    "note": "present day",
+    "sensitive": false,
+    "fields": [],
+    "pleroma": { "actor_type": "Service", "discoverable": false }
+  }
+}

@@ -129,8 +129,15 @@ describe('/whois', () => {
   it('is also /wi and /profile, bound to navigation Shift+w', () => {
     expect(command.name).toBe('whois');
     expect(command.aliases).toStrictEqual(['wi', 'profile']);
-    expect(command.usage).toBe('/whois [label | @user@host]');
-    expect(command.summary).toBe("Open an account's profile window");
-    expect(command.bindings).toStrictEqual([{ mode: 'navigation', chord: 'Shift+w', args: '' }]);
+    expect(command.usage).toBe('/whois [label | @user@host | edit]');
+    expect(command.summary).toBe(
+      "Open an account's profile window; /profile edit changes your own",
+    );
+    expect(command.bindings).toStrictEqual([
+      { mode: 'navigation', chord: 'Shift+w', args: '' },
+      { mode: 'insert', chord: 'Ctrl+b Shift+e', args: 'edit' },
+      { mode: 'navigation', chord: 'Ctrl+b Shift+e', args: 'edit' },
+      { mode: 'navigation', chord: 'w e', args: 'edit' },
+    ]);
   });
 });

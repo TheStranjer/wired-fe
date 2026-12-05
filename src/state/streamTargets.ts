@@ -150,6 +150,7 @@ const TAKES_UPDATE: Record<WindowKind, TakesUpdate> = {
   composer: TAKES_NOTHING,
   feed: TAKES_NOTHING,
   feedEditor: TAKES_NOTHING,
+  editProfile: TAKES_NOTHING,
   people: TAKES_NOTHING,
   media: TAKES_NOTHING,
   follows: TAKES_NOTHING,

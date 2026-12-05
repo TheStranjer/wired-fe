@@ -9,7 +9,8 @@
  * scrollback: the active window belongs to another account and shows its own
  * instance's stream.
  * `/followers` and `/following` are not posted: they open the list as read by
- * that account (../followListRun).
+ * that account (../followListRun). Nor is `/profile edit`: it opens that
+ * account's profile editor (../editProfile).
  */
 
 import type { StoredAccount } from '../../accounts/accountStore';
@@ -17,6 +18,7 @@ import { findAccount } from '../../accounts/findAccount';
 import { createStatus } from '../../api/endpoints/statusWrite';
 import { describeApiError } from '../../api/errors';
 import { t } from '../../i18n/translate';
+import { editProfileAs } from '../editProfile';
 import { followListAs } from '../followListRun';
 import { notSignedInAs } from '../notSignedInAs';
 import { OK, fail } from '../outcome';
@@ -72,7 +74,8 @@ async function handle(args: string, context: CommandContext): Promise<CommandOut
   if (account === null) {
     return notSignedInAs(word, accounts);
   }
-  return await (followListAs(text, account, context) ?? postAs(context, account, text));
+  const opened = editProfileAs(text, account, context) ?? followListAs(text, account, context);
+  return await (opened ?? postAs(context, account, text));
 }
 
 /** The `/as` definition. */
