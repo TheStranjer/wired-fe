@@ -7,8 +7,9 @@
  * log region and the topic line name the account `@<acct>`, the way the
  * window was opened (src/state/profileWindow, src/commands/defs/whois).
  * The block's follow counts run `/followers` and `/following` for the
- * account, and where the instance has scrobbles its `listens` button runs
- * `/listens` (decision 23). Plain text typed here posts as the window's
+ * account, where the instance has scrobbles its `listens` button runs
+ * `/listens` (decision 23), and its menu runs `/report` (decision 26; not for
+ * your own or signed out). Plain text typed here posts as the window's
  * account, not into the profile's posts (src/state/postAsWindowAccount): a
  * `posted as @handle` line confirms it. The viewer's own profile adds an Edit
  * profile button (./useEditOwnProfile).
@@ -20,8 +21,14 @@ import { useEditOwnProfile } from './useEditOwnProfile';
 import { useProfile } from './useProfile';
 import { accountStatuses } from '../../api/endpoints/accountRead';
 import { useT } from '../../i18n/I18nProvider';
+import { isAnonKey } from '../../state/anonAccount';
 import { postAsWindowAccount } from '../../state/postAsWindowAccount';
-import { displayFor, sessionHasFeature, windowAccountKey } from '../../state/selectors';
+import {
+  accountByKey,
+  displayFor,
+  sessionHasFeature,
+  windowAccountKey,
+} from '../../state/selectors';
 import { useAppState } from '../../state/StateContext';
 import type { WindowKindDefinition } from '../../state/windowKind';
 import { WhoisBlock } from '../../ui/WhoisBlock';
@@ -39,7 +46,9 @@ function ProfileWindow({ windowId }: { readonly windowId: string }): JSX.Element
   const card = displayFor(state, windowId).density === 'cards';
   const onEdit = useEditOwnProfile(windowId);
   const logLabel = useT()('features.profile.log_label');
-  const hasListens = sessionHasFeature(state, windowAccountKey(state, windowId), 'scrobbles');
+  const key = windowAccountKey(state, windowId);
+  const hasListens = sessionHasFeature(state, key, 'scrobbles');
+  const reportable = !isAnonKey(key) && accountByKey(state, key)?.accountId !== target;
   const fetchPage: FetchPage = async (session, page, signal) =>
     await accountStatuses(session, target, page === undefined ? {} : { page }, signal);
   return (
@@ -49,6 +58,13 @@ function ProfileWindow({ windowId }: { readonly windowId: string }): JSX.Element
           {...whois}
           card={card}
           onEdit={onEdit}
+          onReport={
+            reportable
+              ? () => {
+                  run({ line: `/report @${whois.handle}`, prefill: false });
+                }
+              : undefined
+          }
           onShowList={(which) => {
             run({ line: `/${which} @${whois.handle}`, prefill: false });
           }}

@@ -1,7 +1,6 @@
 /**
- * The commands `/as` runs as another account instead of posting their text
- * (decision 6): the follow request commands. Any other text `/as` is given,
- * slash or not, is posted as before.
+ * The follow request commands `/as` runs as another account instead of
+ * posting their text (decision 6); ./asRun asks here after its own.
  */
 
 import { followRequestRun } from './followRequestRun';
