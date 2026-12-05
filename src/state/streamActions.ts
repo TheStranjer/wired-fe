@@ -23,6 +23,7 @@
 import { type AppState, printAction } from './appState';
 import type { BufferAction } from './bufferActions';
 import { isHighlight } from './bufferUnread';
+import { isHidden } from './filterMatch';
 import { notificationFilterOf } from './notificationFilter';
 import { statusesAction } from './pageActions';
 import type { AppAction } from './reducer';
@@ -119,10 +120,10 @@ function notificationActions(
   event: NotificationEvent,
 ): readonly AppAction[] {
   const account = accountByKey(state, accountKey);
-  if (account === null) {
+  const { notification } = event;
+  if (account === null || isHidden(notification.status)) {
     return [];
   }
-  const { notification } = event;
   const shown = notificationsWindow(state, accountKey);
   const actions: AppAction[] = [];
   if (shown !== null) {

@@ -13,9 +13,9 @@
  * `emoji_reactions` and `conversation_id`; `local_only` is read from
  * `visibility === 'local'`, never from `pleroma.local`, which means "authored
  * here", not "seen only here". `card`, the link preview, is parsed by
- * ./previewCard, where a broken one is null too. Unknown keys — `filtered`,
- * `quote_id`, `application` and the rest — are dropped: WiredFE renders posts,
- * it does not re-serialize them.
+ * ./previewCard, where a broken one is null too. `filtered` (./filter) is kept
+ * only when it holds something. Unknown keys — `quote_id`, `application` and
+ * the rest — are dropped: WiredFE renders posts, it does not re-serialize them.
  */
 
 import * as v from 'valibot';
@@ -25,6 +25,7 @@ import { AccountSchema } from './account';
 import { CountSchema } from './common';
 import type { CustomEmoji } from './customEmoji';
 import { CustomEmojiSchema } from './customEmoji';
+import { type FilterResult, FilterResultListSchema } from './filter';
 import type { MediaAttachment } from './mediaAttachment';
 import { MediaAttachmentSchema } from './mediaAttachment';
 import type { Mention } from './mention';
@@ -76,6 +77,8 @@ export type Status = {
   readonly emoji_reactions: readonly Reaction[];
   readonly local_only: boolean;
   readonly conversation_id: string | null;
+  /** The filters the server matched (Mastodon 4.0+); absent when it matched none. */
+  readonly filtered?: readonly FilterResult[];
 };
 
 /** The five audiences WiredFE models. */
@@ -123,6 +126,7 @@ const StatusWireSchema = v.object({
   pinned: v.optional(v.boolean(), false),
   muted: v.optional(v.boolean(), false),
   pleroma: v.optional(v.nullable(StatusPleromaSchema), null),
+  filtered: v.optional(v.nullable(FilterResultListSchema), null),
 });
 
 /** Validates a raw quoted status; null, junk and partial statuses all mean "no quote". */
@@ -135,8 +139,9 @@ function parseQuote(raw: unknown): Status | null {
  * null `pleroma` block falls back to that schema's own defaults. */
 export const StatusSchema: v.GenericSchema<unknown, Status> = v.pipe(
   StatusWireSchema,
-  v.transform(({ quote, pleroma, ...status }) => ({
+  v.transform(({ quote, pleroma, filtered, ...status }) => ({
     ...status,
+    ...(filtered !== null && filtered.length > 0 ? { filtered } : {}),
     quote: parseQuote(rawQuote({ quote, pleroma })),
     emoji_reactions: pleroma?.emoji_reactions ?? [],
     conversation_id: pleroma?.conversation_id ?? null,

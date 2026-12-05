@@ -52,6 +52,7 @@ import { type AppState, printAction } from '../state/appState';
 import { useAppDispatch, useAppState } from '../state/StateContext';
 import { LineRunnerProvider } from '../views/LineRunnerContext';
 import { PostActionsProvider } from '../views/PostActionsContext';
+import { useFilters } from '../views/useFilters';
 import { useStreams } from '../views/useStreams';
 import { STATUS_WINDOW_ID } from '../windows/model';
 
@@ -86,11 +87,12 @@ function useLoadFailures(): void {
   }, [dispatch]);
 }
 
-/** Mirrors the state out, keeps the streams open and the capabilities fresh. */
+/** Mirrors the state out, keeps the streams open and the capabilities and filters fresh. */
 function useBackgroundWork(state: AppState, ready: boolean): void {
   useStateMirrors(state, ready);
   useStreams();
   useRedetect(ready);
+  useFilters(ready, appStores().profiles);
 }
 
 /** The shell regions, filled from the app state above it. */

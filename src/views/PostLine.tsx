@@ -16,11 +16,12 @@
  * button opens the emoji picker (WFE-265, ./usePostPicker), fed by the window's
  * own account and choosing through the same line runner as the command line.
  * A plain click on an attachment runs `/media <label> <n>` the same way
- * (WFE-264), so it opens in the media window rather than a browser tab.
+ * (WFE-264), so it opens in the media window rather than a browser tab. The
+ * reader's filters wrap the whole entry (./FilteredPost).
  */
-import { useEffect, useRef } from 'react';
-import type { JSX, RefObject } from 'react';
+import type { JSX } from 'react';
 
+import { FilteredPost } from './FilteredPost';
 import { usePostActions, type PostActions } from './PostActionsContext';
 import {
   cardName,
@@ -33,6 +34,7 @@ import {
 import { postView } from './postView';
 import { usePostConfirm } from './usePostConfirm';
 import { usePostPicker } from './usePostPicker';
+import { useRowRef } from './useRowRef';
 import { useLocale } from '../i18n/I18nProvider';
 import { isAnonKey } from '../state/anonAccount';
 import { labelForStatus } from '../state/bufferSelection';
@@ -41,28 +43,6 @@ import { useAppDispatch, useAppState } from '../state/StateContext';
 import type { PostActionLine } from '../ui/postActionTypes';
 import { PostCard } from '../ui/PostCard';
 import { PostRow } from '../ui/PostRow';
-
-/**
- * Keep an entry the selection just moved onto inside its scrollback, nearest
- * edge so a fully visible one does not jump. jsdom implements no scrollIntoView
- * at all, so the view asks the element whether it has one before calling it.
- */
-function scrollRowIntoView(row: HTMLElement | null): void {
-  if (row !== null && 'scrollIntoView' in row) {
-    row.scrollIntoView({ block: 'nearest' });
-  }
-}
-
-/** The post's DOM node, which the view keeps in view whenever {@link selected} turns true. */
-function useRowRef(selected: boolean): RefObject<HTMLElement | null> {
-  const rowRef = useRef<HTMLElement | null>(null);
-  useEffect(() => {
-    if (selected) {
-      scrollRowIntoView(rowRef.current);
-    }
-  }, [selected]);
-  return rowRef;
-}
 
 /** The handler of a double-click on the post labelled {@link label}: run `/pop` on it. */
 function popOf(actions: PostActions, label: string): () => void {
@@ -102,14 +82,19 @@ function pressOf(
     : normal;
 }
 
-/** One post: the card or the row its status maps onto, as the window's account sees it. */
-export function PostLine(props: PostLineTarget): JSX.Element {
+/** {@link shared} with its media behind the sensitive cover when {@link blur} says so. */
+function covered<T extends { readonly sensitive: boolean }>(shared: T, blur: boolean): T {
+  return { ...shared, sensitive: shared.sensitive || blur };
+}
+
+/** The post itself, its media covered when a `blur` filter says so. */
+function OpenPost(props: PostLineTarget & { readonly blur: boolean }): JSX.Element {
   useLocale();
   const { windowId, status } = props;
   const state = useAppState();
   const buffer = bufferFor(state, windowId);
   const view = postView(status, viewerFor(state, windowId), (id) => labelForStatus(buffer, id));
-  const shared = sharedPostProps({ state, go: useAppDispatch() }, props, view);
+  const shared = covered(sharedPostProps({ state, go: useAppDispatch() }, props, view), props.blur);
   const actions = usePostActions();
   const rowRef = useRowRef(shared.selected);
   const picker = usePostPicker(windowAccountKey(state, windowId), shared.label, actions.run);
@@ -150,4 +135,9 @@ export function PostLine(props: PostLineTarget): JSX.Element {
       {confirm.dialog}
     </>
   );
+}
+
+/** One post as the window's account and filters let it be seen. */
+export function PostLine(props: PostLineTarget): JSX.Element {
+  return <FilteredPost {...props}>{(blur) => <OpenPost {...props} blur={blur} />}</FilteredPost>;
 }

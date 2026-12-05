@@ -21,6 +21,7 @@
 import { useEffect, useMemo } from 'react';
 import type { RefObject } from 'react';
 
+import { revealDecision } from './enterReveals';
 import { fillCommandLine, useCaretToEnd } from './hotkeyPrefill';
 import type { Keymap } from '../commands/bindingTypes';
 import { type TextHandler, dispatchInput } from '../commands/dispatch';
@@ -144,7 +145,8 @@ export function useHotkeys(
     const { mode } = context.state;
     const { prefix } = pending;
     const decision =
-      prefix === null ? decideKey(mode, chord, keymap) : continueKey(keymap[mode], prefix, chord);
+      revealDecision(context.state, prefix, chord) ??
+      (prefix === null ? decideKey(mode, chord, keymap) : continueKey(keymap[mode], prefix, chord));
     if (prefix !== null) {
       pending.setPrefix(null);
     }

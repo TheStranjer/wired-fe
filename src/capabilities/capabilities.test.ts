@@ -34,6 +34,7 @@ const ALL_FLAGS: readonly FeatureFlag[] = [
   'scrobbles',
   'homeMarker',
   'notificationsMarker',
+  'filtersV1',
 ];
 
 describe(deriveCapabilities, () => {
@@ -109,6 +110,7 @@ describe(deriveCapabilities, () => {
         'settingsStore',
         'scrobbles',
         'notificationsMarker',
+        'filtersV1',
       ]),
     );
   });
@@ -130,7 +132,7 @@ describe(deriveCapabilities, () => {
     const withoutV2 = deriveCapabilities({ nodeInfo, v1: null, v2: null });
 
     expect(current.features).toStrictEqual(
-      new Set(['editing', 'homeMarker', 'notificationsMarker', 'quotePosting']),
+      new Set(['editing', 'homeMarker', 'notificationsMarker', 'filtersV1', 'quotePosting']),
     );
     expect(hasFeature(first, 'quotePosting')).toBe(true);
     expect(hasFeature(older, 'quotePosting')).toBe(false);
@@ -160,7 +162,9 @@ describe(deriveCapabilities, () => {
     });
 
     expect(caps.backend).toBe('mastodon');
-    expect(caps.features).toStrictEqual(new Set(['editing', 'homeMarker', 'notificationsMarker']));
+    expect(caps.features).toStrictEqual(
+      new Set(['editing', 'homeMarker', 'notificationsMarker', 'filtersV1']),
+    );
     expect(caps.maxCharacters).toBe(5000);
     expect(caps.maxMediaAttachments).toBe(6);
     expect(caps.pollLimits).toStrictEqual({

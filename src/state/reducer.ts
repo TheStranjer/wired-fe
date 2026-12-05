@@ -17,6 +17,7 @@ import { bufferReducer, type BufferAction } from './bufferActions';
 import { type ComposerAction, composerReducer, withLiveComposers } from './composerActions';
 import { type ComposerMediaAction, composerMediaReducer } from './composerMedia';
 import { type RestoreAction, restoreReducer } from './deskRestore';
+import { withoutHidden } from './filterHide';
 import type { FollowAction } from './followActions';
 import {
   type FollowRequestAction,
@@ -77,7 +78,7 @@ function listReducer(
 /** Move the app state along by one action; the same state when nothing changes. */
 export function appReducer(state: AppState, action: AppAction): AppState {
   if (isBufferAction(action)) {
-    return bufferReducer(state, action);
+    return bufferReducer(state, withoutHidden(action));
   }
   if (isComposerAction(action)) {
     return composerReducer(state, action);

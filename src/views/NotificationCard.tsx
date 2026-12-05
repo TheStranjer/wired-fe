@@ -11,6 +11,7 @@
  */
 import type { JSX } from 'react';
 
+import { FilteredExcerpt } from './FilteredExcerpt';
 import { openActor, withoutActor } from './notificationActor';
 import styles from './NotificationCard.module.css';
 import { GLYPHS, VERBS } from './notificationCardWords';
@@ -156,6 +157,23 @@ export function Excerpt(props: NotificationCardProps): JSX.Element | null {
   );
 }
 
+/** A one-line card: a collapsed post's notice stands where its excerpt would. */
+function CompactCard(props: NotificationCardProps): JSX.Element {
+  return (
+    <div className={styles['compact']}>
+      <Header {...props} marked />
+      <FilteredExcerpt {...props}>
+        {({ notice, collapsed }) => (
+          <>
+            {notice}
+            {collapsed ? undefined : <Excerpt {...props} />}
+          </>
+        )}
+      </FilteredExcerpt>
+    </div>
+  );
+}
+
 /** One notification as a card: a post's own card under a header, or a compact line. */
 export function NotificationCard(props: NotificationCardProps): JSX.Element {
   useLocale();
@@ -168,10 +186,5 @@ export function NotificationCard(props: NotificationCardProps): JSX.Element {
       </div>
     );
   }
-  return (
-    <div className={styles['compact']}>
-      <Header {...props} marked />
-      <Excerpt {...props} />
-    </div>
-  );
+  return <CompactCard {...props} />;
 }
