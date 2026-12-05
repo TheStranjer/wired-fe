@@ -31,6 +31,11 @@
   font-family: var(--font-mono);
 }
 
+.menu[data-above] {
+  top: auto;
+  bottom: 100%;
+}
+
 .menu:focus-visible {
   outline: none;
 }

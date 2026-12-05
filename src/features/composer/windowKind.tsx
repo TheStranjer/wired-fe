@@ -30,6 +30,10 @@ export const windowKind: WindowKindDefinition = {
       const scheduleAt = localInputValue(new Date(draft.scheduledAt));
       context.dispatch({ type: 'composerEdit', windowId: win.id, patch: { scheduleAt } });
     }
+    const { language } = draft;
+    if (language !== undefined) {
+      context.dispatch({ type: 'composerEdit', windowId: win.id, patch: { language } });
+    }
     return await Promise.resolve(null);
   },
 };

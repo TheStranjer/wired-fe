@@ -28,6 +28,7 @@ import { t } from '../../i18n/translate';
 import { composerWindowFor } from '../../state/composerWindow';
 import { draftToNewStatus } from '../../state/draft';
 import type { Placement } from '../../state/placement';
+import { withPostLanguage } from '../../state/postLanguage';
 import { windowId } from '../../windows/model';
 import { openReplyWindow, splitPlacement } from '../openWindowRun';
 import { OK, fail } from '../outcome';
@@ -59,7 +60,7 @@ async function post(
   text: string,
 ): Promise<CommandOutcome> {
   const payload = draftToNewStatus(
-    { text, quoteId: target.status.id },
+    withPostLanguage(context.state, target.accountKey, { text, quoteId: target.status.id }),
     context.state.settings.defaultVisibility,
   );
   const created = await createStatus(target.session, payload, crypto.randomUUID());

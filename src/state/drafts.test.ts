@@ -4,7 +4,8 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import type { ComposerFields, DraftFields } from './draft';
+import type { DraftFields } from './boxMemory';
+import type { ComposerFields } from './draft';
 import {
   type BoxSnapshot,
   composerAddressee,
@@ -68,9 +69,10 @@ describe('draft contexts', () => {
     expect(composerAddressee(fields)).toBe(who);
   });
 
-  it('keeps the text, warning, audience and poll, never media', () => {
+  it('keeps the text, warning, audience, poll and language, never media', () => {
     expect(draftFields({ ...BLANK, mediaIds: ['1'] })).toStrictEqual(BLANK);
     expect(draftFields({ ...BLANK, poll: POLL })).toStrictEqual({ ...BLANK, poll: POLL });
+    expect(draftFields({ ...BLANK, language: '' })).toStrictEqual({ ...BLANK, language: '' });
   });
 });
 

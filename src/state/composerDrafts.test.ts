@@ -71,6 +71,16 @@ describe('the fields of an opened box', () => {
     expect(openedFields(moved, null).memory?.opened.text).toBe('');
   });
 
+  it('restores the draft’s language, unless one was picked on opening', () => {
+    const saved = savedDraft({ language: 'de' });
+    const restored = openedFields(PREFILL, saved);
+
+    expect(restored.language).toBe('de');
+    expect(discardedFields(restored).language).toBeUndefined();
+    expect(openedFields({ ...PREFILL, language: 'ja' }, saved).language).toBe('ja');
+    expect(openedFields(PREFILL, savedDraft())).not.toHaveProperty('language');
+  });
+
   it('marks and discards only a box that was opened', () => {
     expect(touchedFields(PREFILL)).toBe(PREFILL);
     expect(discardedFields(PREFILL)).toBe(PREFILL);

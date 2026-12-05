@@ -8,7 +8,8 @@
  * {@link DraftShelf} the app hands in (src/storage/draftShelf).
  */
 
-import type { ComposerFields, DraftFields } from './draft';
+import type { DraftFields } from './boxMemory';
+import type { ComposerFields } from './draft';
 
 /** What a draft is written about. */
 export type DraftTarget =
@@ -103,8 +104,14 @@ export function composerAddressee(fields: ComposerFields): string {
 
 /** The parts of {@link fields} a draft keeps; never media. */
 export function draftFields(fields: DraftFields | ComposerFields): DraftFields {
-  const { text, spoiler, visibility, poll } = fields;
-  return { text, spoiler, visibility, ...(poll === undefined ? {} : { poll }) };
+  const { text, spoiler, visibility, poll, language } = fields;
+  return {
+    text,
+    spoiler,
+    visibility,
+    ...(poll === undefined ? {} : { poll }),
+    ...(language === undefined ? {} : { language }),
+  };
 }
 
 /**

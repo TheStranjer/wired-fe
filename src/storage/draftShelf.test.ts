@@ -19,13 +19,15 @@ describe(createDraftShelf, () => {
     let now = NOW;
     const shelf = createDraftShelf(store, () => now);
     const poll = { options: ['a', 'b'], expiresIn: 3600, multiple: false, hideTotals: true };
-    shelf.put(KEY, savedDraft({ poll }));
+    shelf.put(KEY, savedDraft({ poll, language: 'de' }));
     now += 1000;
     shelf.put(KEY, savedDraft({ context: 'reply:5', to: 'alice' }));
     const again = createDraftShelf(store, () => now);
 
     expect(again.list(KEY).map((draft) => draft.context)).toStrictEqual(['reply:5', 'new']);
-    expect(again.find(KEY, 'new')).toStrictEqual(savedDraft({ poll, savedAt: NOW }));
+    expect(again.find(KEY, 'new')).toStrictEqual(
+      savedDraft({ poll, language: 'de', savedAt: NOW }),
+    );
     expect(again.find(KEY, 'quote:5')).toBeNull();
     expect(again.list('other')).toStrictEqual([]);
   });
