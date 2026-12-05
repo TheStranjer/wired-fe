@@ -32,6 +32,8 @@ const CHOSEN: Settings = {
   images: false,
   keyOverrides: [{ mode: 'navigation', chord: 'Ctrl+e', line: '/fav' }],
   language: 'ja',
+  listenMaxAge: { amount: 5, unit: 'hours' },
+  listens: false,
   openIn: 'float',
   openInByKind: { thread: 'vsplit' },
   postAs: 'a#1',

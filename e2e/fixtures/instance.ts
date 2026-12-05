@@ -109,7 +109,7 @@ function routeSession(page: Page, content: InstanceContent): readonly Promise<un
     page.route('**/api/v1/markers*', async (route) => {
       await json(route, {});
     }),
-    page.route(/(custom_emojis|\/filters)$/, async (route) => {
+    page.route(/(custom_emojis|\/filters|\/scrobbles\?limit=1)$/, async (route) => {
       await json(route, []);
     }),
     // The settings store the desk sync reads and writes (decision 17): always empty.

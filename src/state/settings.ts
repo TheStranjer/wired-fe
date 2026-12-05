@@ -17,6 +17,7 @@ import * as v from 'valibot';
 
 import type { Feeds } from './feeds';
 import { FeedsSchema } from './feedSchema';
+import { DEFAULT_LISTEN_MAX_AGE, type ListenMaxAge, ListenMaxAgeSchema } from './listenAge';
 import { type KindPlacements, PLACEMENTS, type Placement, kindPlacements } from './placement';
 import type { Visibility } from '../api/schemas/status';
 import { knownLanguage } from '../i18n/parseLanguage';
@@ -57,6 +58,10 @@ export type Settings = {
   readonly keyOverrides: readonly KeyOverride[];
   /** The language of WiredFE's own text (WFE-310, `/lang`, decision 19); null follows the instance and the browser. */
   readonly language: Locale | null;
+  /** The oldest listen a card still shows (decision 23). */
+  readonly listenMaxAge: ListenMaxAge;
+  /** Whether cards show their author's latest listen (decision 23). */
+  readonly listens: boolean;
   /** Where a newly opened window goes unless its kind or `--in` says otherwise (decision 13). */
   readonly openIn: Placement;
   /** Where windows of a kind go, over {@link openIn}; stored and shown by `/set openIn.<kind>`. */
@@ -86,6 +91,8 @@ export const DEFAULT_SETTINGS: Settings = {
   images: true,
   keyOverrides: [],
   language: null,
+  listenMaxAge: DEFAULT_LISTEN_MAX_AGE,
+  listens: true,
   openIn: 'here',
   openInByKind: {},
   postAs: null,
@@ -139,6 +146,8 @@ export const SettingsSchema: v.GenericSchema<unknown, Settings> = v.object({
   images: v.optional(v.boolean(), DEFAULT_SETTINGS.images),
   keyOverrides: v.optional(v.array(KeyOverrideSchema), DEFAULT_SETTINGS.keyOverrides),
   language: v.pipe(v.optional(v.nullable(v.string()), null), v.transform(knownLanguage)),
+  listenMaxAge: v.optional(ListenMaxAgeSchema, DEFAULT_LISTEN_MAX_AGE),
+  listens: v.optional(v.boolean(), DEFAULT_SETTINGS.listens),
   openIn: v.optional(v.picklist(PLACEMENTS), DEFAULT_SETTINGS.openIn),
   openInByKind: v.pipe(
     v.optional(v.record(v.string(), v.picklist(PLACEMENTS)), {}),

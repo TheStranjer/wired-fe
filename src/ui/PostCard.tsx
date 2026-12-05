@@ -6,7 +6,8 @@
  * presentational, with the same props as the row plus the avatars, the display
  * name, whether avatars and images show and the action bar's command lines;
  * without images the attachments are the row's placeholder lines. A boost adds
- * who boosted it above the author. A link preview ({@link LinkCard}) sits under
+ * who boosted it above the author. The author's latest listen, when there is
+ * one, sits under those (decision 23). A link preview ({@link LinkCard}) sits under
  * the body unless the post has attachments, a quote or a closed content
  * warning. The bar of {@link PostActions} closes the
  * card and carries the tallies; the audience, the reactions and the edit mark
@@ -171,6 +172,7 @@ export function PostCard(props: PostCardProps): JSX.Element {
         via={props.via}
       />
       <CardBoost boostedBy={props.boostedBy} showAvatar={props.showAvatar} />
+      {props.listen}
       <div className={styles['main']}>
         <CardAvatar author={author} chat={chat} showAvatar={props.showAvatar} />
         <div className={styles['text']}>
