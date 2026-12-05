@@ -4,9 +4,11 @@
  * refuses — unknown accounts, `*` with nobody signed in, malformed sources.
  */
 
+import * as v from 'valibot';
 import { describe, expect, it } from 'vitest';
 
 import type { FeedSourceRef } from './feeds';
+import { FeedsSchema } from './feedSchema';
 import { parseSource } from './feedSource';
 
 const LAIN_HOME: FeedSourceRef = { accountKey: 'https://a.example#1', source: 'home' };
@@ -44,6 +46,18 @@ describe(parseSource, () => {
 
   it('reads a tag source', () => {
     expect(valueOf(parseSource('@me@a.example:tag:rust', ACCOUNTS))).toStrictEqual([LAIN_RUST]);
+  });
+
+  it('reads a bookmarks source', () => {
+    expect(valueOf(parseSource('@me@a.example:bookmarks', ACCOUNTS))).toStrictEqual([
+      { accountKey: 'https://a.example#1', source: 'bookmarks' },
+    ]);
+  });
+
+  it('is read back from a stored feed that names bookmarks', () => {
+    const saved = [{ id: 'f1', name: 'Kept', sources: [{ ...LAIN_HOME, source: 'bookmarks' }] }];
+
+    expect(v.parse(FeedsSchema, saved)).toStrictEqual(saved);
   });
 
   it('expands * to every signed-in account', () => {

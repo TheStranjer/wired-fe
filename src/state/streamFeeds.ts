@@ -54,6 +54,7 @@ function takesPost(source: FeedSource, stream: readonly string[], status: Status
       return stream.includes('direct') || (families.user && status.visibility === 'direct');
     case 'mentions':
     case 'notifications':
+    case 'bookmarks':
       return false;
     default:
       return families.tags.some((tag) => normalizeTag(tag) === tagOf(source));

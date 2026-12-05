@@ -93,6 +93,14 @@ describe(StartMenu, () => {
     expect(screen.queryByRole('toolbar')).not.toBeInTheDocument();
   });
 
+  it('offers Bookmarks, which runs /float bookmarks', () => {
+    const run = show(stateWith(true));
+
+    fireEvent.click(row('Bookmarks'));
+
+    expect(run).toHaveBeenCalledExactlyOnceWith({ line: '/float bookmarks', prefill: false });
+  });
+
   it('asks in the dialog for a row that asks, runs the answered line and closes', () => {
     const run = show(stateWith(true));
 

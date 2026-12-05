@@ -87,6 +87,19 @@ describe('the desk snapshot schema', () => {
     expect(v.parse(DeskSnapshotSchema, snapshot).windows).toStrictEqual([window]);
   });
 
+  it('accepts a bookmarks window beside the windows saved before there was one', () => {
+    const window = {
+      id: 'bookmarks:k:-',
+      title: 'bookmarks · @lain@a.example',
+      ref: { kind: 'bookmarks', accountKey: 'k', target: null },
+      display: {},
+    };
+    const before = v.parse(DeskSnapshotSchema, stored()).windows;
+    const snapshot = { ...stored(), windows: [...before, window] };
+
+    expect(v.parse(DeskSnapshotSchema, snapshot).windows).toStrictEqual([...before, window]);
+  });
+
   it('refuses a layout with no desktops or a bad active index', () => {
     const layout = { desktops: [], active: 0, nextPaneSeq: 1 };
 

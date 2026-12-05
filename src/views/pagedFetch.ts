@@ -39,6 +39,8 @@ export type PageLoader<T> = {
   ) => BufferAction | FollowAction | FollowRequestAction;
   /** How many items one page asks for. */
   readonly pageSize: number;
+  /** For a list not paged by its items' ids: a catch-up reads the newest page only. */
+  readonly newestOnly?: boolean;
 };
 
 /** What one fetch needs once an account stands behind it. */
@@ -116,7 +118,7 @@ export async function catchUpPage<T extends { readonly id: string }>(
         async (session) => await loader.fetchPage(session, page, signal),
       ),
     idOf: (item) => item.id,
-    reached: (item) => item.id === newest,
+    reached: loader.newestOnly === true ? null : (item) => item.id === newest,
     limit: loader.pageSize,
   });
   if (signal.aborted) {

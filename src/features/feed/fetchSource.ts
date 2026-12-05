@@ -1,15 +1,20 @@
 /**
  * What each feed source reads (decision 14): one page of one source, fetched as
  * one account through the endpoint the matching window already uses — the home,
- * local, federated and hashtag timelines, the notification list (narrowed to
- * mentions for `mentions`) and, for `dms`, the last word of each conversation —
- * and tagged as feed items for the merge engine. Failures pass through as the
+ * local, federated and hashtag timelines, the bookmark list, the notification
+ * list (narrowed to mentions for `mentions`) and, for `dms`, the last word of
+ * each conversation — and tagged as feed items for the merge engine. Failures pass through as the
  * endpoint's own {@link ApiError}.
  */
 
 import { listConversations } from '../../api/endpoints/conversations';
 import { listNotifications } from '../../api/endpoints/notifications';
-import { homeTimeline, publicTimeline, tagTimeline } from '../../api/endpoints/timelines';
+import {
+  bookmarks,
+  homeTimeline,
+  publicTimeline,
+  tagTimeline,
+} from '../../api/endpoints/timelines';
 import type { ApiError } from '../../api/errors';
 import type { Page, PageRequest } from '../../api/page';
 import type { Conversation } from '../../api/schemas/conversation';
@@ -86,6 +91,8 @@ const PLAIN_SOURCES: Record<PlainSource, Fetcher> = {
     ),
   dms: async (ref, ask) =>
     mapPage(await listConversations(ask.session, ask.page, ask.signal), lastWords(ref)),
+  bookmarks: async (ref, ask) =>
+    mapPage(await bookmarks(ask.session, ask.page, ask.signal), posts(ref)),
 };
 
 /** Whether {@link source} is a hashtag, `tag:<name>`. */

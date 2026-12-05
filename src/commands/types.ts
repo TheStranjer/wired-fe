@@ -11,7 +11,7 @@
  */
 
 import type { CommandBinding, Keymap } from './bindingTypes';
-import type { AccountStore } from '../accounts/accountStore';
+import type { AccountStore, StoredAccount } from '../accounts/accountStore';
 import type { SyncStore } from '../accounts/syncPrefs';
 import type { Capabilities, FeatureFlag } from '../capabilities/capabilities';
 import type { WiredConfig } from '../config/schema';
@@ -142,6 +142,12 @@ export type CommandDefinition = {
   readonly summary: string;
   /** Do the thing. `args` is the raw argument text after the name. */
   readonly run: (args: string, context: CommandContext) => Promise<CommandOutcome>;
+  /** For `/as <account> /<name>`; absent: `/as` posts the line. */
+  readonly runAs?: (
+    account: StoredAccount,
+    args: string,
+    context: CommandContext,
+  ) => Promise<CommandOutcome>;
   /** Default key bindings this command declares; absent means none. */
   readonly bindings?: readonly CommandBinding[];
   /** Flags the backend must all carry for the command to exist (WFE-172); absent: any backend. */

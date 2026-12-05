@@ -13,19 +13,17 @@ import { putBuffer } from './appReducer';
 import type { AppState } from './appState';
 import type { Buffer, BufferLoad } from './buffer';
 import { askForOlder, askToCatchUp } from './bufferAsks';
-import { deleteStatus, editStatus } from './bufferFeed';
+import { type BroadcastAction, applyBroadcast, isBroadcast } from './bufferBroadcast';
 import { applyPage, type PageAction } from './bufferPage';
 import { selectEdge, selectKey, selectRelative, toggleRevealed } from './bufferSelection';
 import { type FeedAction, applyFeedAction } from './feedActions';
 import type { PageCursor } from '../api/pagination';
-import type { Status } from '../api/schemas/status';
 
 /** One thing that can happen to the window scrollbacks. */
 export type BufferAction =
   | PageAction
   | FeedAction
-  | { readonly type: 'statusUpdated'; readonly status: Status }
-  | { readonly type: 'statusDeleted'; readonly id: string }
+  | BroadcastAction
   | { readonly type: 'select'; readonly windowId: string; readonly key: string | null }
   | { readonly type: 'selectRelative'; readonly windowId: string; readonly delta: number }
   | { readonly type: 'selectEdge'; readonly windowId: string; readonly edge: 'first' | 'last' }
@@ -43,17 +41,8 @@ export type BufferAction =
 /** The load action, named so its optional paging fields travel as one. */
 type LoadAction = Extract<BufferAction, { readonly type: 'load' }>;
 
-/** A status every window that shows it has to hear about. */
-type BroadcastAction = Extract<BufferAction, { readonly type: 'statusUpdated' | 'statusDeleted' }>;
-
 /** Anything that happens to the window the action names. */
 type WindowAction = Exclude<BufferAction, BroadcastAction | FeedAction | PageAction>;
-
-/** The broadcast types, every one named, so a new action must say where it goes. */
-const BROADCAST_TYPES: Record<BroadcastAction['type'], true> = {
-  statusUpdated: true,
-  statusDeleted: true,
-};
 
 /** Move the app state along by one buffer action; the same state if nothing changes. */
 export function bufferReducer(state: AppState, action: BufferAction): AppState {
@@ -67,18 +56,6 @@ export function bufferReducer(state: AppState, action: BufferAction): AppState {
     return applyPage(state, action);
   }
   return applyInWindow(state, action);
-}
-
-/** Whether every scrollback hears this action, not just one window's. */
-function isBroadcast(action: BufferAction): action is BroadcastAction {
-  return Object.hasOwn(BROADCAST_TYPES, action.type);
-}
-
-/** An edited or deleted status, reported to every scrollback showing it. */
-function applyBroadcast(state: AppState, action: BroadcastAction): AppState {
-  return action.type === 'statusUpdated'
-    ? applyEveryBuffer(state, (buffer) => editStatus(buffer, action.status))
-    : applyEveryBuffer(state, (buffer) => deleteStatus(buffer, action.id));
 }
 
 /** What the one window the action names does with its buffer. */
@@ -99,18 +76,6 @@ function applyInWindow(state: AppState, action: WindowAction): AppState {
     case 'catchUp':
       return applyToBuffer(state, action, askToCatchUp);
   }
-}
-
-/** The buffers with one transition applied to every window's own. */
-function applyEveryBuffer(state: AppState, show: (buffer: Buffer) => Buffer): AppState {
-  const buffers = new Map<string, Buffer>();
-  let changed = false;
-  for (const [id, buffer] of state.buffers) {
-    const next = show(buffer);
-    changed = changed || next !== buffer;
-    buffers.set(id, next);
-  }
-  return changed ? { ...state, buffers } : state;
 }
 
 /** The buffers of the window {@link action} names, or the same map. */

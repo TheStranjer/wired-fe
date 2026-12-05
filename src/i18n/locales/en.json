@@ -68,6 +68,7 @@
     "logged_in_as": "Logged in as @{handle}",
     "logged_in_as_active": "Logged in as @{handle} (active)",
     "logged_in_to": "Logged in to {origin} as @{handle}",
+    "menu_bookmarks": "Bookmarks",
     "menu_composer": "Composer",
     "menu_dm": "DM…",
     "menu_dms": "Direct messages",
@@ -199,6 +200,10 @@
       "bookmark": {
         "summary": "Bookmark a post, or remove the bookmark",
         "usage": "/bookmark [label]"
+      },
+      "bookmarks": {
+        "summary": "Open your bookmarks",
+        "usage": "/bookmarks [text] [--in '<placement>']"
       },
       "boost": {
         "summary": "Boost a post, or take the boost back",
@@ -754,6 +759,10 @@
       "whole_read": "Read everything you can see",
       "whole_write": "Post, edit and delete as you"
     },
+    "bookmarks": {
+      "log_label": "bookmarks",
+      "topic": "your bookmarks"
+    },
     "composer": {
       "attachments_removed": "attachments removed: they belong to the old account",
       "editing": "editing [{label}]: {excerpt}",
@@ -1013,6 +1022,7 @@
     "would_block_typing": "/{command}: {chord} would block typing in insert mode"
   },
   "state": {
+    "bookmarks_title": "bookmarks · @{handle}",
     "dropped_empty_desktops": "{count, plural, one {# empty desktop} other {# empty desktops}}",
     "dropped_hidden_windows": "{count, plural, one {# hidden window} other {# hidden windows}}",
     "dropped_key_overrides": "{count, plural, one {# key override} other {# key overrides}}",

@@ -13,7 +13,8 @@
  * `/profile edit`: it opens that account's profile editor (../editProfile).
  * `/scheduled` acts on that account's scheduled posts (../scheduledRun). The
  * follow request commands (../asCommands) are likewise run as that account:
- * `/as 2 /accept @bob`.
+ * `/as 2 /accept @bob`. So is a command that declares `runAs`:
+ * `/as 2 /bookmarks`.
  */
 
 import type { StoredAccount } from '../../accounts/accountStore';
@@ -27,6 +28,8 @@ import { followListAs } from '../followListRun';
 import { listensAs } from '../listensRun';
 import { notSignedInAs } from '../notSignedInAs';
 import { OK, fail } from '../outcome';
+import { parseInput } from '../parseInput';
+import { lookupCommand } from '../registry';
 import { scheduledAs } from '../scheduledRun';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
 import { splitFirstWord } from '../words';
@@ -68,7 +71,23 @@ async function postAs(
   return OK;
 }
 
-/** Find the named account and post once through it, or refuse. */
+/** A command that can run as another account does so; any other text is posted. */
+async function sayAs(
+  context: CommandContext,
+  account: StoredAccount,
+  text: string,
+): Promise<CommandOutcome> {
+  const parsed = parseInput(text);
+  if (parsed.kind === 'command') {
+    const runAs = lookupCommand(context.registry, parsed.name)?.runAs;
+    if (runAs !== undefined) {
+      return await runAs(account, parsed.rest, context);
+    }
+  }
+  return await postAs(context, account, text);
+}
+
+/** Find the named account and say the text through it, or refuse. */
 async function handle(args: string, context: CommandContext): Promise<CommandOutcome> {
   const parts = splitAccountAndText(args);
   if (parts === null) {
@@ -80,13 +99,13 @@ async function handle(args: string, context: CommandContext): Promise<CommandOut
   if (account === null) {
     return notSignedInAs(word, accounts);
   }
-  const run =
+  const opened =
     editProfileAs(text, account, context) ??
     followListAs(text, account, context) ??
     listensAs(text, account, context) ??
     scheduledAs(text, account, context) ??
     asCommand(text, context, account.key);
-  return await (run ?? postAs(context, account, text));
+  return await (opened ?? sayAs(context, account, text));
 }
 
 /** The `/as` definition. */
