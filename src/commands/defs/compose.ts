@@ -9,18 +9,21 @@
  * whose draft is still empty is focused instead of opening another. With no
  * argument the composer takes the command line's own plain text, so the chord
  * that runs this turns a half-typed post into a draft (insert `Ctrl+e`,
- * navigation `c`); a line that is a command is left where it is.
+ * navigation `c`); a line that is a command is left where it is. `--at <time>`
+ * sets the composer's schedule field (decision 25).
  */
 
 import type { StoredAccount } from '../../accounts/accountStore';
 import { t } from '../../i18n/translate';
+import { localInputValue } from '../../lib/scheduleTime';
 import { composerIsEmpty } from '../../state/composerActions';
 import { composerWindowOpen } from '../../state/composerWindow';
 import { activeAccount } from '../../state/selectors';
 import { windowId } from '../../windows/model';
+import { type Timed, splitAt } from '../atFlag';
 import type { CommandBinding } from '../bindingTypes';
 import { placedRun } from '../openWindowRun';
-import { NOT_LOGGED_IN, OK, syncRun } from '../outcome';
+import { NOT_LOGGED_IN, OK, fail, syncRun } from '../outcome';
 import { parseInput } from '../parseInput';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
 
@@ -68,15 +71,23 @@ function bringUp(context: CommandContext, account: StoredAccount): string {
   return empty.id;
 }
 
+/** Put the time `--at` named, if any, in composer {@link id}'s schedule field. */
+function setTime(context: CommandContext, id: string, at: string | null): void {
+  if (at !== null) {
+    const scheduleAt = localInputValue(new Date(at));
+    context.dispatch({ type: 'composerEdit', windowId: id, patch: { scheduleAt } });
+  }
+}
+
 /** Open or focus a composer and put the text in it: the argument, else the command line's own. */
-function handle(args: string, context: CommandContext): CommandOutcome {
+function compose({ rest: typed, at }: Timed, context: CommandContext): CommandOutcome {
   const account = activeAccount(context.state);
   if (account === null) {
     return NOT_LOGGED_IN;
   }
-  const typed = args.trim();
   const text = typed === '' ? movableText(context) : typed;
   const id = bringUp(context, account);
+  setTime(context, id, at);
   if (text !== '') {
     context.dispatch({ type: 'composerAppend', windowId: id, text });
   }
@@ -84,6 +95,12 @@ function handle(args: string, context: CommandContext): CommandOutcome {
     context.setInput('');
   }
   return OK;
+}
+
+/** Read `--at`, then compose with what is left. */
+function handle(args: string, context: CommandContext): CommandOutcome {
+  const timed = splitAt(args, context);
+  return timed.ok ? compose(timed.value, context) : fail(timed.error);
 }
 
 /** The `/compose` (aliases `/c`, `/composer`) definition. */

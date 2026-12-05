@@ -88,7 +88,7 @@ const OtherVisibilitySchema = v.pipe(
 );
 
 /** The post's audience: known values pass through, the rest become `'private'`. */
-const VisibilitySchema = v.union([KnownVisibilitySchema, OtherVisibilitySchema]);
+export const VisibilitySchema = v.union([KnownVisibilitySchema, OtherVisibilitySchema]);
 
 /** The wire shape shared by all three backends, before normalization. The raw
  * `quote` and the `pleroma` block are kept here and extracted by the transform. */

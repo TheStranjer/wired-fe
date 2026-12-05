@@ -40,6 +40,7 @@
 
 .options {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space);
 }
@@ -83,6 +84,19 @@
   cursor: default;
 }
 
+/* A glyph toggle: idle, then the focus border colour while on (decision 20). */
+.toggle {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--color-icon-idle);
+  cursor: pointer;
+}
+
+.toggle[aria-pressed='true'] {
+  color: var(--color-border-focus);
+}
+
 .error {
   margin: 0;
   color: var(--color-error);
@@ -91,7 +105,8 @@
 .text:focus-visible,
 .warning:focus-visible,
 .select:focus-visible,
-.send:focus-visible {
+.send:focus-visible,
+.toggle:focus-visible {
   outline: 1px solid var(--color-accent);
 }
 

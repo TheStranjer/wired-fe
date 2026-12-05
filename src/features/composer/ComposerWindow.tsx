@@ -15,7 +15,8 @@
  * that post (./ComposerHeader), since the post goes out as the account of the
  * line it came from. An edit composer (WFE-268) is bound to the post it
  * rewrites the same way, its audience locked, and offers neither attachments
- * nor a poll, since the edit keeps the post's own.
+ * nor a poll, since the edit keeps the post's own. Every other composer can
+ * schedule its post (decision 25).
  */
 
 import type { JSX } from 'react';
@@ -87,6 +88,7 @@ export function ComposerWindow({ windowId }: { readonly windowId: string }): JSX
           dispatch({ type: 'composerEdit', windowId, patch });
         }}
         onSend={send}
+        schedulable={!editing}
         {...(editing ? {} : { pollLimits: limits.pollLimits })}
         sending={sending}
       />

@@ -1,0 +1,63 @@
+{
+  "scheduled": {
+    "id": "3221",
+    "scheduled_at": "2026-12-05T18:00:00.000Z",
+    "params": {
+      "text": "Close the world.",
+      "spoiler_text": "",
+      "visibility": "public",
+      "poll": null,
+      "media_ids": null,
+      "sensitive": false,
+      "idempotency": null,
+      "scheduled_at": null,
+      "application_id": 1,
+      "in_reply_to_id": null,
+      "language": null
+    },
+    "media_attachments": []
+  },
+  "list": [
+    {
+      "id": "3222",
+      "scheduled_at": "2026-12-07T08:30:00.000Z",
+      "params": {
+        "text": "Open the nExt.",
+        "spoiler_text": "lain",
+        "visibility": "unlisted",
+        "poll": null,
+        "media_ids": null,
+        "sensitive": false,
+        "idempotency": null,
+        "scheduled_at": null,
+        "application_id": 1,
+        "in_reply_to_id": null,
+        "language": null
+      },
+      "media_attachments": [
+        {
+          "id": "1",
+          "type": "image"
+        }
+      ]
+    },
+    {
+      "id": "3221",
+      "scheduled_at": "2026-12-05T18:00:00.000Z",
+      "params": {
+        "text": "Close the world.",
+        "spoiler_text": "",
+        "visibility": "public",
+        "poll": null,
+        "media_ids": null,
+        "sensitive": false,
+        "idempotency": null,
+        "scheduled_at": null,
+        "application_id": 1,
+        "in_reply_to_id": null,
+        "language": null
+      },
+      "media_attachments": []
+    }
+  ]
+}

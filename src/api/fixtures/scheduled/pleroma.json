@@ -1,0 +1,27 @@
+{
+  "scheduled": {
+    "id": "41",
+    "scheduled_at": "2026-12-05T18:00:00.000Z",
+    "params": {
+      "text": "Close the world.",
+      "spoiler_text": null,
+      "visibility": null,
+      "sensitive": null,
+      "poll": null,
+      "in_reply_to_id": null,
+      "expires_in": null,
+      "scheduled_at": "2026-12-05T18:00:00.000Z"
+    }
+  },
+  "list": [
+    {
+      "id": "41",
+      "scheduled_at": "2026-12-05T18:00:00.000Z",
+      "params": {
+        "text": "Close the world.",
+        "spoiler_text": null,
+        "visibility": null
+      }
+    }
+  ]
+}

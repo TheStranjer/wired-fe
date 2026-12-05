@@ -27,7 +27,8 @@ export type WindowKind =
   | 'people'
   | 'media'
   | 'follows'
-  | 'requests';
+  | 'requests'
+  | 'scheduled';
 
 /** What a window shows. */
 export type WindowRef = {

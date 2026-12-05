@@ -10,6 +10,7 @@
 import { printAction } from './appState';
 import type { Draft } from './draft';
 import { createPost } from './postStatus';
+import { scheduledNote } from './schedule';
 import { accountByKey } from './selectors';
 import type { PostContext, WindowKindDefinition } from './windowKind';
 import { t } from '../i18n/translate';
@@ -39,7 +40,12 @@ export async function postAsAccount(
   if (!created.ok) {
     return created.error;
   }
-  context.dispatch(printAction(windowId, 'info', t('state.posted_as', { handle: account.handle })));
+  const answer = created.value;
+  const note =
+    answer.kind === 'posted'
+      ? t('state.posted_as', { handle: account.handle })
+      : scheduledNote(answer.scheduled.scheduled_at, context.state.settings.clockFormat);
+  context.dispatch(printAction(windowId, 'info', note));
   return null;
 }
 
