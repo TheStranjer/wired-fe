@@ -57,6 +57,7 @@ const NEEDS: Record<WindowKind, Needs> = {
   requests: NOTHING,
   scheduled: NOTHING,
   listens: NOTHING,
+  drafts: NOTHING,
 };
 
 /** The sources that take no argument, each with the stream that carries it. */

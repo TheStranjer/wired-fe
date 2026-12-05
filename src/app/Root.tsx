@@ -52,6 +52,7 @@ import { type AppState, printAction } from '../state/appState';
 import { useAppDispatch, useAppState } from '../state/StateContext';
 import { LineRunnerProvider } from '../views/LineRunnerContext';
 import { PostActionsProvider } from '../views/PostActionsContext';
+import { useComposerDrafts } from '../views/useComposerDrafts';
 import { useStreams } from '../views/useStreams';
 import { STATUS_WINDOW_ID } from '../windows/model';
 
@@ -86,9 +87,10 @@ function useLoadFailures(): void {
   }, [dispatch]);
 }
 
-/** Mirrors the state out, keeps the streams open and the capabilities fresh. */
+/** Mirrors the state out, keeps drafts, the streams open and the capabilities fresh. */
 function useBackgroundWork(state: AppState, ready: boolean): void {
   useStateMirrors(state, ready);
+  useComposerDrafts();
   useStreams();
   useRedetect(ready);
 }

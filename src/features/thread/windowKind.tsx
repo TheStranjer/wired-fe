@@ -36,7 +36,7 @@ function dockedBox(win: WindowState | undefined, failed: boolean): JSX.Element |
   if (win === undefined || failed) {
     return null;
   }
-  return isAnonKey(win.ref.accountKey) ? <SignInNote /> : <ThreadInput win={win} />;
+  return isAnonKey(win.ref.accountKey) ? <SignInNote /> : <ThreadInput key={win.id} win={win} />;
 }
 
 /** The thread window: its buffer's lines, filled once by ./useThread, over its docked box. */
