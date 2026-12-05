@@ -54,6 +54,7 @@ describe(concerns, () => {
     'dm',
     'listens',
     'bookmarks',
+    'list',
   ] as const)('catches a %s window up on resume, network and its own stream', (kind) => {
     expect(concerning(windowOf(kind, ME))).toStrictEqual([...EVERY, 'mine']);
   });
@@ -77,6 +78,7 @@ describe(concerns, () => {
     'scrobble',
     'filters',
     'engagement',
+    'lists',
   ] as const)('never catches a %s window up', (kind) => {
     expect(concerning(windowOf(kind, ME))).toStrictEqual([]);
   });

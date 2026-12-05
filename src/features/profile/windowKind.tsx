@@ -10,14 +10,16 @@
  * The block's follow counts run `/followers` and `/following` for the
  * account, where the instance has scrobbles its `listens` button runs
  * `/listens` (decision 23), and its menu runs `/report` (decision 27; not for
- * your own or signed out). Plain text typed here posts as the window's
- * account, not into the profile's posts (src/state/postAsWindowAccount): a
- * `posted as @handle` line confirms it. The viewer's own profile adds an Edit
- * profile button (./useEditOwnProfile).
+ * your own or signed out). For an account the viewer follows, an "Add to
+ * list…" menu (./AddToList) sits under the block. Plain text typed here posts
+ * as the window's account, not into the profile's posts
+ * (src/state/postAsWindowAccount): a `posted as @handle` line confirms it. The
+ * viewer's own profile adds an Edit profile button (./useEditOwnProfile).
  */
 
 import type { JSX } from 'react';
 
+import { ProfileLists } from './AddToList';
 import { ProfileCatchUp, ProfileFeed } from './ProfileFeed';
 import { ProfileTabs } from './ProfileTabs';
 import { useEditOwnProfile } from './useEditOwnProfile';
@@ -37,7 +39,7 @@ import { WhoisBlock } from '../../ui/WhoisBlock';
 import { BufferView } from '../../views/BufferView';
 import { usePostActions } from '../../views/PostActionsContext';
 
-/** The whois block of the account {@link target}, its buttons running their commands. */
+/** The whois block of the account {@link target}, its buttons running their commands, and its list menu. */
 function ProfileWhois(props: {
   readonly windowId: string;
   readonly target: string;
@@ -58,26 +60,29 @@ function ProfileWhois(props: {
     run({ line: `/${command} @${whois.handle}`, prefill: false });
   };
   return (
-    <WhoisBlock
-      {...whois}
-      card={card}
-      onEdit={onEdit}
-      onReport={
-        reportable
-          ? () => {
-              runOnAccount('report');
-            }
-          : undefined
-      }
-      onShowList={runOnAccount}
-      onShowListens={
-        hasListens
-          ? () => {
-              runOnAccount('listens');
-            }
-          : undefined
-      }
-    />
+    <>
+      <WhoisBlock
+        {...whois}
+        card={card}
+        onEdit={onEdit}
+        onReport={
+          reportable
+            ? () => {
+                runOnAccount('report');
+              }
+            : undefined
+        }
+        onShowList={runOnAccount}
+        onShowListens={
+          hasListens
+            ? () => {
+                runOnAccount('listens');
+              }
+            : undefined
+        }
+      />
+      <ProfileLists whois={whois} windowId={windowId} />
+    </>
   );
 }
 

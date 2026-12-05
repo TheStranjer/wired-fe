@@ -47,6 +47,8 @@ export const PEOPLE_TITLES: Record<WindowKind, MessageKey | null> = {
   scrobble: null,
   filters: null,
   engagement: null,
+  list: 'features.people.recently_here',
+  lists: null,
 };
 
 /** The account's full handle as the window's account grounds it; alone if none. */
