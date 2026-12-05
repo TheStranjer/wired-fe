@@ -525,6 +525,10 @@
         "summary": "Publica lo que estás escuchando",
         "title_too_long": "Un título tiene como máximo {max, number} caracteres.",
         "usage": "/scrobble ['<'url'>'|'<'text'>'] [--in '<'placement'>']"
+      },
+      "report": {
+        "summary": "Denunciar una cuenta a los moderadores",
+        "usage": "/report [label|@user] [comment]"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# panel} other {# paneles}}",
@@ -1043,6 +1047,12 @@
       "send": "Enviar",
       "signed_out": "Inicia sesión para scrobblear.",
       "title": "Título"
+    },
+    "report": {
+      "no_rule": "Marca al menos una regla.",
+      "no_text": "(sin texto)",
+      "post_not_found": "No se pudo encontrar una publicación verificada en su servidor.",
+      "sent": "Informe enviado a los moderadores de {server}."
     }
   },
   "format": {
@@ -1255,7 +1265,8 @@
       "open": "Abrir en el navegador",
       "pin": "Anclar",
       "thread": "Abrir hilo",
-      "unpin": "Desanclar"
+      "unpin": "Desanclar",
+      "report": "Informe…"
     },
     "post_article": {
       "direct": "Mensaje directo {label} de {handle}",
@@ -1318,7 +1329,9 @@
       "show_following": "Mostrar {count, plural, one {# cuenta} other {# cuentas}} seguido de @{handle}",
       "edit_profile": "Editar perfil",
       "listens": "escucha",
-      "show_listens": "Mostrar reproducciones de @{handle}"
+      "show_listens": "Mostrar reproducciones de @{handle}",
+      "menu": "Más acciones para @{handle}",
+      "report": "Denunciar a @{handle}…"
     },
     "link_card": {
       "label": "Enlace: {title}, {provider}"
@@ -1336,6 +1349,28 @@
     },
     "sensitive_label": {
       "word": "sensible"
+    },
+    "report_dialog": {
+      "cancel": "Cancelar",
+      "categories": "Categoría",
+      "category_legal": "Contenido ilegal",
+      "category_other": "Otro",
+      "category_spam": "Correo no deseado",
+      "category_violation": "Viola las reglas del servidor",
+      "comment": "Comentario",
+      "counter": "{used}/{max}",
+      "forward": "Reenviar a {domain}",
+      "posts": "Publicaciones",
+      "rules": "Reglas incumplidas",
+      "send": "Enviar",
+      "sending": "Enviando el informe",
+      "title": "Denunciar a @{handle}"
+    },
+    "report_follow_up": {
+      "block": "Bloquear",
+      "mute": "Silenciar",
+      "not_now": "Ahora no",
+      "title": "¿También silenciar o bloquear a @{handle}?"
     }
   },
   "views": {

@@ -525,6 +525,10 @@
         "summary": "Опубликуйте, что вы слушаете",
         "title_too_long": "Заголовок может содержать не более {max, number} символов.",
         "usage": "/scrobble ['<'url'>'|'<'text'>'] [--in '<'placement'>']"
+      },
+      "report": {
+        "summary": "Пожаловаться на аккаунт модераторам",
+        "usage": "/report [label|@user] [comment]"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# панель} other {# панелей}}",
@@ -1043,6 +1047,12 @@
       "send": "Отправить",
       "signed_out": "Войдите, чтобы скробблить.",
       "title": "Заголовок"
+    },
+    "report": {
+      "no_rule": "Отметьте как минимум одно правило.",
+      "no_text": "(нет текста)",
+      "post_not_found": "Не удалось найти проверённое сообщение на вашем сервере.",
+      "sent": "Жалоба отправлена модераторам {server}."
     }
   },
   "format": {
@@ -1255,7 +1265,8 @@
       "open": "Открыть в браузере",
       "pin": "Закрепить",
       "thread": "Открыть тему",
-      "unpin": "Открепить"
+      "unpin": "Открепить",
+      "report": "Отчёт…"
     },
     "post_article": {
       "direct": "Прямое сообщение {label} от {handle}",
@@ -1318,7 +1329,9 @@
       "show_following": "Показать {count, plural, one {# аккаунт} other {# аккаунтов}} затем @{handle}",
       "edit_profile": "Редактировать профиль",
       "listens": "слушает",
-      "show_listens": "Показать прослушивания @{handle}"
+      "show_listens": "Показать прослушивания @{handle}",
+      "menu": "Дополнительные действия для @{handle}",
+      "report": "Пожаловаться на @{handle}…"
     },
     "link_card": {
       "label": "Ссылка: {title}, {provider}"
@@ -1336,6 +1349,28 @@
     },
     "sensitive_label": {
       "word": "чувствительный"
+    },
+    "report_dialog": {
+      "cancel": "Отмена",
+      "categories": "Категория",
+      "category_legal": "Незаконный контент",
+      "category_other": "Другой",
+      "category_spam": "Спам",
+      "category_violation": "Нарушает правила сервера",
+      "comment": "Комментарий",
+      "counter": "{used}/{max}",
+      "forward": "Переслать на {domain}",
+      "posts": "Записи",
+      "rules": "Нарушенные правила",
+      "send": "Отправить",
+      "sending": "Отправка отчёта",
+      "title": "Пожаловаться на @{handle}"
+    },
+    "report_follow_up": {
+      "block": "Заблокировать",
+      "mute": "Отключить звук",
+      "not_now": "Не сейчас",
+      "title": "Также приглушить или заблокировать @{handle}?"
     }
   },
   "views": {

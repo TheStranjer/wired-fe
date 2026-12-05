@@ -525,6 +525,10 @@
         "summary": "Poste, was du gerade hörst",
         "title_too_long": "Ein Titel darf höchstens {max, number} Zeichen haben.",
         "usage": "/scrobble ['<'url'>'|'<'text'>'] [--in '<'placement'>']"
+      },
+      "report": {
+        "summary": "Ein Konto an die Moderatoren melden",
+        "usage": "/report [label|@user] [comment]"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# Bereich} other {# Bereiche}}",
@@ -1043,6 +1047,12 @@
       "send": "Senden",
       "signed_out": "Melde dich an, um zu scrobbeln.",
       "title": "Titel"
+    },
+    "report": {
+      "no_rule": "Wählen Sie mindestens eine Regel aus.",
+      "no_text": "(kein Text)",
+      "post_not_found": "Ein geprüfter Beitrag konnte auf Ihrem Server nicht gefunden werden.",
+      "sent": "Bericht an die Moderatoren von {server} gesendet."
     }
   },
   "format": {
@@ -1255,7 +1265,8 @@
       "open": "Im Browser öffnen",
       "pin": "Anheften",
       "thread": "Thread öffnen",
-      "unpin": "Anheften aufheben"
+      "unpin": "Anheften aufheben",
+      "report": "Bericht…"
     },
     "post_article": {
       "direct": "Direktnachricht {label} von {handle}",
@@ -1318,7 +1329,9 @@
       "show_following": "Zeige {count, plural, one {# Konto} other {# Konten}} gefolgt von @{handle}",
       "edit_profile": "Profil bearbeiten",
       "listens": "hört",
-      "show_listens": "Zeige Wiedergaben von @{handle}"
+      "show_listens": "Zeige Wiedergaben von @{handle}",
+      "menu": "Weitere Aktionen für @{handle}",
+      "report": "Benutzer @{handle} melden…"
     },
     "link_card": {
       "label": "Link: {title}, {provider}"
@@ -1336,6 +1349,28 @@
     },
     "sensitive_label": {
       "word": "sensibel"
+    },
+    "report_dialog": {
+      "cancel": "Abbrechen",
+      "categories": "Kategorie",
+      "category_legal": "Illegale Inhalte",
+      "category_other": "Andere",
+      "category_spam": "Unerwünschte E-Mail",
+      "category_violation": "Verstößt gegen die Serverregeln",
+      "comment": "Kommentar",
+      "counter": "{used}/{max}",
+      "forward": "An {domain} weiterleiten",
+      "posts": "Beiträge",
+      "rules": "Verstoßene Regeln",
+      "send": "Senden",
+      "sending": "Bericht wird gesendet",
+      "title": "Melde @{handle}"
+    },
+    "report_follow_up": {
+      "block": "Blockieren",
+      "mute": "Stummschalten",
+      "not_now": "Jetzt nicht",
+      "title": "Auch @{handle} stummschalten oder blockieren?"
     }
   },
   "views": {

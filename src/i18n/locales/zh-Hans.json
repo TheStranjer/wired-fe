@@ -525,6 +525,10 @@
         "summary": "发布你正在听的内容",
         "title_too_long": "标题最多为{max, number}个字符。",
         "usage": "/scrobble ['<'url'>'|'<'text'>'] [--in '<'placement'>']"
+      },
+      "report": {
+        "summary": "向版主举报账号",
+        "usage": "/report [label|@user] [comment]"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# 窗格} other {# 窗格}}",
@@ -1043,6 +1047,12 @@
       "send": "发送",
       "signed_out": "登录以开始记录播放（scrobble）。",
       "title": "标题"
+    },
+    "report": {
+      "no_rule": "请至少勾选一条规则。",
+      "no_text": "(无文本)",
+      "post_not_found": "在您的服务器上找不到已检查的帖子。",
+      "sent": "已将报告发送给 {server} 的版主。"
     }
   },
   "format": {
@@ -1255,7 +1265,8 @@
       "open": "在浏览器中打开",
       "pin": "固定",
       "thread": "打开主题",
-      "unpin": "取消固定"
+      "unpin": "取消固定",
+      "report": "报告…"
     },
     "post_article": {
       "direct": "来自{handle}的直接消息 {label}",
@@ -1318,7 +1329,9 @@
       "show_following": "显示 {count, plural, one {# 个账户} other {# 个账户}}，随后是 @{handle}",
       "edit_profile": "编辑资料",
       "listens": "听",
-      "show_listens": "显示 @{handle} 的收听次数"
+      "show_listens": "显示 @{handle} 的收听次数",
+      "menu": "针对 @{handle} 的更多操作",
+      "report": "举报 @{handle}…"
     },
     "link_card": {
       "label": "链接: {title}, {provider}"
@@ -1336,6 +1349,28 @@
     },
     "sensitive_label": {
       "word": "敏感"
+    },
+    "report_dialog": {
+      "cancel": "取消",
+      "categories": "类别",
+      "category_legal": "非法内容",
+      "category_other": "其他",
+      "category_spam": "垃圾邮件",
+      "category_violation": "违反服务器规则",
+      "comment": "评论",
+      "counter": "{used}/{max}",
+      "forward": "转发到 {domain}",
+      "posts": "帖子",
+      "rules": "违规规则",
+      "send": "发送",
+      "sending": "正在发送报告",
+      "title": "举报 @{handle}"
+    },
+    "report_follow_up": {
+      "block": "屏蔽",
+      "mute": "静音",
+      "not_now": "现在不要",
+      "title": "也要将 @{handle} 静音还是屏蔽？"
     }
   },
   "views": {

@@ -525,6 +525,10 @@
         "summary": "今聴いているものを投稿して",
         "title_too_long": "タイトルは最大{max, number}文字です。",
         "usage": "/scrobble ['<'url'>'|'<'text'>'] [--in '<'placement'>']"
+      },
+      "report": {
+        "summary": "モデレーターにアカウントを報告する",
+        "usage": "/report [label|@user] [comment]"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# ペイン} other {# ペイン}}",
@@ -1043,6 +1047,12 @@
       "send": "送信",
       "signed_out": "再生履歴を記録するにはサインインしてください。",
       "title": "タイトル"
+    },
+    "report": {
+      "no_rule": "少なくとも1つのルールにチェックしてください。",
+      "no_text": "（テキストなし）",
+      "post_not_found": "サーバー上で確認済みの投稿が見つかりませんでした。",
+      "sent": "レポートは {server} のモデレーターに送信されました。"
     }
   },
   "format": {
@@ -1255,7 +1265,8 @@
       "open": "ブラウザで開く",
       "pin": "ピン留めする",
       "thread": "スレッドを開く",
-      "unpin": "ピン留めを解除"
+      "unpin": "ピン留めを解除",
+      "report": "報告…"
     },
     "post_article": {
       "direct": "ダイレクトメッセージ {label}（{handle}から）",
@@ -1318,7 +1329,9 @@
       "show_following": "表示 {count, plural, one {# アカウント} other {# アカウント}} の後に @{handle}",
       "edit_profile": "プロフィールを編集",
       "listens": "聴く",
-      "show_listens": "@{handle} の再生回数を表示"
+      "show_listens": "@{handle} の再生回数を表示",
+      "menu": "@{handle} のその他のアクション",
+      "report": "@{handle}を報告する…"
     },
     "link_card": {
       "label": "リンク: {title}, {provider}"
@@ -1336,6 +1349,28 @@
     },
     "sensitive_label": {
       "word": "敏感"
+    },
+    "report_dialog": {
+      "cancel": "キャンセル",
+      "categories": "カテゴリー",
+      "category_legal": "違法なコンテンツ",
+      "category_other": "その他",
+      "category_spam": "迷惑メール",
+      "category_violation": "サーバーの規則に違反します",
+      "comment": "コメント",
+      "counter": "{used}/{max}",
+      "forward": "{domain}に転送",
+      "posts": "投稿",
+      "rules": "ルール違反",
+      "send": "送信",
+      "sending": "レポートを送信中",
+      "title": "@{handle}を通報する"
+    },
+    "report_follow_up": {
+      "block": "ブロック",
+      "mute": "ミュート",
+      "not_now": "今はやめておきます",
+      "title": "@{handle}をミュートしますか、それともブロックしますか？"
     }
   },
   "views": {
