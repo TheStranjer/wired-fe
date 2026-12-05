@@ -558,6 +558,14 @@
       "place": {
         "summary": "检查是否有更新的阅读位置，或{go}前往它",
         "usage": "/place [{go} [@account]]"
+      },
+      "list": {
+        "summary": "打开列表的时间线，并创建、重命名、删除和填充列表",
+        "usage": "/list '<title|id>' | /list 打开 '<list>' | /list 新建 '<title>' [--replies 关注的|列表|无] | /list 重命名 '<list> <title>' | /list 删除 '<list>' | /list 添加|移除 '<list>' @user"
+      },
+      "lists": {
+        "summary": "显示你的列表并管理它们",
+        "usage": "/lists [--in '<placement>']"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# 窗格} other {# 窗格}}",
@@ -635,7 +643,13 @@
     "request_accepted": "已接受来自 @{acct} 的关注请求",
     "request_rejected": "@{acct}的关注请求已被拒绝",
     "select_request_first": "请先选择一个关注请求 (j/k)，或提供一个标签或 @handle",
-    "lang_takes": "--lang 接受两个字母的语言代码，或 {none}"
+    "lang_takes": "--lang 接受两个字母的语言代码，或 {none}",
+    "list_added": "已将 @{acct} 添加到 {title}",
+    "list_made": "创建了列表 {title}",
+    "list_not_found": "没有名为 {name} 的列表",
+    "list_removed": "已将@{acct}从{title}移除",
+    "list_renamed": "已将列表 {old} 重命名为 {title}",
+    "list_replies": "--replies 接受 {words}"
   },
   "accounts": {
     "login_expired": "登录已过期或未在此处启动。请重试。",
@@ -770,7 +784,11 @@
       "title": "请在其他地方继续阅读。",
       "unread": "无法从服务器读取您的阅读位置。",
       "up_to_date": "你的阅读位置已更新。"
-    }
+    },
+    "start_back": "‹ 返回",
+    "start_lists": "列表",
+    "start_lists_label": "将列表作为浮点数打开",
+    "start_manage_lists": "管理列表"
   },
   "capabilities": {
     "cannot": {
@@ -900,7 +918,12 @@
       "saved": "已保存",
       "sign_in_expired": "登录已过期",
       "sources_label": "按账户的来源",
-      "tags_label": "@{handle}的标签"
+      "tags_label": "@{handle}的标签",
+      "add_list": "添加 @{handle} 的列表",
+      "lists_label": "@{handle} 的已选列表",
+      "lists_loading": "加载中…",
+      "no_lists": "暂无列表",
+      "remove_list": "删除 @{handle} 的列表 {name}"
     },
     "hashtag": {
       "log_label": "话题标签"
@@ -963,7 +986,10 @@
         "posts": "帖子",
         "replies": "帖子和回复"
       },
-      "tabs_label": "个人资料选项卡"
+      "tabs_label": "个人资料选项卡",
+      "add_to_list": "添加到列表…",
+      "lists_loading": "加载中…",
+      "no_lists": "还没有列表"
     },
     "registration": {
       "agreement": "我同意该实例的规则和条款。",
@@ -1148,6 +1174,37 @@
       "tab_favourites": "收藏",
       "tab_reactions": "反应",
       "tabs_label": "参与列表"
+    },
+    "lists": {
+      "add": "添加",
+      "add_label": "添加 @handle",
+      "back": "返回列表",
+      "cancel": "取消",
+      "create": "创建",
+      "delete": "删除",
+      "delete_label": "删除 {title}",
+      "label": "列表",
+      "loading": "加载中…",
+      "members": "成员",
+      "members_label": "{title}的成员",
+      "members_of": "{title}中的账户",
+      "new_list": "新建列表",
+      "new_title": "新列表的标题",
+      "new_title_of": "{title} 的新标题",
+      "no_account": "此窗口没有账户",
+      "no_members": "此列表中没有人。",
+      "none": "还没有列表",
+      "open": "打开",
+      "open_label": "打开 {title}",
+      "remove": "删除",
+      "remove_label": "删除 @{acct}",
+      "rename": "重命名",
+      "rename_label": "重命名 {title}",
+      "replies_followed": "对你关注的人的回复",
+      "replies_label": "显示回复",
+      "replies_list": "对成员的回复",
+      "replies_none": "暂无回复",
+      "save": "保存"
     }
   },
   "format": {
@@ -1253,7 +1310,9 @@
     "setting_listen_max_age": "卡片显示的最早收听时间：30m、5h 或 2d",
     "setting_listens": "在其卡片上显示作者的最近一次收听",
     "engagement_by_title": "谁 · @{handle} 的帖子",
-    "engagement_title": "谁 · [{label}]"
+    "engagement_title": "谁 · [{label}]",
+    "list_source_one_account": "一个列表属于一个账户，所以请为其命名: {example}",
+    "list_window_title": "列表 · {title}"
   },
   "ui": {
     "account_picker_dialog": {
@@ -1645,6 +1704,12 @@
       "other": "其他…",
       "other_title": "其他语言",
       "placeholder": "两个字母"
+    },
+    "list_delete": {
+      "confirm": "删除",
+      "done": "已删除列表 {title}",
+      "message": "账号仍然被关注；只有列表消失了。",
+      "title": "要删除列表 {title} 吗？"
     }
   },
   "windows": {

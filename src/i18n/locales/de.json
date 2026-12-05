@@ -558,6 +558,14 @@
       "place": {
         "summary": "Prüfen Sie, ob ein neuerer Leseort vorhanden ist, oder {go} dorthin",
         "usage": "/place [{go} [@account]]"
+      },
+      "list": {
+        "summary": "Die Timeline einer Liste öffnen und Listen erstellen, umbenennen, löschen und füllen",
+        "usage": "/list '<title|id>' | /list öffnen '<list>' | /list neu '<title>' [--replies gefolgt|Liste|keine] | /list umbenennen '<list> <title>' | /list löschen '<list>' | /list hinzufügen|entfernen '<list>' @user"
+      },
+      "lists": {
+        "summary": "Zeige deine Listen und verwalte sie",
+        "usage": "/lists [--in '<placement>']"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# Bereich} other {# Bereiche}}",
@@ -635,7 +643,13 @@
     "request_accepted": "hat die Follow-Anfrage von @{acct} akzeptiert",
     "request_rejected": "Follow-Anfrage von @{acct} abgelehnt",
     "select_request_first": "Wähle zuerst eine Follow-Anfrage aus (j/k), oder gib ein Label oder @handle an",
-    "lang_takes": "--lang akzeptiert einen zweibuchstabigen Sprachcode, oder {none}"
+    "lang_takes": "--lang akzeptiert einen zweibuchstabigen Sprachcode, oder {none}",
+    "list_added": "hat @{acct} zu {title} hinzugefügt",
+    "list_made": "hat die Liste {title} erstellt",
+    "list_not_found": "Keine Liste {name}",
+    "list_removed": "hat @{acct} aus {title} entfernt",
+    "list_renamed": "hat die Liste {old} in {title} umbenannt",
+    "list_replies": "--replies akzeptiert {words}"
   },
   "accounts": {
     "login_expired": "Die Anmeldung ist abgelaufen oder wurde hier nicht gestartet. Bitte versuchen Sie es erneut.",
@@ -770,7 +784,11 @@
       "title": "Lesen Sie an anderer Stelle weiter.",
       "unread": "Konnte deine Leseposition nicht vom Server abrufen.",
       "up_to_date": "Ihr Lesestand ist aktuell."
-    }
+    },
+    "start_back": "‹ Zurück",
+    "start_lists": "Listen",
+    "start_lists_label": "Eine Liste als Gleitkommazahl öffnen",
+    "start_manage_lists": "Listen verwalten"
   },
   "capabilities": {
     "cannot": {
@@ -900,7 +918,12 @@
       "saved": "Gespeichert",
       "sign_in_expired": "Anmeldung abgelaufen",
       "sources_label": "Quellen nach Konto",
-      "tags_label": "Tags von @{handle}"
+      "tags_label": "Tags von @{handle}",
+      "add_list": "Liste von @{handle} hinzufügen",
+      "lists_label": "Ausgewählte Listen von @{handle}",
+      "lists_loading": "Wird geladen…",
+      "no_lists": "Noch keine Listen",
+      "remove_list": "Liste {name} von @{handle} entfernen"
     },
     "hashtag": {
       "log_label": "Hashtag"
@@ -963,7 +986,10 @@
         "posts": "Beiträge",
         "replies": "Beiträge und Antworten"
       },
-      "tabs_label": "Profil-Reiter"
+      "tabs_label": "Profil-Reiter",
+      "add_to_list": "Zur Liste hinzufügen…",
+      "lists_loading": "Lädt…",
+      "no_lists": "Noch keine Listen"
     },
     "registration": {
       "agreement": "Ich stimme den Regeln und Bedingungen dieser Instanz zu.",
@@ -1148,6 +1174,37 @@
       "tab_favourites": "Favoriten",
       "tab_reactions": "Reaktionen",
       "tabs_label": "Interaktionslisten"
+    },
+    "lists": {
+      "add": "Hinzufügen",
+      "add_label": "Einen @handle hinzufügen",
+      "back": "Zurück zu den Listen",
+      "cancel": "Abbrechen",
+      "create": "Erstellen",
+      "delete": "Löschen",
+      "delete_label": "Löschen von {title}",
+      "label": "Listen",
+      "loading": "Wird geladen…",
+      "members": "Mitglieder",
+      "members_label": "Mitglieder von {title}",
+      "members_of": "Konten in {title}",
+      "new_list": "Neue Liste",
+      "new_title": "Titel der neuen Liste",
+      "new_title_of": "Neuer Titel für {title}",
+      "no_account": "Für dieses Fenster ist kein Konto vorhanden",
+      "no_members": "In dieser Liste ist niemand.",
+      "none": "Noch keine Listen",
+      "open": "Öffnen",
+      "open_label": "Öffne {title}",
+      "remove": "Entfernen",
+      "remove_label": "Entfernen @{acct}",
+      "rename": "Umbenennen",
+      "rename_label": "Umbenennen von {title}",
+      "replies_followed": "Antworten an Personen, denen du folgst",
+      "replies_label": "Antworten anzeigen",
+      "replies_list": "Antworten an Mitglieder",
+      "replies_none": "Keine Antworten",
+      "save": "Speichern"
     }
   },
   "format": {
@@ -1253,7 +1310,9 @@
     "setting_listen_max_age": "Die älteste Wiedergabe, die eine Karte anzeigt: 30m, 5h oder 2d",
     "setting_listens": "Zeige die letzte Wiedergabe eines Autors auf seinen Karten an",
     "engagement_by_title": "wer · Beitrag von @{handle}",
-    "engagement_title": "wer · [{label}]"
+    "engagement_title": "wer · [{label}]",
+    "list_source_one_account": "Eine Liste gehört zu einem Konto, also benennen Sie sie: {example}",
+    "list_window_title": "Liste · {title}"
   },
   "ui": {
     "account_picker_dialog": {
@@ -1645,6 +1704,12 @@
       "other": "Andere…",
       "other_title": "Andere Sprache",
       "placeholder": "Zwei Buchstaben"
+    },
+    "list_delete": {
+      "confirm": "Löschen",
+      "done": "hat die Liste {title} gelöscht",
+      "message": "Die Konten bleiben weiterhin gefolgt; nur die Liste ist verschwunden.",
+      "title": "Liste {title} löschen?"
     }
   },
   "windows": {

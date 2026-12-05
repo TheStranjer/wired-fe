@@ -558,6 +558,14 @@
       "place": {
         "summary": "Comprueba si hay un lugar de lectura más reciente, o {go} a él",
         "usage": "/place [{go} [@account]]"
+      },
+      "list": {
+        "summary": "Abrir la cronología de una lista y crear, renombrar, eliminar y rellenar listas",
+        "usage": "/list '<title|id>' | /list abrir '<list>' | /list nuevo '<title>' [--replies seguidos|lista|ninguno] | /list renombrar '<list> <title>' | /list eliminar '<list>' | /list añadir|eliminar '<list>' @user"
+      },
+      "lists": {
+        "summary": "Muestra tus listas y adminístralas.",
+        "usage": "/lists [--in '<placement>']"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# panel} other {# paneles}}",
@@ -635,7 +643,13 @@
     "request_accepted": "aceptó la solicitud de seguimiento de @{acct}",
     "request_rejected": "rechazó la solicitud de seguimiento de @{acct}",
     "select_request_first": "Seleccione primero una solicitud de seguimiento (j/k), o dé una etiqueta o @handle",
-    "lang_takes": "--lang acepta un código de idioma de dos letras, o {none}"
+    "lang_takes": "--lang acepta un código de idioma de dos letras, o {none}",
+    "list_added": "añadió @{acct} a {title}",
+    "list_made": "creó la lista {title}",
+    "list_not_found": "No hay lista {name}",
+    "list_removed": "eliminó a @{acct} de {title}",
+    "list_renamed": "renombró la lista {old} a {title}",
+    "list_replies": "--replies acepta {words}"
   },
   "accounts": {
     "login_expired": "El inicio de sesión expiró o no se inició aquí. Vuelve a intentarlo.",
@@ -770,7 +784,11 @@
       "title": "Lea más en otro lugar",
       "unread": "No se pudo leer tu posición de lectura desde el servidor.",
       "up_to_date": "Tu lugar de lectura está actualizado."
-    }
+    },
+    "start_back": "‹ Atrás",
+    "start_lists": "Listas",
+    "start_lists_label": "Abrir una lista como flotante",
+    "start_manage_lists": "Administrar listas"
   },
   "capabilities": {
     "cannot": {
@@ -900,7 +918,12 @@
       "saved": "Guardado",
       "sign_in_expired": "inicio de sesión caducado",
       "sources_label": "Fuentes por cuenta",
-      "tags_label": "Etiquetas de @{handle}"
+      "tags_label": "Etiquetas de @{handle}",
+      "add_list": "Agregar lista de @{handle}",
+      "lists_label": "Listas seleccionadas de @{handle}",
+      "lists_loading": "Cargando…",
+      "no_lists": "Aún no hay listas",
+      "remove_list": "Eliminar la lista {name} de @{handle}"
     },
     "hashtag": {
       "log_label": "hashtag"
@@ -963,7 +986,10 @@
         "posts": "Publicaciones",
         "replies": "Publicaciones y respuestas"
       },
-      "tabs_label": "Pestañas del perfil"
+      "tabs_label": "Pestañas del perfil",
+      "add_to_list": "Añadir a la lista…",
+      "lists_loading": "Cargando…",
+      "no_lists": "Aún no hay listas"
     },
     "registration": {
       "agreement": "Acepto las reglas y los términos de esta instancia",
@@ -1148,6 +1174,37 @@
       "tab_favourites": "Favoritos",
       "tab_reactions": "Reacciones",
       "tabs_label": "Listas de interacción"
+    },
+    "lists": {
+      "add": "Agregar",
+      "add_label": "Añadir un @handle",
+      "back": "Volver a las listas",
+      "cancel": "Cancelar",
+      "create": "Crear",
+      "delete": "Eliminar",
+      "delete_label": "Eliminar {title}",
+      "label": "Listas",
+      "loading": "Cargando…",
+      "members": "Miembros",
+      "members_label": "Miembros de {title}",
+      "members_of": "Cuentas en {title}",
+      "new_list": "Nueva lista",
+      "new_title": "Título de la nueva lista",
+      "new_title_of": "Nuevo título de {title}",
+      "no_account": "No hay cuenta para esta ventana",
+      "no_members": "No hay nadie en esta lista.",
+      "none": "Todavía no hay listas",
+      "open": "Abrir",
+      "open_label": "Abrir {title}",
+      "remove": "Eliminar",
+      "remove_label": "Eliminar @{acct}",
+      "rename": "Renombrar",
+      "rename_label": "Renombrar {title}",
+      "replies_followed": "Respuestas a las personas que sigues",
+      "replies_label": "Mostrar respuestas",
+      "replies_list": "Respuestas a los miembros",
+      "replies_none": "Sin respuestas",
+      "save": "Guardar"
     }
   },
   "format": {
@@ -1253,7 +1310,9 @@
     "setting_listen_max_age": "La antigüedad máxima que muestra una tarjeta: 30m, 5h o 2d",
     "setting_listens": "Muestra la última reproducción de un autor en sus tarjetas",
     "engagement_by_title": "quién · publicación de @{handle}",
-    "engagement_title": "quién · [{label}]"
+    "engagement_title": "quién · [{label}]",
+    "list_source_one_account": "Una lista pertenece a una cuenta, así que nómbrala: {example}",
+    "list_window_title": "lista · {title}"
   },
   "ui": {
     "account_picker_dialog": {
@@ -1645,6 +1704,12 @@
       "other": "Otro…",
       "other_title": "Otro idioma",
       "placeholder": "Dos letras"
+    },
+    "list_delete": {
+      "confirm": "Eliminar",
+      "done": "eliminó la lista {title}",
+      "message": "Las cuentas siguen seguidas; solo la lista ha desaparecido.",
+      "title": "¿Eliminar la lista {title}?"
     }
   },
   "windows": {

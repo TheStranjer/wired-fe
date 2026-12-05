@@ -558,6 +558,14 @@
       "place": {
         "summary": "Проверьте, есть ли более новое место для чтения, или {go} к нему",
         "usage": "/place [{go} [@account]]"
+      },
+      "list": {
+        "summary": "Откройте ленту списка и создавайте, переименовывайте, удаляйте и заполняйте списки",
+        "usage": "/list '<title|id>' | /list открыть '<list>' | /list создать '<title>' [--replies подписанные|список|нет] | /list переименовать '<list> <title>' | /list удалить '<list>' | /list добавить|удалить '<list>' @user"
+      },
+      "lists": {
+        "summary": "Покажи свои списки и управляй ими.",
+        "usage": "/lists [--in '<placement>']"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# панель} other {# панелей}}",
@@ -635,7 +643,13 @@
     "request_accepted": "принял(а) запрос на подписку от @{acct}",
     "request_rejected": "отклонён запрос на подписку от @{acct}",
     "select_request_first": "Сначала выберите запрос на подписку (j/k), или укажите метку или @handle",
-    "lang_takes": "--lang принимает двухбуквенный код языка, или {none}"
+    "lang_takes": "--lang принимает двухбуквенный код языка, или {none}",
+    "list_added": "добавил @{acct} в {title}",
+    "list_made": "создал список {title}",
+    "list_not_found": "Нет списка {name}",
+    "list_removed": "удалил @{acct} из {title}",
+    "list_renamed": "переименовал список {old} в {title}",
+    "list_replies": "--replies принимает {words}"
   },
   "accounts": {
     "login_expired": "Вход истёк или не был начат здесь. Попробуйте ещё раз.",
@@ -770,7 +784,11 @@
       "title": "Читайте дальше в другом месте",
       "unread": "Не удалось получить ваше место чтения с сервера.",
       "up_to_date": "Ваше место для чтения обновлено."
-    }
+    },
+    "start_back": "‹ Назад",
+    "start_lists": "Списки",
+    "start_lists_label": "Открыть список как число с плавающей точкой",
+    "start_manage_lists": "Управление списками"
   },
   "capabilities": {
     "cannot": {
@@ -900,7 +918,12 @@
       "saved": "Сохранено",
       "sign_in_expired": "вход истёк",
       "sources_label": "Источники по учетной записи",
-      "tags_label": "Теги @{handle}"
+      "tags_label": "Теги @{handle}",
+      "add_list": "Добавить список @{handle}",
+      "lists_label": "Выбранные списки @{handle}",
+      "lists_loading": "Загрузка…",
+      "no_lists": "Списков пока нет",
+      "remove_list": "Удалить список {name} пользователя @{handle}"
     },
     "hashtag": {
       "log_label": "хэштег"
@@ -963,7 +986,10 @@
         "posts": "Публикации",
         "replies": "Публикации и ответы"
       },
-      "tabs_label": "Вкладки профиля"
+      "tabs_label": "Вкладки профиля",
+      "add_to_list": "Добавить в список…",
+      "lists_loading": "Загрузка…",
+      "no_lists": "Списков пока нет"
     },
     "registration": {
       "agreement": "Я соглашаюсь с правилами и условиями этого инстанса.",
@@ -1148,6 +1174,37 @@
       "tab_favourites": "Избранное",
       "tab_reactions": "Реакции",
       "tabs_label": "Списки вовлечённости"
+    },
+    "lists": {
+      "add": "Добавить",
+      "add_label": "Добавить @handle",
+      "back": "Назад к спискам",
+      "cancel": "Отменить",
+      "create": "Создать",
+      "delete": "Удалить",
+      "delete_label": "Удалить {title}",
+      "label": "Списки",
+      "loading": "Загрузка…",
+      "members": "Участники",
+      "members_label": "Члены {title}",
+      "members_of": "Учетные записи в {title}",
+      "new_list": "Новый список",
+      "new_title": "Название нового списка",
+      "new_title_of": "Новый заголовок для {title}",
+      "no_account": "Для этого окна нет аккаунта",
+      "no_members": "В этом списке никого нет.",
+      "none": "Пока нет списков",
+      "open": "Открыть",
+      "open_label": "Открыть {title}",
+      "remove": "Удалить",
+      "remove_label": "Удалить @{acct}",
+      "rename": "Переименовать",
+      "rename_label": "Переименовать {title}",
+      "replies_followed": "Ответы людям, на которых вы подписаны",
+      "replies_label": "Показать ответы",
+      "replies_list": "Ответы участникам",
+      "replies_none": "Нет ответов",
+      "save": "Сохранить"
     }
   },
   "format": {
@@ -1253,7 +1310,9 @@
     "setting_listen_max_age": "Самое старое прослушивание, которое отображает карточка: 30m, 5h или 2d",
     "setting_listens": "Покажите последнее прослушивание автора на его карточках",
     "engagement_by_title": "кто · сообщение от @{handle}",
-    "engagement_title": "кто · [{label}]"
+    "engagement_title": "кто · [{label}]",
+    "list_source_one_account": "Список принадлежит одному аккаунту, поэтому назовите его: {example}",
+    "list_window_title": "список · {title}"
   },
   "ui": {
     "account_picker_dialog": {
@@ -1645,6 +1704,12 @@
       "other": "Другое…",
       "other_title": "Другой язык",
       "placeholder": "Две буквы"
+    },
+    "list_delete": {
+      "confirm": "Удалить",
+      "done": "удалил(а) список {title}",
+      "message": "Аккаунты остаются подписанными; только список пропал.",
+      "title": "Удалить список {title}?"
     }
   },
   "windows": {

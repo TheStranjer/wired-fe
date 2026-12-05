@@ -558,6 +558,14 @@
       "place": {
         "summary": "より新しい閲覧場所があるか確認するか、または{go}してそこに移動する",
         "usage": "/place [{go} [@account]]"
+      },
+      "list": {
+        "summary": "リストのタイムラインを開き、リストを作成、名前を変更、削除し、リストに項目を追加する",
+        "usage": "/list '<title|id>' | /list 開く '<list>' | /list 新規 '<title>' [--replies フォロー中|リスト|なし] | /list 名前変更 '<list> <title>' | /list 削除 '<list>' | /list 追加|削除 '<list>' @user"
+      },
+      "lists": {
+        "summary": "あなたのリストを表示して管理してください。",
+        "usage": "/lists [--in '<placement>']"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# ペイン} other {# ペイン}}",
@@ -635,7 +643,13 @@
     "request_accepted": "@{acct}からのフォローリクエストを承認しました",
     "request_rejected": "@{acct}からのフォローリクエストを拒否しました",
     "select_request_first": "まずフォローリクエストを選択してください (j/k)、またはラベルか@handleを指定してください",
-    "lang_takes": "--lang は2文字の言語コード、または {none} を受け取ります"
+    "lang_takes": "--lang は2文字の言語コード、または {none} を受け取ります",
+    "list_added": "@{acct}を{title}に追加しました",
+    "list_made": "リスト「{title}」を作成しました",
+    "list_not_found": "リスト {name} がありません",
+    "list_removed": "{title}から@{acct}を削除しました",
+    "list_renamed": "リスト「{old}」を「{title}」に名前を変更しました",
+    "list_replies": "--replies は {words} を受け取ります"
   },
   "accounts": {
     "login_expired": "ログインの有効期限が切れたか、ここでログインが開始されていません。再度お試しください。",
@@ -770,7 +784,11 @@
       "title": "他の場所でさらにお読みください。",
       "unread": "サーバーからあなたの読書位置を読み取れませんでした。",
       "up_to_date": "あなたの読書位置は最新です。"
-    }
+    },
+    "start_back": "‹ 戻る",
+    "start_lists": "リスト",
+    "start_lists_label": "リストを浮動小数点数として開く",
+    "start_manage_lists": "リストを管理"
   },
   "capabilities": {
     "cannot": {
@@ -900,7 +918,12 @@
       "saved": "保存しました",
       "sign_in_expired": "サインインの有効期限が切れました",
       "sources_label": "アカウント別のソース",
-      "tags_label": "@{handle}のタグ"
+      "tags_label": "@{handle}のタグ",
+      "add_list": "@{handle}のリストを追加",
+      "lists_label": "@{handle} の選択されたリスト",
+      "lists_loading": "読み込み中…",
+      "no_lists": "まだリストがありません",
+      "remove_list": "@{handle} のリスト {name} を削除"
     },
     "hashtag": {
       "log_label": "ハッシュタグ"
@@ -963,7 +986,10 @@
         "posts": "投稿",
         "replies": "投稿と返信"
       },
-      "tabs_label": "プロフィールタブ"
+      "tabs_label": "プロフィールタブ",
+      "add_to_list": "リストに追加…",
+      "lists_loading": "読み込み中…",
+      "no_lists": "まだリストがありません"
     },
     "registration": {
       "agreement": "このインスタンスのルールと利用規約に同意します。",
@@ -1148,6 +1174,37 @@
       "tab_favourites": "お気に入り",
       "tab_reactions": "リアクション",
       "tabs_label": "エンゲージメント一覧"
+    },
+    "lists": {
+      "add": "追加",
+      "add_label": "@handleを追加",
+      "back": "リストに戻る",
+      "cancel": "キャンセル",
+      "create": "作成",
+      "delete": "削除",
+      "delete_label": "{title}を削除",
+      "label": "リスト",
+      "loading": "読み込み中…",
+      "members": "メンバー",
+      "members_label": "{title}のメンバー",
+      "members_of": "{title}のアカウント",
+      "new_list": "新しいリスト",
+      "new_title": "新しいリストのタイトル",
+      "new_title_of": "「{title}」の新しいタイトル",
+      "no_account": "このウィンドウにはアカウントがありません",
+      "no_members": "このリストには誰もいません。",
+      "none": "リストはまだありません",
+      "open": "開く",
+      "open_label": "{title}を開く",
+      "remove": "削除",
+      "remove_label": "@{acct}を削除",
+      "rename": "名前を変更",
+      "rename_label": "「{title}」の名前を変更",
+      "replies_followed": "フォローしている人への返信",
+      "replies_label": "返信を表示",
+      "replies_list": "メンバーへの返信",
+      "replies_none": "返信がありません",
+      "save": "保存"
     }
   },
   "format": {
@@ -1253,7 +1310,9 @@
     "setting_listen_max_age": "カードが表示する最も古い再生: 30m、5hまたは2d",
     "setting_listens": "作者の最新の再生をカードに表示する",
     "engagement_by_title": "誰 · @{handle}の投稿",
-    "engagement_title": "誰 · [{label}]"
+    "engagement_title": "誰 · [{label}]",
+    "list_source_one_account": "リストは1つのアカウントに属しているので、名前を付けてください: {example}",
+    "list_window_title": "リスト · {title}"
   },
   "ui": {
     "account_picker_dialog": {
@@ -1645,6 +1704,12 @@
       "other": "その他…",
       "other_title": "別の言語",
       "placeholder": "2文字"
+    },
+    "list_delete": {
+      "confirm": "削除",
+      "done": "リスト「{title}」を削除しました",
+      "message": "アカウントはフォローしたままです。リストだけが消えています。",
+      "title": "リスト「{title}」を削除しますか？"
     }
   },
   "windows": {
