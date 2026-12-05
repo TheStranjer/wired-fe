@@ -507,6 +507,11 @@
       "bookmarks": {
         "summary": "Öffne deine Lesezeichen",
         "usage": "/bookmarks [text] [--in '<placement>']"
+      },
+      "show": {
+        "not_filtered": "Dieser Beitrag ist nicht gefiltert",
+        "summary": "Einen gefilterten Beitrag öffnen oder schließen",
+        "usage": "/anzeigen ['<label>']"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# Bereich} other {# Bereiche}}",
@@ -718,7 +723,8 @@
       "settings_store": "{owner, select, handle {@{handle}'s server} other {Dieser Server}}{brand} kann Einstellungen nicht synchronisieren",
       "scrobbles": "{owner, select, handle {der Server von @{handle}} other {Dieser Server}}{brand} kann keine Wiedergaben teilen",
       "home_marker": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} kann deinen Platz in der Home-Timeline nicht behalten",
-      "notifications_marker": "{owner, select, handle {@{handle}'s server} other {Dieser Server}}{brand} kann deinen Platz in den Benachrichtigungen nicht freihalten"
+      "notifications_marker": "{owner, select, handle {@{handle}'s server} other {Dieser Server}}{brand} kann deinen Platz in den Benachrichtigungen nicht freihalten",
+      "filters_v1": "{owner, select, handle {@{handle}'s server} other {Dieser Server}}{brand} kann deine Filter nicht auflisten"
     }
   },
   "features": {
@@ -1263,6 +1269,14 @@
     },
     "listen_line": {
       "untitled": "(ohne Titel)"
+    },
+    "filtered_notice": {
+      "card": "Gefiltert: {titles}",
+      "hide": "Ausblenden",
+      "hide_post": "Gefilterten Beitrag {label} ausblenden",
+      "line": "[gefiltert: {titles}]",
+      "show": "Anzeigen",
+      "show_post": "Gefilterten Beitrag {label} anzeigen"
     }
   },
   "views": {

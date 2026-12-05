@@ -507,6 +507,11 @@
       "bookmarks": {
         "summary": "Открой свои закладки",
         "usage": "/bookmarks [text] [--in '<placement>']"
+      },
+      "show": {
+        "not_filtered": "Этот пост не отфильтрован",
+        "summary": "Открыть или закрыть отфильтрованный пост",
+        "usage": "/показать ['<label>']"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# панель} other {# панелей}}",
@@ -718,7 +723,8 @@
       "settings_store": "{owner, select, handle {@{handle}'s server} other {Этот сервер}}{brand} не может синхронизировать настройки",
       "scrobbles": "{owner, select, handle {сервер @{handle}} other {Этот сервер}}{brand} не может делиться прослушиваниями",
       "home_marker": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} не может сохранить ваше место в домашней ленте",
-      "notifications_marker": "{owner, select, handle {@{handle}'s server} other {Этот сервер}}{brand} не может сохранить ваше место в уведомлениях"
+      "notifications_marker": "{owner, select, handle {@{handle}'s server} other {Этот сервер}}{brand} не может сохранить ваше место в уведомлениях",
+      "filters_v1": "{owner, select, handle {@{handle}'s server} other {Этот сервер}}{brand} не может перечислить ваши фильтры"
     }
   },
   "features": {
@@ -1263,6 +1269,14 @@
     },
     "listen_line": {
       "untitled": "(без названия)"
+    },
+    "filtered_notice": {
+      "card": "Отфильтровано: {titles}",
+      "hide": "Скрыть",
+      "hide_post": "Скрыть отфильтрованный пост {label}",
+      "line": "[отфильтровано: {titles}]",
+      "show": "Показать",
+      "show_post": "Показать отфильтрованный пост {label}"
     }
   },
   "views": {

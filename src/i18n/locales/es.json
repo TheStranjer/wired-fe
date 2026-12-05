@@ -507,6 +507,11 @@
       "bookmarks": {
         "summary": "Abre tus marcadores",
         "usage": "/bookmarks [text] [--in '<placement>']"
+      },
+      "show": {
+        "not_filtered": "Esa publicación no está filtrada",
+        "summary": "Abrir o cerrar una publicación filtrada",
+        "usage": "/mostrar ['<label>']"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# panel} other {# paneles}}",
@@ -718,7 +723,8 @@
       "settings_store": "{owner, select, handle {@{handle}'s server} other {Este servidor}}{brand} no puede sincronizar la configuración",
       "scrobbles": "{owner, select, handle {el servidor de @{handle}} other {Este servidor}}{brand} no puede compartir escuchas",
       "home_marker": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} no puede mantener tu lugar en la cronología principal",
-      "notifications_marker": "{owner, select, handle {@{handle}'s server} other {Este servidor}}{brand} no puede mantener tu lugar en las notificaciones"
+      "notifications_marker": "{owner, select, handle {@{handle}'s server} other {Este servidor}}{brand} no puede mantener tu lugar en las notificaciones",
+      "filters_v1": "{owner, select, handle {@{handle}'s server} other {Este servidor}}{brand} no puede listar tus filtros"
     }
   },
   "features": {
@@ -1263,6 +1269,14 @@
     },
     "listen_line": {
       "untitled": "(sin título)"
+    },
+    "filtered_notice": {
+      "card": "Filtrado: {titles}",
+      "hide": "Ocultar",
+      "hide_post": "Ocultar publicación filtrada {label}",
+      "line": "[filtrado: {titles}]",
+      "show": "Mostrar",
+      "show_post": "Mostrar publicación filtrada {label}"
     }
   },
   "views": {
