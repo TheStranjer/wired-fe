@@ -1,7 +1,8 @@
 /**
  * The reading place of a feed window (decision 22): what the reader sees moves
  * the places of the accounts whose `home` or `notifications` the feed reads,
- * and the feed's own place; the first load goes back to the oldest of them.
+ * and the feed's own place; the first load goes back to the oldest of them. A
+ * jump to a home the feed merges is made by the same restore.
  */
 import { FEED_PAGE_SIZE } from './feedLoad';
 import {
@@ -88,9 +89,16 @@ export function useFeedReadingPlace(windowId: string): ScrollTracking | undefine
       windowId,
       pageSize: FEED_PAGE_SIZE,
       read: kept !== null && known === true ? async () => await readPlaces(kept) : null,
-      // A page moves a source's cursor; a streamed item does not.
-      mark: (buffer) => JSON.stringify(buffer.feed?.cursors),
-      step: (buffer, wanted, pages) => feedRestoreStep(buffer, wanted, { pages, cards }),
+      look: (now, wanted) => {
+        const buffer = bufferFor(now, windowId);
+        return {
+          buffer,
+          // A page moves a source's cursor; a streamed item does not.
+          mark: JSON.stringify(buffer.feed?.cursors),
+          newer: false,
+          step: (pages) => feedRestoreStep(buffer, wanted, { pages, cards }),
+        };
+      },
     },
     saving.settle,
   );

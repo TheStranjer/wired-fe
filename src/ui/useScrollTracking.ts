@@ -1,7 +1,7 @@
 /**
  * What a scrollback tells whoever keeps the reading place (decision 22): the
- * reader's own scrolling, and new lines it followed to the bottom; and the way
- * to put an entry at its bottom. Scrolls the scrollback makes itself are told
+ * reader's own scrolling, and new lines it followed to the bottom; which entry
+ * is at its bottom now; and the way to put an entry there. Scrolls the scrollback makes itself are told
  * apart from the reader's by the position it left them at.
  */
 import { type RefObject, useImperativeHandle, useRef, type Ref } from 'react';
@@ -15,6 +15,8 @@ export type SeenCause = 'scroll' | 'follow';
 /** What a scrollback can be told to do. */
 export type ScrollHandle = {
   readonly scrollToEntry: (id: string) => void;
+  /** The bottom-most entry fully visible now, or null. */
+  readonly bottomEntry: () => string | null;
 };
 
 /** A scrollback's link to the reading place. */
@@ -64,6 +66,13 @@ export function useScrollTracking(
       element.scrollTop += tracking.view.offsetFromBottom(element, id);
       ownTopRef.current = element.scrollTop;
       wasAtBottomRef.current = isAtBottom(element);
+    },
+    bottomEntry: () => {
+      const element = scrollRef.current;
+      if (element === null || tracking === undefined) {
+        return null;
+      }
+      return tracking.view.visibleEntries(element).at(-1) ?? null;
     },
   }));
 
