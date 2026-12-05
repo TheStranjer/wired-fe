@@ -77,6 +77,7 @@
     "menu_existing_window": "Existing window…",
     "menu_federated": "Federated",
     "menu_feed": "Feed: {name}",
+    "menu_filters": "Filters",
     "menu_hashtag": "Hashtag…",
     "menu_home": "Home",
     "menu_local": "Local",
@@ -302,6 +303,19 @@
       "feed": {
         "summary": "Make, change and open feeds ({subcommands})",
         "usage": "/feed [list] | /feed '<name>' | /feed edit '<name>' | /feed new ['<name> <source>'…] | /feed add|rm '<name> <source>'… | /feed rename '<old> <new>' | /feed delete '<name>'"
+      },
+      "filters": {
+        "added": "Added a filter for “{phrase}”.",
+        "context_takes": "--context takes {words}",
+        "expires_takes": "--expires takes {words}",
+        "match": "#{number} {phrase} — {contexts}",
+        "no_entry": "No filter number {number}",
+        "no_match": "No filter with the phrase “{phrase}”",
+        "removed": "Removed the filter “{phrase}”.",
+        "several": "Several filters match “{phrase}”. Use /filters {remove} #'<n>'",
+        "summary": "List, add and remove keyword filters",
+        "usage": "/filters [add '<phrase>' [--context '<list>'] [--whole] [--expires '<time>'] | remove '<phrase>'|#'<n>'] [--in '<placement>']",
+        "usage_error": "Usage: {usage}"
       },
       "float": {
         "already_floating": "The focused pane is already a float",
@@ -897,6 +911,41 @@
       "sources_label": "Sources by account",
       "tags_label": "Tags of @{handle}"
     },
+    "filters": {
+      "add": "Add filter",
+      "cancel": "Cancel",
+      "context_required": "Choose at least one context.",
+      "contexts": "Context",
+      "drop": "Drop instead of hide",
+      "drop_mark": "drop",
+      "edit": "Edit",
+      "edit_form": "Edit filter",
+      "edit_label": "Edit filter “{phrase}”",
+      "empty": "No filters.",
+      "expired": "expired",
+      "expires_in": "expires in {time}",
+      "expiry": {
+        "day": "1 day",
+        "half_hour": "30 min",
+        "hour": "1 h",
+        "keep": "unchanged",
+        "never": "never",
+        "six_hours": "6 h",
+        "twelve_hours": "12 h",
+        "week": "1 week"
+      },
+      "expiry_label": "Expires",
+      "list_label": "filters",
+      "phrase": "Phrase",
+      "phrase_required": "Enter a phrase.",
+      "remove": "Remove",
+      "remove_label": "Remove filter “{phrase}”",
+      "remove_message": "Posts that only it matches will be shown again.",
+      "remove_title": "Remove the filter “{phrase}”?",
+      "save": "Save",
+      "whole_word": "Whole word",
+      "whole_word_mark": "whole word"
+    },
     "follows": {
       "hidden": "@{handle} hides this list.",
       "log_label": "follow list",
@@ -1088,6 +1137,15 @@
     "feed_id_taken": "A feed with id {id} already exists",
     "feed_name_length": "A feed name is 1-{max} characters",
     "feed_name_taken": "A feed named \"{name}\" already exists",
+    "filter_contexts": {
+      "account": "profiles",
+      "home": "home",
+      "notifications": "notifications",
+      "public": "public",
+      "thread": "threads"
+    },
+    "filters_stale": "The change was saved, but the filter list could not be reloaded: {error}",
+    "filters_title": "filters · @{handle}",
     "followers_title": "followers · @{handle}",
     "following_title": "following · @{handle}",
     "mentioned_you": "@{handle} mentioned you [see notifs]",
