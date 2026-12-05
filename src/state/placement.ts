@@ -48,6 +48,7 @@ export const PLACEABLE_KINDS: readonly WindowKind[] = [
   'requests',
   'scheduled',
   'listens',
+  'filters',
 ];
 
 /** The per-kind placements a reader has chosen; a kind not listed follows the default. */

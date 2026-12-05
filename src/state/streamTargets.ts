@@ -158,6 +158,7 @@ const TAKES_UPDATE: Record<WindowKind, TakesUpdate> = {
   requests: TAKES_NOTHING,
   scheduled: TAKES_NOTHING,
   listens: TAKES_NOTHING,
+  filters: TAKES_NOTHING,
 };
 
 /**

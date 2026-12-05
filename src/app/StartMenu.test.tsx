@@ -101,6 +101,14 @@ describe(StartMenu, () => {
     expect(run).toHaveBeenCalledExactlyOnceWith({ line: '/float bookmarks', prefill: false });
   });
 
+  it('offers Filters, which runs /float filters', () => {
+    const run = show(stateWith(true));
+
+    fireEvent.click(row('Filters'));
+
+    expect(run).toHaveBeenCalledExactlyOnceWith({ line: '/float filters', prefill: false });
+  });
+
   it('asks in the dialog for a row that asks, runs the answered line and closes', () => {
     const run = show(stateWith(true));
 
