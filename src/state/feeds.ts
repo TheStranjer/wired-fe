@@ -11,7 +11,7 @@
 import { t } from '../i18n/translate';
 import { type Result, err, ok } from '../lib/result';
 
-/** One kind of stream a feed can read: a timeline, an inbox or a hashtag. */
+/** One kind of stream a feed can read: a timeline, an inbox, a hashtag or a list. */
 export type FeedSource =
   | 'home'
   | 'mentions'
@@ -20,7 +20,16 @@ export type FeedSource =
   | 'local'
   | 'federated'
   | 'bookmarks'
-  | `tag:${string}`;
+  | `tag:${string}`
+  | `list:${string}`;
+
+/** What a list source starts with; the list's id follows. */
+export const LIST_PREFIX = 'list:';
+
+/** Whether {@link source} is a list's, `list:<id>`. */
+export function isListSource(source: string): source is `list:${string}` {
+  return source.startsWith(LIST_PREFIX);
+}
 
 /** One source read as one account: the account's key and what to read. */
 export type FeedSourceRef = { readonly accountKey: string; readonly source: FeedSource };
@@ -57,13 +66,16 @@ export const PLAIN_SOURCES = [
   'bookmarks',
 ] as const;
 
-/** A hashtag name: something, with no `#` and no whitespace. */
-const TAG_NAME = /^[^#\s]+$/u;
+/** A hashtag name or a list id: something, with no `#` and no whitespace. */
+const ARGUMENT = /^[^#\s]+$/u;
 
-/** Whether {@link text} is a source: a plain one or `tag:<name>`. */
+/** Whether {@link text} is a source: a plain one, `tag:<name>` or `list:<id>`. */
 export function isFeedSource(text: string): text is FeedSource {
   if (text.startsWith('tag:')) {
-    return TAG_NAME.test(text.slice('tag:'.length));
+    return ARGUMENT.test(text.slice('tag:'.length));
+  }
+  if (isListSource(text)) {
+    return ARGUMENT.test(text.slice(LIST_PREFIX.length));
   }
   return (PLAIN_SOURCES as readonly string[]).includes(text);
 }
