@@ -1312,7 +1312,8 @@
     "engagement_by_title": "кто · сообщение от @{handle}",
     "engagement_title": "кто · [{label}]",
     "list_source_one_account": "Список принадлежит одному аккаунту, поэтому назовите его: {example}",
-    "list_window_title": "список · {title}"
+    "list_window_title": "список · {title}",
+    "setting_listen_sources": "Показать, в каком приложении было воспроизведено прослушивание"
   },
   "ui": {
     "account_picker_dialog": {
@@ -1514,7 +1515,8 @@
     },
     "listen_line": {
       "untitled": "(без названия)",
-      "spoken": "{hasArtist, select, no {Слушаю {title}, {age}} other {Слушаю {title} от {artist}, {age}}}"
+      "spoken": "{hasArtist, select, no {Слушаю {title}, {age}} other {Слушаю {title} от {artist}, {age}}}",
+      "source": "через {source}"
     },
     "filtered_notice": {
       "card": "Отфильтровано: {titles}",

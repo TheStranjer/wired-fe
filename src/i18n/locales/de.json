@@ -1312,7 +1312,8 @@
     "engagement_by_title": "wer · Beitrag von @{handle}",
     "engagement_title": "wer · [{label}]",
     "list_source_one_account": "Eine Liste gehört zu einem Konto, also benennen Sie sie: {example}",
-    "list_window_title": "Liste · {title}"
+    "list_window_title": "Liste · {title}",
+    "setting_listen_sources": "Anzeigen, in welcher App eine Wiedergabe stattgefunden hat"
   },
   "ui": {
     "account_picker_dialog": {
@@ -1514,7 +1515,8 @@
     },
     "listen_line": {
       "untitled": "(ohne Titel)",
-      "spoken": "{hasArtist, select, no {Höre gerade {title}, {age}} other {Höre gerade {title} von {artist}, {age}}}"
+      "spoken": "{hasArtist, select, no {Höre gerade {title}, {age}} other {Höre gerade {title} von {artist}, {age}}}",
+      "source": "über {source}"
     },
     "filtered_notice": {
       "card": "Gefiltert: {titles}",

@@ -1312,7 +1312,8 @@
     "engagement_by_title": "誰 · @{handle}の投稿",
     "engagement_title": "誰 · [{label}]",
     "list_source_one_account": "リストは1つのアカウントに属しているので、名前を付けてください: {example}",
-    "list_window_title": "リスト · {title}"
+    "list_window_title": "リスト · {title}",
+    "setting_listen_sources": "どのアプリで再生されたかを表示する"
   },
   "ui": {
     "account_picker_dialog": {
@@ -1514,7 +1515,8 @@
     },
     "listen_line": {
       "untitled": "(無題)",
-      "spoken": "{hasArtist, select, no {{title}を聴いています, {age}} other {{title}（{artist}）を聴いています, {age}}}"
+      "spoken": "{hasArtist, select, no {{title}を聴いています, {age}} other {{title}（{artist}）を聴いています, {age}}}",
+      "source": "経由: {source}"
     },
     "filtered_notice": {
       "card": "絞り込み済み: {titles}",

@@ -1312,7 +1312,8 @@
     "engagement_by_title": "谁 · @{handle} 的帖子",
     "engagement_title": "谁 · [{label}]",
     "list_source_one_account": "一个列表属于一个账户，所以请为其命名: {example}",
-    "list_window_title": "列表 · {title}"
+    "list_window_title": "列表 · {title}",
+    "setting_listen_sources": "显示该次收听在哪个应用中播放"
   },
   "ui": {
     "account_picker_dialog": {
@@ -1514,7 +1515,8 @@
     },
     "listen_line": {
       "untitled": "(未命名)",
-      "spoken": "{hasArtist, select, no {正在收听 {title}, {age}} other {正在收听 {title}，由 {artist}, {age}}}"
+      "spoken": "{hasArtist, select, no {正在收听 {title}, {age}} other {正在收听 {title}，由 {artist}, {age}}}",
+      "source": "通过 {source}"
     },
     "filtered_notice": {
       "card": "已筛选: {titles}",

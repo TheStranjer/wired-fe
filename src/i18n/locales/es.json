@@ -1312,7 +1312,8 @@
     "engagement_by_title": "quién · publicación de @{handle}",
     "engagement_title": "quién · [{label}]",
     "list_source_one_account": "Una lista pertenece a una cuenta, así que nómbrala: {example}",
-    "list_window_title": "lista · {title}"
+    "list_window_title": "lista · {title}",
+    "setting_listen_sources": "Mostrar en qué aplicación se reprodujo una escucha"
   },
   "ui": {
     "account_picker_dialog": {
@@ -1514,7 +1515,8 @@
     },
     "listen_line": {
       "untitled": "(sin título)",
-      "spoken": "{hasArtist, select, no {Escuchando {title}, {age}} other {Escuchando {title} de {artist}, {age}}}"
+      "spoken": "{hasArtist, select, no {Escuchando {title}, {age}} other {Escuchando {title} de {artist}, {age}}}",
+      "source": "vía {source}"
     },
     "filtered_notice": {
       "card": "Filtrado: {titles}",
