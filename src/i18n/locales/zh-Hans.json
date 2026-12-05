@@ -467,6 +467,10 @@
       "following": {
         "summary": "列出某个账号关注的人",
         "usage": "/关注中 [label | @user@host]"
+      },
+      "refresh": {
+        "summary": "加载焦点窗口错过的内容; /refresh {all} 会刷新所有显示的窗口",
+        "usage": "/刷新 [{all}]"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# 窗格} other {# 窗格}}",
@@ -653,7 +657,9 @@
     "tip_display": "帖子如何显示",
     "tip_dock": "停靠到磁贴",
     "tip_edit_feed": "编辑此订阅源",
-    "tip_float": "弹出到浮动窗口"
+    "tip_float": "弹出到浮动窗口",
+    "refresh_window": "刷新 {title}",
+    "tip_refresh": "加载此窗口错过的内容"
   },
   "capabilities": {
     "cannot": {
@@ -1258,6 +1264,9 @@
       "private": "私有",
       "public": "公开",
       "unlisted": "未列出"
+    },
+    "catch_up": {
+      "gap": "此处与最新帖子之间的一些帖子未加载。"
     }
   },
   "windows": {

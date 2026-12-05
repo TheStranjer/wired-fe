@@ -467,6 +467,10 @@
       "following": {
         "summary": "Liste auf, wem ein Konto folgt",
         "usage": "/folgend [label | @user@host]"
+      },
+      "refresh": {
+        "summary": "Lade, was das fokussierte Fenster verpasst hat; /refresh {all} aktualisiert alle angezeigten Fenster",
+        "usage": "/aktualisieren [{all}]"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# Bereich} other {# Bereiche}}",
@@ -653,7 +657,9 @@
     "tip_display": "Wie Beiträge dargestellt werden",
     "tip_dock": "An die Kacheln andocken",
     "tip_edit_feed": "Diesen Feed bearbeiten",
-    "tip_float": "In ein schwebendes Fenster abtrennen"
+    "tip_float": "In ein schwebendes Fenster abtrennen",
+    "refresh_window": "Aktualisieren {title}",
+    "tip_refresh": "Lade, was dieses Fenster verpasst hat"
   },
   "capabilities": {
     "cannot": {
@@ -1258,6 +1264,9 @@
       "private": "privat",
       "public": "öffentlich",
       "unlisted": "nicht gelistet"
+    },
+    "catch_up": {
+      "gap": "Einige Beiträge zwischen hier und den neuesten wurden nicht geladen."
     }
   },
   "windows": {

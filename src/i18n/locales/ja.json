@@ -467,6 +467,10 @@
       "following": {
         "summary": "アカウントがフォローしているユーザーを一覧表示してください",
         "usage": "/フォロー中 [label | @user@host]"
+      },
+      "refresh": {
+        "summary": "フォーカスされたウィンドウが見逃したものを読み込む; /refresh {all} は表示されているすべてのウィンドウを更新します",
+        "usage": "/更新 [{all}]"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# ペイン} other {# ペイン}}",
@@ -653,7 +657,9 @@
     "tip_display": "投稿がどのように表示されるか",
     "tip_dock": "タイルにドッキングする",
     "tip_edit_feed": "このフィードを編集",
-    "tip_float": "フローティングウィンドウに切り離す"
+    "tip_float": "フローティングウィンドウに切り離す",
+    "refresh_window": "{title} を更新",
+    "tip_refresh": "このウィンドウが見逃したものを読み込む"
   },
   "capabilities": {
     "cannot": {
@@ -1258,6 +1264,9 @@
       "private": "プライベート",
       "public": "公開",
       "unlisted": "未掲載"
+    },
+    "catch_up": {
+      "gap": "ここから最新の投稿までの間の一部の投稿が読み込まれませんでした。"
     }
   },
   "windows": {

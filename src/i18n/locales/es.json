@@ -467,6 +467,10 @@
       "following": {
         "summary": "Enumera a quién sigue una cuenta",
         "usage": "/siguiendo [label | @user@host]"
+      },
+      "refresh": {
+        "summary": "Carga lo que la ventana enfocada no recibió; /refresh {all} actualiza todas las ventanas mostradas",
+        "usage": "/actualizar [{all}]"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# panel} other {# paneles}}",
@@ -653,7 +657,9 @@
     "tip_display": "Cómo se muestran las publicaciones",
     "tip_dock": "Acoplarse a las fichas",
     "tip_edit_feed": "Editar este feed",
-    "tip_float": "Separar en una ventana flotante"
+    "tip_float": "Separar en una ventana flotante",
+    "refresh_window": "Actualizar {title}",
+    "tip_refresh": "Cargar lo que se perdió en esta ventana"
   },
   "capabilities": {
     "cannot": {
@@ -1258,6 +1264,9 @@
       "private": "privado",
       "public": "público",
       "unlisted": "no listado"
+    },
+    "catch_up": {
+      "gap": "Algunas publicaciones entre aquí y las más recientes no se cargaron."
     }
   },
   "windows": {
