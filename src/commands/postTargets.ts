@@ -18,6 +18,8 @@ export const POST_TARGET_COMMANDS: readonly string[] = [
   'edit',
   'fav',
   'follow',
+  'followers',
+  'following',
   'media',
   'mute',
   'open',

@@ -5,6 +5,8 @@
  * transitions live in the reducer and navigation next door.
  */
 
+import type { FollowList } from '../lib/followList';
+
 /** The kinds of view a window can hold. */
 export type WindowKind =
   | 'status'
@@ -21,7 +23,8 @@ export type WindowKind =
   | 'feed'
   | 'feedEditor'
   | 'people'
-  | 'media';
+  | 'media'
+  | 'follows';
 
 /** What a window shows. */
 export type WindowRef = {
@@ -30,6 +33,8 @@ export type WindowRef = {
   readonly accountKey: string | null;
   /** Status id, tag, account id or query; `null` when the kind needs none. */
   readonly target: string | null;
+  /** Which list a `follows` window shows; absent for every other kind. */
+  readonly which?: FollowList;
 };
 
 /**
@@ -76,13 +81,15 @@ const STATUS_WINDOW: WindowState = {
  * The id of the view a ref names, so opening the same view twice finds the
  * window that already shows it. The status window is `status`; any other view
  * is `kind:account:target`, with `-` standing in for an absent part (a feed
- * window's target is its feed's id, so it is `feed:-:<id>`).
+ * window's target is its feed's id, so it is `feed:-:<id>`) and `:which`
+ * after it for a follow list.
  */
 export function windowId(ref: WindowRef): string {
   if (ref.kind === 'status') {
     return STATUS_WINDOW_ID;
   }
-  return `${ref.kind}:${ref.accountKey ?? '-'}:${ref.target ?? '-'}`;
+  const id = `${ref.kind}:${ref.accountKey ?? '-'}:${ref.target ?? '-'}`;
+  return ref.which === undefined ? id : `${id}:${ref.which}`;
 }
 
 /** The window list before anything has been opened: window 1, active. */

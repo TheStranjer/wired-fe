@@ -15,6 +15,17 @@
   color: var(--color-accent);
 }
 
+/* A follow count that opens its list: text like its neighbours, underlined. */
+.count {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .verified {
   color: var(--color-ok);
 }

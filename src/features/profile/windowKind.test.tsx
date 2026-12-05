@@ -8,7 +8,7 @@
  */
 import { render, screen } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { windowKind } from './windowKind';
 import { accountKey, type StoredAccount } from '../../accounts/accountStore';
@@ -17,6 +17,7 @@ import { AppStateProvider } from '../../state/StateContext';
 import { status, TEST_DATE } from '../../test/fixtures';
 import { runKindPost } from '../../test/kindPost';
 import { server } from '../../test/server';
+import { PostActionsProvider } from '../../views/PostActionsContext';
 import { activeWindow, windowId } from '../../windows/model';
 import type { WindowRef } from '../../windows/model';
 
@@ -117,9 +118,31 @@ describe('the profile window kind', () => {
     expect(screen.getByText('Nine (@nine@pleroma.example)')).toBeInTheDocument();
     expect(screen.getByText('not lain')).toBeInTheDocument();
     expect(
-      screen.getByText('posts 120 · following 80 · followers 300 · joined 2026-11-12'),
-    ).toBeInTheDocument();
+      screen.getByRole('button', { name: 'Show 300 followers of @nine@pleroma.example' })
+        .parentElement,
+    ).toHaveTextContent('posts 120 · following 80 · followers 300 · joined 2026-11-12');
     expect(screen.getByText('you follow them')).toBeInTheDocument();
+  });
+
+  it('runs /followers and /following for the account from its counts', async () => {
+    serveProfile();
+    const run = vi.fn();
+    const { Component } = windowKind;
+    render(
+      <PostActionsProvider actions={{ linesFor: () => ({}), run }}>
+        <AppStateProvider initial={opened()}>
+          <Component windowId={WINDOW} />
+        </AppStateProvider>
+      </PostActionsProvider>,
+    );
+
+    (await screen.findByRole('button', { name: /^Show 300 followers/u })).click();
+    screen.getByRole('button', { name: /^Show 80 accounts followed/u }).click();
+
+    expect(run.mock.calls).toStrictEqual([
+      [{ line: '/followers @nine@pleroma.example', prefill: false }],
+      [{ line: '/following @nine@pleroma.example', prefill: false }],
+    ]);
   });
 
   it('names an unopened window’s log region plainly and fetches nothing', () => {

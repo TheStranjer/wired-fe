@@ -9,6 +9,7 @@
  */
 
 import type { FeedData } from './feedItem';
+import type { FollowData } from './followItem';
 import type { PageCursor } from '../api/pagination';
 import type { Notification } from '../api/schemas/notification';
 import type { Status } from '../api/schemas/status';
@@ -84,6 +85,8 @@ export type Buffer = {
   readonly olderRequests: number;
   /** A feed window's merged items (those held back included) and its sources' paging; absent elsewhere. */
   readonly feed?: FeedData;
+  /** A follows window's accounts; absent elsewhere. */
+  readonly follows?: FollowData;
 };
 
 /** The most lines one buffer holds; older lines drop off the top to make room. */

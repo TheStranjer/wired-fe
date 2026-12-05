@@ -6,8 +6,10 @@
  * (src/views/TimelineWindow). The block's data arrives from ./useProfile; the
  * log region and the topic line name the account `@<acct>`, the way the
  * window was opened (src/state/profileWindow, src/commands/defs/whois).
- * Plain text typed here posts as the window's account, not into the profile's
- * posts (src/state/postAsWindowAccount): a `posted as @handle` line confirms it.
+ * The block's follow counts run `/followers` and `/following` for the
+ * account. Plain text typed here posts as the window's account, not into the
+ * profile's posts (src/state/postAsWindowAccount): a `posted as @handle` line
+ * confirms it.
  */
 
 import type { JSX } from 'react';
@@ -19,6 +21,7 @@ import { postAsWindowAccount } from '../../state/postAsWindowAccount';
 import { useAppState } from '../../state/StateContext';
 import type { WindowKindDefinition } from '../../state/windowKind';
 import { WhoisBlock } from '../../ui/WhoisBlock';
+import { usePostActions } from '../../views/PostActionsContext';
 import { TimelineWindow } from '../../views/TimelineWindow';
 import type { FetchPage } from '../../views/useTimeline';
 
@@ -28,12 +31,20 @@ function ProfileWindow({ windowId }: { readonly windowId: string }): JSX.Element
   const win = state.windows.windows.find((candidate) => candidate.id === windowId);
   const target = win?.ref.target ?? '';
   const whois = useProfile(windowId);
+  const { run } = usePostActions();
   const logLabel = useT()('features.profile.log_label');
   const fetchPage: FetchPage = async (session, page, signal) =>
     await accountStatuses(session, target, page === undefined ? {} : { page }, signal);
   return (
     <>
-      {whois === null ? undefined : <WhoisBlock {...whois} />}
+      {whois === null ? undefined : (
+        <WhoisBlock
+          {...whois}
+          onShowList={(which) => {
+            run({ line: `/${which} @${whois.handle}`, prefill: false });
+          }}
+        />
+      )}
       <TimelineWindow fetchPage={fetchPage} label={win?.title ?? logLabel} windowId={windowId} />
     </>
   );
