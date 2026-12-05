@@ -1,15 +1,14 @@
 /**
- * Tests for /dm: the definition the registry reads, one direct status created
- * through the active account's session (MSW checks the bearer token and the
- * body) and echoed the IRC way, the open dm window the answer also joins, and
- * the refusals: a first word that is not a handle, nothing to send, nobody
- * signed in, and an instance that says no.
+ * Tests for /dm: its definition, one direct status created as the active
+ * account and echoed the IRC way, the open dm window it also joins, and the
+ * refusals.
  */
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
 
 import { command } from './dm';
 import type { Status } from '../../api/schemas/status';
+import { publishedAction } from '../../state/catchUpSignal';
 import { appReducer } from '../../state/reducer';
 import { LAIN, ORIGIN, keyOf, signedIn } from '../../test/accountWindows';
 import { fakeCommandContext } from '../../test/commandContext';
@@ -177,7 +176,9 @@ describe('/dm', () => {
 
     await command.run(`${ALICE} hi`, context);
 
-    expect(context.dispatch).not.toHaveBeenCalled();
+    expect(context.dispatch).toHaveBeenCalledExactlyOnceWith(
+      publishedAction(context.state.activeAccountKey),
+    );
   });
 
   it('refuses a first word that is not a handle, without touching the network', async () => {

@@ -19,7 +19,7 @@ import type { Draft } from '../../state/draft';
 import { postStatus } from '../../state/postStatus';
 import { useAppState } from '../../state/StateContext';
 import type { WindowKindDefinition } from '../../state/windowKind';
-import { TimelineWindow } from '../../views/TimelineWindow';
+import { TimelineCatchUp, TimelineWindow } from '../../views/TimelineWindow';
 import type { FetchPage } from '../../views/useTimeline';
 
 /** The tag word `#<target>`, or '' for a window with nothing to target. */
@@ -35,14 +35,19 @@ function withTag(draft: Draft, word: string): Draft {
   return { ...draft, text: `${draft.text} ${word}` };
 }
 
-/** The hashtag window: it pages the tag its window's target names. */
-function HashtagWindow({ windowId }: { readonly windowId: string }): JSX.Element {
-  const state = useAppState();
-  const win = state.windows.windows.find((candidate) => candidate.id === windowId);
+/** The tag window {@link windowId}'s ref names, and the pages of its timeline. */
+function useTagPages(windowId: string): { readonly target: string; readonly fetchPage: FetchPage } {
+  const win = useAppState().windows.windows.find((candidate) => candidate.id === windowId);
   const target = win?.ref.target ?? '';
-  const logLabel = useT()('features.hashtag.log_label');
   const fetchPage: FetchPage = async (session, page, signal) =>
     await tagTimeline(session, target, page, signal);
+  return { target, fetchPage };
+}
+
+/** The hashtag window: it pages the tag its window's target names. */
+function HashtagWindow({ windowId }: { readonly windowId: string }): JSX.Element {
+  const { target, fetchPage } = useTagPages(windowId);
+  const logLabel = useT()('features.hashtag.log_label');
   return (
     <TimelineWindow
       fetchPage={fetchPage}
@@ -52,11 +57,18 @@ function HashtagWindow({ windowId }: { readonly windowId: string }): JSX.Element
   );
 }
 
+/** The hashtag window's catch-up while no pane draws it. */
+function HashtagCatchUp({ windowId }: { readonly windowId: string }): JSX.Element {
+  const { fetchPage } = useTagPages(windowId);
+  return <TimelineCatchUp fetchPage={fetchPage} windowId={windowId} />;
+}
+
 /** The self-registered definition src/app/windowKinds.ts collects. */
 export const windowKind: WindowKindDefinition = {
   kind: 'hashtag',
   topic: (window) => tagWord(window.ref.target),
   Component: HashtagWindow,
+  CatchUp: HashtagCatchUp,
   onPost: async (draft, win, context) =>
     await postStatus(context, {
       accountKey: win.ref.accountKey,
