@@ -5,7 +5,8 @@
  * settings store (`settingsStore`, whose errors are already classified), and the
  * scrobble (`scrobbles`, decision 23) and marker (`homeMarker`,
  * `notificationsMarker`, decision 22) endpoints, and the v1 filter list
- * (`filtersV1`, decision 15), which answer a plain {@link ApiError}. The caller drops the live flag.
+ * (`filtersV1`, decision 15) and the unread notification count (`unreadCount`,
+ * decision 22), which answer a plain {@link ApiError}. The caller drops the live flag.
  */
 import { type Capabilities, withoutFeature } from './capabilities';
 import type { InstanceProfile } from './detect';

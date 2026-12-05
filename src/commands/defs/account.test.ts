@@ -13,7 +13,7 @@ import { fakeCommandContext } from '../../test/commandContext';
 describe('/account', () => {
   it('declares its name, alias, grammar, summary and hotkeys', () => {
     expect(command.name).toBe('account');
-    expect(command.aliases).toStrictEqual(['acc']);
+    expect(command.aliases).toStrictEqual(['acc', 'accounts']);
     expect(command.usage).toBe(
       '/account [list] | /account switch <n|handle> | /account next | /account logout [n|handle]',
     );

@@ -28,7 +28,11 @@ type Box = {
 };
 
 /** What the outbox needs. */
-export type OutboxDeps = MarkerDeps & { readonly after: After };
+export type OutboxDeps = MarkerDeps & {
+  readonly after: After;
+  /** The server now holds a newer notifications place of the account. */
+  readonly taken: (accountKey: string) => void;
+};
 
 /** The outbox's state. */
 type Desk = { readonly deps: OutboxDeps; readonly boxes: Map<string, Box> };
@@ -91,6 +95,9 @@ async function post(desk: Desk, accountKey: string, keepalive: boolean): Promise
   }
   if (taken) {
     learn(desk, accountKey, places);
+    if (places.notifications !== undefined) {
+      desk.deps.taken(accountKey);
+    }
   }
 }
 
@@ -105,6 +112,10 @@ async function send(desk: Desk, accountKey: string): Promise<void> {
   }
   const server = await readMarkers(desk.deps, accountKey, wanted);
   learn(desk, accountKey, server ?? {});
+  // Another client may already have taken the server past this place.
+  if (wanted.includes('notifications') && !('notifications' in due(desk, accountKey, false))) {
+    desk.deps.taken(accountKey);
+  }
   await post(desk, accountKey, false);
 }
 

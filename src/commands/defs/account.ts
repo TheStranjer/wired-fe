@@ -1,8 +1,7 @@
 /**
- * `/account` (alias `/acc`; decision 6, decision 8, AGENTS.md "Multi-account
+ * `/account` (aliases `/acc`, `/accounts`; decision 6, decision 8, AGENTS.md "Multi-account
  * and multi-instance from day one"): the view and switch for the signed-in
- * accounts. No argument or `list` prints one numbered line per account, `>`
- * marking the active one; `switch <n|handle>` resolves the query the way
+ * accounts. No argument or `list` prints them (../accountList); `switch <n|handle>` resolves the query the way
  * `findAccount` does and makes that account current; `next` steps to the
  * following one, wrapping at the end — bound to insert `Alt+a` and navigation
  * `a`. `logout [n|handle]` (default: the active account) revokes the token on
@@ -20,6 +19,7 @@ import { type ApiError, describeApiError } from '../../api/errors';
 import { revokeToken } from '../../api/oauth';
 import { t } from '../../i18n/translate';
 import { wordsOf } from '../../lib/words';
+import { printAccounts } from '../accountList';
 import { notSignedInAs } from '../notSignedInAs';
 import { NOT_LOGGED_IN, OK, fail } from '../outcome';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
@@ -40,25 +40,6 @@ function usageError(): CommandOutcome {
 /** The refusal naming the query nothing matched. */
 function noAccount(query: string | undefined, context: CommandContext): CommandOutcome {
   return query === undefined ? NO_ACCOUNTS : notSignedInAs(query, context.stores.accounts.list());
-}
-
-/** One listing line: marker, 1-based number, then the `@`-prefixed handle. */
-function listLine(account: StoredAccount, number: number, active: boolean): string {
-  return `${active ? '>' : ' '} ${String(number)}: @${account.handle}`;
-}
-
-/** Print one line per account, `>` on the active one. */
-function list(context: CommandContext): CommandOutcome {
-  const { list: stored, activeKey } = context.stores.accounts;
-  const accounts = stored();
-  if (accounts.length === 0) {
-    return NO_ACCOUNTS;
-  }
-  const active = activeKey();
-  for (const [index, account] of accounts.entries()) {
-    context.print(listLine(account, index + 1, account.key === active));
-  }
-  return OK;
 }
 
 /** Hand the store's fresh list and active pointer to the reducer. */
@@ -164,7 +145,7 @@ async function logout(query: string | undefined, context: CommandContext): Promi
 async function handle(args: string, context: CommandContext): Promise<CommandOutcome> {
   const [word, second] = wordsOf(args);
   if (word === undefined || word === 'list') {
-    return list(context);
+    return printAccounts(context);
   }
   if (word === 'switch') {
     return switchTo(second, context);
@@ -178,10 +159,10 @@ async function handle(args: string, context: CommandContext): Promise<CommandOut
   return usageError();
 }
 
-/** The `/account` (alias `/acc`) definition. */
+/** The `/account` (aliases `/acc`, `/accounts`) definition. */
 export const command: CommandDefinition = {
   name: 'account',
-  aliases: ['acc'],
+  aliases: ['acc', 'accounts'],
   get usage(): string {
     return usage();
   },

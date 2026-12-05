@@ -101,6 +101,10 @@ function routeSession(page: Page, content: InstanceContent): readonly Promise<un
     page.route('**/api/v1/notifications*', async (route) => {
       await json(route, content.notices());
     }),
+    // The unread count (decision 22) Wired and Mastodon keep: nothing unread.
+    page.route('**/api/v2/notifications/unread_count', async (route) => {
+      await json(route, { count: 0 });
+    }),
     // The conversations the stream feed's `dms` source reads (WFE-243).
     page.route('**/api/v1/conversations*', async (route) => {
       await json(route, content.conversations?.() ?? []);

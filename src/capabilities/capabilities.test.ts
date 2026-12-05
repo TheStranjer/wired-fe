@@ -35,6 +35,7 @@ const ALL_FLAGS: readonly FeatureFlag[] = [
   'homeMarker',
   'notificationsMarker',
   'filtersV1',
+  'unreadCount',
 ];
 
 describe(deriveCapabilities, () => {
@@ -70,7 +71,11 @@ describe(deriveCapabilities, () => {
     expect(caps.backend).toBe('pleroma');
     expect(hasFeature(caps, 'quotePosting')).toBe(false);
     expect(caps.features).toStrictEqual(
-      new Set(ALL_FLAGS.filter((flag) => flag !== 'quotePosting' && flag !== 'homeMarker')),
+      new Set(
+        ALL_FLAGS.filter(
+          (flag) => flag !== 'quotePosting' && flag !== 'homeMarker' && flag !== 'unreadCount',
+        ),
+      ),
     );
   });
 
@@ -132,7 +137,14 @@ describe(deriveCapabilities, () => {
     const withoutV2 = deriveCapabilities({ nodeInfo, v1: null, v2: null });
 
     expect(current.features).toStrictEqual(
-      new Set(['editing', 'homeMarker', 'notificationsMarker', 'filtersV1', 'quotePosting']),
+      new Set([
+        'editing',
+        'homeMarker',
+        'notificationsMarker',
+        'filtersV1',
+        'unreadCount',
+        'quotePosting',
+      ]),
     );
     expect(hasFeature(first, 'quotePosting')).toBe(true);
     expect(hasFeature(older, 'quotePosting')).toBe(false);
@@ -163,7 +175,7 @@ describe(deriveCapabilities, () => {
 
     expect(caps.backend).toBe('mastodon');
     expect(caps.features).toStrictEqual(
-      new Set(['editing', 'homeMarker', 'notificationsMarker', 'filtersV1']),
+      new Set(['editing', 'homeMarker', 'notificationsMarker', 'filtersV1', 'unreadCount']),
     );
     expect(caps.maxCharacters).toBe(5000);
     expect(caps.maxMediaAttachments).toBe(6);

@@ -1,6 +1,6 @@
 /**
  * The status line wired to real state (AGENTS.md "Windows, like IRC
- * buffers"): the clock, the active account, the desktops and the hidden
+ * buffers"): the clock, the active account and its unread notifications, the desktops and the hidden
  * windows with activity (./statusEntries), the pending media and the hotkey
  * mode. A click on a desktop runs what `/desktop N` runs, the `×` after
  * the active one (or a middle-click on any) what `/desktop close N` runs, and a
@@ -54,7 +54,7 @@ function postingEntry(state: AppState, dispatch: Dispatch): StatusLinePostingAs 
   };
 }
 
-/** The status line: clock, active account, desktops, hidden windows with activity, pending media, pending keys, sync marker and hotkey mode. */
+/** The status line: clock, active account, its unread notifications, desktops, hidden windows with activity, pending media, pending keys, sync marker and hotkey mode. */
 export function StatusBar(props: {
   /** The pending media: how many are ready, and the way `[+N media]` shows the tray's first description. */
   readonly attachments: Pick<Attachments, 'pending' | 'showMedia'>;
@@ -68,6 +68,7 @@ export function StatusBar(props: {
     <StatusLine
       clock={clock}
       accountLabel={accountLabel(state, state.activeAccountKey)}
+      unread={state.unread.get(state.activeAccountKey ?? '') ?? null}
       postingAs={postingEntry(state, dispatch)}
       desktops={entries.desktops}
       windows={entries.windows}

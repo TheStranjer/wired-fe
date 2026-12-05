@@ -9,14 +9,16 @@
  * {@link pageQuery}'s parameters and the response's `Link` header is wrapped
  * by {@link toPage} into a {@link Page}. Dismiss and clear answer `ok(null)`
  * whatever body their 2xx carries; the dismissed id is percent-encoded into
- * one path segment.
+ * one path segment. `GET /api/v2/notifications/unread_count` (Wired and
+ * Mastodon 4.3+) answers how many are past the notifications marker.
  */
 import * as v from 'valibot';
 
-import type { Result } from '../../lib/result';
+import { type Result, ok } from '../../lib/result';
 import type { ApiError } from '../errors';
 import { type Page, type PageRequest, pageQuery } from '../page';
 import { NothingSchema } from '../response';
+import { CountSchema } from '../schemas/common';
 import { type Notification, NotificationSchema } from '../schemas/notification';
 import { type ApiSession, sessionRequestData, sessionRequestPage } from '../session';
 import type { QueryValue } from '../url';
@@ -24,6 +26,9 @@ import type { QueryValue } from '../url';
 /** The list body: an array of notifications. */
 const NotificationListSchema: v.GenericSchema<unknown, readonly Notification[]> =
   v.array(NotificationSchema);
+
+/** The unread count's body. */
+const UnreadCountSchema = v.object({ count: CountSchema });
 
 /** What {@link listNotifications} asks for besides the session: a page, and
  * the type filters. */
@@ -103,4 +108,16 @@ export async function clearNotifications(session: ApiSession): Promise<Result<nu
     method: 'POST',
     schema: NothingSchema,
   });
+}
+
+/**
+ * How many notifications {@link session}'s server counts past the account's
+ * notifications marker. The server caps it (Mastodon at 100).
+ */
+export async function unreadCount(session: ApiSession): Promise<Result<number, ApiError>> {
+  const answer = await sessionRequestData(session, {
+    path: '/api/v2/notifications/unread_count',
+    schema: UnreadCountSchema,
+  });
+  return answer.ok ? ok(answer.value.count) : answer;
 }
