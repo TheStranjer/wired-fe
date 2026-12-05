@@ -1,0 +1,73 @@
+/* The lists window: one row per list with its buttons, the form for a new one
+   and the members of one list. Tokens only. */
+
+.window {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space);
+  padding: var(--space);
+  font-family: var(--font-mono);
+  color: var(--color-fg);
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space);
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  padding: 0 var(--space);
+  border: var(--border-width) solid var(--color-border-idle);
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font: inherit;
+}
+
+.input:focus-visible {
+  outline: var(--border-width-focus) solid var(--color-accent);
+}
+
+.button {
+  padding: 0 var(--space);
+  border: 0;
+  background: none;
+  color: var(--color-fg);
+  font: inherit;
+  cursor: pointer;
+}
+
+.button:hover,
+.button:focus-visible {
+  background: var(--color-fg);
+  color: var(--color-bg);
+}
+
+.button:focus-visible {
+  outline: var(--border-width-focus) solid var(--color-accent);
+}
+
+.error {
+  margin: 0;
+  color: var(--color-error);
+}
+
+.notice {
+  margin: 0;
+  color: var(--color-dim);
+}

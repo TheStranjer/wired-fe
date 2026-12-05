@@ -32,6 +32,8 @@ export type PaneMenuEntry = MenuItem & {
   readonly pick: 'window' | null;
   /** Set for a row that asks for an argument in a dialog, then runs `text` with it. */
   readonly ask: PaneAsk | null;
+  /** Set for a row that swaps the list for another one instead of running anything. */
+  readonly open?: () => void;
 };
 
 /** The entry for {@link row}: a view spec, or a whole line when the view starts with a slash (`/people` opens its own split). */
