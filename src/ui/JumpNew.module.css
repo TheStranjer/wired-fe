@@ -1,0 +1,41 @@
+/* The jump button floats over the bottom edge of its scrollback; the slot
+   around it lets every click through to the lines underneath. */
+
+.slot {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.button {
+  margin-bottom: var(--space);
+  padding: 0 var(--space);
+  border: var(--border-width) solid var(--color-border-focus);
+  background: var(--color-bar-bg);
+  color: var(--color-bar-fg);
+  font: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.button:focus-visible {
+  outline: var(--border-width-focus) solid var(--color-border-focus);
+}
+
+/* The standard clip pattern: invisible on screen, still announced by
+   assistive technology. */
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border-width: 0;
+}
