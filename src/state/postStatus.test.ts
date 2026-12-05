@@ -11,11 +11,13 @@ import { HttpResponse, http } from 'msw';
 import { describe, expect, it, vi, type Mock } from 'vitest';
 
 import { type AppState, coreReducer, initialAppState } from './appState';
+import { publishedAction } from './catchUpSignal';
 import { postStatus } from './postStatus';
 import { type AppAction, appReducer } from './reducer';
 import { bufferFor } from './selectors';
 import type { PostContext } from './windowKind';
 import { accountKey, type StoredAccount } from '../accounts/accountStore';
+import wired from '../api/fixtures/scheduled/wired.json';
 import type { Visibility } from '../api/schemas/status';
 import { TEST_DATE, status } from '../test/fixtures';
 import { server } from '../test/server';
@@ -71,7 +73,7 @@ function contextFor(state: AppState): {
 
 /** The one reducer ask {@link dispatch} recorded, failing when it recorded none. */
 function onlyAsk(dispatch: Mock<PostContext['dispatch']>): AppAction {
-  const [call] = dispatch.mock.calls;
+  const call = dispatch.mock.calls.find(([action]) => action.type === 'statuses');
   if (call === undefined) {
     throw new Error('postStatus asked the reducer for nothing');
   }
@@ -133,7 +135,22 @@ describe(postStatus, () => {
     });
 
     expect(message).toBeNull();
-    expect(dispatch).toHaveBeenCalledTimes(1);
+    expect(dispatch).toHaveBeenCalledTimes(2);
+    expect(dispatch).toHaveBeenCalledWith(publishedAction(ACCOUNT.key));
+  });
+
+  it('reports no post for a scheduled answer', async () => {
+    server.use(http.post(CREATE, () => HttpResponse.json(wired.scheduled)));
+    const { context, dispatch } = contextFor(signedIn());
+
+    const message = await postStatus(context, {
+      accountKey: ACCOUNT.key,
+      windowId: WINDOW,
+      draft: { text: 'later' },
+    });
+
+    expect(message).toBeNull();
+    expect(dispatch).not.toHaveBeenCalledWith(publishedAction(ACCOUNT.key));
   });
 
   it('sends the audience, spoiler and reply target the draft names', async () => {

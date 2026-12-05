@@ -136,7 +136,7 @@ function useOlderPages<T>(windowId: string, liveRef: RefObject<Live<T>>, older: 
 }
 
 /** Catch the window up each time it is asked to. */
-function usePagedCatchUp<T extends { readonly id: string }>(windowId: string, live: Live<T>): void {
+function useListCatchUp<T extends { readonly id: string }>(windowId: string, live: Live<T>): void {
   const { lines } = bufferFor(useAppState(), windowId);
   useCatchUp(windowId, async (signal) => {
     const { accountKey } = live;
@@ -171,5 +171,16 @@ export function usePagedBuffer<T extends { readonly id: string }>(
   windowId: string,
   loader: PageLoader<T>,
 ): void {
-  usePagedCatchUp(windowId, usePages(windowId, loader));
+  useListCatchUp(windowId, usePages(windowId, loader));
+}
+
+/** Only the catch-up of {@link usePagedBuffer}, for a window no pane draws. */
+export function useUndrawnCatchUp<T extends { readonly id: string }>(
+  windowId: string,
+  loader: PageLoader<T>,
+): void {
+  const dispatch = useAppDispatch();
+  const refresh = useRefreshDeps();
+  const accountKey = loadKeyFor(useAppState(), windowId);
+  useListCatchUp(windowId, { dispatch, loader, refresh, accountKey });
 }
