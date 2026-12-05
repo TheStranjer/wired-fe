@@ -1,5 +1,5 @@
 /**
- * The wiring every fake instance shares (decisions 5 and 7): the OAuth login
+ * What every fake instance shares (decisions 5 and 7): the OAuth login
  * routes, answered identically by Wired, Mastodon and Pleroma; the session
  * routes, which read whatever documents a backend module hands them; the Pleroma
  * dialect reaction route, served by ./wired and ./pleroma but not ./mastodon;
@@ -19,13 +19,13 @@ export const NODEINFO_REL_21 = 'http://nodeinfo.diaspora.software/ns/schema/2.1'
 /** The NodeInfo 2.0 relation Mastodon and Pleroma serve next to the 2.1 one. */
 export const NODEINFO_REL_20 = 'http://nodeinfo.diaspora.software/ns/schema/2.0';
 
-/** A JSON object with {@link keys} taken out: the fields a backend does not send. */
+/** {@link doc} without {@link keys}: the fields a backend does not send. */
 export function without(doc: Json, ...keys: readonly string[]): Json {
   const dropped = new Set(keys);
   return Object.fromEntries(Object.entries(doc).filter(([key]) => !dropped.has(key)));
 }
 
-/** The documents one fake instance's session routes answer with. */
+/** What one fake instance's session routes answer with. */
 type InstanceContent = {
   /** `verify_credentials`: the account the session's token belongs to. */
   readonly self: Json;
@@ -104,7 +104,7 @@ function routeSession(page: Page, content: InstanceContent): readonly Promise<un
     page.route('**/api/v1/conversations*', async (route) => {
       await json(route, content.conversations?.() ?? []);
     }),
-    page.route(/(custom_emojis|\/filters)$/, async (route) => {
+    page.route(/(custom_emojis|\/filters|\/scrobbles\?limit=1)$/, async (route) => {
       await json(route, []);
     }),
     // The settings store the desk sync reads and writes (decision 17): always empty.

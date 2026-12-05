@@ -28,6 +28,8 @@ describe('the setting metadata /set reads', () => {
       'effects',
       'expandMedia',
       'images',
+      'listenMaxAge',
+      'listens',
       'openIn',
       'replyIn',
       'theme',
@@ -75,11 +77,11 @@ describe('the setting metadata /set reads', () => {
     }
   });
 
-  it('gives the four boolean knobs no values and a description', () => {
+  it('gives the five boolean knobs no values and a description', () => {
     const booleans = SETTING_KEYS.filter((meta) => meta.kind === 'boolean');
     const keys = booleans.map((meta) => meta.key);
 
-    expect(keys).toStrictEqual(['avatars', 'effects', 'expandMedia', 'images']);
+    expect(keys).toStrictEqual(['avatars', 'effects', 'expandMedia', 'images', 'listens']);
 
     for (const meta of booleans) {
       expect(meta.values).toBeUndefined();

@@ -6,28 +6,13 @@
  */
 
 import { listScrobbles } from '../../api/endpoints/scrobbles';
-import type { ApiError } from '../../api/errors';
-import { withoutFeature } from '../../capabilities/capabilities';
-import { forgetIfUnsupported } from '../../capabilities/forgetIfUnsupported';
 import { useRefreshDeps } from '../../state/RefreshContext';
-import type { RefreshDeps } from '../../state/refreshSession';
 import { createSessionStore } from '../../storage/store';
+import { dropScrobblesIfUnsupported } from '../../views/dropScrobbles';
 import { usePagedBuffer } from '../../views/usePagedBuffer';
 
 /** How many listens one page asks for: Wired's default. */
 const LISTENS_PAGE_SIZE = 20;
-
-/** Drop the cached profile and the live flag when {@link error} says {@link origin} has no listens. */
-function dropIfUnsupported(app: RefreshDeps, origin: string, error: ApiError): void {
-  if (!forgetIfUnsupported(createSessionStore('profiles'), origin, error)) {
-    return;
-  }
-  const profile = app.getState().profiles.get(origin);
-  if (profile !== undefined) {
-    const capabilities = withoutFeature(profile.capabilities, 'scrobbles');
-    app.dispatch({ type: 'profile', profile: { ...profile, capabilities } });
-  }
-}
 
 /** Keep the listens window {@link windowId} filled with the listens of account {@link accountId}. */
 export function useListens(windowId: string, accountId: string): void {
@@ -36,7 +21,8 @@ export function useListens(windowId: string, accountId: string): void {
     fetchPage: async (session, page, signal) => {
       const answer = await listScrobbles(session, accountId, page, signal);
       if (!answer.ok) {
-        dropIfUnsupported(app, session.origin, answer.error);
+        const sink = { app, storage: createSessionStore('profiles') };
+        dropScrobblesIfUnsupported(sink, session.origin, answer.error);
       }
       return answer;
     },

@@ -29,9 +29,9 @@ type ListedSettingKey = Exclude<
 export type SettingKey = {
   /** Which field of {@link Settings} it turns — a listed one; the key overrides are not a knob. */
   readonly key: ListedSettingKey;
-  /** Whether the knob takes one of {@link values} or an on/off word. */
-  readonly kind: 'enum' | 'boolean';
-  /** The words an enum knob takes; absent for a boolean one. */
+  /** Whether the knob takes one of {@link values}, an on/off word or an age such as `2d`. */
+  readonly kind: 'enum' | 'boolean' | 'age';
+  /** The words an enum knob takes; absent for the others. */
   readonly values?: readonly string[];
   /** One line saying what the knob does, printed beside its value. */
   readonly description: string;
@@ -97,6 +97,20 @@ export const SETTING_KEYS: readonly SettingKey[] = [
     kind: 'boolean',
     get description(): string {
       return t('state.setting_images');
+    },
+  },
+  {
+    key: 'listenMaxAge',
+    kind: 'age',
+    get description(): string {
+      return t('state.setting_listen_max_age');
+    },
+  },
+  {
+    key: 'listens',
+    kind: 'boolean',
+    get description(): string {
+      return t('state.setting_listens');
     },
   },
   {

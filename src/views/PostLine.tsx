@@ -6,7 +6,7 @@
  * are the very same thing. The window's resolved `density` (decision 15) picks
  * the rendering: a card by default, the IRC row when the setting or the
  * window's own override says `lines`; `avatars` decides whether a card shows
- * pictures; a direct post's card also names who it is between, and in a DM
+ * pictures; a card shows its author's latest listen (./CardListen); a direct post's card also names who it is between, and in a DM
  * window sits as a chat bubble (WFE-234, ./dmView). Nothing here holds state: the clock format, the label, the
  * selection and the open content warnings all come from the app state, and a
  * click asks the one reducer for the transition. When the selection moves onto
@@ -21,6 +21,7 @@
  */
 import type { JSX } from 'react';
 
+import { CardListen } from './CardListen';
 import { FilteredPost } from './FilteredPost';
 import { usePostActions, type PostActions } from './PostActionsContext';
 import {
@@ -124,6 +125,13 @@ function OpenPost(props: PostLineTarget & { readonly blur: boolean }): JSX.Eleme
         preview={previewOf(status)}
         ref={rowRef}
         actionLines={actions.linesFor(shared.label)}
+        listen={
+          <CardListen
+            authorId={(status.reblog ?? status).account.id}
+            lineKey={props.lineKey}
+            windowId={windowId}
+          />
+        }
         onAction={pressOf(signedOut, confirm.onAction, actions)}
         reactPicker={picker}
         readOnly={signedOut}

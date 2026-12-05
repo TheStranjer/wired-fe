@@ -127,6 +127,8 @@ describe(mergedSettings, () => {
       images: true,
       keyOverrides: [],
       language: null,
+      listenMaxAge: { amount: 2, unit: 'days' },
+      listens: true,
       openIn: 'here',
       openInByKind: {},
       postAs: null,
