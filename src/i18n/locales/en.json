@@ -1223,6 +1223,7 @@
     "setting_expand_media": "Media behind a content warning starts open",
     "setting_images": "Show attachments inline instead of [IMG …] lines",
     "setting_listen_max_age": "The oldest listen a card shows: 30m, 5h or 2d",
+    "setting_listen_sources": "Show which app a listen was played in",
     "setting_listens": "Show an author’s latest listen on their cards",
     "setting_open_in": "Where new windows open: {here}, {vsplit}, {split}, {float} or {hidden}",
     "setting_reply_in": "Where a reply composer opens: {here}, {vsplit}, {split}, {float} or {hidden}",
@@ -1312,6 +1313,7 @@
       "label": "Link: {title}, {provider}"
     },
     "listen_line": {
+      "source": "via {source}",
       "spoken": "{hasArtist, select, no {Listening to {title}, {age}} other {Listening to {title} by {artist}, {age}}}",
       "untitled": "(untitled)"
     },

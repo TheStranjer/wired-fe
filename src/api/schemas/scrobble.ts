@@ -2,8 +2,9 @@
  * The Scrobble entity schema (decision 23): one listen as Wired, Pleroma and
  * Akkoma report it, normalized to the internal {@link Scrobble}. The link is
  * read from `external_link` and from `externalLink`, the former winning when
- * both are set. `artist`, `album`, `length` and the link fall back to null; an
- * empty `title` is kept as it is, for the UI to decide. The link is a remote
+ * both are set. `artist`, `album`, `length`, `source` and the link fall back to
+ * null, a blank `source` too; an empty `title` is kept as it is, for the UI to
+ * decide. The link is a remote
  * server's string, unchecked: whoever shows it as a link vets it first.
  */
 import * as v from 'valibot';
@@ -20,6 +21,8 @@ export type Scrobble = {
   /** The track's length in milliseconds. */
   readonly lengthMs: number | null;
   readonly externalLink: string | null;
+  /** The name of the app the listen was played in. */
+  readonly source: string | null;
   readonly createdAt: string;
 };
 
@@ -36,16 +39,18 @@ const ScrobbleWireSchema = v.object({
   length: v.optional(v.nullable(v.number()), null),
   external_link: OptionalStringSchema,
   externalLink: OptionalStringSchema,
+  source: OptionalStringSchema,
   created_at: v.string(),
 });
 
 /** Parses a Wired or Pleroma scrobble into the internal {@link Scrobble}. */
 export const ScrobbleSchema: v.GenericSchema<unknown, Scrobble> = v.pipe(
   ScrobbleWireSchema,
-  v.transform(({ length, external_link, externalLink, created_at, ...scrobble }) => ({
+  v.transform(({ length, external_link, externalLink, source, created_at, ...scrobble }) => ({
     ...scrobble,
     lengthMs: length,
     externalLink: external_link ?? externalLink,
+    source: source === null || source.trim() === '' ? null : source,
     createdAt: created_at,
   })),
 );
