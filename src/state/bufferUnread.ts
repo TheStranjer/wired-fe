@@ -52,7 +52,7 @@ function windowAccountId(state: AppState, windowId: string): string | null {
 }
 
 /** Whether an arriving line speaks to the window's own account. */
-function isHighlight(line: LineData, accountId: string | null): boolean {
+export function isHighlight(line: LineData, accountId: string | null): boolean {
   const status = statusOfLine(line);
   const aimed =
     status !== null &&

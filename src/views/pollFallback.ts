@@ -5,11 +5,13 @@
  * account's open windows of those kinds, where the buffers skip what they
  * already hold. A failed poll is silent — the next one is a minute away, and
  * a refused token already expires the account through ../state/refreshSession.
- * The clock is a {@link Scheduler}, so tests drive it by hand.
+ * The notifications poll asks for the open window's filter. The clock is a
+ * {@link Scheduler}, so tests drive it by hand.
  */
 
 import { listNotifications } from '../api/endpoints/notifications';
 import { homeTimeline } from '../api/endpoints/timelines';
+import { listKeyOf, notificationsQueryFor } from '../state/notificationFilter';
 import { statusesAction } from '../state/pageActions';
 import { type RefreshDeps, withFreshToken } from '../state/refreshSession';
 import type { WindowKind } from '../windows/model';
@@ -54,14 +56,20 @@ async function pollHome(deps: RefreshDeps, accountKey: string): Promise<void> {
   }
 }
 
-/** Fetches the newest notifications and delivers them to the account's notifications windows. */
+/**
+ * Fetches the newest notifications under the window's filter and delivers them
+ * to the account's notifications windows; a page whose filter was changed
+ * while it was out is dropped.
+ */
 async function pollNotifications(deps: RefreshDeps, accountKey: string): Promise<void> {
+  const [shown = ''] = windowsOf(deps, accountKey, 'notifications');
+  const query = notificationsQueryFor(deps.getState(), shown);
   const result = await withFreshToken(
     deps,
     accountKey,
-    async (session) => await listNotifications(session, { page: { limit: POLL_LIMIT } }),
+    async (session) => await listNotifications(session, { ...query, page: { limit: POLL_LIMIT } }),
   );
-  if (!result.ok) {
+  if (!result.ok || listKeyOf(notificationsQueryFor(deps.getState(), shown)) !== listKeyOf(query)) {
     return;
   }
   for (const windowId of windowsOf(deps, accountKey, 'notifications')) {

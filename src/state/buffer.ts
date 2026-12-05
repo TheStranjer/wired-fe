@@ -87,6 +87,8 @@ export type Buffer = {
   readonly feed?: FeedData;
   /** A follows window's accounts; absent elsewhere. */
   readonly follows?: FollowData;
+  /** Which filtered list a notifications window holds (./notificationFilter); absent: unfiltered. */
+  readonly listKey?: string;
 };
 
 /** The most lines one buffer holds; older lines drop off the top to make room. */

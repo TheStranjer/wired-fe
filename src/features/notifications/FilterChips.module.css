@@ -1,0 +1,32 @@
+/* The notification filter chips: a wrapping row of bordered toggles. */
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space);
+  padding: var(--space);
+  border-bottom: var(--border-width) solid var(--color-border-idle);
+}
+
+.chip {
+  padding: 0 var(--space);
+  border: var(--border-width) solid var(--color-border-idle);
+  background: none;
+  color: var(--color-dim);
+  font: inherit;
+  cursor: pointer;
+}
+
+.chip:hover,
+.chip:focus-visible {
+  color: var(--color-fg);
+}
+
+.chip:focus-visible {
+  outline: 1px solid var(--color-dim);
+}
+
+.chip[aria-pressed='true'] {
+  border-color: var(--color-border-focus);
+  color: var(--color-accent);
+}

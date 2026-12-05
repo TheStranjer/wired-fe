@@ -356,8 +356,9 @@
         "usage_error": "Usage: /mvd '<number>' [follow]"
       },
       "notifications": {
-        "summary": "Open your notifications",
-        "usage": "/notifications [text] [--in '<placement>']"
+        "not_focused": "Focus a notifications window to cycle its filter",
+        "summary": "Open your notifications, or filter them by kind",
+        "usage": "/notifications [all|mentions|boosts|favourites|follows|polls|reactions|next|prev] [text] [--in '<placement>']"
       },
       "only": {
         "no_panes": "There are no panes on this desktop",
@@ -811,6 +812,16 @@
       "sensitive_cover": "[ SENSITIVE — show ]"
     },
     "notifications": {
+      "filter": {
+        "all": "All",
+        "boosts": "Boosts",
+        "favourites": "Favourites",
+        "follows": "Follows",
+        "mentions": "Mentions",
+        "polls": "Polls",
+        "reactions": "Reactions"
+      },
+      "filters_label": "Notification filters",
       "log_label": "notifications",
       "topic": "notifications"
     },
