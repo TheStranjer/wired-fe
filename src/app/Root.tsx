@@ -44,6 +44,7 @@ import { useRouteOverlays } from './useRouteOverlays';
 import { useSettingsPersistence } from './useSettingsPersistence';
 import { useShellModals } from './useShellModals';
 import { useStartup } from './useStartup';
+import { useTabAttention } from './useTabAttention';
 import { useBodyFont, useTheme } from './useTheme';
 import { useT } from '../i18n/I18nProvider';
 import { usePendingKeys } from '../keys/useGlobalKeys';
@@ -88,9 +89,10 @@ function useLoadFailures(): void {
   }, [dispatch]);
 }
 
-/** Mirrors the state out, keeps drafts and streams, and keeps capabilities and filters fresh. */
+/** Mirrors the state out, watches the tab, keeps drafts and streams, and keeps capabilities and filters fresh. */
 function useBackgroundWork(state: AppState, ready: boolean): void {
   useStateMirrors(state, ready);
+  useTabAttention();
   useComposerDrafts();
   useStreams();
   useRedetect(ready);

@@ -356,6 +356,11 @@
         "summary": "Open your home timeline",
         "usage": "/home [text] [--in '<placement>']"
       },
+      "jump": {
+        "nothing": "Nothing new to jump to",
+        "summary": "Scroll the focused window to its first new post",
+        "usage": "/jump {new}"
+      },
       "lang": {
         "auto_hint": "Follow the instance default, then the browser",
         "available": "Available languages:",
@@ -1485,6 +1490,7 @@
       "reject_name": "Reject follow request from @{acct}",
       "rejected": "rejected"
     },
+    "jump_new": "{count, plural, one {Jump to # new post} other {Jump to # new posts}}",
     "media": {
       "attach": "Attach media",
       "attach_button": "[ 📎 attach ]",
@@ -1494,6 +1500,8 @@
       "not_media": "Can't attach {name}: not an image, video or audio file",
       "too_many": "too many attachments: {max} per post, skipped {name}"
     },
+    "new_divider": "{count, plural, one {# new} other {# new}}",
+    "new_posts": "{count, plural, one {# new post} other {# new posts}}",
     "notification": {
       "annual_report": "your annual report is ready",
       "chat_mention": "{actor} sent you a chat message: {excerpt}",

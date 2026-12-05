@@ -5,12 +5,15 @@
  * up past the first line asks for older history through `onReachTop`, and when
  * older lines do arrive above the top the view keeps its place: it is pushed
  * down by exactly the height the new lines added. A caller keeping the reading
- * place hands in `tracking` (./useScrollTracking, decision 22).
+ * place hands in `tracking` (./useScrollTracking, decision 22). Each scroll
+ * reports through `onFollowChange` whether the view follows, and a moved
+ * `jumpSeq` scrolls to the marked line (./useScrollJump).
  */
 import { isValidElement, useLayoutEffect, useRef } from 'react';
 import type { JSX, ReactNode } from 'react';
 
 import styles from './Scrollback.module.css';
+import { useScrollJump } from './useScrollJump';
 import { type ScrollTracking, useScrollTracking } from './useScrollTracking';
 
 /** Props of {@link Scrollback}. */
@@ -23,6 +26,10 @@ export type ScrollbackProps = {
   readonly onReachTop?: (() => void) | undefined;
   /** Reports what the reader sees, and takes asks to scroll to an entry. */
   readonly tracking?: ScrollTracking | undefined;
+  /** Told on every scroll whether the view is at the bottom, following new lines. */
+  readonly onFollowChange?: ((following: boolean) => void) | undefined;
+  /** How many jumps have been asked; a change scrolls to the marked line. */
+  readonly jumpSeq?: number | undefined;
 };
 
 /** Where the view stood at the render the last layout effect measured. */
@@ -71,7 +78,7 @@ function lastChildMark(children: ReactNode): string | null {
 
 /** A scrollable log region that sticks to the bottom while it follows output. */
 export function Scrollback(props: ScrollbackProps): JSX.Element {
-  const { children, label, onReachTop, tracking } = props;
+  const { children, label, onReachTop, tracking, onFollowChange, jumpSeq = 0 } = props;
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const [wasAtBottomRef, tracker] = useScrollTracking(scrollRef, tracking);
   const anchorRef = useRef<Anchor>({ height: 0, firstKey: null });
@@ -96,6 +103,8 @@ export function Scrollback(props: ScrollbackProps): JSX.Element {
     }
     tracker.committed(element, scrollTop, lastChildMark(children));
   });
+  // After the follow above, so a jump has the last word on the position.
+  useScrollJump(scrollRef, jumpSeq);
 
   return (
     <div
@@ -105,6 +114,7 @@ export function Scrollback(props: ScrollbackProps): JSX.Element {
       onScroll={(event) => {
         const element = event.currentTarget;
         tracker.scrolled(element);
+        onFollowChange?.(wasAtBottomRef.current);
         if (element.scrollTop === 0) {
           onReachTop?.();
         }

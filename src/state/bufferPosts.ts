@@ -10,7 +10,8 @@
  * by identity.
  */
 
-import { type Buffer, capLines, joinBottom, type LineData, type PostLineData } from './buffer';
+import { type Buffer, capLines, type LineData, type PostLineData } from './buffer';
+import { joinBottom } from './bufferFooter';
 import type { Status } from '../api/schemas/status';
 import { assignLabel, type LabelBook } from '../windows/labels';
 

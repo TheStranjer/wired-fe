@@ -50,6 +50,10 @@ The first run makes a feed called `stream` (home, mentions, DMs and notification
 - `/bookmarks` (`Ctrl+B B`, or Bookmarks in the start menu) opens the posts you have bookmarked; `/as @me@other.example /bookmarks` opens another account's.
 - Every post has a short label like `[a3]` and commands take it: `/fav a3`, `/boost a3`, `/thread a3`, `/pop a3`. A command acts as the account that fetched that post; `/as @me@other.example <text>` acts as another account for one command.
 
+### New posts
+
+A window you are not attending to (another pane has focus, or the tab is away) marks where new posts start with `── 3 new ──` until you come back. Scrolled up, posts arriving below show a `[↓ 3 new]` button; click it, type `/jump new`, press `n` in navigation mode or `Ctrl+B j` to read down from the first one.
+
 ### Cards and lines
 
 Posts are cards by default: avatar, name, body, inline images and an action bar. A direct message is a card with a `✉ DM from → to` header and a dashed border. Sensitive media stays covered until opened, and nothing autoplays. `/display` shows or overrides, for the focused window only, `density` (`cards` or `lines`, the IRC-line look), `avatars` and `images`: `/display density lines`, `/display avatars off`, `/display reset`. `/set density lines`, `/set avatars off` and `/set images off` change the default for every window, and the `◐▾` button in a pane's title bar does the same per window.

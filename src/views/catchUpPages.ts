@@ -10,7 +10,8 @@ import type { Page, PageRequest } from '../api/page';
 import { t } from '../i18n/translate';
 import { type Result, ok } from '../lib/result';
 import { type PrintAction, printAction } from '../state/appState';
-import { isPinned, type LineData } from '../state/buffer';
+import type { LineData } from '../state/buffer';
+import { isPinned } from '../state/bufferFooter';
 
 /** The most pages one catch-up reads: the newest, and four below it. */
 const MAX_CATCH_UP_PAGES = 5;
