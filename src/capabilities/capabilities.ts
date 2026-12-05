@@ -30,6 +30,7 @@ export const FEATURE_FLAGS = [
   'markdown',
   'passwordResetApi',
   'settingsStore',
+  'scrobbles',
 ] as const;
 
 /** A UI feature WiredFE can switch on (decision 5); never a raw feature string. */
@@ -96,7 +97,8 @@ function mastodonFlags(v2: InstanceV2 | null): readonly FeatureFlag[] {
  * or `/auth/password`; Mastodon has no such API), so the whole dialect is
  * assumed to. `settingsStore` (`/api/v1/pleroma/settings/:app`) is likewise
  * always present: Wired serves it and Pleroma and Akkoma have for longer than
- * any version supported.
+ * any version supported. `scrobbles` (decision 23) is always on too: nothing
+ * advertises it, and Wired, Pleroma and Akkoma all serve the listen endpoints.
  */
 function pleromaFlags(
   advertised: ReadonlySet<string>,
@@ -107,7 +109,13 @@ function pleromaFlags(
   );
   const markdown: readonly FeatureFlag[] =
     v1?.postFormats.includes(MARKDOWN_FORMAT) === true ? ['markdown'] : [];
-  return [...advertisedFlags, 'localOnlyPosts', 'passwordResetApi', 'settingsStore', ...markdown];
+  const always: readonly FeatureFlag[] = [
+    'localOnlyPosts',
+    'passwordResetApi',
+    'settingsStore',
+    'scrobbles',
+  ];
+  return [...advertisedFlags, ...always, ...markdown];
 }
 
 /** The flags a backend of {@link family} has, from the documents it answered. */

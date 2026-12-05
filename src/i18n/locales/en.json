@@ -123,6 +123,7 @@
       "markdown": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} can't format posts with Markdown",
       "password_reset_api": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} can't reset passwords",
       "quote_posting": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} can't quote posts",
+      "scrobbles": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} can't share listens",
       "settings_store": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} can't sync settings"
     }
   },

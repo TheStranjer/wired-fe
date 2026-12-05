@@ -31,6 +31,7 @@ const ALL_FLAGS: readonly FeatureFlag[] = [
   'markdown',
   'passwordResetApi',
   'settingsStore',
+  'scrobbles',
 ];
 
 describe(deriveCapabilities, () => {
@@ -99,7 +100,13 @@ describe(deriveCapabilities, () => {
 
     expect(caps.backend).toBe('akkoma');
     expect(caps.features).toStrictEqual(
-      new Set(['emojiReactions', 'localOnlyPosts', 'passwordResetApi', 'settingsStore']),
+      new Set([
+        'emojiReactions',
+        'localOnlyPosts',
+        'passwordResetApi',
+        'settingsStore',
+        'scrobbles',
+      ]),
     );
   });
 

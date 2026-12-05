@@ -18,6 +18,7 @@ const ALL_FLAGS: readonly FeatureFlag[] = [
   'markdown',
   'passwordResetApi',
   'settingsStore',
+  'scrobbles',
 ];
 
 describe(hasFeature, () => {
