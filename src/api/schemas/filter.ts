@@ -53,7 +53,8 @@ const ExpirySchema = v.optional(v.nullable(v.string()), null);
 
 const MatchesSchema = v.optional(v.nullable(v.array(v.string())), null);
 
-const FilterV1Schema = v.object({
+/** One v1 filter, as a create and an update answer it. */
+export const FilterV1Schema: v.GenericSchema<unknown, FilterV1> = v.object({
   id: IdSchema,
   phrase: v.string(),
   context: ContextListSchema,
