@@ -1,7 +1,7 @@
-/* The action bar of a post card: a row of small framed buttons in the dim card
-   colour. A pressed toggle (the viewer's own boost, favourite or bookmark) is
-   inverted in the accent colour, so it never rests on colour alone: the glyph
-   fills and aria-pressed says it too. */
+/* The action bar of a post card: a row of small framed glyph buttons. A glyph
+   (and its tally) rests in the idle icon colour, takes the focus border colour
+   when pressed (the viewer's own boost, favourite or bookmark; aria-pressed
+   says it too) and is dim when disabled (decision 20). */
 
 .bar {
   display: flex;
@@ -11,17 +11,25 @@
   margin-block-start: var(--space);
 }
 
+/* The wrappers of the react picker and the more-menu sit like the buttons. */
+.bar > div {
+  display: inline-flex;
+}
+
 .button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space);
   padding: 0 var(--space);
   border: var(--border-width) solid var(--color-dim);
   background: var(--color-bg);
-  color: var(--color-fg);
+  color: var(--color-icon-idle);
   font: inherit;
   cursor: pointer;
 }
 
 .button[data-count]::after {
-  content: ' ' attr(data-count);
+  content: attr(data-count);
 }
 
 .button:hover {
@@ -32,6 +40,10 @@
   outline: var(--border-width-focus) solid var(--color-accent);
 }
 
+.button[aria-pressed='true'] {
+  color: var(--color-border-focus);
+}
+
 /* A signed-out card's bar: dimmed and not clickable-looking, yet still a press target that
    hands on the line whose command refuses. */
 .button[aria-disabled='true'] {
@@ -40,13 +52,7 @@
   cursor: not-allowed;
 }
 
-.on {
-  background: var(--color-accent);
-  color: var(--color-bg);
-}
-
 /* The react button's wrapper: the anchor the emoji picker hangs from. */
 .root {
   position: relative;
-  display: inline-block;
 }
