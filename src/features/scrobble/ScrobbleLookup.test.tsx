@@ -7,6 +7,7 @@ import { StrictMode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ScrobbleWindow } from './ScrobbleWindow';
+import spotify from '../../api/fixtures/trackLookup/spotify.json';
 import split from '../../api/fixtures/trackLookup/youtubeSplit.json';
 import topic from '../../api/fixtures/trackLookup/youtubeTopic.json';
 import { WIRED_CAPABILITIES } from '../../capabilities/testCapabilities';
@@ -96,6 +97,23 @@ describe('the scrobble window’s lookup', () => {
     type('Artist', 'Rick');
 
     expect(screen.queryByText(GUESSED)).not.toBeInTheDocument();
+  });
+
+  it('asks for the artist Spotify does not share, until there is one', async () => {
+    const hint = "Spotify doesn't share the artist — fill it in.";
+    answerFetch(spotify);
+    show();
+
+    lookUp('https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC?si=x');
+    await screen.findByText('Filled in from Spotify.');
+
+    expect(field('Title')).toHaveValue('Never Gonna Give You Up');
+    expect(field('Artist')).toHaveValue('');
+    expect(field('Artist')).toHaveAccessibleDescription(hint);
+
+    type('Artist', 'Rick Astley');
+
+    expect(screen.queryByText(hint)).not.toBeInTheDocument();
   });
 
   it('never overwrites what was typed, even on a second lookup', async () => {
