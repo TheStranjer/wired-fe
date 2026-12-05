@@ -1,6 +1,6 @@
 /**
  * The loader of one follows window (decision 13, WFE-460): its list's pages
- * through the shared page loader (src/views/usePagedBuffer), so they page
+ * through the shared page loader (`usePages`, src/views/usePagedBuffer), so they page
  * older, abort and report like any scrollback. The list is hidden when the
  * instance refuses it, or when its first page is empty although the account's
  * counter says otherwise; only then, or for an empty list, is the account read.
@@ -20,7 +20,7 @@ import type { FollowList } from '../../lib/followList';
 import { type Result, ok } from '../../lib/result';
 import type { FollowPage } from '../../state/followItem';
 import type { FetchPageOf } from '../../views/pagedFetch';
-import { usePagedBuffer } from '../../views/usePagedBuffer';
+import { usePages } from '../../views/usePagedBuffer';
 
 /** How many accounts one page asks for. */
 const FOLLOWS_PAGE_SIZE = 40;
@@ -66,7 +66,7 @@ function followFetch(query: Query): FetchPageOf<FollowPage> {
 
 /** Keep the follows window {@link windowId} filled with {@link which} list of account {@link id}. */
 export function useFollows(windowId: string, id: string, which: FollowList): void {
-  usePagedBuffer(windowId, {
+  usePages(windowId, {
     fetchPage: followFetch({ id, which }),
     deliver: (pages, _where, at) => ({ type: 'followPages', windowId: at, pages }),
     pageSize: FOLLOWS_PAGE_SIZE,

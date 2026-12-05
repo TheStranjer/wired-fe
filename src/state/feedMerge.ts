@@ -47,7 +47,7 @@ function identity(item: FeedItem): string {
 }
 
 /** The item's moment as milliseconds; a date that does not parse counts as the oldest. */
-function timeOf(item: FeedItem): number {
+export function timeOf(item: FeedItem): number {
   const time = Date.parse(
     item.kind === 'post' ? item.status.created_at : item.notification.created_at,
   );
@@ -55,7 +55,7 @@ function timeOf(item: FeedItem): number {
 }
 
 /** The id of what the item holds, for the last tie-break. */
-function idOf(item: FeedItem): string {
+export function idOf(item: FeedItem): string {
   return item.kind === 'post' ? item.status.id : item.notification.id;
 }
 

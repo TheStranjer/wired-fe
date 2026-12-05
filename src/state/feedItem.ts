@@ -43,10 +43,18 @@ type SourceCursor = {
 /** The paging state of every source of a feed, keyed by {@link sourceKey}. */
 export type FeedCursorState = Readonly<Record<string, SourceCursor>>;
 
+/** The newest thing one source has brought: what a catch-up reads down to (decision 21). */
+export type FeedHead = { readonly id: string; readonly time: number };
+
+/** Each source's {@link FeedHead}, keyed by {@link sourceKey}. */
+export type FeedHeads = Readonly<Record<string, FeedHead>>;
+
 /** Everything a feed window has loaded: its merged items and where each source has paged to. */
 export type FeedData = {
   readonly items: readonly FeedItem[];
   readonly cursors: FeedCursorState;
+  /** Kept apart from the items, which keep one source for a line two sources saw. */
+  readonly heads?: FeedHeads;
 };
 
 /** A feed window that has loaded nothing yet. */

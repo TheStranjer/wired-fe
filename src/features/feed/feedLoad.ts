@@ -11,19 +11,21 @@
 
 import { type SourcePage, fetchSourcePage } from './fetchSource';
 import type { StoredAccount } from '../../accounts/accountStore';
-import { describeApiError } from '../../api/errors';
+import { type ApiError, describeApiError } from '../../api/errors';
 import type { PageRequest } from '../../api/page';
 import { t } from '../../i18n/translate';
+import type { Result } from '../../lib/result';
 import { printAction } from '../../state/appState';
-import type { FeedData } from '../../state/feedItem';
+import { EMPTY_FEED, type FeedData } from '../../state/feedItem';
 import { blockingSources, sourceKey } from '../../state/feedMerge';
 import type { FeedSourceRef } from '../../state/feeds';
 import { feedAction, loadAction } from '../../state/pageActions';
 import { type RefreshDeps, withFreshToken } from '../../state/refreshSession';
+import { bufferFor } from '../../state/selectors';
 import type { Dispatch } from '../../state/StateContext';
 
 /** How many items one source page asks for. */
-const FEED_PAGE_SIZE = 40;
+export const FEED_PAGE_SIZE = 40;
 
 /** One load: the window, how it reaches each account, and how it reads what the window has loaded. */
 export type FeedJob = {
@@ -36,6 +38,11 @@ export type FeedJob = {
   /** The window's loaded data as the app state holds it now. */
   readonly read: () => FeedData;
 };
+
+/** The {@link FeedJob.read} of window {@link windowId}: its feed as it is when asked. */
+export function feedReader(refresh: RefreshDeps, windowId: string): FeedJob['read'] {
+  return () => bufferFor(refresh.getState(), windowId).feed ?? EMPTY_FEED;
+}
 
 /** Which sources a load asks, chosen from the data loaded so far. */
 export type ChooseSources = (data: FeedData) => readonly FeedSourceRef[];
@@ -83,8 +90,14 @@ function arrivals(outcomes: readonly Outcome[]): FeedData {
   return { items, cursors: Object.fromEntries(moved) };
 }
 
+/** What reporting a source needs of what asking it came to. */
+type Answered = {
+  readonly ref: FeedSourceRef;
+  readonly result: Result<unknown, ApiError>;
+};
+
 /** Print one client message for every source that failed. */
-function reportFailures(job: FeedJob, outcomes: readonly Outcome[]): void {
+export function reportFailures(job: FeedJob, outcomes: readonly Answered[]): void {
   for (const { ref, result } of outcomes) {
     if (!result.ok) {
       const text = t('features.feed.source_failed', {

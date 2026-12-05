@@ -19,6 +19,8 @@ export type PrintLine = {
   readonly text: string;
   /** Decorative ASCII art (WFE-135): the view hides it from assistive technology. */
   readonly decorative?: boolean;
+  /** Where a feed keeps a catch-up's gap line (./buffer). */
+  readonly gapAt?: number;
 };
 
 /** What printing reads and writes: the windows, their scrollbacks and the counter. */
@@ -31,10 +33,16 @@ export type PrintSlice = {
 /** The state with {@link line} at the bottom of the window that takes it, keyed by `seq`. */
 export function withPrinted<S extends PrintSlice>(state: S, line: PrintLine): S {
   const id = printTarget(state.windows, line.windowId);
-  const { date, level, text, decorative } = line;
+  const { date, level, text, decorative, gapAt } = line;
   const buffer = appendSystem(
     state.buffers.get(id) ?? EMPTY_BUFFER,
-    { date, level, text, ...(decorative === true ? { decorative } : {}) },
+    {
+      date,
+      level,
+      text,
+      ...(decorative === true ? { decorative } : {}),
+      ...(gapAt === undefined ? {} : { gapAt }),
+    },
     state.seq,
   );
   return { ...state, buffers: putBuffer(state.buffers, id, buffer), seq: state.seq + 1 };

@@ -94,6 +94,7 @@
     "post_just_this": "Just this post",
     "post_no_account": "No posting account set",
     "post_not_posted": "Not posted: {text}",
+    "refresh_window": "Refresh {title}",
     "reset_password": "Reset password",
     "resize_window": "Resize window",
     "scope_everywhere": "Everywhere",
@@ -112,7 +113,8 @@
     "tip_display": "How posts are drawn",
     "tip_dock": "Dock into the tiles",
     "tip_edit_feed": "Edit this feed",
-    "tip_float": "Tear off into a floating window"
+    "tip_float": "Tear off into a floating window",
+    "tip_refresh": "Load what this window missed"
   },
   "capabilities": {
     "cannot": {
@@ -418,6 +420,10 @@
       "react": {
         "summary": "React to a post with an emoji",
         "usage": "/react [label] '<emoji>'"
+      },
+      "refresh": {
+        "summary": "Load what the focused window missed; /refresh {all} does every window shown",
+        "usage": "/refresh [{all}]"
       },
       "reply": {
         "replied": "↳ replied to {label}",
@@ -1139,6 +1145,9 @@
       "ready": "ready",
       "remove": "Remove {name}",
       "uploading": "uploading…"
+    },
+    "catch_up": {
+      "gap": "Some posts between here and the newest weren't loaded."
     },
     "composer": {
       "content_warning": "Content warning",

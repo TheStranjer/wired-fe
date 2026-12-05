@@ -2,9 +2,11 @@
  * One page fetch of the shared page loader (./usePagedBuffer): which list a
  * window pages, how an arrived page is shown, and the fetch that reports one
  * page to the application's reducer. A page cancelled by unmount reports
- * nothing; the loader itself puts the window's load back.
+ * nothing; the loader itself puts the window's load back. A paged window's
+ * catch-up (decision 21) is here too, over the same list.
  */
 
+import { fetchSince, gapAction } from './catchUpPages';
 import { type ApiError, describeApiError } from '../api/errors';
 import type { Page, PageRequest } from '../api/page';
 import type { ApiSession } from '../api/session';
@@ -85,4 +87,46 @@ export async function runFetch<T>(
   }
   ready.dispatch(printAction(windowId, 'error', describeApiError(outcome.error)));
   ready.dispatch(loadAction(windowId, 'error'));
+}
+
+/** Which window catches up, and the id of the newest item it shows. */
+export type CatchUpJob = {
+  readonly windowId: string;
+  readonly newest: string | null;
+};
+
+/**
+ * Fetch what is newer than the window's newest item and put it at the bottom,
+ * after a gap line when it could not be reached. A failure prints its
+ * description and leaves the buffer and its load as they were.
+ */
+export async function catchUpPage<T extends { readonly id: string }>(
+  ready: Ready<T>,
+  signal: AbortSignal,
+  job: CatchUpJob,
+): Promise<void> {
+  const { windowId, newest } = job;
+  const { dispatch, loader, refresh, accountKey } = ready;
+  const found = await fetchSince<T>({
+    fetch: async (page) =>
+      await withFreshToken(
+        refresh,
+        accountKey,
+        async (session) => await loader.fetchPage(session, page, signal),
+      ),
+    idOf: (item) => item.id,
+    reached: (item) => item.id === newest,
+    limit: loader.pageSize,
+  });
+  if (signal.aborted) {
+    return;
+  }
+  if (!found.ok) {
+    dispatch(printAction(windowId, 'error', describeApiError(found.error)));
+    return;
+  }
+  if (found.value.gap) {
+    dispatch(gapAction(windowId));
+  }
+  dispatch(loader.deliver(found.value.items, 'newer', windowId));
 }

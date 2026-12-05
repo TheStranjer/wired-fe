@@ -14,6 +14,7 @@
 import { putBuffer } from './appReducer';
 import type { AppState } from './appState';
 import type { Buffer, BufferLoad } from './buffer';
+import { askForOlder, askToCatchUp } from './bufferAsks';
 import { deleteStatus, editStatus } from './bufferFeed';
 import { addNotificationsAs } from './bufferNotifications';
 import { addStatusesAs, type Where } from './bufferPosts';
@@ -53,7 +54,8 @@ export type BufferAction =
       readonly olderCursor?: PageCursor | null;
       readonly exhausted?: boolean;
     }
-  | { readonly type: 'requestOlder'; readonly windowId: string };
+  | { readonly type: 'requestOlder'; readonly windowId: string }
+  | { readonly type: 'catchUp'; readonly windowId: string };
 
 /** A fetched page arriving in one window. */
 type PageAction = Extract<BufferAction, { readonly where: Where }>;
@@ -114,6 +116,8 @@ function applyInWindow(state: AppState, action: WindowAction): AppState {
       return applyToBuffer(state, action, (buffer) => applyLoad(buffer, action));
     case 'requestOlder':
       return applyToBuffer(state, action, askForOlder);
+    case 'catchUp':
+      return applyToBuffer(state, action, askToCatchUp);
   }
 }
 
@@ -181,9 +185,4 @@ function sameLoad(one: Buffer, two: Buffer): boolean {
   return (
     one.load === two.load && one.olderCursor === two.olderCursor && one.exhausted === two.exhausted
   );
-}
-
-/** One more ask for older history, unless the end is reached. */
-function askForOlder(buffer: Buffer): Buffer {
-  return buffer.exhausted ? buffer : { ...buffer, olderRequests: buffer.olderRequests + 1 };
 }
