@@ -10,27 +10,25 @@
  * (src/views/MediaLines) hold files apart from the command line's pending
  * media and every other box's, and a reply carries them. Success empties the
  * box and its media; a failure or a refusal shows inside it with the text and
- * the media kept. Focusing the box leaves navigation mode and makes the thread
+ * the media kept. Text left unsent is kept as the draft of the reply and
+ * restored (WFE-465, ./useThreadDraft). Focusing the box leaves navigation mode and makes the thread
  * the active window. While the target post has not loaded the box is disabled
  * and says so.
  */
 
-import { type JSX, useState } from 'react';
+import type { JSX } from 'react';
 
-import { replyDefaults } from './threadReply';
 import { useThreadCompletion } from './useThreadCompletion';
+import { useThreadDraft } from './useThreadDraft';
 import { useThreadSend } from './useThreadSend';
 import { useT } from '../../i18n/I18nProvider';
 import { composerLimits } from '../../state/composerActions';
-import type { ComposerFields } from '../../state/draft';
 import { useAppDispatch, useAppState } from '../../state/StateContext';
+import { boxFormProps } from '../../views/boxFormProps';
 import { ComposerForm } from '../../views/ComposerForm';
 import { MediaLines } from '../../views/MediaLines';
 import { useComposerMedia } from '../../views/useComposerMedia';
 import type { WindowState } from '../../windows/model';
-
-/** What the disabled box holds while its thread loads. */
-const WAITING: ComposerFields = { text: '', spoiler: '', visibility: 'public' };
 
 /** The box of thread window {@link win}. */
 export function ThreadInput({ win }: { readonly win: WindowState }): JSX.Element {
@@ -38,14 +36,15 @@ export function ThreadInput({ win }: { readonly win: WindowState }): JSX.Element
   const dispatch = useAppDispatch();
   const media = useComposerMedia(win.id, win.ref.accountKey);
   const { sending, error, send, activate } = useThreadSend(win, media.items);
-  const defaults = replyDefaults(state, win);
-  const [typed, setTyped] = useState<ComposerFields | null>(null);
-  const fields = typed ?? defaults ?? WAITING;
-  const completion = useThreadCompletion(win, fields, setTyped);
+  const { box, waiting } = useThreadDraft(win, media.items.length);
+  const { fields } = box;
+  const completion = useThreadCompletion(win, fields, box.setFields);
+  const limits = composerLimits(state, win.ref.accountKey);
   const t = useT();
 
   return (
     <ComposerForm
+      {...boxFormProps(box, limits.pollLimits)}
       allowLocal={false}
       attachments={
         <MediaLines
@@ -58,13 +57,9 @@ export function ThreadInput({ win }: { readonly win: WindowState }): JSX.Element
       }
       compact
       completion={completion}
-      disabled={defaults === null}
+      disabled={waiting}
       error={error}
-      fields={fields}
-      maxCharacters={composerLimits(state, win.ref.accountKey).maxCharacters}
-      onChange={(patch) => {
-        setTyped({ ...fields, ...patch });
-      }}
+      maxCharacters={limits.maxCharacters}
       onFocus={() => {
         if (state.mode === 'navigation') {
           dispatch({ type: 'mode', mode: 'insert' });
@@ -74,11 +69,11 @@ export function ThreadInput({ win }: { readonly win: WindowState }): JSX.Element
       onSend={() => {
         void send(fields).then((sent) => {
           if (sent) {
-            setTyped(null);
+            box.sent();
           }
         });
       }}
-      placeholder={defaults === null ? t('features.thread.loading') : ''}
+      placeholder={waiting ? t('features.thread.loading') : ''}
       sending={sending}
     />
   );

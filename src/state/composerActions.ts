@@ -4,12 +4,21 @@
  * the posting account's instance puts on them. A pane is persistent, so its
  * text must outlive the component and be reachable from outside it — the
  * command line appends what is typed while the composer is focused. The drafts
- * sit in `AppState.composers` by window id; a closed window's draft is dropped.
+ * sit in `AppState.composers` by window id; a closed window's draft is dropped
+ * and noted to be kept as an unsent draft (./composerDrafts, WFE-465).
  */
 
 import type { AppState } from './appState';
+import {
+  discardedFields,
+  noteClosedDrafts,
+  openedFields,
+  sentFields,
+  touchedFields,
+} from './composerDrafts';
 import { COMMAND_LINE_MEDIA } from './composerMedia';
 import type { ComposerFields } from './draft';
+import type { SavedDraft } from './drafts';
 import { capabilitiesFor } from './selectors';
 import type { PollLimits } from '../api/schemas/pollLimits';
 import { DEFAULT_POLL_LIMITS, hasFeature } from '../capabilities/capabilities';
@@ -21,7 +30,15 @@ export type ComposerAction =
       readonly windowId: string;
       readonly patch: Partial<ComposerFields>;
     }
-  | { readonly type: 'composerAppend'; readonly windowId: string; readonly text: string };
+  | { readonly type: 'composerAppend'; readonly windowId: string; readonly text: string }
+  | {
+      readonly type: 'composerOpened';
+      readonly windowId: string;
+      readonly saved: SavedDraft | null;
+    }
+  | { readonly type: 'composerDiscard'; readonly windowId: string }
+  | { readonly type: 'composerSent'; readonly windowId: string }
+  | { readonly type: 'draftsKept' };
 
 /** The post length of an instance nothing is known about, as src/capabilities counts it. */
 const UNKNOWN_MAX_CHARACTERS = 500;
@@ -78,22 +95,36 @@ function putFields(state: AppState, windowId: string, fields: ComposerFields): A
   return { ...state, composers: new Map(state.composers).set(windowId, fields) };
 }
 
+/** What one action does to the fields of its composer. */
+function changedFields(
+  fields: ComposerFields,
+  action: Exclude<ComposerAction, { readonly type: 'draftsKept' }>,
+): ComposerFields {
+  switch (action.type) {
+    case 'composerEdit':
+      return touchedFields({ ...fields, ...action.patch });
+    case 'composerAppend':
+      return touchedFields({ ...fields, text: appended(fields.text, action.text) });
+    case 'composerOpened':
+      return openedFields(fields, action.saved);
+    case 'composerDiscard':
+      return discardedFields(fields);
+    case 'composerSent':
+      return sentFields(fields);
+  }
+}
+
 /** Move the drafts along by one action; the same state when the window is not a composer. */
 export function composerReducer(state: AppState, action: ComposerAction): AppState {
+  if (action.type === 'draftsKept') {
+    return state.closedDrafts.length === 0 ? state : { ...state, closedDrafts: [] };
+  }
   const win = state.windows.windows.find((candidate) => candidate.id === action.windowId);
   if (win?.ref.kind !== 'composer') {
     return state;
   }
   const fields = composerFields(state, action.windowId);
-  switch (action.type) {
-    case 'composerEdit':
-      return putFields(state, action.windowId, { ...fields, ...action.patch });
-    case 'composerAppend':
-      return putFields(state, action.windowId, {
-        ...fields,
-        text: appended(fields.text, action.text),
-      });
-  }
+  return putFields(state, action.windowId, changedFields(fields, action));
 }
 
 /** {@link entries} without the windows that are not in {@link open}; the same map when none is dropped. */
@@ -119,4 +150,9 @@ export function withLiveComposers(state: AppState): AppState {
     return state;
   }
   return { ...state, composers, composerMedia };
+}
+
+/** {@link withLiveComposers}, noting the composers that closed without sending (WFE-465). */
+export function sweptComposers(before: AppState, after: AppState): AppState {
+  return noteClosedDrafts(before, withLiveComposers(after));
 }

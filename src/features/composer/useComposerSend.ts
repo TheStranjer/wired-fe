@@ -18,7 +18,8 @@
  * failure keeps the text and shows the message. A send carrying an attachment
  * without a description first has the reader review them all in a modal
  * (WFE-290, src/state/mediaReview): cancelling it sends nothing and keeps the
- * fields and the attachments, with the descriptions typed there.
+ * fields and the attachments, with the descriptions typed there. A send that
+ * went through deletes the composer's unsent draft (WFE-465).
  */
 
 import { useState } from 'react';
@@ -36,12 +37,14 @@ import {
   type Draft,
   fieldsToDraft,
 } from '../../state/draft';
+import { composerTarget, draftContext } from '../../state/drafts';
 import { editPost, editedNote } from '../../state/editPost';
 import { type ReviewMedia, reviewed } from '../../state/mediaReview';
 import { createPost } from '../../state/postStatus';
 import { useRefreshDeps } from '../../state/RefreshContext';
 import { type Dispatch, useAppDispatch, useAppState } from '../../state/StateContext';
 import type { PostContext } from '../../state/windowKind';
+import { useDraftShelf } from '../../views/DraftShelfContext';
 import { useReviewMedia } from '../../views/MediaReviewContext';
 import { STATUS_WINDOW_ID } from '../../windows/model';
 
@@ -121,16 +124,13 @@ function closingNote(origin: SentWindow, created: Status): string | null {
 function sent(dispatch: Dispatch, origin: SentWindow, created: Status): void {
   const { windowId } = origin;
   const note = closingNote(origin, created);
+  // Emptied before it closes, so closing keeps no draft of what was sent.
+  dispatch({ type: 'composerSent', windowId });
   if (note !== null) {
     dispatch({ type: 'windows', action: { type: 'close', id: windowId } });
     dispatch(printAction(STATUS_WINDOW_ID, 'info', note));
     return;
   }
-  dispatch({
-    type: 'composerEdit',
-    windowId,
-    patch: { text: '', spoiler: '', poll: undefined, mediaIds: undefined },
-  });
   dispatch({ type: 'composerMediaClear', windowId });
   dispatch(
     printAction(
@@ -147,6 +147,7 @@ export function useComposerSend(windowId: string, accountKey: string | null): Co
   const dispatch = useAppDispatch();
   const refresh = useRefreshDeps();
   const review = useReviewMedia();
+  const shelf = useDraftShelf();
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fields = composerFields(state, windowId);
@@ -170,6 +171,7 @@ export function useComposerSend(windowId: string, accountKey: string | null): Co
       return;
     }
     setError(null);
+    shelf.remove(accountKey, draftContext(composerTarget(fields)));
     sent(dispatch, { windowId, fields, state }, created.value);
   }
 

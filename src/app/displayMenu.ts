@@ -18,6 +18,7 @@ const NO_POSTS: readonly WindowKind[] = [
   'feedEditor',
   'editProfile',
   'requests',
+  'drafts',
 ];
 
 /** Whether {@link win} renders posts, so the display menu applies to it. */

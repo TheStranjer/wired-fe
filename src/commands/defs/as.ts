@@ -11,7 +11,8 @@
  * `/followers` and `/following` are not posted: they open the list as read by
  * that account (../followListRun). Nor is `/profile edit`: it opens that
  * account's profile editor (../editProfile). The follow request commands
- * (../asCommands) are likewise run as that account: `/as 2 /accept @bob`.
+ * and `/drafts` (../asCommands) are likewise run as that account:
+ * `/as 2 /accept @bob`.
  */
 
 import type { StoredAccount } from '../../accounts/accountStore';
