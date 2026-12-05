@@ -195,6 +195,19 @@ describe('catching a feed up', () => {
     expect(asked).toStrictEqual([null]);
   });
 
+  it('takes the newest bookmarks only, never paging down by a post id', async () => {
+    const url = `${A_ORIGIN}/api/v1/bookmarks`;
+    serve(url, () => json(post('a1', 1)));
+    await open([{ accountKey: A_ACCOUNT.key, source: 'bookmarks' }]);
+    const asked = serve(url, () => json(post('a3', 3)));
+
+    catchUp();
+
+    await reads('a1@A | a3@A');
+
+    expect(asked).toStrictEqual([null]);
+  });
+
   it('asks nothing once the feed is gone', async () => {
     await openTwo();
     const a = serve(A_URL, () => json());

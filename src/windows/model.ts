@@ -15,6 +15,7 @@ export type WindowKind =
   | 'local'
   | 'federated'
   | 'notifications'
+  | 'bookmarks'
   | 'thread'
   | 'hashtag'
   | 'profile'

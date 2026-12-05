@@ -3,7 +3,8 @@
  * newest thing it has brought, as its own account, and what arrives is merged
  * into the feed the way a streamed item is. A source that fails prints its one
  * line and the others still merge; one that hit the page cap leaves a gap line
- * before its newer block. A source that brought nothing yet takes one page.
+ * before its newer block. A source that brought nothing yet takes one page,
+ * and so does `bookmarks`, which is neither ordered nor paged by post.
  */
 
 import { FEED_PAGE_SIZE, type FeedJob, reportFailures } from './feedLoad';
@@ -43,7 +44,7 @@ async function askNewer(job: FeedJob, ref: FeedSourceRef, data: FeedData): Promi
         async (session) => await fetchSourcePage(ref, { session, page, signal }),
       ),
     idOf,
-    reached: head === null ? null : reachedBy(ref, head),
+    reached: head === null || ref.source === 'bookmarks' ? null : reachedBy(ref, head),
     limit: FEED_PAGE_SIZE,
   });
   return { ref, result };

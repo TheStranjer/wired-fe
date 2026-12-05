@@ -1,7 +1,7 @@
 /**
  * The commands `/as` runs as another account instead of posting their text
- * (decision 6): the follow request commands. Any other text `/as` is given,
- * slash or not, is posted as before.
+ * (decision 6): the follow request commands. Any other text is left to `/as`
+ * (./defs/as).
  */
 
 import { followRequestRun } from './followRequestRun';

@@ -42,6 +42,7 @@ const NEEDS: Record<WindowKind, Needs> = {
   local: () => ({ stream: 'public:local' }),
   federated: () => ({ stream: 'public' }),
   hashtag: (ref) => (ref.target === null ? null : { stream: 'hashtag', tag: ref.target }),
+  bookmarks: NOTHING,
   dm: NOTHING,
   notifications: NOTHING,
   thread: NOTHING,
@@ -57,14 +58,15 @@ const NEEDS: Record<WindowKind, Needs> = {
   requests: NOTHING,
 };
 
-/** The sources that take no argument, each with the stream that carries it. */
-const PLAIN_TOPICS: Record<Exclude<FeedSource, `tag:${string}`>, StreamSubscription> = {
+/** The sources that take no argument, each with the stream that carries it; null when none does. */
+const PLAIN_TOPICS: Record<Exclude<FeedSource, `tag:${string}`>, StreamSubscription | null> = {
   home: USER,
   mentions: { stream: 'user:notification' },
   notifications: { stream: 'user:notification' },
   dms: { stream: 'direct' },
   local: { stream: 'public:local' },
   federated: { stream: 'public' },
+  bookmarks: null,
 };
 
 /** Whether {@link source} is a hashtag, the one source that takes an argument. */
@@ -73,7 +75,7 @@ function isTagSource(source: FeedSource): source is `tag:${string}` {
 }
 
 /** The stream that carries {@link source}: a hashtag's is keyed by its lower-case name, as windows are. */
-export function sourceTopic(source: FeedSource): StreamSubscription {
+export function sourceTopic(source: FeedSource): StreamSubscription | null {
   return isTagSource(source)
     ? { stream: 'hashtag', tag: source.slice('tag:'.length).toLowerCase() }
     : PLAIN_TOPICS[source];
@@ -88,7 +90,8 @@ function feedNeeds(
   const spec = feedById(feeds, target ?? '');
   return (spec?.sources ?? [])
     .filter((ref) => ref.accountKey === accountKey)
-    .map((ref) => sourceTopic(ref.source));
+    .map((ref) => sourceTopic(ref.source))
+    .filter((topic) => topic !== null);
 }
 
 /** The streams {@link win} needs from {@link accountKey}'s connection. */

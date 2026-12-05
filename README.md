@@ -41,12 +41,13 @@ A float is a window in a free rectangle above the panes, dragged by its title ba
 
 ### Feeds
 
-A feed mixes any sources from any signed-in accounts into one stream, newest first, with a post several accounts see shown once. A source is `home`, `mentions`, `dms`, `notifications`, `local`, `federated` or `tag:<name>` of one account. Feeds stream live.
+A feed mixes any sources from any signed-in accounts into one stream, newest first, with a post several accounts see shown once. A source is `home`, `mentions`, `dms`, `notifications`, `local`, `federated`, `bookmarks` or `tag:<name>` of one account. Feeds stream live, except for bookmarks.
 
 The first run makes a feed called `stream` (home, mentions, DMs and notifications of every account) and opens it alone in desktop 1. While you have not edited it, an account you sign in later is added to it; deleting it is permanent, and it is not made again.
 
 - `/feed` lists feeds, `/feed <name>` opens one, `/feed new`, `/feed edit <name>` and the `✎` button in a feed pane's title bar open the editor, and `/feed add|rm|rename|delete` change feeds from the command line.
 - `/home`, `/local`, `/federated`, `/notifications`, `/tag <name>` and `/search <text>` still open single-source windows.
+- `/bookmarks` (`Ctrl+B B`, or Bookmarks in the start menu) opens the posts you have bookmarked; `/as @me@other.example /bookmarks` opens another account's.
 - Every post has a short label like `[a3]` and commands take it: `/fav a3`, `/boost a3`, `/thread a3`, `/pop a3`. A command acts as the account that fetched that post; `/as @me@other.example <text>` acts as another account for one command.
 
 ### Cards and lines

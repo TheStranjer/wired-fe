@@ -13,7 +13,14 @@ import { type Result, err, ok } from '../lib/result';
 
 /** One kind of stream a feed can read: a timeline, an inbox or a hashtag. */
 export type FeedSource =
-  'home' | 'mentions' | 'dms' | 'notifications' | 'local' | 'federated' | `tag:${string}`;
+  | 'home'
+  | 'mentions'
+  | 'dms'
+  | 'notifications'
+  | 'local'
+  | 'federated'
+  | 'bookmarks'
+  | `tag:${string}`;
 
 /** One source read as one account: the account's key and what to read. */
 export type FeedSourceRef = { readonly accountKey: string; readonly source: FeedSource };
@@ -47,6 +54,7 @@ export const PLAIN_SOURCES = [
   'notifications',
   'local',
   'federated',
+  'bookmarks',
 ] as const;
 
 /** A hashtag name: something, with no `#` and no whitespace. */
