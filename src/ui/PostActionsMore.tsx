@@ -1,6 +1,7 @@
 /**
  * The `⋯` menu at the end of a post card's action bar (WFE-209): the less
- * frequent commands on one post — copy link, open in browser, thread —
+ * frequent commands on one post — copy link, open in browser, thread, who
+ * favourited, boosted or reacted —
  * and, depending on whose post it is, pin, unpin, edit and delete (your own) or
  * mute and block (someone else's). A row exists only for a command the
  * registry carries a line for, and the menu itself only when it has a row.
@@ -30,6 +31,9 @@ const ENTRIES: readonly Entry[] = [
   { id: 'copy', text: 'ui.post_actions_more.copy', scope: 'any' },
   { id: 'open', text: 'ui.post_actions_more.open', scope: 'any' },
   { id: 'thread', text: 'ui.post_actions_more.thread', scope: 'any' },
+  { id: 'whoFavs', text: 'ui.post_actions_more.who_favourited', scope: 'any' },
+  { id: 'whoBoosts', text: 'ui.post_actions_more.who_boosted', scope: 'any' },
+  { id: 'whoReactions', text: 'ui.post_actions_more.who_reacted', scope: 'any' },
   { id: 'pin', text: 'ui.post_actions_more.pin', scope: 'own' },
   { id: 'unpin', text: 'ui.post_actions_more.unpin', scope: 'own' },
   { id: 'edit', text: 'ui.post_actions_more.edit', scope: 'own' },

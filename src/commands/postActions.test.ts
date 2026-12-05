@@ -86,7 +86,7 @@ describe(postActionLines, () => {
       capabilities: WIRED_CAPABILITIES,
     });
 
-    expect(Object.keys(postActionLines(registry, 'a3'))).toHaveLength(19);
+    expect(Object.keys(postActionLines(registry, 'a3'))).toHaveLength(22);
   });
 
   it('leaves out what the backend cannot do', () => {
@@ -99,5 +99,28 @@ describe(postActionLines, () => {
 
     expect(lines.react).toBeUndefined();
     expect(lines.quote).toStrictEqual({ line: '/quote a3', prefill: false });
+  });
+
+  it('asks /who about each list, reactions only where the backend has them', () => {
+    const wired = availableCommands(realRegistry(), {
+      signedIn: true,
+      capabilities: WIRED_CAPABILITIES,
+    });
+    const mastodon = availableCommands(realRegistry(), {
+      signedIn: true,
+      capabilities: MASTODON_CAPABILITIES,
+    });
+    const lines = postActionLines(wired, 'a3');
+
+    expect([lines.whoFavs, lines.whoBoosts, lines.whoReactions]).toStrictEqual(
+      ['favs', 'boosts', 'reactions'].map((word) => ({ line: `/who a3 ${word}`, prefill: false })),
+    );
+    expect(postActionLines(mastodon, 'a3').whoReactions).toBeUndefined();
+  });
+
+  it('has no /who lines without the command', () => {
+    const lines = postActionLines({ commands: [], byName: new Map() }, 'a3');
+
+    expect(lines).toStrictEqual({});
   });
 });

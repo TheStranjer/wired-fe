@@ -17,6 +17,7 @@ import type { Where } from '../state/bufferPosts';
 import type { FollowAction } from '../state/followActions';
 import type { FollowRequestAction } from '../state/followRequests';
 import { loadAction } from '../state/pageActions';
+import type { ReactionAccountsAction } from '../state/reactionActions';
 import { type RefreshDeps, withFreshToken } from '../state/refreshSession';
 import type { Dispatch } from '../state/StateContext';
 
@@ -36,7 +37,7 @@ export type PageLoader<T> = {
     items: readonly T[],
     where: Where,
     windowId: string,
-  ) => BufferAction | FollowAction | FollowRequestAction;
+  ) => BufferAction | FollowAction | FollowRequestAction | ReactionAccountsAction;
   /** How many items one page asks for. */
   readonly pageSize: number;
   /** For a list not paged by its items' ids: a catch-up reads the newest page only. */

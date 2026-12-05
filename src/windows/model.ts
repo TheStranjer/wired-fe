@@ -5,6 +5,7 @@
  * transitions live in the reducer and navigation next door.
  */
 
+import type { EngagementTab } from '../lib/engagementTab';
 import type { FollowList } from '../lib/followList';
 import type { NotificationFilter } from '../lib/notificationFilter';
 
@@ -30,7 +31,8 @@ export type WindowKind =
   | 'follows'
   | 'requests'
   | 'scheduled'
-  | 'listens';
+  | 'listens'
+  | 'engagement';
 
 /** What a window shows. */
 export type WindowRef = {
@@ -41,6 +43,8 @@ export type WindowRef = {
   readonly target: string | null;
   /** Which list a `follows` window shows; absent for every other kind. */
   readonly which?: FollowList;
+  /** Which list an `engagement` window shows; absent for every other kind. */
+  readonly tab?: EngagementTab;
 };
 
 /**
@@ -90,14 +94,15 @@ const STATUS_WINDOW: WindowState = {
  * window that already shows it. The status window is `status`; any other view
  * is `kind:account:target`, with `-` standing in for an absent part (a feed
  * window's target is its feed's id, so it is `feed:-:<id>`) and `:which`
- * after it for a follow list.
+ * after it for a follow list, `:tab` for an engagement list.
  */
 export function windowId(ref: WindowRef): string {
   if (ref.kind === 'status') {
     return STATUS_WINDOW_ID;
   }
   const id = `${ref.kind}:${ref.accountKey ?? '-'}:${ref.target ?? '-'}`;
-  return ref.which === undefined ? id : `${id}:${ref.which}`;
+  const list = ref.which ?? ref.tab;
+  return list === undefined ? id : `${id}:${list}`;
 }
 
 /** The window list before anything has been opened: window 1, active. */
