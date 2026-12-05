@@ -1,5 +1,5 @@
 /**
- * The `☺` button of a card's action bar (WFE-265). Where the registry's react
+ * The react button of a card's action bar (WFE-265). Where the registry's react
  * line says it opens the picker, a click opens the emoji picker under the
  * button; where it does not (a line that only fills the command line), a click
  * hands the line on like any other button. Closing the picker — Escape, a
@@ -10,6 +10,7 @@ import { useCallback, useRef, useState } from 'react';
 import type { JSX, RefObject } from 'react';
 
 import { EmojiPicker } from './EmojiPicker';
+import { Glyph } from './Glyph';
 import styles from './PostActions.module.css';
 import type { PostActionLine, ReactPicker } from './postActionTypes';
 import type { PostReaction } from './ReactionChip';
@@ -86,7 +87,7 @@ export function ReactButton(props: ReactButtonProps): JSX.Element | null {
         ref={buttonRef}
         type="button"
       >
-        ☺
+        <Glyph name="react" />
       </button>
       {open ? (
         <EmojiPicker

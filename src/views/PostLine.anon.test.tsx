@@ -22,6 +22,7 @@ const LINES: ReturnType<PostActions['linesFor']> = {
   fav: { line: '/fav a0', prefill: false },
   delete: { line: '/delete a0', prefill: false, confirm: 'delete' },
   quote: { line: '/quote a0', prefill: false },
+  copy: { line: '/copy a0', prefill: false },
 };
 
 /** Render the card of {@link POST} in the signed-out window; `run` records what the app is asked to run. */

@@ -1,6 +1,6 @@
 /**
  * Quoting from a feed pane (WFE-262): in the custom `~stream` feed, a post
- * card's `⋯` → Quote opens a composer pane bound to the post instead of filling
+ * card's quote button opens a composer pane bound to the post instead of filling
  * the command line (a plain line would post as the feed's account, not quote);
  * typing and sending creates the
  * status with a `quote_id` and no error anywhere.
@@ -28,14 +28,12 @@ function watchCreates(page: Page): unknown[] {
   return created;
 }
 
-/** The first card of the stream: `⋯` → Quote on it. */
+/** The quote button of the first card of the stream that may be quoted. */
 async function quoteFirstCard(page: Page): Promise<void> {
-  const card = pane(page, STREAM)
-    .getByRole('article', { name: /^Post \S+ by / })
-    .first();
-  await expect(card).toBeVisible();
-  await card.getByRole('button', { name: /^More actions for post / }).click();
-  await page.getByRole('menuitem', { name: 'Quote' }).click();
+  await pane(page, STREAM)
+    .getByRole('button', { name: /^Quote post / })
+    .first()
+    .click();
 }
 
 /** The quote composer shows the quoted post; {@link COMMENT} is typed and sent. */
