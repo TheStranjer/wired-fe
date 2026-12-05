@@ -449,8 +449,8 @@
         "usage": "/vsplit {views}"
       },
       "whois": {
-        "summary": "Abrir la ventana de perfil de la cuenta",
-        "usage": "/whois [etiqueta | @user@host]"
+        "summary": "Abrir la ventana de perfil de una cuenta; /profile {edit} cambia la tuya",
+        "usage": "/whois [etiqueta | @user@host | {edit}]"
       },
       "win": {
         "cannot_move": "No se puede mover esta ventana allí",
@@ -659,7 +659,8 @@
     "tip_edit_feed": "Editar este feed",
     "tip_float": "Separar en una ventana flotante",
     "refresh_window": "Actualizar {title}",
-    "tip_refresh": "Cargar lo que se perdió en esta ventana"
+    "tip_refresh": "Cargar lo que se perdió en esta ventana",
+    "menu_edit_profile": "Editar perfil"
   },
   "capabilities": {
     "cannot": {
@@ -892,6 +893,29 @@
       "log_label": "Seguir la lista",
       "no_followers": "Sin seguidores.",
       "no_following": "No sigue a nadie."
+    },
+    "edit_profile": {
+      "add_field": "Agregar campo",
+      "avatar": "Avatar",
+      "avatar_preview": "Vista previa del avatar",
+      "bio": "Biografía",
+      "bot": "Esta es una cuenta de bot.",
+      "discoverable": "Agregar esta cuenta a los directorios",
+      "field_name": "Nombre del campo {number}",
+      "field_value": "Valor del campo {number}",
+      "fields": "Campos",
+      "form_label": "Editar perfil",
+      "header": "Encabezado",
+      "header_preview": "Vista previa del encabezado",
+      "loading": "Cargando tu perfil…",
+      "locked": "Aprobar seguidores manualmente",
+      "name": "Nombre para mostrar",
+      "remove_field": "Eliminar el campo {number}",
+      "revert": "Revertir",
+      "save": "Guardar",
+      "saved": "Perfil guardado.",
+      "saving": "Guardando…",
+      "signed_out": "Inicia sesión para editar este perfil."
     }
   },
   "format": {
@@ -975,7 +999,8 @@
     "followers_title": "seguidores · @{handle}",
     "following_title": "siguiendo · @{handle}",
     "setting_timestamps": "¿Qué tarjetas se muestran para la hora de una publicación: {age} o {clock}?",
-    "setting_body_font": "La fuente de los cuerpos de las publicaciones y las biografías; todo lo demás permanece en monoespaciado"
+    "setting_body_font": "La fuente de los cuerpos de las publicaciones y las biografías; todo lo demás permanece en monoespaciado",
+    "edit_profile_title": "editar perfil · @{handle}"
   },
   "ui": {
     "account_picker_dialog": {
@@ -1152,7 +1177,8 @@
       "verified": "verificado",
       "verified_title": "enlace verificado",
       "show_followers": "Mostrar {count, plural, one {# seguidor} other {# seguidores}} de @{handle}",
-      "show_following": "Mostrar {count, plural, one {# cuenta} other {# cuentas}} seguido de @{handle}"
+      "show_following": "Mostrar {count, plural, one {# cuenta} other {# cuentas}} seguido de @{handle}",
+      "edit_profile": "Editar perfil"
     },
     "link_card": {
       "label": "Enlace: {title}, {provider}"

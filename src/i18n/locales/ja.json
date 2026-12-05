@@ -449,8 +449,8 @@
         "usage": "/vsplit {views}"
       },
       "whois": {
-        "summary": "アカウントのプロフィールウィンドウを開く",
-        "usage": "/whois [ラベル | @user@host]"
+        "summary": "アカウントのプロフィールウィンドウを開く; /profile {edit} は自分のプロフィールを変更します",
+        "usage": "/whois [ラベル | @user@host | {edit}]"
       },
       "win": {
         "cannot_move": "このウィンドウをそこに移動できません",
@@ -659,7 +659,8 @@
     "tip_edit_feed": "このフィードを編集",
     "tip_float": "フローティングウィンドウに切り離す",
     "refresh_window": "{title} を更新",
-    "tip_refresh": "このウィンドウが見逃したものを読み込む"
+    "tip_refresh": "このウィンドウが見逃したものを読み込む",
+    "menu_edit_profile": "プロフィールを編集"
   },
   "capabilities": {
     "cannot": {
@@ -892,6 +893,29 @@
       "log_label": "リストをフォロー",
       "no_followers": "フォロワーがいません。",
       "no_following": "誰もフォローしていません。"
+    },
+    "edit_profile": {
+      "add_field": "フィールドを追加",
+      "avatar": "アバター",
+      "avatar_preview": "アバターのプレビュー",
+      "bio": "自己紹介",
+      "bot": "これはボットアカウントです。",
+      "discoverable": "このアカウントをディレクトリに掲載する",
+      "field_name": "フィールド{number}の名前",
+      "field_value": "フィールド {number} の値",
+      "fields": "フィールド",
+      "form_label": "プロフィールを編集",
+      "header": "ヘッダー",
+      "header_preview": "ヘッダーのプレビュー",
+      "loading": "プロフィールを読み込み中…",
+      "locked": "フォロワーを手動で承認する",
+      "name": "表示名",
+      "remove_field": "{number}番のフィールドを削除",
+      "revert": "元に戻す",
+      "save": "保存",
+      "saved": "プロフィールが保存されました。",
+      "saving": "保存中…",
+      "signed_out": "このプロフィールを編集するにはサインインしてください。"
     }
   },
   "format": {
@@ -975,7 +999,8 @@
     "followers_title": "フォロワー · @{handle}",
     "following_title": "フォロー中 · @{handle}",
     "setting_timestamps": "投稿の時間に表示されるカードはどれですか: {age} または {clock}?",
-    "setting_body_font": "投稿本文とプロフィールのフォント; その他はすべて等幅（モノスペース）のままです"
+    "setting_body_font": "投稿本文とプロフィールのフォント; その他はすべて等幅（モノスペース）のままです",
+    "edit_profile_title": "プロフィールを編集 · @{handle}"
   },
   "ui": {
     "account_picker_dialog": {
@@ -1152,7 +1177,8 @@
       "verified": "確認済み",
       "verified_title": "確認済みのリンク",
       "show_followers": "@{handle}の{count, plural, one {# フォロワー} other {# フォロワー}}を表示",
-      "show_following": "表示 {count, plural, one {# アカウント} other {# アカウント}} の後に @{handle}"
+      "show_following": "表示 {count, plural, one {# アカウント} other {# アカウント}} の後に @{handle}",
+      "edit_profile": "プロフィールを編集"
     },
     "link_card": {
       "label": "リンク: {title}, {provider}"

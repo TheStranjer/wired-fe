@@ -449,8 +449,8 @@
         "usage": "/vsplit {views}"
       },
       "whois": {
-        "summary": "Profilfenster eines Kontos öffnen",
-        "usage": "/whois [Bezeichnung | @user@host]"
+        "summary": "Öffne das Profilfenster eines Kontos; /profile {edit} ändert dein eigenes Profil",
+        "usage": "/whois [Bezeichnung | @user@host | {edit}]"
       },
       "win": {
         "cannot_move": "Dieses Fenster kann dort nicht verschoben werden.",
@@ -659,7 +659,8 @@
     "tip_edit_feed": "Diesen Feed bearbeiten",
     "tip_float": "In ein schwebendes Fenster abtrennen",
     "refresh_window": "Aktualisieren {title}",
-    "tip_refresh": "Lade, was dieses Fenster verpasst hat"
+    "tip_refresh": "Lade, was dieses Fenster verpasst hat",
+    "menu_edit_profile": "Profil bearbeiten"
   },
   "capabilities": {
     "cannot": {
@@ -892,6 +893,29 @@
       "log_label": "Liste abonnieren",
       "no_followers": "Keine Follower.",
       "no_following": "Folgt niemandem."
+    },
+    "edit_profile": {
+      "add_field": "Feld hinzufügen",
+      "avatar": "Avatar",
+      "avatar_preview": "Avatar-Vorschau",
+      "bio": "Biografie",
+      "bot": "Dies ist ein Bot-Konto.",
+      "discoverable": "Dieses Konto in Verzeichnissen auflisten",
+      "field_name": "Name des Feldes {number}",
+      "field_value": "Wert des Feldes {number}",
+      "fields": "Felder",
+      "form_label": "Profil bearbeiten",
+      "header": "Kopfzeile",
+      "header_preview": "Vorschau der Kopfzeile",
+      "loading": "Ihr Profil wird geladen…",
+      "locked": "Follower manuell genehmigen",
+      "name": "Anzeigename",
+      "remove_field": "Feld {number} entfernen",
+      "revert": "Rückgängig machen",
+      "save": "Speichern",
+      "saved": "Profil gespeichert.",
+      "saving": "Speichern…",
+      "signed_out": "Melden Sie sich an, um dieses Profil zu bearbeiten."
     }
   },
   "format": {
@@ -975,7 +999,8 @@
     "followers_title": "Follower · @{handle}",
     "following_title": "folgt · @{handle}",
     "setting_timestamps": "Welche Karten werden für die Zeit eines Beitrags angezeigt: {age} oder {clock}?",
-    "setting_body_font": "Die Schrift der Beitragsinhalte und Biografien; alles andere bleibt monospace"
+    "setting_body_font": "Die Schrift der Beitragsinhalte und Biografien; alles andere bleibt monospace",
+    "edit_profile_title": "Profil bearbeiten · @{handle}"
   },
   "ui": {
     "account_picker_dialog": {
@@ -1152,7 +1177,8 @@
       "verified": "verifiziert",
       "verified_title": "verifizierter Link",
       "show_followers": "Zeige {count, plural, one {# Follower} other {# Follower}} von @{handle}",
-      "show_following": "Zeige {count, plural, one {# Konto} other {# Konten}} gefolgt von @{handle}"
+      "show_following": "Zeige {count, plural, one {# Konto} other {# Konten}} gefolgt von @{handle}",
+      "edit_profile": "Profil bearbeiten"
     },
     "link_card": {
       "label": "Link: {title}, {provider}"

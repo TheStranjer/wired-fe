@@ -449,8 +449,8 @@
         "usage": "/vsplit {views}"
       },
       "whois": {
-        "summary": "打开账户的个人资料窗口",
-        "usage": "/whois [标签 | @user@host]"
+        "summary": "打开账户的个人资料窗口; /profile {edit} 会更改你自己的个人资料",
+        "usage": "/whois [标签 | @user@host | {edit}]"
       },
       "win": {
         "cannot_move": "无法将此窗口移动到那里",
@@ -659,7 +659,8 @@
     "tip_edit_feed": "编辑此订阅源",
     "tip_float": "弹出到浮动窗口",
     "refresh_window": "刷新 {title}",
-    "tip_refresh": "加载此窗口错过的内容"
+    "tip_refresh": "加载此窗口错过的内容",
+    "menu_edit_profile": "编辑个人资料"
   },
   "capabilities": {
     "cannot": {
@@ -892,6 +893,29 @@
       "log_label": "关注列表",
       "no_followers": "没有关注者。",
       "no_following": "未关注任何人。"
+    },
+    "edit_profile": {
+      "add_field": "添加字段",
+      "avatar": "头像",
+      "avatar_preview": "头像预览",
+      "bio": "简介",
+      "bot": "这是一个机器人账号。",
+      "discoverable": "将此帐户列入目录",
+      "field_name": "字段{number}的名称",
+      "field_value": "字段 {number} 的值",
+      "fields": "字段",
+      "form_label": "编辑个人资料",
+      "header": "页眉",
+      "header_preview": "页眉预览",
+      "loading": "正在加载您的个人资料…",
+      "locked": "手动批准关注者",
+      "name": "显示名称",
+      "remove_field": "删除字段 {number}",
+      "revert": "还原",
+      "save": "保存",
+      "saved": "个人资料已保存。",
+      "saving": "保存中…",
+      "signed_out": "登录以编辑此个人资料。"
     }
   },
   "format": {
@@ -975,7 +999,8 @@
     "followers_title": "粉丝 · @{handle}",
     "following_title": "关注中 · @{handle}",
     "setting_timestamps": "帖子显示哪种时间卡片：{age} 还是 {clock}？",
-    "setting_body_font": "帖子正文和个人简介的字体；其他所有内容保持等宽字体"
+    "setting_body_font": "帖子正文和个人简介的字体；其他所有内容保持等宽字体",
+    "edit_profile_title": "编辑资料 · @{handle}"
   },
   "ui": {
     "account_picker_dialog": {
@@ -1152,7 +1177,8 @@
       "verified": "已验证",
       "verified_title": "已验证的链接",
       "show_followers": "显示 @{handle} 的 {count, plural, one {# 位关注者} other {# 位关注者}}",
-      "show_following": "显示 {count, plural, one {# 个账户} other {# 个账户}}，随后是 @{handle}"
+      "show_following": "显示 {count, plural, one {# 个账户} other {# 个账户}}，随后是 @{handle}",
+      "edit_profile": "编辑资料"
     },
     "link_card": {
       "label": "链接: {title}, {provider}"

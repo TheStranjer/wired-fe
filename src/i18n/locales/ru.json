@@ -449,8 +449,8 @@
         "usage": "/vsplit {views}"
       },
       "whois": {
-        "summary": "Открыть окно профиля аккаунта",
-        "usage": "/whois [метка | @user@host]"
+        "summary": "Открыть окно профиля аккаунта; /profile {edit} изменяет ваш собственный профиль",
+        "usage": "/whois [метка | @user@host | {edit}]"
       },
       "win": {
         "cannot_move": "Не удаётся переместить это окно туда",
@@ -659,7 +659,8 @@
     "tip_edit_feed": "Редактировать эту ленту",
     "tip_float": "Открепить в отдельное плавающее окно",
     "refresh_window": "Обновить {title}",
-    "tip_refresh": "Загрузить то, что это окно пропустило"
+    "tip_refresh": "Загрузить то, что это окно пропустило",
+    "menu_edit_profile": "Редактировать профиль"
   },
   "capabilities": {
     "cannot": {
@@ -892,6 +893,29 @@
       "log_label": "Подписаться на список",
       "no_followers": "Нет подписчиков.",
       "no_following": "Не подписан ни на кого."
+    },
+    "edit_profile": {
+      "add_field": "Добавить поле",
+      "avatar": "Аватар",
+      "avatar_preview": "Предпросмотр аватара",
+      "bio": "Биография",
+      "bot": "Это аккаунт бота.",
+      "discoverable": "Добавить этот аккаунт в каталоги",
+      "field_name": "Имя поля {number}",
+      "field_value": "Значение поля {number}",
+      "fields": "Поля",
+      "form_label": "Редактировать профиль",
+      "header": "Заголовок",
+      "header_preview": "Предпросмотр заголовка",
+      "loading": "Загрузка вашего профиля…",
+      "locked": "Одобрять подписчиков вручную",
+      "name": "Отображаемое имя",
+      "remove_field": "Удалить поле {number}",
+      "revert": "Откатить",
+      "save": "Сохранить",
+      "saved": "Профиль сохранён.",
+      "saving": "Сохранение…",
+      "signed_out": "Войдите, чтобы редактировать этот профиль."
     }
   },
   "format": {
@@ -975,7 +999,8 @@
     "followers_title": "подписчики · @{handle}",
     "following_title": "подписан(а) · @{handle}",
     "setting_timestamps": "Какие карточки показываются для времени поста: {age} или {clock}?",
-    "setting_body_font": "Шрифт для содержимого постов и биографий; все остальное остается моноширинным"
+    "setting_body_font": "Шрифт для содержимого постов и биографий; все остальное остается моноширинным",
+    "edit_profile_title": "редактировать профиль · @{handle}"
   },
   "ui": {
     "account_picker_dialog": {
@@ -1152,7 +1177,8 @@
       "verified": "подтверждено",
       "verified_title": "проверенная ссылка",
       "show_followers": "Показать {count, plural, one {# подписчик} other {# подписчиков}} пользователя @{handle}",
-      "show_following": "Показать {count, plural, one {# аккаунт} other {# аккаунтов}} затем @{handle}"
+      "show_following": "Показать {count, plural, one {# аккаунт} other {# аккаунтов}} затем @{handle}",
+      "edit_profile": "Редактировать профиль"
     },
     "link_card": {
       "label": "Ссылка: {title}, {provider}"
