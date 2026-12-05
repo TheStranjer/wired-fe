@@ -1,0 +1,7 @@
+/* The "N new" line above the posts that arrived unattended. */
+
+.divider {
+  color: var(--color-accent);
+  text-align: center;
+  white-space: nowrap;
+}

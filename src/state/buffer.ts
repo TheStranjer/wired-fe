@@ -10,6 +10,7 @@
 
 import type { FeedData } from './feedItem';
 import type { FollowData } from './followItem';
+import type { Fresh } from './freshData';
 import type { PageCursor } from '../api/pagination';
 import type { Account } from '../api/schemas/account';
 import type { Notification } from '../api/schemas/notification';
@@ -109,6 +110,8 @@ export type Buffer = {
   readonly accounts?: readonly Account[];
   /** A scheduled window's posts, soonest first; absent until loaded and elsewhere. */
   readonly scheduled?: readonly ScheduledStatus[];
+  /** What is new to the reader (decision 21, ./bufferFresh); absent: nothing yet. */
+  readonly fresh?: Fresh;
 };
 
 /** The most lines one buffer holds; older lines drop off the top to make room. */
