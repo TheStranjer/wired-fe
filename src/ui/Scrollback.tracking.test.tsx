@@ -100,6 +100,18 @@ describe('a tracked scrollback', () => {
     expect(onSeen).not.toHaveBeenCalled();
   });
 
+  it('answers its bottom entry while it is there', () => {
+    const { handle, tracking } = tracked();
+    const view = render(log(tracking, 'a'));
+    const held = handle.current;
+
+    expect(held?.bottomEntry()).toBe('b');
+
+    view.unmount();
+
+    expect(held?.bottomEntry()).toBeNull();
+  });
+
   it('does nothing for an ask that outlives it', () => {
     const { handle, tracking } = tracked();
     const view = render(log(tracking, 'a'));

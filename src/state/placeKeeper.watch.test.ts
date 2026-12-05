@@ -70,6 +70,17 @@ describe('placeKeeper watchers', () => {
     expect(markers.writes).toStrictEqual([]);
   });
 
+  it('hear an adopted notifications place once, as here and on the server', () => {
+    const { keeper, heard } = watched();
+
+    keeper.adopt(NOTIFS, '30');
+    keeper.adopt(NOTIFS, '30');
+    keeper.adopt(NOTIFS, '20');
+    keeper.adopt(HOME, '30');
+
+    expect(heard).toStrictEqual(['local', 'server']);
+  });
+
   it('hear nothing after they stop watching', () => {
     const { keeper, heard, unwatch } = watched();
 

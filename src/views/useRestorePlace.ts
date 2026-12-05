@@ -1,22 +1,25 @@
 /**
- * Taking the reader back to their place (decision 22), once per window per
- * session: after the first page, read the place, page older until it is found
- * or the page limit is met, and put it at the bottom of the window.
+ * Taking the reader to a place (decision 22): back to their own, once per
+ * window per session, after the first page; or on to one a jump names. Older
+ * pages are loaded until it is found or the page limit is met, and it is put at
+ * the bottom of the window (the steps are src/state/placeSearch).
  */
-import { type RefObject, useEffect, useRef, useState } from 'react';
+import { type RefObject, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 import type { ReadingPlaces } from './ReadingPlaces';
-import type { PageCursor } from '../api/pagination';
 import { t } from '../i18n/translate';
 import { printAction } from '../state/appState';
-import type { Buffer } from '../state/buffer';
+import { homeLinesOf } from '../state/homeShown';
+import type { Jump } from '../state/placeScreens';
 import {
-  entryIdsOf,
-  MAX_RESTORE_PAGES,
-  type PlaceTarget,
-  restoreStep,
-  type RestoreStep,
-} from '../state/readingPlace';
+  type Goal,
+  isJump,
+  nextMove,
+  searchFor,
+  startedSearch,
+  type Step,
+} from '../state/placeSearch';
+import { MAX_RESTORE_PAGES, type PlaceTarget } from '../state/readingPlace';
 import { bufferFor, capabilitiesFor } from '../state/selectors';
 import { useAppDispatch, useAppState } from '../state/StateContext';
 import type { ScrollHandle } from '../ui/useScrollTracking';
@@ -25,12 +28,13 @@ import type { ScrollHandle } from '../ui/useScrollTracking';
 type Job = {
   readonly places: ReadingPlaces | null;
   readonly windowId: string;
+  /** The place the window keeps of its own; null for a window that keeps none. */
   readonly target: PlaceTarget | null;
   readonly pageSize: number;
 };
 
 /** The place read for a window; null until it has been. */
-type Read = { readonly place: string | undefined } | null;
+type Read = { readonly place: string | undefined; readonly accountKey: string } | null;
 
 /** Read the place once the first page is in and the instance is known. */
 function useReadPlace({ places, windowId, target }: Job): Read {
@@ -46,55 +50,34 @@ function useReadPlace({ places, windowId, target }: Job): Read {
     }
     askedRef.current = true;
     void places.keeper.read(target).then((place) => {
-      setRead({ place });
+      setRead({ place, accountKey: target.accountKey });
     });
   });
   return read;
 }
 
-/** How the restore ends or goes on: `stay` leaves the view where it is, silently. */
-type Step = RestoreStep | { readonly kind: 'stay' };
+/** Nothing to hear of where no places are kept. */
+const unheard = (): (() => void) => () => undefined;
 
-/** The next step with the lines {@link buffer} now holds, after `pages` pages. */
-function stepFor(buffer: Buffer, place: string | undefined, pages: number): Step {
-  if (place === undefined || buffer.load === 'error') {
-    return { kind: 'stay' };
-  }
-  const ids = entryIdsOf(buffer.lines);
-  const exhausted = buffer.exhausted || buffer.olderCursor === null;
-  const step = restoreStep({ ids, place, pages, exhausted });
-  return step.kind === 'giveUp' && ids.length === 0 ? { kind: 'stay' } : step;
+/** The jump the window has yet to make. */
+function useJump({ places, windowId }: Job): Jump | null {
+  return useSyncExternalStore(
+    places?.screens.subscribe ?? unheard,
+    () => places?.screens.jumpOf(windowId) ?? null,
+  );
 }
 
-/** How far the search has got: `asked` is the cursor of the page awaited. */
-type Progress = {
-  readonly pages: number;
-  readonly asked: PageCursor | null | undefined;
-  readonly done: boolean;
-};
-
-/** A search that has looked at nothing yet. */
-const NOT_STARTED: Progress = { pages: 0, asked: undefined, done: false };
-
-/** Whether there is an answer to look at: the page awaited has landed, or failed. */
-function answered(buffer: Buffer, progress: Progress): boolean {
-  if (buffer.load === 'error') {
-    return true;
-  }
-  return buffer.load === 'loaded' && buffer.olderCursor !== progress.asked;
-}
-
-/** Restore the window's place, calling `onDone` when finished; answers the scrollback's handle. */
-export function useRestorePlace(job: Job, onDone: () => void): RefObject<ScrollHandle | null> {
-  const { places, windowId, pageSize } = job;
+/** What ends a search: the view moved, or the line saying the place is too far back. */
+function useFinish(
+  { places, windowId, pageSize }: Job,
+  handleRef: RefObject<ScrollHandle | null>,
+): (step: Step, goal: Goal) => void {
   const dispatch = useAppDispatch();
-  const buffer = bufferFor(useAppState(), windowId);
-  const read = useReadPlace(job);
-  const handleRef = useRef<ScrollHandle | null>(null);
-  const progressRef = useRef(NOT_STARTED);
-
-  const finish = (step: Step): void => {
+  return (step, goal) => {
     places?.keeper.markRestored(windowId);
+    if (isJump(goal)) {
+      places?.screens.landed(windowId, goal);
+    }
     if (step.kind === 'found') {
       handleRef.current?.scrollToEntry(step.id);
     }
@@ -102,22 +85,38 @@ export function useRestorePlace(job: Job, onDone: () => void): RefObject<ScrollH
       const count = MAX_RESTORE_PAGES * pageSize;
       dispatch(printAction(windowId, 'info', t('views.reading_place.too_far', { count })));
     }
-    onDone();
   };
+}
+
+/** Restore or jump, calling `onDone` when finished; answers the scrollback's handle. */
+export function useRestorePlace(job: Job, onDone: () => void): RefObject<ScrollHandle | null> {
+  const { places, windowId } = job;
+  const dispatch = useAppDispatch();
+  const state = useAppState();
+  const read = useReadPlace(job);
+  const jump = useJump(job);
+  const handleRef = useRef<ScrollHandle | null>(null);
+  const progressRef = useRef(startedSearch(null));
+  const finish = useFinish(job, handleRef);
 
   useEffect(() => {
-    const progress = progressRef.current;
-    if (read === null || progress.done || !answered(buffer, progress)) {
+    const goal = jump ?? read;
+    const restored = places?.keeper.isRestored(windowId) === true;
+    const progress = searchFor(goal, progressRef.current, restored);
+    if (goal === null || progress === null) {
       return;
     }
-    const pages = progress.pages + 1;
-    const step = stepFor(buffer, read.place, pages);
-    const older = step.kind === 'older';
-    progressRef.current = { pages, asked: buffer.olderCursor, done: !older };
-    if (older) {
+    const buffer = bufferFor(state, windowId);
+    const lines = homeLinesOf(state, windowId, goal.accountKey);
+    const move = nextMove({ buffer, lines }, goal, progress);
+    progressRef.current = move.kind === 'wait' ? progress : move.progress;
+    if (move.kind === 'catchUp') {
+      dispatch({ type: 'catchUp', windowId });
+    } else if (move.kind === 'older') {
       dispatch({ type: 'requestOlder', windowId });
-    } else {
-      finish(step);
+    } else if (move.kind === 'finish') {
+      finish(move.step, goal);
+      onDone();
     }
   });
 

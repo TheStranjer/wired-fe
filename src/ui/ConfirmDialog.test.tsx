@@ -45,6 +45,15 @@ describe(ConfirmDialog, () => {
     expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus();
   });
 
+  it('puts a confirm that destroys nothing first, with the focus, when asked', () => {
+    renderDialog({ confirmFirst: true, confirmLabel: 'Go there', cancelLabel: 'Stay here' });
+
+    const names = screen.getAllByRole('button').map((one) => one.textContent);
+
+    expect(names).toStrictEqual(['Go there', 'Stay here']);
+    expect(screen.getByRole('button', { name: 'Go there' })).toHaveFocus();
+  });
+
   it('cancels on Escape', () => {
     const { onCancel, onConfirm } = renderDialog();
 

@@ -4,7 +4,9 @@
  * destroys nothing; Escape cancels too. `danger` styles the confirm button with
  * the theme's error colour. An optional body slot (WFE-267) sits between the
  * message and the buttons; its first field, if any, takes the box's initial
- * focus instead of Cancel. Presentational: what confirming does belongs to
+ * focus instead of Cancel. A question whose yes destroys nothing may set
+ * `confirmFirst`, which puts the confirm button first, with the focus.
+ * Presentational: what confirming does belongs to
  * the caller, and so does closing the dialog afterwards.
  */
 import type { JSX, ReactNode } from 'react';
@@ -25,6 +27,8 @@ export type ConfirmDialogProps = {
   readonly cancelLabel?: string;
   /** Whether confirming is destructive: the confirm button turns error-coloured. */
   readonly danger?: boolean;
+  /** Whether the confirm button comes first and takes the focus. */
+  readonly confirmFirst?: boolean;
   /** Optional body between the message and the buttons, e.g. a choice (WFE-267). */
   readonly children?: ReactNode;
   /** Called when the confirm button is pressed. */
@@ -33,7 +37,47 @@ export type ConfirmDialogProps = {
   readonly onCancel: () => void;
 };
 
-/** A modal confirmation with focus on its cancel button. */
+/** The two answers, in the order asked for. */
+function ConfirmButtons(props: {
+  readonly cancelLabel: string;
+  readonly confirmLabel: string;
+  readonly confirmFirst: boolean;
+  readonly danger: boolean;
+  readonly onCancel: () => void;
+  readonly onConfirm: () => void;
+}): JSX.Element {
+  const cancelButton = (
+    <button
+      className={styles['button']}
+      key="cancel"
+      onClick={() => {
+        props.onCancel();
+      }}
+      type="button"
+    >
+      {props.cancelLabel}
+    </button>
+  );
+  const confirmButton = (
+    <button
+      className={[styles['button'], props.danger ? styles['danger'] : undefined].join(' ')}
+      key="confirm"
+      onClick={() => {
+        props.onConfirm();
+      }}
+      type="button"
+    >
+      {props.confirmLabel}
+    </button>
+  );
+  return (
+    <div className={styles['buttons']}>
+      {props.confirmFirst ? [confirmButton, cancelButton] : [cancelButton, confirmButton]}
+    </div>
+  );
+}
+
+/** A modal confirmation with focus on its first button: cancel, unless `confirmFirst`. */
 export function ConfirmDialog(props: ConfirmDialogProps): JSX.Element {
   const t = useT();
   const { title, message, confirmLabel, danger = false } = props;
@@ -43,26 +87,14 @@ export function ConfirmDialog(props: ConfirmDialogProps): JSX.Element {
       <h2 className={styles['title']}>{title}</h2>
       <p className={styles['message']}>{message}</p>
       {props.children}
-      <div className={styles['buttons']}>
-        <button
-          className={styles['button']}
-          onClick={() => {
-            props.onCancel();
-          }}
-          type="button"
-        >
-          {cancelLabel}
-        </button>
-        <button
-          className={[styles['button'], danger ? styles['danger'] : undefined].join(' ')}
-          onClick={() => {
-            props.onConfirm();
-          }}
-          type="button"
-        >
-          {confirmLabel}
-        </button>
-      </div>
+      <ConfirmButtons
+        cancelLabel={cancelLabel}
+        confirmFirst={props.confirmFirst === true}
+        confirmLabel={confirmLabel}
+        danger={danger}
+        onCancel={props.onCancel}
+        onConfirm={props.onConfirm}
+      />
     </Overlay>
   );
 }

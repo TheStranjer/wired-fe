@@ -65,6 +65,7 @@ export function initialAppState(settings: Settings = DEFAULT_SETTINGS): AppState
     ...NO_FILTERS,
     ...noUnread(),
     report: null,
+    placeRequest: null,
   };
 }
 

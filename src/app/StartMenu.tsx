@@ -8,6 +8,8 @@
  * closes it and gives focus back to the button, as does a click outside it.
  * While the posting account's instance takes listens, `Scrobble` runs
  * `/scrobble --in float` (./launcherEntries).
+ * While the focused window's account keeps a home marker, `Go to reading place`
+ * runs `/place go` (decision 22).
  * While someone is signed in, `Edit profile` runs `/profile edit --in float`.
  * Its last row, `Language…` (WFE-310), runs `/lang --pick`, which swaps the
  * views for the list of interface languages (./LanguageList, the
@@ -18,7 +20,7 @@ import { useEffect, useId, useMemo, useRef } from 'react';
 import type { JSX } from 'react';
 
 import { LanguageList } from './LanguageList';
-import { scrobbleEntries, startMenuEntries } from './launcherEntries';
+import { placeEntries, scrobbleEntries, startMenuEntries } from './launcherEntries';
 import { paneMenuEntries } from './paneMenu';
 import type { PaneMenuEntry } from './paneMenu';
 import styles from './StartMenu.module.css';
@@ -69,6 +71,7 @@ function StartPopup(props: { readonly id: string; readonly close: () => void }):
     () => [
       ...startMenuEntries(paneMenuEntries(registry, settings.feeds, t)),
       ...scrobbleEntries(state, registry, t('app.menu_scrobble')),
+      ...placeEntries(state, t('app.menu_place')),
       ...profileEntries(accounts.length > 0, t('app.menu_edit_profile')),
       languageEntry(t('app.language_row')),
     ],
