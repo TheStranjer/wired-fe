@@ -27,6 +27,8 @@ export type Draft = {
   readonly inReplyToId?: string;
   /** The status this quotes. */
   readonly quoteId?: string;
+  /** Post it later, at this ISO 8601 UTC time (decision 25). */
+  readonly scheduledAt?: string;
 };
 
 /**
@@ -45,6 +47,7 @@ export function draftToNewStatus(draft: Draft, defaultVisibility: Visibility): N
     ...(draft.poll === undefined ? {} : { poll: draft.poll }),
     ...(draft.inReplyToId === undefined ? {} : { inReplyToId: draft.inReplyToId }),
     ...(draft.quoteId === undefined ? {} : { quoteId: draft.quoteId }),
+    ...(draft.scheduledAt === undefined ? {} : { scheduledAt: draft.scheduledAt }),
   };
 }
 
@@ -72,6 +75,11 @@ export type ComposerFields = {
   readonly quoteOf?: BoundPost;
   /** The own post this rewrites, for an edit composer; absent for a plain one (WFE-268). */
   readonly editing?: BoundPost;
+  /**
+   * When to post, as the `datetime-local` input holds it (local time, decision
+   * 20): absent while scheduling is off, empty while no time is picked yet.
+   */
+  readonly scheduleAt?: string | undefined;
 };
 
 /**

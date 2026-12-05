@@ -14,6 +14,7 @@ describe(parseViewSpec, () => {
     ['federated', 'federated', ''],
     ['notifications', 'notifications', ''],
     ['composer', 'compose', ''],
+    ['scheduled', 'scheduled', ''],
     ['tag rust', 'tag', 'rust'],
     ['tag #rust', 'tag', '#rust'],
     ['search lain iwakura', 'search', 'lain iwakura'],

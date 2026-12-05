@@ -12,14 +12,16 @@
  */
 
 import { isAnonKey } from './anonAccount';
+import { printAction } from './appState';
 import { type Draft, draftToNewStatus } from './draft';
 import { statusesAction } from './pageActions';
 import { withFreshToken } from './refreshSession';
+import { scheduledNote } from './schedule';
 import { accountByKey } from './selectors';
 import type { PostContext } from './windowKind';
 import { createStatus } from '../api/endpoints/statusWrite';
 import { describeApiError } from '../api/errors';
-import type { Status } from '../api/schemas/status';
+import type { CreatedStatus } from '../api/schemas/scheduledStatus';
 import { t } from '../i18n/translate';
 import { type Result, err } from '../lib/result';
 
@@ -27,7 +29,8 @@ import { type Result, err } from '../lib/result';
  * Creates the status for {@link params.accountKey} through the session that
  * account gives, and adds it to `params.windowId` as newer. Returns the error
  * to print, or null when the post is up: no session at all, or whatever
- * {@link describeApiError} says of a failed create.
+ * {@link describeApiError} says of a failed create. A scheduled answer adds
+ * nothing to the scrollback and says when it goes out instead (decision 25).
  */
 export async function postStatus(
   context: PostContext,
@@ -41,21 +44,43 @@ export async function postStatus(
   if (!created.ok) {
     return created.error;
   }
-  context.dispatch(statusesAction(params.windowId, [created.value], 'newer'));
+  const answer = created.value;
+  context.dispatch(
+    answer.kind === 'posted'
+      ? statusesAction(params.windowId, [answer.status], 'newer')
+      : printAction(
+          params.windowId,
+          'info',
+          scheduledNote(answer.scheduled.scheduled_at, context.state.settings.clockFormat),
+        ),
+  );
   return null;
+}
+
+/** A scheduled answer joins the account's open scheduled window (decision 25). */
+function keepScheduled(
+  dispatch: PostContext['dispatch'],
+  accountKey: string,
+  created: CreatedStatus,
+): void {
+  if (created.kind === 'scheduled') {
+    const change = { kind: 'put', item: created.scheduled } as const;
+    dispatch({ type: 'scheduled', accountKey, change });
+  }
 }
 
 /**
  * Creates the status for {@link accountKey} and hands it back without adding it
  * to any scrollback — what a window that shows no posts (the composer) needs.
- * The error is the message to print: no session at all, or whatever
+ * A draft with a time answers a scheduled status instead (decision 25), which
+ * is no post yet: it only joins the account's open scheduled window. The error is the message to print: no session at all, or whatever
  * {@link describeApiError} says of a failed create.
  */
 export async function createPost(
   context: Pick<PostContext, 'state' | 'dispatch' | 'refresh'>,
   accountKey: string | null,
   draft: Draft,
-): Promise<Result<Status, string>> {
+): Promise<Result<CreatedStatus, string>> {
   const { state, dispatch } = context;
   if (isAnonKey(accountKey)) {
     return err(t('commands.sign_in_to_act'));
@@ -72,5 +97,9 @@ export async function createPost(
     account.key,
     async (session) => await createStatus(session, status, key),
   );
-  return created.ok ? created : err(describeApiError(created.error));
+  if (!created.ok) {
+    return err(describeApiError(created.error));
+  }
+  keepScheduled(dispatch, account.key, created.value);
+  return created;
 }

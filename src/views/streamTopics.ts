@@ -55,6 +55,7 @@ const NEEDS: Record<WindowKind, Needs> = {
   media: NOTHING,
   follows: NOTHING,
   requests: NOTHING,
+  scheduled: NOTHING,
 };
 
 /** The sources that take no argument, each with the stream that carries it. */

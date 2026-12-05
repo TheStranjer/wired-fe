@@ -9,13 +9,16 @@
  * flight. The poll editor (./PollSection) needs the instance's poll limits;
  * attachments (WFE-205) go under the text; the compact form (WFE-207) is a DM chat line.
  * The text completes `@handles`, `#tags`, `:emoji:` and `[labels` through the
- * completion it is given (./PostText, WFE-302).
+ * completion it is given (./PostText, WFE-302). A schedulable form also offers
+ * a time to post at (./ScheduleControl, decision 25); with one set the button
+ * reads `[ schedule ]`.
  */
 import type { ChangeEvent, JSX, ReactNode } from 'react';
 
 import styles from './Composer.module.css';
 import { PollSection } from './PollSection';
 import { type PostCompletion, PostText } from './PostText';
+import { ScheduleControl } from './ScheduleControl';
 import { VisibilitySelect } from './VisibilitySelect';
 import type { PollLimits } from '../api/schemas/pollLimits';
 import { useT } from '../i18n/I18nProvider';
@@ -51,6 +54,8 @@ export type ComposerFormProps = {
   readonly disabled?: boolean;
   /** The hint the empty text shows. */
   readonly placeholder?: string;
+  /** Offer to post later (decision 25). */
+  readonly schedulable?: boolean;
   /** What completes the text (WFE-302): the list of suggestions for the word at the caret. */
   readonly completion?: PostCompletion;
 };
@@ -78,26 +83,40 @@ function Audience(props: ComposerFormProps): JSX.Element {
   );
 }
 
-/** The row under the text: warning, audience, counter and send. */
+/** The Schedule control of a schedulable form. */
+function Schedule(props: ComposerFormProps): JSX.Element | null {
+  return props.schedulable === true ? (
+    <ScheduleControl
+      onChange={(scheduleAt) => {
+        props.onChange({ scheduleAt });
+      }}
+      value={props.fields.scheduleAt}
+    />
+  ) : null;
+}
+
+/** The row under the text: warning, audience, counter, schedule and send. */
 function OptionsRow(
   props: ComposerFormProps & { readonly sendable: boolean; readonly send: () => void },
 ): JSX.Element {
   const t = useT();
   const { text } = props.fields;
   const over = text.length > props.maxCharacters;
+  const timed = props.schedulable === true && (props.fields.scheduleAt ?? '') !== '';
   return (
     <div className={styles['options']}>
       {props.compact === true ? null : <Audience {...props} />}
       <span className={over ? styles['countOver'] : styles['count']}>
         {`${String(text.length)}/${String(props.maxCharacters)}`}
       </span>
+      <Schedule {...props} />
       <button
         className={styles['send']}
         disabled={!props.sendable}
         onClick={props.send}
         type="button"
       >
-        {t('views.composer.send')}
+        {timed ? t('views.composer.schedule') : t('views.composer.send')}
       </button>
     </div>
   );

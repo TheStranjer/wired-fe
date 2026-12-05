@@ -10,7 +10,8 @@
  * instance's stream.
  * `/followers` and `/following` are not posted: they open the list as read by
  * that account (../followListRun). Nor is `/profile edit`: it opens that
- * account's profile editor (../editProfile). The follow request commands
+ * account's profile editor (../editProfile). `/scheduled` acts on that
+ * account's scheduled posts (../scheduledRun). The follow request commands
  * (../asCommands) are likewise run as that account: `/as 2 /accept @bob`.
  */
 
@@ -24,6 +25,7 @@ import { editProfileAs } from '../editProfile';
 import { followListAs } from '../followListRun';
 import { notSignedInAs } from '../notSignedInAs';
 import { OK, fail } from '../outcome';
+import { scheduledAs } from '../scheduledRun';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
 import { splitFirstWord } from '../words';
 
@@ -79,6 +81,7 @@ async function handle(args: string, context: CommandContext): Promise<CommandOut
   const run =
     editProfileAs(text, account, context) ??
     followListAs(text, account, context) ??
+    scheduledAs(text, account, context) ??
     asCommand(text, context, account.key);
   return await (run ?? postAs(context, account, text));
 }

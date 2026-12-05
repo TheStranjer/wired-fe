@@ -93,3 +93,17 @@ export function formatDay(locale: string, date: Date): string {
 export function formatMoment(locale: string, date: Date, format: ClockFormat): string {
   return `${dayFormatter(locale, 'local').format(date)} ${formatClock(locale, date, format)}`;
 }
+
+/**
+ * The local date and time of {@link date} in {@link locale}, as a scheduled
+ * post shows it: `2026-12-05 10:00` (decision 25). {@link formatDay} reads UTC,
+ * so it is handed the local calendar day as a UTC one. An invalid date gives
+ * nothing.
+ */
+export function formatSchedule(locale: string, date: Date, format: ClockFormat): string {
+  if (Number.isNaN(date.getTime())) {
+    return '';
+  }
+  const day = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+  return `${formatDay(locale, day)} ${formatClock(locale, date, format)}`;
+}

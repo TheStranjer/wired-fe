@@ -19,7 +19,7 @@ function candidates(text: string): readonly string[] {
 
 describe(viewProvider, () => {
   it('offers the views starting with the typed letters after either split command', () => {
-    expect(candidates('/vsplit s')).toStrictEqual(['search']);
+    expect(candidates('/vsplit s')).toStrictEqual(['scheduled', 'search']);
     expect(candidates('/split t')).toStrictEqual(['tag', 'thread']);
     expect(candidates('/vs w')).toStrictEqual(['whois', 'win']);
     expect(candidates('/sp n')).toStrictEqual(['notifications']);
@@ -41,7 +41,7 @@ describe(viewProvider, () => {
 
   it('completes the views after /float, with its move and size words', () => {
     expect(candidates('/float m')).toStrictEqual(['move']);
-    expect(candidates('/float s')).toStrictEqual(['search', 'size']);
+    expect(candidates('/float s')).toStrictEqual(['scheduled', 'search', 'size']);
     expect(tab('/float ta')).toBe('/float tag ');
     expect(tab('/FLOAT SI')).toBe('/FLOAT size ');
   });

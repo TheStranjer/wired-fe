@@ -2,7 +2,8 @@
  * The status write endpoints: `POST /api/v1/statuses` creates a post,
  * `PUT /api/v1/statuses/<id>` edits one and `DELETE /api/v1/statuses/<id>`
  * removes it, all three answering with the current status parsed through the
- * shared {@link StatusSchema} (decision 7). Mastodon-compatible servers
+ * shared {@link StatusSchema} (decision 7) — except a create with
+ * `scheduled_at`, which answers a scheduled status (decision 25). Mastodon-compatible servers
  * deduplicate creation by the mandatory `Idempotency-Key` header, so a retried
  * send posts once. The request body carries snake_case keys only for the
  * fields the caller set; visibility `'local'` is a Wired audience sent as-is,
@@ -12,6 +13,7 @@
  */
 import type { Result } from '../../lib/result';
 import type { ApiError } from '../errors';
+import { type CreatedStatus, CreatedStatusSchema } from '../schemas/scheduledStatus';
 import { type Status, type Visibility, StatusSchema } from '../schemas/status';
 import { type ApiSession, sessionRequestData } from '../session';
 
@@ -32,6 +34,8 @@ export type NewStatus = {
     readonly hideTotals?: boolean;
   };
   readonly quoteId?: string;
+  /** Post it later, at this ISO 8601 UTC time; only a create sends it. */
+  readonly scheduledAt?: string;
 };
 
 /** The JSON body of a create or edit: snake_case keys, only for the fields set. */
@@ -62,20 +66,25 @@ function statusBody(input: NewStatus): Record<string, unknown> {
  * Creates a post on {@link session}'s instance: one POST to
  * `/api/v1/statuses` with {@link statusBody}'s mapping and the
  * `Idempotency-Key: <idempotencyKey>` header, so servers deduplicate a retry
- * of the same key. The answer is the created status; any failure is the typed
- * {@link ApiError} `apiRequest` produced.
+ * of the same key. The answer is the created status, or the scheduled one when
+ * the input named a time; any failure is the typed {@link ApiError}
+ * `apiRequest` produced.
  */
 export async function createStatus(
   session: ApiSession,
   input: NewStatus,
   idempotencyKey: string,
-): Promise<Result<Status, ApiError>> {
+): Promise<Result<CreatedStatus, ApiError>> {
+  const { scheduledAt } = input;
   return sessionRequestData(session, {
     path: '/api/v1/statuses',
     method: 'POST',
-    json: statusBody(input),
+    json: {
+      ...statusBody(input),
+      ...(scheduledAt === undefined ? {} : { scheduled_at: scheduledAt }),
+    },
     headers: { 'Idempotency-Key': idempotencyKey },
-    schema: StatusSchema,
+    schema: CreatedStatusSchema,
   });
 }
 
@@ -88,7 +97,7 @@ export async function createStatus(
 export async function editStatus(
   session: ApiSession,
   id: string,
-  input: Omit<NewStatus, 'visibility' | 'inReplyToId' | 'quoteId'>,
+  input: Omit<NewStatus, 'visibility' | 'inReplyToId' | 'quoteId' | 'scheduledAt'>,
 ): Promise<Result<Status, ApiError>> {
   return sessionRequestData(session, {
     path: `/api/v1/statuses/${encodeURIComponent(id)}`,

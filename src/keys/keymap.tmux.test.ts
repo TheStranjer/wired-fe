@@ -1,7 +1,7 @@
 /**
  * The shipped tmux-style layout keys (decision 18): `Ctrl+B` then `%`, `"`,
- * arrows, `o`, `x`, `z`, `f`, `d`, `c`, `n`, `p`, `>`, `<` or a digit, in both modes,
- * with no problem reported by the keymap.
+ * arrows, `o`, `x`, `z`, `f`, `d`, `c`, `n`, `p`, `>`, `<`, `r`, `Shift+s` or a digit, in both
+ * modes, with no problem reported by the keymap.
  */
 import { describe, expect, it } from 'vitest';
 
@@ -42,6 +42,7 @@ const SEQUENCES: readonly (readonly [string, string])[] = [
   ['>', '/followers'],
   ['<', '/following'],
   ['r', '/refresh'],
+  ['Shift+s', '/scheduled'],
   ['0', '/desktop 10'],
   ...Array.from({ length: 9 }, (_, index): readonly [string, string] => [
     String(index + 1),

@@ -17,13 +17,14 @@ import { bufferReducer, type BufferAction } from './bufferActions';
 import { type ComposerAction, composerReducer, withLiveComposers } from './composerActions';
 import { type ComposerMediaAction, composerMediaReducer } from './composerMedia';
 import { type RestoreAction, restoreReducer } from './deskRestore';
-import { type FollowAction, applyFollowAction } from './followActions';
+import type { FollowAction } from './followActions';
 import {
   type FollowRequestAction,
   followRequestReducer,
   isFollowRequestAction,
 } from './followRequests';
 import { type PlaceAction, placeReducer } from './placeAction';
+import { type ScheduledAction, applyListAction } from './scheduledActions';
 import { type SmallAction, isSmallAction, smallReducer } from './smallActions';
 
 /** One thing that can happen to the application as a whole. */
@@ -35,6 +36,7 @@ export type AppAction =
   | FollowRequestAction
   | BufferAction
   | FollowAction
+  | ScheduledAction
   | ComposerAction
   | ComposerMediaAction;
 
@@ -61,11 +63,14 @@ const COMPOSER_ACTION_TYPES: Record<ComposerAction['type'], true> = {
   composerAppend: true,
 };
 
-/** What the follows and follow requests windows' lists take. */
-function listReducer(state: AppState, action: FollowAction | FollowRequestAction): AppState {
-  return action.type === 'followPages'
-    ? applyFollowAction(state, action)
-    : followRequestReducer(state, action);
+/** What the follows, follow requests and scheduled windows' lists take. */
+function listReducer(
+  state: AppState,
+  action: FollowAction | FollowRequestAction | ScheduledAction,
+): AppState {
+  return isFollowRequestAction(action)
+    ? followRequestReducer(state, action)
+    : applyListAction(state, action);
 }
 
 /** Move the app state along by one action; the same state when nothing changes. */
@@ -79,7 +84,11 @@ export function appReducer(state: AppState, action: AppAction): AppState {
   if (isComposerMediaAction(action)) {
     return composerMediaReducer(state, action);
   }
-  if (action.type === 'followPages' || isFollowRequestAction(action)) {
+  if (
+    action.type === 'followPages' ||
+    action.type === 'scheduled' ||
+    isFollowRequestAction(action)
+  ) {
     return listReducer(state, action);
   }
   if (action.type === 'restore') {

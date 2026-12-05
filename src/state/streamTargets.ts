@@ -155,6 +155,7 @@ const TAKES_UPDATE: Record<WindowKind, TakesUpdate> = {
   media: TAKES_NOTHING,
   follows: TAKES_NOTHING,
   requests: TAKES_NOTHING,
+  scheduled: TAKES_NOTHING,
 };
 
 /**

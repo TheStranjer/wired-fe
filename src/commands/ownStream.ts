@@ -6,7 +6,7 @@
  */
 
 import type { CommandContext } from './types';
-import type { Status } from '../api/schemas/status';
+import type { CreatedStatus } from '../api/schemas/scheduledStatus';
 import { statusesAction } from '../state/pageActions';
 import { type WindowKind, activeWindow } from '../windows/model';
 
@@ -28,11 +28,11 @@ export function wantsComposer(text: string): boolean {
   return text === '' || FLAG_ONLY.test(text);
 }
 
-/** Hand {@link created} to the active window when it shows this account's stream. */
-export function addToActiveWindow(context: CommandContext, created: Status): void {
+/** Hand {@link created} to the active window when it shows this account's stream; a scheduled answer is no post yet. */
+export function addToActiveWindow(context: CommandContext, created: CreatedStatus): void {
   const win = activeWindow(context.state.windows);
-  if (!FEED_KINDS.has(win.ref.kind)) {
+  if (created.kind !== 'posted' || !FEED_KINDS.has(win.ref.kind)) {
     return;
   }
-  context.dispatch(statusesAction(win.id, [created], 'newer'));
+  context.dispatch(statusesAction(win.id, [created.status], 'newer'));
 }

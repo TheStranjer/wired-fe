@@ -13,6 +13,7 @@ import type { FollowData } from './followItem';
 import type { PageCursor } from '../api/pagination';
 import type { Account } from '../api/schemas/account';
 import type { Notification } from '../api/schemas/notification';
+import type { ScheduledStatus } from '../api/schemas/scheduledStatus';
 import type { Status } from '../api/schemas/status';
 import { EMPTY_LABEL_BOOK, type LabelBook } from '../windows/labels';
 
@@ -97,6 +98,8 @@ export type Buffer = {
   readonly listKey?: string;
   /** A follow requests window's accounts, in server order; absent elsewhere. */
   readonly accounts?: readonly Account[];
+  /** A scheduled window's posts, soonest first; absent until loaded and elsewhere. */
+  readonly scheduled?: readonly ScheduledStatus[];
 };
 
 /** The most lines one buffer holds; older lines drop off the top to make room. */

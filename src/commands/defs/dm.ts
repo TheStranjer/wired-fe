@@ -15,7 +15,7 @@
 
 import { createStatus } from '../../api/endpoints/statusWrite';
 import { describeApiError } from '../../api/errors';
-import type { Status } from '../../api/schemas/status';
+import type { CreatedStatus } from '../../api/schemas/scheduledStatus';
 import { t } from '../../i18n/translate';
 import { statusesAction } from '../../state/pageActions';
 import { sessionFor } from '../../state/selectors';
@@ -71,13 +71,13 @@ function dmWindow(context: CommandContext, mention: string): WindowState | null 
   );
 }
 
-/** Hand {@link status} to the open dm window for {@link mention}, when there is one. */
-function addToDmWindow(context: CommandContext, mention: string, status: Status): void {
+/** Hand {@link created}'s post to the open dm window for {@link mention}, when there is one. */
+function addToDmWindow(context: CommandContext, mention: string, created: CreatedStatus): void {
   const window = dmWindow(context, mention);
-  if (window === null) {
+  if (window === null || created.kind !== 'posted') {
     return;
   }
-  context.dispatch(statusesAction(window.id, [status], 'newer'));
+  context.dispatch(statusesAction(window.id, [created.status], 'newer'));
 }
 
 /** Send one direct mention as the active account, echo it, report failures. */
