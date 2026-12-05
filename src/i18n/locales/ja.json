@@ -247,8 +247,9 @@
         "usage_error": "使用法: /mvd '<number>' [follow]"
       },
       "notifications": {
-        "summary": "通知を開く",
-        "usage": "/notifications [text] [--in '<placement>']"
+        "summary": "通知を開くか、種類で絞り込んでください",
+        "usage": "/通知 [すべて|メンション|ブースト|お気に入り|フォロー|投票|リアクション|次|前] [テキスト] [--in '<placement>']",
+        "not_focused": "通知ウィンドウにフォーカスして、フィルターを切り替えてください"
       },
       "only": {
         "no_panes": "このデスクトップにはペインがありません",
@@ -806,7 +807,17 @@
     },
     "notifications": {
       "log_label": "通知",
-      "topic": "通知"
+      "topic": "通知",
+      "filter": {
+        "all": "すべて",
+        "boosts": "ブースト",
+        "favourites": "お気に入り",
+        "follows": "フォロー中",
+        "mentions": "メンション",
+        "polls": "アンケート",
+        "reactions": "リアクション"
+      },
+      "filters_label": "通知フィルター"
     },
     "password_reset": {
       "close_button": "[ 閉じる ]",

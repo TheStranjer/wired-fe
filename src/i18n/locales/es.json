@@ -247,8 +247,9 @@
         "usage_error": "Uso: /mvd '<number>' [follow]"
       },
       "notifications": {
-        "summary": "Abre tus notificaciones",
-        "usage": "/notifications [text] [--in '<placement>']"
+        "summary": "Abre tus notificaciones, o filtra por tipo",
+        "usage": "/notificaciones [todas|menciones|impulsos|favoritos|seguimientos|encuestas|reacciones|siguiente|anterior] [texto] [--in '<placement>']",
+        "not_focused": "Enfoca una ventana de notificaciones para recorrer su filtro"
       },
       "only": {
         "no_panes": "No hay paneles en este escritorio",
@@ -806,7 +807,17 @@
     },
     "notifications": {
       "log_label": "notificaciones",
-      "topic": "notificaciones"
+      "topic": "notificaciones",
+      "filter": {
+        "all": "Todos",
+        "boosts": "Potenciadores",
+        "favourites": "Favoritos",
+        "follows": "Sigue",
+        "mentions": "Menciones",
+        "polls": "Encuestas",
+        "reactions": "Reacciones"
+      },
+      "filters_label": "Filtros de notificación"
     },
     "password_reset": {
       "close_button": "[ cerrar ]",

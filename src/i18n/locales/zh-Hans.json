@@ -247,8 +247,9 @@
         "usage_error": "用法: /mvd '<number>' [follow]"
       },
       "notifications": {
-        "summary": "打开你的通知",
-        "usage": "/notifications [text] [--in '<placement>']"
+        "summary": "打开你的通知，或按类型筛选",
+        "usage": "/通知 [全部|提及|转发|收藏|关注|投票|反应|下一个|上一个] [文本] [--in '<placement>']",
+        "not_focused": "将焦点置于通知窗口以循环其过滤器"
       },
       "only": {
         "no_panes": "此桌面上没有窗格",
@@ -806,7 +807,17 @@
     },
     "notifications": {
       "log_label": "通知",
-      "topic": "通知"
+      "topic": "通知",
+      "filter": {
+        "all": "全部",
+        "boosts": "加成",
+        "favourites": "收藏",
+        "follows": "关注中",
+        "mentions": "提及",
+        "polls": "投票",
+        "reactions": "反应"
+      },
+      "filters_label": "通知筛选"
     },
     "password_reset": {
       "close_button": "[ 关闭 ]",

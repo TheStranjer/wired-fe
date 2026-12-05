@@ -247,8 +247,9 @@
         "usage_error": "Verwendung: /mvd '<number>' [follow]"
       },
       "notifications": {
-        "summary": "Öffne deine Benachrichtigungen",
-        "usage": "/notifications [text] [--in '<placement>']"
+        "summary": "Öffne deine Benachrichtigungen, oder filtere sie nach Art",
+        "usage": "/benachrichtigungen [alle|erwähnungen|boosts|favoriten|folgen|umfragen|reaktionen|nächste|vorherige] [text] [--in '<placement>']",
+        "not_focused": "Fokussieren Sie ein Benachrichtigungsfenster, um dessen Filter durchzuschalten"
       },
       "only": {
         "no_panes": "Auf diesem Desktop sind keine Bereiche vorhanden",
@@ -806,7 +807,17 @@
     },
     "notifications": {
       "log_label": "Benachrichtigungen",
-      "topic": "Benachrichtigungen"
+      "topic": "Benachrichtigungen",
+      "filter": {
+        "all": "Alle",
+        "boosts": "Verstärkungen",
+        "favourites": "Favoriten",
+        "follows": "Folgt",
+        "mentions": "Erwähnungen",
+        "polls": "Umfragen",
+        "reactions": "Reaktionen"
+      },
+      "filters_label": "Benachrichtigungsfilter"
     },
     "password_reset": {
       "close_button": "[ schließen ]",
