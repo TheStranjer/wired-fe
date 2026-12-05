@@ -4,7 +4,8 @@
  * IRC buffers"). APIs return notifications newest first while the buffer keeps
  * its lines oldest first, so {@link addNotifications} turns each batch around
  * exactly as bufferPosts does its statuses; a notification that carries a
- * status gives that status the window's label, in the order its line joins.
+ * status gives that status the window's label, in the order its line joins,
+ * and a follow request line gets a label of its own (./followRequestLines).
  * The label book outlives the line: removing a notification takes its line off
  * but retires no label. Like the rest of src/state these functions are pure,
  * and each returns the very same buffer when its request matches nothing, so
@@ -48,7 +49,8 @@ function freshNotifications(
 
 /**
  * The notification lines for `chronological` (oldest first) and the label book
- * grown by the status id of each line that joins and carries one.
+ * grown by the status id of each line that joins and carries one, and by the
+ * line key of each follow request.
  */
 function labelLines(
   labels: LabelBook,
@@ -62,7 +64,11 @@ function labelLines(
     if (status !== null) {
       [book] = assignLabel(book, status.id);
     }
-    lines.push({ kind: 'notification', key: notifKey(notification.id), notification, accountKey });
+    const key = notifKey(notification.id);
+    if (notification.kind === 'follow_request') {
+      [book] = assignLabel(book, key);
+    }
+    lines.push({ kind: 'notification', key, notification, accountKey });
   }
   return [lines, book];
 }

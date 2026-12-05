@@ -10,7 +10,6 @@
 import { type AccountPick, withoutLonelyPick } from './accountPick';
 import type { Alert } from './alerts';
 import { withPrintedAlert } from './appPrint';
-import type { PrintLine } from './appPrint';
 import {
   clearedBuffers,
   mergedSettings,
@@ -20,8 +19,10 @@ import {
   withAccounts,
   withExpired,
 } from './appReducer';
-import type { Buffer, LineLevel } from './buffer';
+import type { Buffer } from './buffer';
+import type { CoreAction } from './coreActions';
 import type { ComposerFields, ComposerMedia } from './draft';
+import type { FollowOutcomes } from './followRequests';
 import { applyLayoutAction, applyWindowsAction } from './layoutSync';
 import { DEFAULT_SETTINGS, type Settings } from './settings';
 import { dropSignedOut } from './signedOut';
@@ -41,6 +42,8 @@ import type { WindowsAction } from '../windows/reducer';
  * import it, so the state names its own and src/app is where the two meet.
  */
 export type InputModeState = 'insert' | 'navigation';
+
+export { type CoreAction, type PrintAction, printAction } from './coreActions';
 
 /** Everything the shell renders, as one value. */
 export type AppState = {
@@ -78,31 +81,9 @@ export type AppState = {
   readonly startMenu: boolean;
   /** Whether the language list is open (WFE-310). */
   readonly languageMenu: boolean;
+  /** The follow requests answered this session (./followRequests). */
+  readonly followRequests: FollowOutcomes;
 };
-
-/** One thing that can happen to the application as a whole. */
-export type CoreAction =
-  | { readonly type: 'windows'; readonly action: WindowsAction }
-  | { readonly type: 'layout'; readonly action: LayoutAction }
-  | ({ readonly type: 'print' } & PrintLine)
-  | { readonly type: 'clear'; readonly windowId: string }
-  | {
-      readonly type: 'accounts';
-      readonly accounts: readonly StoredAccount[];
-      readonly activeKey: string | null;
-    }
-  | { readonly type: 'accountExpired'; readonly accountKey: string }
-  | { readonly type: 'profile'; readonly profile: InstanceProfile }
-  | { readonly type: 'mode'; readonly mode: InputModeState }
-  | { readonly type: 'settings'; readonly settings: Partial<Settings> };
-
-/** The print action, named so its fields can be passed around as one. */
-export type PrintAction = Extract<CoreAction, { readonly type: 'print' }>;
-
-/** The action that prints a client line into a window (the active one for null), stamped now. */
-export function printAction(windowId: string | null, level: LineLevel, text: string): PrintAction {
-  return { type: 'print', windowId, date: new Date(), level, text };
-}
 
 /** The starting state: window 1, nobody signed in, insert mode, default settings. */
 export function initialAppState(settings: Settings = DEFAULT_SETTINGS): AppState {
@@ -126,6 +107,7 @@ export function initialAppState(settings: Settings = DEFAULT_SETTINGS): AppState
     accountPick: null,
     startMenu: false,
     languageMenu: false,
+    followRequests: new Map(),
   };
 }
 

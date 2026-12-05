@@ -75,7 +75,8 @@ const SENTENCES: Record<NotificationKind, (s: Sentence) => string> = {
   status: (s) => say('views.notification.status', { actor: s.at, label: bracket(s.label) }),
   reblog: (s) => aboutPost('views.notification.reblog', s, true),
   follow: byActor('views.notification.follow'),
-  follow_request: byActor('views.notification.follow_request'),
+  follow_request: (s) =>
+    say('views.notification.follow_request', { actor: s.at, label: bracket(s.label) }),
   favourite: (s) => aboutPost('views.notification.favourite', s, true),
   poll: pollEnded,
   update: (s) => aboutPost('views.notification.update', s, true),

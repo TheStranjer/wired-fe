@@ -81,6 +81,7 @@
     "menu_notifications": "Notifications",
     "menu_people": "People here",
     "menu_profile": "Profile…",
+    "menu_requests": "Follow requests",
     "menu_same_window": "Same window",
     "menu_search": "Search…",
     "no_view": "No view for this window",
@@ -146,6 +147,10 @@
         "posts": "posts: up to {characters} characters, {attachments, plural, one {# attachment} other {# attachments}}",
         "summary": "Show what this instance is and can do",
         "title_at": "{title} at {origin}"
+      },
+      "accept": {
+        "summary": "Accept a follow request",
+        "usage": "/accept [label | @user@host]"
       },
       "account": {
         "active": "Active account: @{handle}",
@@ -426,10 +431,18 @@
         "summary": "Load what the focused window missed; /refresh {all} does every window shown",
         "usage": "/refresh [{all}]"
       },
+      "reject": {
+        "summary": "Reject a follow request",
+        "usage": "/reject [label | @user@host]"
+      },
       "reply": {
         "replied": "↳ replied to {label}",
         "summary": "Reply in one line; with no text, open a composer (r prefills, Shift+r composes)",
         "usage": "/reply [label] [text]"
+      },
+      "requests": {
+        "summary": "Open your pending follow requests",
+        "usage": "/requests [--in '<placement>']"
       },
       "resize": {
         "nothing_to_resize": "Nothing to resize",
@@ -629,7 +642,9 @@
     "keys": "Keys: {keys}",
     "missing_name": "Missing command name after /",
     "no_account_lookup": "No account {handle}: {error}",
+    "no_pending_request": "No pending follow request from @{acct}",
     "no_post_here": "No post {label} here",
+    "no_request_here": "No follow request {label} here",
     "no_window": "No window {number}",
     "no_window_kind": "No window kind {kind}. Kinds: {kinds}",
     "not_a_command": "Not a command: {line}",
@@ -642,7 +657,10 @@
     "pin_own_only": "You can only pin your own posts",
     "placement_takes": "{key} takes {words}",
     "reaction_done": "{emoji} {kind, select, react {reacted} other {unreacted}} to {label}",
+    "request_accepted": "accepted follow request from @{acct}",
+    "request_rejected": "rejected follow request from @{acct}",
     "select_post_first": "Select a post first (j/k) or give a label",
+    "select_request_first": "Select a follow request first (j/k), or give a label or @handle",
     "sign_in_to_act": "Sign in to do that: this window is read-only. Type /connect to log in.",
     "status_bookmarked": "bookmarked",
     "status_boosted": "boosted",
@@ -866,6 +884,12 @@
       "username": "Username",
       "waiting_approval": "Account created. It is awaiting approval by a moderator.",
       "waiting_confirmation": "Account created. Check your email to confirm your address, then log in."
+    },
+    "requests": {
+      "empty": "No pending follow requests.",
+      "list_label": "follow requests",
+      "more": "more",
+      "topic": "follow requests"
     },
     "route": {
       "follow_hint": "Type /follow to follow @{acct}",
@@ -1190,6 +1214,14 @@
       "attachments": "({count, plural, one {# attachment} other {# attachments}})",
       "no_text": "(no text)"
     },
+    "follow_request": {
+      "accept": "Accept",
+      "accept_name": "Accept follow request from @{acct}",
+      "accepted": "accepted",
+      "reject": "Reject",
+      "reject_name": "Reject follow request from @{acct}",
+      "rejected": "rejected"
+    },
     "media": {
       "attach": "Attach media",
       "attach_button": "[ 📎 attach ]",
@@ -1204,7 +1236,7 @@
       "chat_mention": "{actor} sent you a chat message: {excerpt}",
       "favourite": "{actor} favourited {label} {excerpt}",
       "follow": "{actor} followed you",
-      "follow_request": "{actor} wants to follow you (/accept or /reject coming later)",
+      "follow_request": "{actor} wants to follow you {label}",
       "mention": "{actor} mentioned you {label} {excerpt}",
       "moderation_warning": "you received a moderation warning",
       "move": "{actor} moved",
