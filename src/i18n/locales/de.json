@@ -1221,7 +1221,9 @@
       "post": "Beitrag {label} von {handle}"
     },
     "post_body": {
-      "content_warning": "[INHALTSWARNUNG: {text}]"
+      "content_warning": "[INHALTSWARNUNG: {text}]",
+      "content_warning_card": "{text}",
+      "content_warning_label": "Inhaltswarnung: {text}"
     },
     "post_card_parts": {
       "reply_to": "↳ betreffend {label}"
@@ -1290,6 +1292,9 @@
       "line": "[gefiltert: {titles}]",
       "show": "Anzeigen",
       "show_post": "Gefilterten Beitrag {label} anzeigen"
+    },
+    "sensitive_label": {
+      "word": "sensibel"
     }
   },
   "views": {

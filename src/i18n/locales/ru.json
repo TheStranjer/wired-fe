@@ -1221,7 +1221,9 @@
       "post": "Публикация {label} от {handle}"
     },
     "post_body": {
-      "content_warning": "[ПРЕДУПРЕЖДЕНИЕ: {text}]"
+      "content_warning": "[ПРЕДУПРЕЖДЕНИЕ: {text}]",
+      "content_warning_card": "{text}",
+      "content_warning_label": "Предупреждение о содержании: {text}"
     },
     "post_card_parts": {
       "reply_to": "↳ о {label}"
@@ -1290,6 +1292,9 @@
       "line": "[отфильтровано: {titles}]",
       "show": "Показать",
       "show_post": "Показать отфильтрованный пост {label}"
+    },
+    "sensitive_label": {
+      "word": "чувствительный"
     }
   },
   "views": {

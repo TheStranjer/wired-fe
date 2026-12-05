@@ -1221,7 +1221,9 @@
       "post": "投稿 {label} — {handle}"
     },
     "post_body": {
-      "content_warning": "[注意: {text}]"
+      "content_warning": "[注意: {text}]",
+      "content_warning_card": "{text}",
+      "content_warning_label": "コンテンツ警告: {text}"
     },
     "post_card_parts": {
       "reply_to": "↳ {label}について"
@@ -1290,6 +1292,9 @@
       "line": "[フィルタ済み: {titles}]",
       "show": "表示",
       "show_post": "フィルタ済みの投稿 {label} を表示"
+    },
+    "sensitive_label": {
+      "word": "敏感"
     }
   },
   "views": {

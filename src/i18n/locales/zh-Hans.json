@@ -1221,7 +1221,9 @@
       "post": "{handle} 发布的 {label}"
     },
     "post_body": {
-      "content_warning": "[内容警告: {text}]"
+      "content_warning": "[内容警告: {text}]",
+      "content_warning_card": "{text}",
+      "content_warning_label": "内容警告: {text}"
     },
     "post_card_parts": {
       "reply_to": "↳ 关于 {label}"
@@ -1290,6 +1292,9 @@
       "line": "[已过滤: {titles}]",
       "show": "显示",
       "show_post": "显示已筛选的帖子 {label}"
+    },
+    "sensitive_label": {
+      "word": "敏感"
     }
   },
   "views": {

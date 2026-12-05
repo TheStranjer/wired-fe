@@ -1221,7 +1221,9 @@
       "post": "Publicación {label} de {handle}"
     },
     "post_body": {
-      "content_warning": "[AVISO: {text}]"
+      "content_warning": "[AVISO: {text}]",
+      "content_warning_card": "{text}",
+      "content_warning_label": "Advertencia de contenido: {text}"
     },
     "post_card_parts": {
       "reply_to": "↳ acerca de {label}"
@@ -1290,6 +1292,9 @@
       "line": "[filtrado: {titles}]",
       "show": "Mostrar",
       "show_post": "Mostrar publicación filtrada {label}"
+    },
+    "sensitive_label": {
+      "word": "sensible"
     }
   },
   "views": {
