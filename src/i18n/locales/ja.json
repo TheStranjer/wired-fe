@@ -664,7 +664,9 @@
       "password_reset_api": "{owner, select, handle {@{handle}'s server} other {This server}}{brand}はパスワードをリセットできません",
       "quote_posting": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} は投稿を引用できません",
       "settings_store": "{owner, select, handle {@{handle}'s server} other {このサーバー}}{brand} は設定を同期できません",
-      "scrobbles": "{owner, select, handle {@{handle}のサーバー} other {このサーバー}}{brand}は再生を共有できません"
+      "scrobbles": "{owner, select, handle {@{handle}のサーバー} other {このサーバー}}{brand}は再生を共有できません",
+      "home_marker": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} はホームタイムラインであなたの位置を保持できません",
+      "notifications_marker": "{owner, select, handle {@{handle}'s server} other {このサーバー}}{brand} は通知であなたの順番を保持できません"
     }
   },
   "features": {

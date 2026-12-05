@@ -664,7 +664,9 @@
       "password_reset_api": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} no puede restablecer contraseñas",
       "quote_posting": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} no puede citar publicaciones",
       "settings_store": "{owner, select, handle {@{handle}'s server} other {Este servidor}}{brand} no puede sincronizar la configuración",
-      "scrobbles": "{owner, select, handle {el servidor de @{handle}} other {Este servidor}}{brand} no puede compartir escuchas"
+      "scrobbles": "{owner, select, handle {el servidor de @{handle}} other {Este servidor}}{brand} no puede compartir escuchas",
+      "home_marker": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} no puede mantener tu lugar en la cronología principal",
+      "notifications_marker": "{owner, select, handle {@{handle}'s server} other {Este servidor}}{brand} no puede mantener tu lugar en las notificaciones"
     }
   },
   "features": {

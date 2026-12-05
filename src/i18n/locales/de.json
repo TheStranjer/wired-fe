@@ -664,7 +664,9 @@
       "password_reset_api": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} kann Passwörter nicht zurücksetzen",
       "quote_posting": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} kann keine Beiträge zitieren",
       "settings_store": "{owner, select, handle {@{handle}'s server} other {Dieser Server}}{brand} kann Einstellungen nicht synchronisieren",
-      "scrobbles": "{owner, select, handle {der Server von @{handle}} other {Dieser Server}}{brand} kann keine Wiedergaben teilen"
+      "scrobbles": "{owner, select, handle {der Server von @{handle}} other {Dieser Server}}{brand} kann keine Wiedergaben teilen",
+      "home_marker": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} kann deinen Platz in der Home-Timeline nicht behalten",
+      "notifications_marker": "{owner, select, handle {@{handle}'s server} other {Dieser Server}}{brand} kann deinen Platz in den Benachrichtigungen nicht freihalten"
     }
   },
   "features": {

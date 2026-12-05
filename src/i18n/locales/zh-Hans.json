@@ -664,7 +664,9 @@
       "password_reset_api": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} 无法重置密码",
       "quote_posting": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} 无法引用帖子",
       "settings_store": "{owner, select, handle {@{handle}'s server} other {此服务器}}{brand} 无法同步设置",
-      "scrobbles": "{owner, select, handle {@{handle} 的服务器} other {此服务器}}{brand} 无法共享收听记录"
+      "scrobbles": "{owner, select, handle {@{handle} 的服务器} other {此服务器}}{brand} 无法共享收听记录",
+      "home_marker": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} 无法在主时间线中为你保留位置",
+      "notifications_marker": "{owner, select, handle {@{handle}'s server} other {此服务器}}{brand} 无法在通知中为你保留位置"
     }
   },
   "features": {
