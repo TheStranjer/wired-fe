@@ -1,0 +1,91 @@
+/**
+ * The app reducer's one-line slices (./reducer): sign-in, refused anonymous
+ * reads, the sync report, alerts, the account picker, the start menu and the
+ * language list, each handed on to the module that owns it.
+ */
+
+import { type AccountPickAction, accountPickReducer } from './accountPick';
+import { type AlertAction, withAlertDismissed } from './alerts';
+import { type AnonRefusalAction, anonRefusalReducer } from './anonRefusal';
+import type { AppState } from './appState';
+import { type LanguageMenuAction, languageMenuReducer } from './languageMenu';
+import { type SignInAction, signInReducer } from './signIn';
+import { type StartMenuAction, startMenuReducer } from './startMenu';
+import { type SyncAction, syncReducer } from './syncStatus';
+
+/** The sign-in, sync, alert, account picker, start menu and language list actions: each a one-line transition, handled by {@link smallReducer}. */
+export type SmallAction =
+  | SignInAction
+  | AnonRefusalAction
+  | SyncAction
+  | AlertAction
+  | AccountPickAction
+  | StartMenuAction
+  | LanguageMenuAction;
+
+/** The action types of {@link SmallAction}, every one of them by name. */
+const SMALL_ACTION_TYPES: Record<SmallAction['type'], true> = {
+  signedIn: true,
+  anonRefused: true,
+  anonHandled: true,
+  sync: true,
+  syncUnsupported: true,
+  dismissAlert: true,
+  openAccountPick: true,
+  closeAccountPick: true,
+  startMenu: true,
+  languageMenu: true,
+};
+
+/** Whether this action is one of the small slices' (sign-in, sync, alerts, account picker). */
+export function isSmallAction(action: { readonly type: string }): action is SmallAction {
+  return Object.hasOwn(SMALL_ACTION_TYPES, action.type);
+}
+
+/** The account picker, start menu and language list actions. */
+type MenuAction = AccountPickAction | StartMenuAction | LanguageMenuAction;
+
+/** The action types of {@link MenuAction}. */
+const MENU_ACTION_TYPES: ReadonlySet<string> = new Set([
+  'openAccountPick',
+  'closeAccountPick',
+  'startMenu',
+  'languageMenu',
+]);
+
+/** Whether this small action is one of the menus'. */
+function isMenuAction(action: SmallAction): action is MenuAction {
+  return MENU_ACTION_TYPES.has(action.type);
+}
+
+/** The transition of one account picker, start menu or language list action. */
+function menuReducer(state: AppState, action: MenuAction): AppState {
+  switch (action.type) {
+    case 'openAccountPick':
+    case 'closeAccountPick':
+      return accountPickReducer(state, action);
+    case 'startMenu':
+      return startMenuReducer(state, action);
+    case 'languageMenu':
+      return languageMenuReducer(state, action);
+  }
+}
+
+/** The transition of one {@link SmallAction}. */
+export function smallReducer(state: AppState, action: SmallAction): AppState {
+  if (isMenuAction(action)) {
+    return menuReducer(state, action);
+  }
+  switch (action.type) {
+    case 'signedIn':
+      return signInReducer(state, action);
+    case 'anonRefused':
+    case 'anonHandled':
+      return anonRefusalReducer(state, action);
+    case 'sync':
+    case 'syncUnsupported':
+      return syncReducer(state, action);
+    case 'dismissAlert':
+      return withAlertDismissed(state);
+  }
+}

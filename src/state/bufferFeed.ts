@@ -39,10 +39,16 @@ function lineOf(item: FeedItem): LineData {
   };
 }
 
-/** The status ids a feed item gives labels to: its post and the quote it shows, or its notification's post. */
+/**
+ * The ids a feed item gives labels to: its post and the quote it shows, its
+ * notification's post, or the line key of a follow request.
+ */
 function labelledIds(item: FeedItem): readonly string[] {
   if (item.kind === 'notification') {
-    const { status } = item.notification;
+    const { status, kind } = item.notification;
+    if (kind === 'follow_request') {
+      return [lineOf(item).key];
+    }
     return status === null ? [] : [status.id];
   }
   const quoted = shownQuote(item.status);

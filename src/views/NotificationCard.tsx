@@ -44,7 +44,7 @@ export type NotificationCardProps = {
 type Entry = { readonly glyph: string; readonly text: string; readonly actor: boolean };
 
 /** What a notification says in a card: its glyph and sentence, from the viewer's side. */
-function entryOf(notification: Notification, origin: string): Entry {
+function entryOf(notification: Notification, origin: string, label: string | null): Entry {
   const { kind, status, emoji } = notification;
   const glyph = emoji ?? GLYPHS[kind];
   if (kind === 'mention' && status !== null && status.in_reply_to_id !== null) {
@@ -57,7 +57,7 @@ function entryOf(notification: Notification, origin: string): Entry {
   if (kind === 'poll') {
     return { glyph, text: t('views.notification_card.poll'), actor: false };
   }
-  const sentence = notificationText(notification, null, { origin, accountId: null });
+  const sentence = notificationText(notification, label, { origin, accountId: null });
   const rest = withoutActor(sentence, `@${fullHandle(notification.account, origin)}`);
   return { glyph, text: rest ?? sentence, actor: rest !== null };
 }
@@ -88,7 +88,11 @@ function Header(props: NotificationCardProps & { readonly marked: boolean }): JS
   const via = marked ? viaFor(state, windowId, line.key) : null;
   const { account, created_at: createdAt } = line.notification;
   const origin = viewerFor(state, windowId).origin;
-  const entry = entryOf(line.notification, origin);
+  const label =
+    line.notification.kind === 'follow_request'
+      ? labelForStatus(bufferFor(state, windowId), line.key)
+      : null;
+  const entry = entryOf(line.notification, origin, label);
   const handle = fullHandle(account, origin);
   return (
     <div className={styles['header']}>

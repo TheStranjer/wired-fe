@@ -13,6 +13,7 @@ import { printAction } from '../state/appState';
 import type { BufferAction } from '../state/bufferActions';
 import type { Where } from '../state/bufferPosts';
 import type { FollowAction } from '../state/followActions';
+import type { FollowRequestAction } from '../state/followRequests';
 import { loadAction } from '../state/pageActions';
 import { type RefreshDeps, withFreshToken } from '../state/refreshSession';
 import type { Dispatch } from '../state/StateContext';
@@ -28,12 +29,12 @@ export type FetchPageOf<T> = (
 export type PageLoader<T> = {
   /** Which list arrives as one page: the caller's endpoint, already bound. */
   readonly fetchPage: FetchPageOf<T>;
-  /** The buffer action that puts an arrived page on the window's scrollback. */
+  /** The action that puts an arrived page on the window's buffer. */
   readonly deliver: (
     items: readonly T[],
     where: Where,
     windowId: string,
-  ) => BufferAction | FollowAction;
+  ) => BufferAction | FollowAction | FollowRequestAction;
   /** How many items one page asks for. */
   readonly pageSize: number;
 };

@@ -16,3 +16,9 @@
 .mention > article {
   min-width: 0;
 }
+
+/* A follow request navigation stands on (./NotificationRequest). */
+
+.selected {
+  background: var(--color-bar-bg);
+}
