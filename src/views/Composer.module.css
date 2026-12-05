@@ -97,6 +97,11 @@
   color: var(--color-border-focus);
 }
 
+.toggle:disabled {
+  color: var(--color-dim);
+  cursor: default;
+}
+
 .error {
   margin: 0;
   color: var(--color-error);

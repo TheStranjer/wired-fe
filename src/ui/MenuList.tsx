@@ -6,9 +6,11 @@
 import { useEffect, useRef } from 'react';
 import type { JSX } from 'react';
 
+import { Glyph } from './Glyph';
 import styles from './MenuButton.module.css';
 import { onMenuKey } from './menuKeys';
 import type { MenuControls } from './menuKeys';
+import type { MenuItem } from './menuNav';
 
 /** What the list shows and reports. */
 export type MenuListProps = {
@@ -28,6 +30,57 @@ function Mark(props: { readonly checked: boolean | undefined }): JSX.Element | n
     return null;
   }
   return <span aria-hidden="true">{props.checked ? '[x] ' : '[ ] '}</span>;
+}
+
+/** The row's decorative icon, pixel or text, when it has one. */
+function RowIcon({ item }: { readonly item: MenuItem }): JSX.Element | null {
+  if (item.glyph === undefined && item.glyphName === undefined) {
+    return null;
+  }
+  return (
+    <span aria-hidden="true" className={styles['icon']}>
+      {item.glyphName === undefined ? item.glyph : <Glyph name={item.glyphName} />}
+    </span>
+  );
+}
+
+/** The classes of one row: set apart by a rule, laid out beside its icon, or both. */
+function rowClass(item: MenuItem): string {
+  const hasIcon = item.glyph !== undefined || item.glyphName !== undefined;
+  return [
+    styles['item'],
+    item.separated === true ? styles['apart'] : undefined,
+    hasIcon ? styles['iconRow'] : undefined,
+  ]
+    .filter((name) => name !== undefined)
+    .join(' ');
+}
+
+/** One row: a `menuitem` (or `menuitemcheckbox`) button, in the tab order while focused. */
+function MenuRow(props: {
+  readonly item: MenuItem;
+  readonly focused: boolean;
+  readonly select: (id: string) => void;
+}): JSX.Element {
+  const { item, focused, select } = props;
+  return (
+    <button
+      aria-checked={item.checked}
+      aria-label={item.name}
+      className={rowClass(item)}
+      disabled={item.disabled === true}
+      onClick={() => {
+        select(item.id);
+      }}
+      role={item.checked === undefined ? 'menuitem' : 'menuitemcheckbox'}
+      tabIndex={focused ? 0 : -1}
+      type="button"
+    >
+      <Mark checked={item.checked} />
+      <RowIcon item={item} />
+      {item.label}
+    </button>
+  );
 }
 
 /** The menu: one `menuitem` (or `menuitemcheckbox`) button per item. */
@@ -55,24 +108,7 @@ export function MenuList(props: MenuListProps): JSX.Element {
       tabIndex={-1}
     >
       {controls.items.map((item, index) => (
-        <button
-          aria-checked={item.checked}
-          aria-label={item.name}
-          className={
-            item.separated === true ? [styles['item'], styles['apart']].join(' ') : styles['item']
-          }
-          disabled={item.disabled === true}
-          key={item.id}
-          onClick={() => {
-            controls.select(item.id);
-          }}
-          role={item.checked === undefined ? 'menuitem' : 'menuitemcheckbox'}
-          tabIndex={index === active ? 0 : -1}
-          type="button"
-        >
-          <Mark checked={item.checked} />
-          {item.label}
-        </button>
+        <MenuRow focused={index === active} item={item} key={item.id} select={controls.select} />
       ))}
     </div>
   );

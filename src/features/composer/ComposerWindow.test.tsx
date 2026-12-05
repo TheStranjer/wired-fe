@@ -32,6 +32,25 @@ function choose(name: string, value: string): void {
   fireEvent.change(select(name), { target: { value } });
 }
 
+/** The audience menu button. */
+function audience(): HTMLElement {
+  return screen.getByRole('button', { name: /^Audience: /u });
+}
+
+/** Choose the row named {@link name} in the audience menu. */
+function chooseAudience(name: string): void {
+  fireEvent.click(audience());
+  fireEvent.click(screen.getByRole('menuitem', { name }));
+}
+
+/** Whether the audience menu offers `local`; leaves the menu closed. */
+function offersLocal(): boolean {
+  fireEvent.click(audience());
+  const offered = screen.queryByRole('menuitem', { name: 'local' }) !== null;
+  fireEvent.click(audience());
+  return offered;
+}
+
 describe(ComposerWindow, () => {
   it('shows the form with the posting account’s limit and a Post as picker', () => {
     renderComposer(openedComposer());
@@ -39,7 +58,7 @@ describe(ComposerWindow, () => {
     expect(select('Post as')).toHaveValue(LAIN.key);
     expect(screen.getByText('0/30')).toBeInTheDocument();
     expect(screen.getByRole('log', { name: 'compose' })).toBeInTheDocument();
-    expect(within(select('Visibility')).getByRole('option', { name: 'local' })).toBeInTheDocument();
+    expect(offersLocal()).toBe(true);
   });
 
   it('lists every signed-in account in the picker', () => {
@@ -55,14 +74,14 @@ describe(ComposerWindow, () => {
 
   it('moves to the picked account, with its limit and audiences', () => {
     renderComposer(openedComposer());
-    choose('Visibility', 'unlisted');
+    chooseAudience('unlisted');
 
     choose('Post as', BOB.key);
 
     expect(select('Post as')).toHaveValue(BOB.key);
     expect(screen.getByText('0/20')).toBeInTheDocument();
-    expect(select('Visibility')).toHaveValue('unlisted');
-    expect(within(select('Visibility')).queryByRole('option', { name: 'local' })).toBeNull();
+    expect(audience()).toHaveAccessibleName('Audience: unlisted');
+    expect(offersLocal()).toBe(false);
   });
 
   it('keeps local when the picked account’s instance serves it too', () => {
@@ -70,20 +89,20 @@ describe(ComposerWindow, () => {
     renderComposer(
       openedComposer([{ type: 'accounts', accounts: [LAIN, BOB, second], activeKey: LAIN.key }]),
     );
-    choose('Visibility', 'local');
+    chooseAudience('local');
 
     choose('Post as', second.key);
 
-    expect(select('Visibility')).toHaveValue('local');
+    expect(audience()).toHaveAccessibleName('Audience: local only');
   });
 
   it('falls back to the default audience when the picked instance has no local', () => {
     renderComposer(openedComposer());
-    choose('Visibility', 'local');
+    chooseAudience('local');
 
     choose('Post as', BOB.key);
 
-    expect(select('Visibility')).toHaveValue('public');
+    expect(audience()).toHaveAccessibleName('Audience: public');
   });
 
   it('counts the text against the picked account’s limit', () => {
@@ -95,7 +114,7 @@ describe(ComposerWindow, () => {
     choose('Post as', BOB.key);
 
     expect(screen.getByText('25/20')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '[ send ]' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'send' })).toBeDisabled();
   });
 
   it('draws a window nobody has with the unknown-instance limit', () => {

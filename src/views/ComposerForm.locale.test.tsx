@@ -2,9 +2,9 @@
  * Tests that the composer's own text follows the language (decision 19,
  * WFE-321): the form, the poll editor, the audience select, the post text's
  * suggestion list and the attachment lines read the fake language's messages
- * and not English. The values the audience select sends stay protocol words.
+ * and not English. The values the audience menu sends stay protocol words.
  */
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ComposerForm } from './ComposerForm';
@@ -37,7 +37,7 @@ const FAKE = {
       content_warning: 'WARNING',
       post_suggestions: 'SUGGESTIONS',
       post_text: 'TEXT',
-      send: 'SEND',
+      send_word: 'SEND',
     },
     media: {
       attach: 'ATTACH',
@@ -55,12 +55,12 @@ const FAKE = {
       remove_option: 'DROP CHOICE {number}',
       toggle: 'POLL',
     },
-    visibility: { direct: 'DM', label: 'AUDIENCE', public: 'EVERYONE' },
+    visibility: { current: 'NOW {audience}', direct: 'DM', public: 'EVERYONE' },
   },
 };
 
 /** The form over a poll, two files and a suggestion list. */
-function show(): void {
+function show(onChange = vi.fn()): void {
   const failed = { ...uploadingMedia('b', 'dog.png'), ...failedPatch('too big') };
   const ready = { ...uploadingMedia('c', 'bird.png'), status: 'ready' as const };
   render(
@@ -69,6 +69,7 @@ function show(): void {
         allowLocal={false}
         attachments={
           <MediaLines
+            lines
             items={[uploadingMedia('a', 'cat.png'), failed, ready]}
             onDescribe={vi.fn()}
             onFiles={vi.fn()}
@@ -86,7 +87,7 @@ function show(): void {
         error={null}
         fields={{ text: 'hi', spoiler: '', visibility: 'public', poll: POLL }}
         maxCharacters={500}
-        onChange={vi.fn()}
+        onChange={onChange}
         onSend={vi.fn()}
         pollLimits={{
           maxOptions: 4,
@@ -118,13 +119,13 @@ describe('the composer in another language', () => {
     act(() => {
       installFakeLocale(FAKE);
     });
-    show();
+    const onChange = vi.fn();
+    show(onChange);
 
-    const audience = screen.getByRole('combobox', { name: 'AUDIENCE' });
+    fireEvent.click(screen.getByRole('button', { name: 'NOW EVERYONE' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'DM' }));
 
-    expect(audience).toHaveValue('public');
-    expect(screen.getByRole('option', { name: 'EVERYONE' })).toHaveValue('public');
-    expect(screen.getByRole('option', { name: 'DM' })).toHaveValue('direct');
+    expect(onChange).toHaveBeenCalledExactlyOnceWith({ visibility: 'direct' });
   });
 
   it('names the poll editor in it', () => {

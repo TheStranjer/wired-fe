@@ -5,8 +5,8 @@
  * what the command line's plain text does in this window (./directDraft):
  * mentioning the person the window is private with, `direct`, answering the
  * newest direct post — and the posted status lands in the window's scrollback.
- * The box has its own media (WFE-289): `[📎]` and the rows under the text
- * (src/views/MediaLines) hold files apart from the command line's pending
+ * The box has its own media (WFE-289): its attach button and the rows under the text
+ * (src/views/BoxMedia) hold files apart from the command line's pending
  * media and every other box's, and a send carries them (./useDirectSend).
  * Success empties the box and its media; a failure shows inside it with the
  * text and the media kept for a retry. Text left unsent is kept as the draft
@@ -24,10 +24,11 @@ import type { ComposerFields } from '../../state/draft';
 import { draftContext } from '../../state/drafts';
 import { useAppDispatch, useAppState } from '../../state/StateContext';
 import { boxFormProps } from '../../views/boxFormProps';
+import { BoxMedia } from '../../views/BoxMedia';
 import { ComposerForm } from '../../views/ComposerForm';
-import { MediaLines } from '../../views/MediaLines';
 import { type BoxDraft, useBoxDraft } from '../../views/useBoxDraft';
 import { useComposerMedia } from '../../views/useComposerMedia';
+import { useLinesDensity } from '../../views/useLinesDensity';
 import type { WindowState } from '../../windows/model';
 
 /** What the box holds when nothing is typed: the audience is the window's, never chosen. */
@@ -51,6 +52,7 @@ export function DmInput({ win }: { readonly win: WindowState }): JSX.Element {
   const state = useAppState();
   const dispatch = useAppDispatch();
   const media = useComposerMedia(win.id, win.ref.accountKey);
+  const lines = useLinesDensity(win.id);
   const { sending, error, send } = useDirectSend(win, media.items);
   const box = useDmDraft(win, media.items.length);
   const { fields } = box;
@@ -61,18 +63,11 @@ export function DmInput({ win }: { readonly win: WindowState }): JSX.Element {
     <ComposerForm
       {...boxFormProps(box, limits.pollLimits)}
       allowLocal={false}
-      attachments={
-        <MediaLines
-          compact
-          items={media.items}
-          onDescribe={media.describe}
-          onFiles={media.add}
-          onRemove={media.remove}
-        />
-      }
+      attachments={<BoxMedia lines={lines} media={media} />}
       compact
       completion={completion}
       error={error}
+      lines={lines}
       maxCharacters={limits.maxCharacters}
       onFocus={() => {
         if (state.mode === 'navigation') {

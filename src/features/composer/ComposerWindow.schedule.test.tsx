@@ -78,14 +78,14 @@ describe('scheduling in the composer', () => {
     const input = screen.getByLabelText('Time to post at');
 
     expect(input).toHaveAttribute('min', '2026-12-05T09:05');
-    expect(screen.getByRole('button', { name: '[ send ]' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'send' })).toBeInTheDocument();
 
     vi.setSystemTime(new Date(2026, 11, 5, 9, 10, 0));
     fireEvent.focus(input);
     fireEvent.change(input, { target: { value: '2026-12-05T10:00' } });
 
     expect(input).toHaveAttribute('min', '2026-12-05T09:15');
-    expect(screen.getByRole('button', { name: '[ schedule ]' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'schedule' })).toBeInTheDocument();
     expect(screen.getByText('2026-12-05 10:00')).toBeInTheDocument();
   });
 
@@ -96,7 +96,7 @@ describe('scheduling in the composer', () => {
     toggle();
 
     expect(screen.queryByLabelText('Time to post at')).toBeNull();
-    expect(screen.getByRole('button', { name: '[ send ]' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'send' })).toBeInTheDocument();
   });
 
   it('sends the time, says when and clears the box', async () => {
@@ -104,7 +104,7 @@ describe('scheduling in the composer', () => {
     show();
     draft('2026-12-05T10:00');
 
-    fireEvent.click(screen.getByRole('button', { name: '[ schedule ]' }));
+    fireEvent.click(screen.getByRole('button', { name: 'schedule' }));
     const line = await screen.findByText(/Scheduled for 2026-12-05 10:00\./u);
 
     expect(line).toBeInTheDocument();
@@ -117,7 +117,7 @@ describe('scheduling in the composer', () => {
     show();
     draft('2026-12-05T09:04');
 
-    fireEvent.click(screen.getByRole('button', { name: '[ schedule ]' }));
+    fireEvent.click(screen.getByRole('button', { name: 'schedule' }));
     const refusal = await screen.findByText(/the earliest is 2026-12-05 09:05/u);
 
     expect(refusal).toBeInTheDocument();
@@ -138,7 +138,7 @@ describe('scheduling in the composer', () => {
       target: { value: '2026-12-05T10:00' },
     });
 
-    fireEvent.click(screen.getByRole('button', { name: '[ schedule ]' }));
+    fireEvent.click(screen.getByRole('button', { name: 'schedule' }));
     const line = await screen.findByText('Scheduled for 2026-12-05 10:00.', { selector: 'output' });
 
     expect(line).toBeInTheDocument();

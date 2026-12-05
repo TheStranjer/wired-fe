@@ -32,7 +32,7 @@ async function openEditComposer(page: Page): Promise<void> {
   const composer = pane(page, 'compose');
   await expect(composer.getByText(/^editing \[[a-z]\d\]: /u)).toBeVisible();
   await expect(composer.getByRole('textbox', { name: 'Post text' })).toHaveValue(ORIGINAL);
-  await expect(composer.getByRole('combobox', { name: 'Visibility' })).toBeDisabled();
+  await expect(composer.getByRole('button', { name: /^Audience: /u })).toBeDisabled();
 }
 
 test('Edit from a card menu opens a bound composer, and sending shows the edit', async ({
@@ -44,7 +44,7 @@ test('Edit from a card menu opens a bound composer, and sending shows the edit',
   await openEditComposer(page);
   const composer = pane(page, 'compose');
   await composer.getByRole('textbox', { name: 'Post text' }).fill(REWRITTEN);
-  await composer.getByRole('button', { name: '[ send ]' }).click();
+  await composer.getByRole('button', { name: 'send', exact: true }).click();
 
   await expect(pane(page, 'compose')).toHaveCount(0);
   await expect(ownCard(page)).toHaveCount(0);

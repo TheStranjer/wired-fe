@@ -97,6 +97,7 @@ function CardContent(props: PostCardProps): JSX.Element {
       <CardMedia {...props} />
       <div className={styles['meta']}>
         <PostMeta
+          card
           counts={NO_COUNTS}
           edited={props.edited}
           mine={NO_MARKS}

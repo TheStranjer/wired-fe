@@ -6,8 +6,8 @@
  * command line's does (./threadReply); a line starting with `/` runs as a
  * command with this thread active (./useThreadSend). The box starts from the
  * answered post's audience and warning (`replyDefaults`), so it shows the real
- * defaults. It has its own media (WFE-289): `[📎]` and the rows under the text
- * (src/views/MediaLines) hold files apart from the command line's pending
+ * defaults. It has its own media (WFE-289): its attach button and the rows under the text
+ * (src/views/BoxMedia) hold files apart from the command line's pending
  * media and every other box's, and a reply carries them. Success empties the
  * box and its media; a failure or a refusal shows inside it with the text and
  * the media kept. Text left unsent is kept as the draft of the reply and
@@ -25,9 +25,10 @@ import { useT } from '../../i18n/I18nProvider';
 import { composerLimits } from '../../state/composerActions';
 import { useAppDispatch, useAppState } from '../../state/StateContext';
 import { boxFormProps } from '../../views/boxFormProps';
+import { BoxMedia } from '../../views/BoxMedia';
 import { ComposerForm } from '../../views/ComposerForm';
-import { MediaLines } from '../../views/MediaLines';
 import { useComposerMedia } from '../../views/useComposerMedia';
+import { useLinesDensity } from '../../views/useLinesDensity';
 import type { WindowState } from '../../windows/model';
 
 /** The box of thread window {@link win}. */
@@ -35,6 +36,7 @@ export function ThreadInput({ win }: { readonly win: WindowState }): JSX.Element
   const state = useAppState();
   const dispatch = useAppDispatch();
   const media = useComposerMedia(win.id, win.ref.accountKey);
+  const lines = useLinesDensity(win.id);
   const { sending, error, send, activate } = useThreadSend(win, media.items);
   const { box, waiting } = useThreadDraft(win, media.items.length);
   const { fields } = box;
@@ -46,19 +48,12 @@ export function ThreadInput({ win }: { readonly win: WindowState }): JSX.Element
     <ComposerForm
       {...boxFormProps(box, limits.pollLimits)}
       allowLocal={false}
-      attachments={
-        <MediaLines
-          compact
-          items={media.items}
-          onDescribe={media.describe}
-          onFiles={media.add}
-          onRemove={media.remove}
-        />
-      }
+      attachments={<BoxMedia lines={lines} media={media} />}
       compact
       completion={completion}
       disabled={waiting}
       error={error}
+      lines={lines}
       maxCharacters={limits.maxCharacters}
       onFocus={() => {
         if (state.mode === 'navigation') {

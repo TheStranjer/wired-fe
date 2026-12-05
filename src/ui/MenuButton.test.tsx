@@ -4,9 +4,10 @@
  * navigation with wrap, selection, the ways to close it and where focus goes,
  * disabled and checkbox items, and keeping menu keys from the global hotkeys.
  */
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { GLYPHS } from './glyphs';
 import { MenuButton } from './MenuButton';
 import { openByClick, row, setup } from './menuHarness';
 
@@ -196,5 +197,34 @@ describe('MenuButton item names', () => {
     fireEvent.click(button);
 
     expect(screen.getByRole('menuitemcheckbox', { name: 'Avatars, on' })).toBeInTheDocument();
+  });
+});
+
+describe('MenuButton pixel glyphs', () => {
+  it('draws one on the button and on a row, without changing their names', () => {
+    render(
+      <MenuButton
+        glyph={null}
+        glyphName="send"
+        items={[{ id: 'a', label: 'Alpha', glyphName: 'poll' }]}
+        label="Pick one"
+        onSelect={vi.fn()}
+      />,
+    );
+    const button = screen.getByRole('button', { name: 'Pick one' });
+
+    fireEvent.click(button);
+
+    expect(button.querySelector('path')).toHaveAttribute('d', GLYPHS.send);
+    expect(screen.getByRole('menuitem', { name: 'Alpha' }).querySelector('path')).toHaveAttribute(
+      'd',
+      GLYPHS.poll,
+    );
+  });
+
+  it('cannot be opened while disabled', () => {
+    render(<MenuButton disabled glyph="▾" items={[]} label="Pick one" onSelect={vi.fn()} />);
+
+    expect(screen.getByRole('button', { name: 'Pick one' })).toBeDisabled();
   });
 });

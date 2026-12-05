@@ -5,12 +5,18 @@
  * Every function answers an index into `items`, or -1 when no item qualifies.
  */
 
+import type { GlyphName } from './glyphs';
+
 /** One row of a dropdown menu. */
 export type MenuItem = {
   /** What `onSelect` is called with. */
   readonly id: string;
   /** The visible text. */
   readonly label: string;
+  /** A decorative text glyph before the label; type-ahead matches the label alone. */
+  readonly glyph?: string | undefined;
+  /** A pixel glyph before the label (decision 20). */
+  readonly glyphName?: GlyphName | undefined;
   /** When defined the row is a checkbox item, ticked or not. */
   readonly checked?: boolean;
   /** A disabled row is shown but can be neither focused nor selected. */

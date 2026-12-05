@@ -94,7 +94,10 @@ describe('opening the composer window', () => {
 
     expect(field).toHaveValue('');
     expect(screen.getByText('0/500')).toBeInTheDocument();
-    expect(screen.queryByRole('option', { name: 'local' })).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: /^Audience: /u }));
+
+    expect(screen.queryByRole('menuitem', { name: 'local' })).toBeNull();
   });
 
   it('runs under the name /composer too', async () => {
