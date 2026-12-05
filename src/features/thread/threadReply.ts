@@ -32,6 +32,11 @@ function targetStatus(state: AppState, win: WindowState): Status | null {
   return null;
 }
 
+/** The handle of the author of {@link win}'s target post; '' while it is not on show. */
+export function replyAuthor(state: AppState, win: WindowState): string {
+  return targetStatus(state, win)?.account.acct ?? '';
+}
+
 /** The handle of the account {@link win} posts as; '' when it has none. */
 function ownHandle(state: AppState, win: WindowState): string {
   return accountByKey(state, win.ref.accountKey)?.handle ?? '';

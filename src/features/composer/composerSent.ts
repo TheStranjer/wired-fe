@@ -59,22 +59,13 @@ function confirmation(
 export function sent(dispatch: Dispatch, origin: SentWindow, created: CreatedStatus): void {
   const { windowId } = origin;
   const { closes, text } = confirmation(origin, created);
+  // Emptied before it closes, so closing keeps no draft of what was sent.
+  dispatch({ type: 'composerSent', windowId });
   if (closes) {
     dispatch({ type: 'windows', action: { type: 'close', id: windowId } });
     dispatch(printAction(STATUS_WINDOW_ID, 'info', text));
     return;
   }
-  dispatch({
-    type: 'composerEdit',
-    windowId,
-    patch: {
-      text: '',
-      spoiler: '',
-      poll: undefined,
-      mediaIds: undefined,
-      scheduleAt: undefined,
-    },
-  });
   dispatch({ type: 'composerMediaClear', windowId });
   dispatch(printAction(windowId, 'info', text));
 }

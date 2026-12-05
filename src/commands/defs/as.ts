@@ -12,8 +12,8 @@
  * window as read by that account (../followListRun, ../listensRun). Nor is
  * `/profile edit`: it opens that account's profile editor (../editProfile).
  * `/scheduled` acts on that account's scheduled posts (../scheduledRun). The
- * follow request commands (../asCommands) are likewise run as that account:
- * `/as 2 /accept @bob`. So is a command that declares `runAs`:
+ * follow request commands and `/drafts` (../asCommands) are likewise run as
+ * that account: `/as 2 /accept @bob`. So is a command that declares `runAs`:
  * `/as 2 /bookmarks`.
  */
 

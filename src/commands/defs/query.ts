@@ -14,6 +14,7 @@
  */
 
 import { t } from '../../i18n/translate';
+import { dmWindowOpen } from '../../state/dmWindow';
 import { activeAccount } from '../../state/selectors';
 import { placedRun } from '../openWindowRun';
 import { NOT_LOGGED_IN, OK, fail, syncRun } from '../outcome';
@@ -48,11 +49,7 @@ function handle(args: string, context: CommandContext): CommandOutcome {
   if (account === null) {
     return NOT_LOGGED_IN;
   }
-  context.dispatchWindows({
-    type: 'open',
-    ref: { kind: 'dm', accountKey: account.key, target },
-    title: `dm/${target}`,
-  });
+  context.dispatchWindows(dmWindowOpen(account.key, target));
   return OK;
 }
 

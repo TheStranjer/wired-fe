@@ -72,6 +72,7 @@
     "menu_composer": "Composer",
     "menu_dm": "DM…",
     "menu_dms": "Direct messages",
+    "menu_drafts": "Drafts",
     "menu_edit_profile": "Edit profile",
     "menu_existing_window": "Existing window…",
     "menu_federated": "Federated",
@@ -277,6 +278,9 @@
       "dock": {
         "not_a_float": "The focused pane is not a float",
         "summary": "Dock the focused float into the tiled panes"
+      },
+      "drafts": {
+        "summary": "List your unsent drafts"
       },
       "edit": {
         "edited": "✎ edited [{label}]",
@@ -792,6 +796,21 @@
       "no_messages": "No messages with @{target} yet. Type to start one.",
       "topic": "dm",
       "topic_with": "private conversation with {mention}"
+    },
+    "drafts": {
+      "age": "{age} ago",
+      "discard": "Discard",
+      "discard_label": "Discard draft: {label}",
+      "edit": "Edit of your post",
+      "empty": "No unsent drafts.",
+      "list_label": "Unsent drafts",
+      "message_to": "Message to @{who}",
+      "new_post": "New post",
+      "open": "Open",
+      "open_label": "Open draft: {label}",
+      "quote_of": "Quote of @{who}'s post",
+      "reply_to": "Reply to @{who}",
+      "topic": "unsent drafts"
     },
     "edit_profile": {
       "add_field": "Add field",
@@ -1321,6 +1340,11 @@
       "mute": "Mute",
       "mute_message": "Their posts are hidden from you for as long as you choose.",
       "mute_title": "Mute {handle}?"
+    },
+    "draft": {
+      "discard": "Discard",
+      "media_lost": "Attachments weren't kept.",
+      "restored": "Restored your unsent draft."
     },
     "excerpt": {
       "attachments": "({count, plural, one {# attachment} other {# attachments}})",
