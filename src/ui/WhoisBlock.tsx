@@ -6,7 +6,8 @@
  * viewer and account. Purely presentational (AGENTS.md "Layout"): the
  * feature's loader maps the API entities onto these plain props; the bio and
  * field values are hostile remote HTML and render only through
- * {@link RemoteHtml} (decision 10).
+ * {@link RemoteHtml} (decision 10). In a window drawn as cards they are
+ * content, so they follow the `bodyFont` setting (decision 16).
  */
 import type { JSX, ReactNode } from 'react';
 
@@ -89,14 +90,23 @@ function WhoisLine(props: {
   );
 }
 
+/** Remote words of the account: content in a card window, plain IRC text otherwise. */
+function Content(props: { readonly html: string; readonly card: boolean }): JSX.Element {
+  return (
+    <span className={props.card ? styles['content'] : undefined}>
+      <RemoteHtml html={props.html} inline />
+    </span>
+  );
+}
+
 /** One profile metadata row: its name, its sanitized value, and its mark. */
-function FieldLine(props: { readonly field: WhoisField }): JSX.Element {
-  const { field } = props;
+function FieldLine(props: { readonly field: WhoisField; readonly card: boolean }): JSX.Element {
+  const { field, card } = props;
   const t = useT();
   return (
     <WhoisLine indent>
       {`${field.name}: `}
-      <RemoteHtml html={field.valueHtml} inline />
+      <Content card={card} html={field.valueHtml} />
       {field.verified ? (
         <span className={styles['verified']} title={t('ui.whois_block.verified_title')}>
           <span className={styles['visuallyHidden']}>{t('ui.whois_block.verified')}</span>
@@ -150,8 +160,9 @@ function CountsLine(
 }
 
 /** The account header of a profile window, IRC whois style. */
-export function WhoisBlock(props: WhoisBlockProps): JSX.Element {
+export function WhoisBlock(props: WhoisBlockProps & { readonly card?: boolean }): JSX.Element {
   const { displayName, handle, bioHtml, fields, counts, joined, relationships, onShowList } = props;
+  const { card = false } = props;
   const t = useT();
   const words = relationshipWords(t, relationships);
   return (
@@ -159,11 +170,11 @@ export function WhoisBlock(props: WhoisBlockProps): JSX.Element {
       <WhoisLine>{`${displayName} (@${handle})`}</WhoisLine>
       {bioHtml === '' ? undefined : (
         <WhoisLine indent>
-          <RemoteHtml html={bioHtml} inline />
+          <Content card={card} html={bioHtml} />
         </WhoisLine>
       )}
       {fields.map((field, index) => (
-        <FieldLine field={field} key={`${field.name}-${String(index)}`} />
+        <FieldLine card={card} field={field} key={`${field.name}-${String(index)}`} />
       ))}
       <CountsLine counts={counts} handle={handle} joined={joined} onShowList={onShowList} />
       {words.length === 0 ? undefined : <WhoisLine indent>{words.join(' · ')}</WhoisLine>}

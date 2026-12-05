@@ -23,6 +23,7 @@ import { PLACEMENTS } from '../../state/placement';
 import { capabilitiesFor } from '../../state/selectors';
 import { SETTING_KEYS, type SettingKey } from '../../state/settingKeys';
 import {
+  BODY_FONTS,
   CLOCK_FORMATS,
   DENSITIES,
   type Settings,
@@ -61,7 +62,7 @@ function listed(context: CommandContext, meta: SettingKey): string {
 type BooleanKey = 'avatars' | 'effects' | 'expandMedia' | 'images';
 
 /** The listed keys whose value is one of a few words. */
-type EnumKey = 'clockFormat' | 'defaultVisibility' | 'density' | 'theme';
+type EnumKey = 'bodyFont' | 'clockFormat' | 'defaultVisibility' | 'density' | 'theme';
 
 /** The patch turning the boolean knob {@link key} to {@link value}. */
 function booleanPatch(key: BooleanKey, value: boolean): Partial<Settings> {
@@ -86,18 +87,19 @@ function booleanTurn(key: BooleanKey, raw: string): Turn | null {
   return { patch: booleanPatch(key, value), word: shown(value) };
 }
 
+/** The patch each enum knob makes of a word, or null for a word it does not list. */
+const ENUM_PATCHES: Record<EnumKey, (raw: string) => Partial<Settings> | null> = {
+  bodyFont: (raw) => (isOneOf(BODY_FONTS, raw) ? { bodyFont: raw } : null),
+  clockFormat: (raw) => (isOneOf(CLOCK_FORMATS, raw) ? { clockFormat: raw } : null),
+  defaultVisibility: (raw) => (isOneOf(VISIBILITIES, raw) ? { defaultVisibility: raw } : null),
+  density: (raw) => (isOneOf(DENSITIES, raw) ? { density: raw } : null),
+  theme: (raw) => (isOneOf(THEMES, raw) ? { theme: raw } : null),
+};
+
 /** Turn an enum knob: the word, if the knob lists it, becomes the patch and prints as itself. */
 function enumTurn(key: EnumKey, raw: string): Turn | null {
-  switch (key) {
-    case 'clockFormat':
-      return isOneOf(CLOCK_FORMATS, raw) ? { patch: { clockFormat: raw }, word: raw } : null;
-    case 'defaultVisibility':
-      return isOneOf(VISIBILITIES, raw) ? { patch: { defaultVisibility: raw }, word: raw } : null;
-    case 'density':
-      return isOneOf(DENSITIES, raw) ? { patch: { density: raw }, word: raw } : null;
-    case 'theme':
-      return isOneOf(THEMES, raw) ? { patch: { theme: raw }, word: raw } : null;
-  }
+  const patch = ENUM_PATCHES[key](raw);
+  return patch === null ? null : { patch, word: raw };
 }
 
 /** Turn a placement knob: the word, if it is a placement, becomes the patch and prints as itself. */

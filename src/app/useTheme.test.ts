@@ -8,8 +8,8 @@
 import { renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { useTheme } from './useTheme';
-import type { Theme } from '../state/settings';
+import { useBodyFont, useTheme } from './useTheme';
+import type { BodyFont, Theme } from '../state/settings';
 
 /** The document root's theme attribute as it stands. */
 function themeAttribute(): string | undefined {
@@ -115,5 +115,30 @@ describe(useTheme, () => {
     });
 
     expect(effectsAttribute()).toBeUndefined();
+  });
+});
+
+describe(useBodyFont, () => {
+  afterEach(() => {
+    delete document.documentElement.dataset['bodyFont'];
+  });
+
+  it('follows the setting, leaving no attribute for mono', () => {
+    const { rerender } = renderHook(
+      ({ bodyFont }: { bodyFont: BodyFont }) => {
+        useBodyFont(bodyFont);
+      },
+      { initialProps: { bodyFont: 'mono' } },
+    );
+
+    expect(document.documentElement).not.toHaveAttribute('data-body-font');
+
+    rerender({ bodyFont: 'prose' });
+
+    expect(document.documentElement).toHaveAttribute('data-body-font', 'prose');
+
+    rerender({ bodyFont: 'mono' });
+
+    expect(document.documentElement).not.toHaveAttribute('data-body-font');
   });
 });

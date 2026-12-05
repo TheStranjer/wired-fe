@@ -89,7 +89,7 @@ function CardContent(props: PostCardProps): JSX.Element {
         />
       </div>
       <CardPreview {...props} />
-      {quote === null ? undefined : <QuoteBlock {...quote} />}
+      {quote === null ? undefined : <QuoteBlock {...quote} card />}
       {poll === null ? undefined : (
         <PollView clockFormat={props.clockFormat} label={props.label} poll={poll} />
       )}

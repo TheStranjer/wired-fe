@@ -180,6 +180,7 @@ describe('the settings', () => {
 
     expect(next.settings).toStrictEqual({
       avatars: true,
+      bodyFont: 'mono',
       clockFormat: '12h',
       defaultVisibility: 'public',
       density: 'cards',

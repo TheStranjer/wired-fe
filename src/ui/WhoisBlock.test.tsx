@@ -50,6 +50,13 @@ describe(WhoisBlock, () => {
     expect(container.querySelector('script')).toBeNull();
   });
 
+  it('reads the bio and field values the same in a card window', () => {
+    const { container } = render(<WhoisBlock {...BASE_PROPS} card />);
+
+    expect(lines(container)[1]).toBe('***   close the world');
+    expect(lines(container)[3]).toBe('***   pronouns: none');
+  });
+
   it('omits the bio line when the account has none', () => {
     const { container } = render(<WhoisBlock {...BASE_PROPS} bioHtml="" />);
 
