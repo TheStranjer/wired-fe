@@ -30,11 +30,13 @@ const RelationshipListSchema: v.GenericSchema<unknown, readonly Relationship[]> 
 /** What {@link accountStatuses} asks for besides the account: a page, and filters. */
 type StatusesOptions = {
   /** The page to fetch; omitted when undefined. */
-  readonly page?: PageRequest;
+  readonly page?: PageRequest | undefined;
   /** True sends `exclude_replies=true`; false or undefined omits the parameter. */
   readonly excludeReplies?: boolean;
   /** True sends `pinned=true`; false or undefined omits the parameter. */
   readonly pinned?: boolean;
+  /** True sends `only_media=true`; false or undefined omits the parameter. */
+  readonly onlyMedia?: boolean;
 };
 
 /** The account of {@link session}: the user its token belongs to. Mastodon's
@@ -129,12 +131,15 @@ function statusesQuery(options: StatusesOptions): Record<string, QueryValue> {
   if (options.pinned === true) {
     query['pinned'] = true;
   }
+  if (options.onlyMedia === true) {
+    query['only_media'] = true;
+  }
   return query;
 }
 
 /** One page of the posts of account {@link id}, newest first: `options.page`
- * picks the page, and `options.excludeReplies` and `options.pinned` narrow
- * the list only when set to true. The answer's `Link` header is wrapped by
+ * picks the page, and `options.excludeReplies`, `options.pinned` and
+ * `options.onlyMedia` narrow the list only when set to true. The answer's `Link` header is wrapped by
  * {@link toPage}. {@link signal} can cancel the request, which answers the
  * `aborted` error. */
 export async function accountStatuses(

@@ -10,7 +10,7 @@ import type { Page, PageRequest } from '../api/page';
 import { t } from '../i18n/translate';
 import { type Result, ok } from '../lib/result';
 import { type PrintAction, printAction } from '../state/appState';
-import type { LineData } from '../state/buffer';
+import { isPinned, type LineData } from '../state/buffer';
 
 /** The most pages one catch-up reads: the newest, and four below it. */
 const MAX_CATCH_UP_PAGES = 5;
@@ -61,9 +61,13 @@ export async function fetchSince<T>(since: Since<T>): Promise<Result<Caught<T>, 
   return ok({ items, gap: true });
 }
 
-/** The id of the newest post or notification on {@link lines}; null when they hold neither. */
+/**
+ * The id of the newest post or notification on {@link lines}, the pinned footer
+ * aside; null when they hold neither.
+ */
 export function newestId(lines: readonly LineData[]): string | null {
-  const line = lines.findLast((one) => one.kind !== 'system');
+  const paged = lines.filter((one) => !isPinned(one));
+  const line = paged.findLast((one) => one.kind !== 'system');
   if (line === undefined) {
     return null;
   }

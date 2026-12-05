@@ -10,6 +10,7 @@
  */
 
 import type { Account } from '../api/schemas/account';
+import type { ProfileTab } from '../lib/profileTab';
 import type { WindowsAction } from '../windows/reducer';
 
 /** The open variant of the window list's vocabulary, which this builds. */
@@ -18,15 +19,17 @@ type OpenAction = Extract<WindowsAction, { readonly type: 'open' }>;
 /**
  * The window-list transition that opens the profile window of {@link account},
  * owned by the window-list state {@link accountKey} names (null only when a
- * click happens somewhere no account owns).
+ * click happens somewhere no account owns), on {@link tab} when one is asked.
  */
 export function profileWindowOpen(
   account: Pick<Account, 'id' | 'acct'>,
   accountKey: string | null,
+  tab?: ProfileTab,
 ): OpenAction {
   return {
     type: 'open',
     ref: { kind: 'profile', accountKey, target: account.id },
     title: `@${account.acct}`,
+    ...(tab === undefined ? {} : { tab }),
   };
 }

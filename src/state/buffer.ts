@@ -48,6 +48,8 @@ export type PostLineData = {
   /** Every account that saw this line, the acting one first (a feed's merge, WFE-226);
    * omitted when only the fetching account did. */
   readonly seenBy?: readonly string[];
+  /** A line of a profile's pinned footer, which stays at the bottom of the scrollback. */
+  readonly pinned?: true;
 };
 
 /** One notification in the scrollback, the notifications window's line. */
@@ -93,10 +95,12 @@ export type Buffer = {
   readonly feed?: FeedData;
   /** A follows window's accounts; absent elsewhere. */
   readonly follows?: FollowData;
-  /** Which filtered list a notifications window holds (./notificationFilter); absent: unfiltered. */
+  /** Which list a notifications or profile window holds (./notificationFilter); absent: the default. */
   readonly listKey?: string;
   /** A follow requests window's accounts, in server order; absent elsewhere. */
   readonly accounts?: readonly Account[];
+  /** The pinned footer has been filled; absent until then, and in every other window. */
+  readonly pinsLoaded?: true;
 };
 
 /** The most lines one buffer holds; older lines drop off the top to make room. */
@@ -127,6 +131,20 @@ export function capLines(lines: readonly LineData[]): readonly LineData[] {
   return lines.slice(lines.length - SCROLLBACK_LIMIT);
 }
 
+/** Whether {@link line} belongs to the pinned footer. */
+export function isPinned(line: LineData): boolean {
+  return line.kind === 'post' && line.pinned === true;
+}
+
+/** {@link lines} with {@link added} at the bottom, above the pinned footer if there is one. */
+export function joinBottom(
+  lines: readonly LineData[],
+  added: readonly LineData[],
+): readonly LineData[] {
+  const footer = lines.findIndex(isPinned);
+  return footer < 0 ? [...lines, ...added] : lines.toSpliced(footer, 0, ...added);
+}
+
 /**
  * Append a client message at the bottom of the scrollback, keyed `sys:<seq>`,
  * and cap the result. `seq` is the caller's client-message counter, so keys
@@ -144,7 +162,7 @@ export function appendSystem(
   seq: number,
 ): Buffer {
   const entry: SystemLineData = { kind: 'system', key: `sys:${String(seq)}`, ...line };
-  return { ...buffer, lines: capLines([...buffer.lines, entry]) };
+  return { ...buffer, lines: capLines(joinBottom(buffer.lines, [entry])) };
 }
 
 /**

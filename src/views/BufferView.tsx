@@ -5,11 +5,15 @@
  * line that stays on screen keeps its DOM. An unknown window reads as the empty
  * buffer, so a window that has just closed renders nothing rather than throwing.
  * Scrolling to the very top asks the reducer for that window's older history;
- * whichever loader owns the window answers the ask (see ./useTimeline).
+ * whichever loader owns the window answers the ask (see ./useTimeline). The
+ * pinned lines at the end of a profile's buffer sit in their own titled footer.
  */
-import type { JSX } from 'react';
+import { type JSX, useId } from 'react';
 
+import styles from './BufferView.module.css';
 import { LineView } from './LineView';
+import { useT } from '../i18n/I18nProvider';
+import { isPinned, type LineData } from '../state/buffer';
 import { bufferFor } from '../state/selectors';
 import { useAppDispatch, useAppState } from '../state/StateContext';
 import { Scrollback } from '../ui/Scrollback';
@@ -20,6 +24,39 @@ type BufferViewProps = {
   /** Accessible name of the log region, e.g. "home timeline". */
   readonly label: string;
 };
+
+/** {@link lines} of window {@link windowId}, each drawn by its own view. */
+function viewsOf(lines: readonly LineData[], windowId: string): JSX.Element[] {
+  return lines.map((line) => <LineView key={line.key} line={line} windowId={windowId} />);
+}
+
+/** The pinned lines under their title. */
+function PinnedFooter(props: {
+  readonly lines: readonly LineData[];
+  readonly windowId: string;
+}): JSX.Element {
+  const { lines, windowId } = props;
+  const headingId = useId();
+  const t = useT();
+  return (
+    <section aria-labelledby={headingId} className={styles['pinned']}>
+      <h3 className={styles['heading']} id={headingId}>
+        {t('views.pinned.heading')}
+      </h3>
+      {viewsOf(lines, windowId)}
+    </section>
+  );
+}
+
+/** The scrollback's children: the paged lines, then the pinned footer if there is one. */
+function childrenOf(lines: readonly LineData[], windowId: string): JSX.Element[] {
+  const at = lines.findIndex(isPinned);
+  if (at < 0) {
+    return viewsOf(lines, windowId);
+  }
+  const footer = <PinnedFooter key="pinned" lines={lines.slice(at)} windowId={windowId} />;
+  return [...viewsOf(lines.slice(0, at), windowId), footer];
+}
 
 /** The scrollback of one window: its buffer's lines, oldest first. */
 export function BufferView(props: BufferViewProps): JSX.Element {
@@ -33,9 +70,7 @@ export function BufferView(props: BufferViewProps): JSX.Element {
         dispatch({ type: 'requestOlder', windowId });
       }}
     >
-      {lines.map((line) => (
-        <LineView key={line.key} line={line} windowId={windowId} />
-      ))}
+      {childrenOf(lines, windowId)}
     </Scrollback>
   );
 }

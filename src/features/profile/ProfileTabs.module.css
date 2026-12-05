@@ -1,0 +1,32 @@
+/* The profile tab row: chrome under the whois block, in every density. */
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space);
+  padding: var(--space);
+  border-bottom: var(--border-width) solid var(--color-border-idle);
+}
+
+.tab {
+  padding: 0 var(--space);
+  border: var(--border-width) solid var(--color-border-idle);
+  background: none;
+  color: var(--color-dim);
+  font: inherit;
+  cursor: pointer;
+}
+
+.tab:hover,
+.tab:focus-visible {
+  color: var(--color-fg);
+}
+
+.tab:focus-visible {
+  outline: 1px solid var(--color-dim);
+}
+
+.tab[aria-selected='true'] {
+  border-color: var(--color-border-focus);
+  color: var(--color-accent);
+}

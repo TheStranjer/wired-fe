@@ -496,6 +496,11 @@
         "usage": "/sync | /sync primary '<handle>' | /sync fallback add|rm|up '<handle>' | /sync off | /sync on | /sync now",
         "usage_error": "Usage: {usage}"
       },
+      "tab": {
+        "no_tabs": "This window has no tabs",
+        "summary": "Cycle the focused window's tabs",
+        "which": "Say which way to go"
+      },
       "tag": {
         "not_a_hashtag": "Not a hashtag: {input}",
         "summary": "Open a hashtag timeline",
@@ -579,7 +584,7 @@
       },
       "whois": {
         "summary": "Open an account's profile window; /profile {edit} changes your own",
-        "usage": "/whois [label | @user@host | {edit}]"
+        "usage": "/whois [label | @user@host] [posts|replies|media] | {edit}"
       },
       "win": {
         "cannot_move": "Can't move this window there",
@@ -892,7 +897,13 @@
       "window_closed": "window closed"
     },
     "profile": {
-      "log_label": "profile"
+      "log_label": "profile",
+      "tab": {
+        "media": "Media",
+        "posts": "Posts",
+        "replies": "Posts & replies"
+      },
+      "tabs_label": "Profile tabs"
     },
     "registration": {
       "agreement": "I agree to the rules and terms of this instance",
@@ -1046,7 +1057,8 @@
       "you": "you"
     },
     "card_head": {
-      "dm_strip": "✉ DM  {from}{count, plural, =0 {} other { → {to}}}"
+      "dm_strip": "✉ DM  {from}{count, plural, =0 {} other { → {to}}}",
+      "pinned": "pinned"
     },
     "confirm_dialog": {
       "cancel": "Cancel"
@@ -1171,6 +1183,7 @@
       "you_reacted": "you reacted with {name}"
     },
     "post_row_head": {
+      "pinned": "pinned",
       "reply_to": "↳ re {label}:"
     },
     "prompt_dialog": {
@@ -1293,6 +1306,9 @@
     },
     "paging": {
       "no_account": "No account for this window"
+    },
+    "pinned": {
+      "heading": "Pinned"
     },
     "poll": {
       "add_option": "[+ option]",

@@ -56,12 +56,13 @@ export function toSnapshot(state: DeskState, now: number): DeskSnapshot {
     updatedAt: now,
     windows: state.windows.windows
       .filter((win) => win.id !== STATUS_WINDOW_ID && !anonIds.has(win.id))
-      .map(({ id, title, ref, display, filter }) => ({
+      .map(({ id, title, ref, display, filter, tab }) => ({
         id,
         title,
         ref,
         display,
         ...(filter === undefined ? {} : { filter }),
+        ...(tab === undefined ? {} : { tab }),
       })),
     layout: {
       desktops: withoutAnonPanes(state.layout, anonIds),
@@ -99,6 +100,7 @@ function keptWindows(
       highlight: false,
       display: cleanDisplay(win.display),
       ...(win.filter === undefined ? {} : { filter: win.filter }),
+      ...(win.tab === undefined ? {} : { tab: win.tab }),
     }));
 }
 

@@ -30,6 +30,8 @@ export type CardHeadProps = {
   readonly dm: DmStrip | null;
   /** The account the item came through; null when the window marks none. */
   readonly via: Via | null;
+  /** True on a card of a profile's pinned footer, which says so. */
+  readonly pinned?: boolean | undefined;
 };
 
 /**
@@ -44,6 +46,9 @@ export function CardHead(props: CardHeadProps): JSX.Element {
   return (
     <div className={styles['head']}>
       <span className={labelClass}>{`[${label}]`}</span>
+      {props.pinned === true ? (
+        <span className={styles['pinned']}>{t('ui.card_head.pinned')}</span>
+      ) : undefined}
       {dm === null ? undefined : (
         <span className={styles['dm']}>
           {t('ui.card_head.dm_strip', { from: dm.from, count: dm.to.length, to: dm.to.join(', ') })}
