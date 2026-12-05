@@ -17,9 +17,9 @@ import { installFakeLocale } from '../test/i18n';
 const PUSH_EN =
   'A push follows the last change by 3 seconds; /sync now pulls and pushes at once, /sync off and /sync on switch it.';
 
-/** The English sources line of `/help feeds`, as before. */
+/** The English sources line of `/help feeds`. */
 const SOURCES_EN =
-  'Sources are home, mentions, dms, notifications, local, federated and tag:<name>.';
+  'Sources are home, mentions, dms, notifications, local, federated, bookmarks and tag:<name>.';
 
 /** The English description of the `replyIn` setting, as before. */
 const REPLY_IN_EN = 'Where a reply composer opens: here, vsplit, split, float or hidden';

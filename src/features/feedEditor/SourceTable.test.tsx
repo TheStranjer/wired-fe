@@ -36,13 +36,33 @@ describe(SourceTable, () => {
       within(table)
         .getAllByRole('columnheader')
         .map((cell) => cell.textContent),
-    ).toStrictEqual(['account', 'home', 'mentions', 'dms', 'notifications', 'local', 'federated']);
+    ).toStrictEqual([
+      'account',
+      'home',
+      'mentions',
+      'dms',
+      'notifications',
+      'local',
+      'federated',
+      'bookmarks',
+    ]);
     expect(
       within(table)
         .getAllByRole('rowheader')
         .map((cell) => cell.textContent),
     ).toStrictEqual(['@lain@wired.example', '@alice@wired.example']);
-    expect(within(table).getAllByRole('checkbox')).toHaveLength(12);
+    expect(within(table).getAllByRole('checkbox')).toHaveLength(14);
+  });
+
+  it('ticks bookmarks as a source of its own', () => {
+    const onToggle = renderTable(new Set());
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'bookmarks of @alice@wired.example' }));
+
+    expect(onToggle).toHaveBeenCalledExactlyOnceWith({
+      accountKey: ALICE.key,
+      source: 'bookmarks',
+    });
   });
 
   it('ticks the sources the draft reads, and only those', () => {

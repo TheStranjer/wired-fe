@@ -94,6 +94,7 @@ describe('a post reaching a feed', () => {
     ['dms', ['public'], false],
     ['mentions', ['user'], false],
     ['notifications', ['user'], false],
+    ['bookmarks', ['user'], false],
   ] as const)('reaches source %s from %j: %s', (source, streams, reaches) => {
     expect(itemsFor(heard(source, arriving(streams)), feedWindowId('f1')) !== null).toBe(reaches);
   });

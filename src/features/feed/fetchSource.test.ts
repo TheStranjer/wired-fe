@@ -10,6 +10,8 @@ import { HttpResponse, type JsonBodyType, http } from 'msw';
 import { describe, expect, it } from 'vitest';
 
 import { type Ask, fetchSourcePage } from './fetchSource';
+import type { FeedItem } from '../../state/feedItem';
+import { mergeItems } from '../../state/feedMerge';
 import type { FeedSource, FeedSourceRef } from '../../state/feeds';
 import { ALICE, wireConversation } from '../../test/dmWindow';
 import { notification, status } from '../../test/fixtures';
@@ -51,6 +53,12 @@ async function itemsOf(source: FeedSource, ask: Ask = ASK): Promise<readonly unk
     throw new Error(`the ${source} source failed`);
   }
   return result.value.items;
+}
+
+/** The feed items of {@link source}, as the merge engine takes them. */
+async function mergeable(source: FeedSource): Promise<readonly FeedItem[]> {
+  const result = await fetchSourcePage(ref(source), ASK);
+  return result.ok ? result.value.items : [];
 }
 
 describe(fetchSourcePage, () => {
@@ -107,6 +115,33 @@ describe(fetchSourcePage, () => {
     const items = await itemsOf('dms');
 
     expect(items).toMatchObject([{ kind: 'post', accountKey: KEY, status: { id: '8' } }]);
+  });
+
+  it('reads bookmarks as posts, paging by the bookmark id the Link header names', async () => {
+    const seen = serve('/api/v1/bookmarks', [status('2')], {
+      Link: `<${ORIGIN}/api/v1/bookmarks?max_id=900>; rel="next"`,
+    });
+    const ask: Ask = { ...ASK, page: { cursor: { max_id: '950' }, limit: 40 } };
+
+    const result = await fetchSourcePage(ref('bookmarks'), ask);
+
+    expect(seen.map((url) => url.searchParams.get('max_id'))).toStrictEqual(['950']);
+    expect(result).toMatchObject({
+      ok: true,
+      value: {
+        items: [{ kind: 'post', accountKey: KEY, source: ref('bookmarks'), status: { id: '2' } }],
+        links: { next: { max_id: '900' } },
+      },
+    });
+  });
+
+  it('merges bookmarks with another source by the date of the post', async () => {
+    serve('/api/v1/bookmarks', [status('old', { created_at: '2020-01-01T00:00:00.000Z' })]);
+    serve('/api/v1/timelines/home', [status('new')]);
+
+    const merged = mergeItems(await mergeable('bookmarks'), await mergeable('home'));
+
+    expect(merged).toMatchObject([{ status: { id: 'new' } }, { status: { id: 'old' } }]);
   });
 
   it('sends the cursor and answers the next one from the Link header', async () => {

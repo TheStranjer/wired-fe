@@ -73,6 +73,7 @@ describe(feedProvider, () => {
       '@lain@wired.example:notifications',
     ]);
     expect(candidates('/feed new main *:home @l')).toStrictEqual([
+      '@lain@wired.example:bookmarks',
       '@lain@wired.example:dms',
       '@lain@wired.example:federated',
       '@lain@wired.example:home',

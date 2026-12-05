@@ -11,9 +11,12 @@ import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
 
 import { type ToggleCommand, runStatusToggle } from './statusToggle';
+import type { Status } from '../api/schemas/status';
+import type { AppAction } from '../state/reducer';
 import { status } from '../test/fixtures';
 import { FOREIGN_WIRE, ORIGIN, homeContext, serveStatusActions } from '../test/homeWindow';
 import { server } from '../test/server';
+import { TOGGLE_FEATURES as FEATURES, TOGGLE_UNDOS as UNDOS } from '../test/toggleCases';
 
 /** lain's post, every flag off: the fixture's own author is lain. */
 const POST = status('p');
@@ -24,45 +27,11 @@ const BOOST = status('b', { reblog: POST });
 /** A post of somebody else's, which no pin command may touch. */
 const FOREIGN = status('q', { account: FOREIGN_WIRE });
 
-/**
- * The four features: the command that moves the flag, the flag itself, the two
- * endpoints it posts to, and the mark and verb the window prints.
- */
-const FEATURES = [
-  {
-    command: 'fav',
-    flag: 'favourited',
-    on: 'favourite',
-    off: 'unfavourite',
-    mark: '★',
-    verb: 'favourited',
-  },
-  {
-    command: 'boost',
-    flag: 'reblogged',
-    on: 'reblog',
-    off: 'unreblog',
-    mark: '⟳',
-    verb: 'boosted',
-  },
-  {
-    command: 'bookmark',
-    flag: 'bookmarked',
-    on: 'bookmark',
-    off: 'unbookmark',
-    mark: '🔖',
-    verb: 'bookmarked',
-  },
-  { command: 'pin', flag: 'pinned', on: 'pin', off: 'unpin', mark: '📌', verb: 'pinned' },
-] as const;
-
-/** The four undo commands: the path they always send and what they print. */
-const UNDOS: readonly (readonly [ToggleCommand, string, string])[] = [
-  ['unfav', 'unfavourite', '★ unfavourited'],
-  ['unboost', 'unreblog', '⟳ unboosted'],
-  ['unbookmark', 'unbookmark', '🔖 unbookmarked'],
-  ['unpin', 'unpin', '📌 unpinned'],
-];
+/** The broadcast {@link command} dispatches: only a bookmark toggle names whose list moved. */
+function shared(command: ToggleCommand, answered: Status): AppAction {
+  const bookmarker = command.endsWith('bookmark') ? { bookmarkedBy: `${ORIGIN}#1` } : {};
+  return { type: 'statusUpdated', status: answered, ...bookmarker };
+}
 
 describe(runStatusToggle, () => {
   it.each(FEATURES)('/$command puts $flag on and shares the answered post', async (feature) => {
@@ -74,7 +43,7 @@ describe(runStatusToggle, () => {
 
     expect(outcome).toStrictEqual({ ok: true });
     expect(paths).toStrictEqual([`/api/v1/statuses/p/${feature.on}`]);
-    expect(context.dispatch).toHaveBeenCalledWith({ type: 'statusUpdated', status: answered });
+    expect(context.dispatch).toHaveBeenCalledWith(shared(feature.command, answered));
     expect(context.print).toHaveBeenCalledWith(`${feature.mark} ${feature.verb} [a0]`);
   });
 
@@ -96,7 +65,7 @@ describe(runStatusToggle, () => {
 
     expect(outcome).toStrictEqual({ ok: true });
     expect(paths).toStrictEqual([`/api/v1/statuses/p/${off}`]);
-    expect(context.dispatch).toHaveBeenCalledWith({ type: 'statusUpdated', status: POST });
+    expect(context.dispatch).toHaveBeenCalledWith(shared(command, POST));
     expect(context.print).toHaveBeenCalledWith(`${printed} [a0]`);
   });
 

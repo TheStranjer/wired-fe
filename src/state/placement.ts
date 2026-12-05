@@ -34,6 +34,7 @@ export const PLACEABLE_KINDS: readonly WindowKind[] = [
   'local',
   'federated',
   'notifications',
+  'bookmarks',
   'thread',
   'hashtag',
   'profile',

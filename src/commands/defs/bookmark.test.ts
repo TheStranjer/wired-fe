@@ -31,7 +31,11 @@ describe('/bookmark', () => {
 
     expect(outcome).toStrictEqual({ ok: true });
     expect(paths).toStrictEqual(['/api/v1/statuses/p/bookmark']);
-    expect(context.dispatch).toHaveBeenCalledWith({ type: 'statusUpdated', status: answered });
+    expect(context.dispatch).toHaveBeenCalledWith({
+      type: 'statusUpdated',
+      status: answered,
+      bookmarkedBy: 'https://wired.example#1',
+    });
     expect(context.print).toHaveBeenCalledWith('🔖 bookmarked [a0]');
   });
 

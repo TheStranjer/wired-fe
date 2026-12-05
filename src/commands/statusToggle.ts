@@ -6,12 +6,12 @@
  * selection, a boost resolving to its original — and the flag the status
  * carries decides which way a bare toggle goes. One
  * `POST /api/v1/statuses/<id>/<action>` follows; the status the instance
- * answers replaces the post in every scrollback, and a boost answers with the
- * wrapper it made, so the original inside it is what travels. The window
- * prints the toggle's mark, its verb and the label of the line the post was
- * seen on; a refusal or a failed call comes back as the message instead, with
- * nothing sent. Pinning belongs to the author alone: `/pin` and `/unpin` both
- * refuse a post of anybody else before the request leaves.
+ * answers replaces the post in every scrollback (a bookmark toggle also moves
+ * it in or out of bookmarks windows), and a boost answers with its wrapper, so
+ * the original inside travels. The window prints the toggle's mark, its verb
+ * and the label of the line the post was seen on; a refusal or a failed call
+ * comes back as the message instead, with nothing sent. Pinning belongs to the
+ * author alone: `/pin` and `/unpin` refuse anybody else's post before sending.
  */
 
 import { OK, fail } from './outcome';
@@ -24,6 +24,7 @@ import type { ApiSession } from '../api/session';
 import type { MessageKey } from '../i18n/messages';
 import { t } from '../i18n/translate';
 import { type Result, err, ok } from '../lib/result';
+import { statusUpdatedAction } from '../state/bufferBroadcast';
 import { accountByKey } from '../state/selectors';
 
 /** The four flags of a post a toggle moves. */
@@ -46,10 +47,7 @@ type Toggle = {
 };
 
 /** The command's feature and whether it only ever takes the flag back. */
-type Route = {
-  readonly feature: ToggleFeature;
-  readonly undo: boolean;
-};
+type Route = { readonly feature: ToggleFeature; readonly undo: boolean };
 
 /** One toggle settled: what to send for which post, and what to print. */
 type Move = {
@@ -59,6 +57,8 @@ type Move = {
   readonly label: string;
   readonly session: ApiSession;
   readonly id: string;
+  /** The account whose bookmarks move; null for the other toggles. */
+  readonly bookmarker: string | null;
 };
 
 /** The four toggles, under the names their commands are named for. */
@@ -152,6 +152,7 @@ function prepare(
     label: targetLabel(context, target.status),
     session: target.session,
     id: target.status.id,
+    bookmarker: feature === 'bookmark' ? target.accountKey : null,
   });
 }
 
@@ -165,7 +166,8 @@ async function apply(move: Move, context: CommandContext): Promise<CommandOutcom
   if (!answered.ok) {
     return fail(describeApiError(answered.error));
   }
-  context.dispatch({ type: 'statusUpdated', status: answered.value.reblog ?? answered.value });
+  const status = answered.value.reblog ?? answered.value;
+  context.dispatch(statusUpdatedAction(status, move.bookmarker));
   context.print(
     t('commands.status_moved', { mark: move.mark, word: move.word, label: move.label }),
   );

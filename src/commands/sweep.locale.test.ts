@@ -96,7 +96,7 @@ describe('the command layer in another language', () => {
       'XX sync primary fallback add|rm|up <handle>',
     ]);
     expect(lookupTopic('feeds')?.lines[2]).toBe(
-      'XX sources home, mentions, dms, notifications, local, federated tag:<name>',
+      'XX sources home, mentions, dms, notifications, local, federated, bookmarks tag:<name>',
     );
   });
 

@@ -125,12 +125,15 @@ export type AccountWindowOptions = {
    * WFE-283): the window kind's own posting, or false to ignore the text.
    */
   readonly postsText: TextPoster | false;
+  /** Whose window it opens; omitted: the active account's. */
+  readonly account?: (context: CommandContext) => StoredAccount | null;
 };
 
 /**
  * A command's run that dispatches {@link open}'s transition for the active
- * account, titled against the active account key, and refuses with the
- * not-logged-in message when there is no account. `--in` places the window.
+ * account (or the one {@link options} picks), titled against the active account
+ * key, and refuses with the not-logged-in message when there is no account.
+ * `--in` places the window.
  * With {@link options}' `postsText` the arguments left after `--in` are
  * posted as that account through that poster, as typing them in the opened
  * window would; otherwise they are ignored.
@@ -140,7 +143,8 @@ export function accountWindowRun(
   options: AccountWindowOptions = { postsText: false },
 ): CommandDefinition['run'] {
   return placedRun(async (args, context) => {
-    const account = activeAccount(context.state);
+    const account =
+      options.account === undefined ? activeAccount(context.state) : options.account(context);
     if (account === null) {
       return NOT_LOGGED_IN;
     }
