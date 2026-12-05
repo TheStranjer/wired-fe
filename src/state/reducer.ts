@@ -27,6 +27,7 @@ import { type FollowAction, applyFollowAction } from './followActions';
 import type { LanguageMenuAction } from './languageMenu';
 import type { RelistAction } from './notificationFilter';
 import { type PlaceAction, placeReducer } from './placeAction';
+import type { ReportAction } from './report';
 import type { SignInAction } from './signIn';
 import { isSmallAction, smallReducer } from './smallActions';
 import type { StartMenuAction } from './startMenu';
@@ -45,6 +46,7 @@ export type AppAction =
   | AccountPickAction
   | StartMenuAction
   | LanguageMenuAction
+  | ReportAction
   | PlaceAction
   | BufferAction
   | FollowAction

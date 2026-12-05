@@ -1,0 +1,92 @@
+/* The report dialog and its follow-up; the box itself is Overlay's. */
+
+.title {
+  margin: 0;
+  font: inherit;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
+/* The fields scroll, so a long list of posts never pushes the buttons off. */
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space);
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0 var(--space);
+  border: var(--border-width) solid var(--color-dim);
+}
+
+.legend {
+  padding: 0 var(--space);
+  color: var(--color-accent);
+}
+
+.choice {
+  display: flex;
+  gap: var(--space);
+  align-items: center;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.choice input {
+  accent-color: var(--color-accent);
+}
+
+.hint {
+  color: var(--color-dim);
+  overflow-wrap: anywhere;
+}
+
+.comment {
+  display: flex;
+  flex-direction: column;
+}
+
+.text {
+  border: var(--border-width) solid var(--color-dim);
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font: inherit;
+  resize: vertical;
+}
+
+.error {
+  margin: 0;
+  color: var(--color-error);
+  overflow-wrap: anywhere;
+}
+
+.buttons {
+  display: flex;
+  gap: var(--space);
+  justify-content: flex-end;
+}
+
+.button {
+  padding: 0 calc(var(--space) * 2);
+  border: var(--border-width) solid var(--color-dim);
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font: inherit;
+  cursor: pointer;
+}
+
+.button:hover {
+  border-color: var(--color-border-focus);
+}
+
+.button:focus-visible,
+.text:focus-visible,
+.choice input:focus-visible {
+  outline: var(--border-width-focus) solid var(--color-accent);
+}

@@ -11,6 +11,7 @@
  */
 import type { JSX } from 'react';
 
+import { ProfileMenu } from './ProfileMenu';
 import { RemoteHtml } from './RemoteHtml';
 import styles from './WhoisBlock.module.css';
 import { WhoisLine } from './WhoisLine';
@@ -59,10 +60,12 @@ export type WhoisBlockProps = {
   readonly onShowList: (which: FollowList) => void;
   /** Set only on the viewer's own profile: adds the Edit profile button, which calls it. */
   readonly onEdit?: ((click: ClickModifiers) => void) | undefined;
+  /** Report the account; absent (your own, or signed out) shows no menu. */
+  readonly onReport?: (() => void) | undefined;
 };
 
 /** The account's own data in {@link WhoisBlockProps}: everything but the handlers. */
-export type WhoisData = Omit<WhoisBlockProps, 'onShowList' | 'onEdit'>;
+export type WhoisData = Omit<WhoisBlockProps, 'onShowList' | 'onEdit' | 'onReport'>;
 
 /** The relationships in speaking order, each with the words it speaks. */
 const RELATIONSHIPS: readonly [keyof WhoisBlockProps['relationships'], MessageKey][] = [
@@ -167,7 +170,7 @@ function EditLine(props: { readonly onEdit: (click: ClickModifiers) => void }): 
 /** The account header of a profile window, IRC whois style. */
 export function WhoisBlock(props: WhoisBlockProps & { readonly card?: boolean }): JSX.Element {
   const { displayName, handle, bioHtml, fields, counts, joined, relationships, onShowList } = props;
-  const { card = false } = props;
+  const { card = false, onReport } = props;
   const t = useT();
   const words = relationshipWords(t, relationships);
   return (
@@ -184,6 +187,7 @@ export function WhoisBlock(props: WhoisBlockProps & { readonly card?: boolean })
       <CountsLine counts={counts} handle={handle} joined={joined} onShowList={onShowList} />
       {words.length === 0 ? undefined : <WhoisLine indent>{words.join(' · ')}</WhoisLine>}
       {props.onEdit === undefined ? undefined : <EditLine onEdit={props.onEdit} />}
+      {onReport === undefined ? undefined : <ProfileMenu handle={handle} onReport={onReport} />}
     </div>
   );
 }
