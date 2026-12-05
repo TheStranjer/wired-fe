@@ -8,6 +8,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { type AppState, coreReducer, initialAppState } from './appState';
+import { publishedAction } from './catchUpSignal';
 import { postAsWindowAccount } from './postAsWindowAccount';
 import { accountKey, type StoredAccount } from '../accounts/accountStore';
 import { runKindPost } from '../test/kindPost';
@@ -56,7 +57,8 @@ describe(postAsWindowAccount, () => {
 
     expect(run.result).toBeNull();
     expect(run.bodies).toStrictEqual([{ status: 'sup', visibility: 'public', language: 'en' }]);
-    expect(run.dispatch).toHaveBeenCalledTimes(1);
+    expect(run.dispatch).toHaveBeenCalledTimes(2);
+    expect(run.dispatch).toHaveBeenCalledWith(publishedAction(ACCOUNT.key));
     expect(run.dispatch).toHaveBeenCalledWith(
       expect.objectContaining({
         type: 'print',

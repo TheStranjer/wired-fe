@@ -25,6 +25,7 @@ import { createStatus } from '../../api/endpoints/statusWrite';
 import { describeApiError } from '../../api/errors';
 import { requireFeature } from '../../capabilities/requireFeature';
 import { t } from '../../i18n/translate';
+import { publishedAction } from '../../state/catchUpSignal';
 import { composerWindowFor } from '../../state/composerWindow';
 import { draftToNewStatus } from '../../state/draft';
 import type { Placement } from '../../state/placement';
@@ -68,6 +69,7 @@ async function post(
     return fail(describeApiError(created.error));
   }
   addToActiveWindow(context, created.value);
+  context.dispatch(publishedAction(target.accountKey));
   context.print(t('commands.defs.quote.quoted', { label: targetLabel(context, target.status) }));
   return OK;
 }

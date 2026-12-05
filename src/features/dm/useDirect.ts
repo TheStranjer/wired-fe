@@ -14,7 +14,8 @@
  * (./windowKind). A failed fetch prints its description the way the page
  * loaders do, and a fetch whose window closed while the instance was
  * thinking reports nothing at all. A catch-up (decision 21) finds the
- * conversation again and merges what is new.
+ * conversation again and merges what is new; one of a window no pane draws
+ * leaves it unread.
  */
 
 import { type DirectJob, findConversation, markRead, readConversation } from './directRead';
@@ -78,7 +79,9 @@ async function mergeConversation(
     return;
   }
   job.dispatch(statusesAction(job.windowId, thread.value, 'newer'));
-  await markRead(job, conversation);
+  if (job.unseen !== true) {
+    await markRead(job, conversation);
+  }
 }
 
 /** Find the conversation again and merge it; nothing to merge when there is none. */
@@ -120,6 +123,16 @@ export async function fetchDirect(job: DirectJob): Promise<void> {
     return;
   }
   await showConversation(job, conversation, last);
+}
+
+/** {@link catchUpDirect} for a window nobody is looking at. */
+async function catchUpUnseen(job: DirectJob): Promise<void> {
+  await catchUpDirect({ ...job, unseen: true });
+}
+
+/** Only the catch-up of {@link useDirect}, for a window no pane draws. */
+export function useUndrawnDirectCatchUp(windowId: string): void {
+  useOneShotCatchUp(windowId, catchUpUnseen);
 }
 
 /**
