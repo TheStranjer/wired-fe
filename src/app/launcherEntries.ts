@@ -8,6 +8,12 @@
  */
 
 import type { PaneMenuEntry } from './paneMenu';
+import { hasFeature } from '../capabilities/capabilities';
+import type { Registry } from '../commands/types';
+import type { AppState } from '../state/appState';
+import { scrobblingAccount } from '../state/scrobbleWindow';
+import { capabilitiesFor } from '../state/selectors';
+import { activeWindow } from '../windows/model';
 
 /** {@link entries} without `Attach media…` and `Existing window…`. */
 export function launcherEntries(entries: readonly PaneMenuEntry[]): readonly PaneMenuEntry[] {
@@ -17,4 +23,25 @@ export function launcherEntries(entries: readonly PaneMenuEntry[]): readonly Pan
 /** {@link launcherEntries} of {@link entries} without `Same window` too: the rows of the start menu. */
 export function startMenuEntries(entries: readonly PaneMenuEntry[]): readonly PaneMenuEntry[] {
   return launcherEntries(entries).filter((entry) => entry.id !== 'same');
+}
+
+/**
+ * The start menu's Scrobble row, labelled {@link label}: there only while the
+ * posting account's instance takes listens. It runs `/scrobble` as a float,
+ * through `/as` when {@link registry}, narrowed to the active account, lacks
+ * the command.
+ */
+export function scrobbleEntries(
+  state: AppState,
+  registry: Registry,
+  label: string,
+): readonly PaneMenuEntry[] {
+  const account = scrobblingAccount(state, activeWindow(state.windows));
+  const capabilities = capabilitiesFor(state, account?.key ?? null);
+  if (account === null || capabilities === null || !hasFeature(capabilities, 'scrobbles')) {
+    return [];
+  }
+  const line = '/scrobble --in float';
+  const text = registry.byName.has('scrobble') ? line : `/as @${account.handle} ${line}`;
+  return [{ id: 'scrobble', label, text, literal: true, pick: null, ask: null }];
 }

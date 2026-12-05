@@ -3,20 +3,20 @@
  * state, which the React context then puts in front of the shell). A command, a
  * hotkey and a click all ask for a transition here, so the shell holds one state
  * and one function that moves it: the window list, the accounts and the settings
- * turn over in ./appState, the scrollbacks in ./bufferActions, the one-line
- * slices in ./smallActions, the pane composers' drafts in ./composerActions
- * and their attachments in ./composerMedia. Which reducer owns which action is
- * spelled out type by type: the tables here and in ./smallActions have to name
- * every member of their action types to compile, and anything they do not name
- * goes to `coreReducer`, whose own switch is exhaustive — so a new action
- * cannot quietly find no home.
+ * turn over in ./appState, the scrollbacks in ./bufferActions, the per-window
+ * drafts (composers, their attachments, scrobble forms) in ./draftActions, and
+ * the small one-line slices in ./smallActions. Which reducer owns which action
+ * is spelled out type by type: the table below (and those in ./draftActions and
+ * ./smallActions) has to name every member of its action type to compile, and
+ * anything they do not name goes to `coreReducer`, whose own switch is
+ * exhaustive — so a new action cannot quietly find no home.
  */
 
 import { type AppState, type CoreAction, coreReducer } from './appState';
 import { bufferReducer, type BufferAction } from './bufferActions';
-import { type ComposerAction, composerReducer, sweptComposers } from './composerActions';
-import { type ComposerMediaAction, composerMediaReducer } from './composerMedia';
+import { sweptComposers } from './composerActions';
 import { type RestoreAction, restoreReducer } from './deskRestore';
+import { type DraftAction, draftReducer, isDraftAction } from './draftActions';
 import { withoutHidden } from './filterHide';
 import type { FollowAction } from './followActions';
 import {
@@ -38,8 +38,7 @@ export type AppAction =
   | BufferAction
   | FollowAction
   | ScheduledAction
-  | ComposerAction
-  | ComposerMediaAction;
+  | DraftAction;
 
 /** The action types the buffer reducer owns, every one of them by name. */
 const BUFFER_ACTION_TYPES: Record<BufferAction['type'], true> = {
@@ -59,16 +58,6 @@ const BUFFER_ACTION_TYPES: Record<BufferAction['type'], true> = {
   catchUp: true,
 };
 
-/** The action types the composer reducer owns, every one of them by name. */
-const COMPOSER_ACTION_TYPES: Record<ComposerAction['type'], true> = {
-  composerEdit: true,
-  composerAppend: true,
-  composerOpened: true,
-  composerDiscard: true,
-  composerSent: true,
-  draftsKept: true,
-};
-
 /** What the follows, follow requests and scheduled windows' lists take. */
 function listReducer(
   state: AppState,
@@ -84,11 +73,8 @@ export function appReducer(state: AppState, action: AppAction): AppState {
   if (isBufferAction(action)) {
     return bufferReducer(state, withoutHidden(action));
   }
-  if (isComposerAction(action)) {
-    return composerReducer(state, action);
-  }
-  if (isComposerMediaAction(action)) {
-    return composerMediaReducer(state, action);
+  if (isDraftAction(action)) {
+    return draftReducer(state, action);
   }
   if (
     action.type === 'followPages' ||
@@ -112,22 +98,4 @@ export function appReducer(state: AppState, action: AppAction): AppState {
 /** Whether this action belongs to the scrollbacks rather than to the rest of the app. */
 function isBufferAction(action: AppAction): action is BufferAction {
   return Object.hasOwn(BUFFER_ACTION_TYPES, action.type);
-}
-
-/** Whether this action belongs to the pane composers' drafts. */
-function isComposerAction(action: AppAction): action is ComposerAction {
-  return Object.hasOwn(COMPOSER_ACTION_TYPES, action.type);
-}
-
-/** The action types the composer media reducer owns, every one of them by name. */
-const COMPOSER_MEDIA_ACTION_TYPES: Record<ComposerMediaAction['type'], true> = {
-  composerMediaAdd: true,
-  composerMediaPatch: true,
-  composerMediaRemove: true,
-  composerMediaClear: true,
-};
-
-/** Whether this action belongs to the pane composers' attachments. */
-function isComposerMediaAction(action: AppAction): action is ComposerMediaAction {
-  return Object.hasOwn(COMPOSER_MEDIA_ACTION_TYPES, action.type);
 }

@@ -44,6 +44,7 @@ export const PEOPLE_TITLES: Record<WindowKind, MessageKey | null> = {
   scheduled: null,
   listens: null,
   drafts: null,
+  scrobble: null,
 };
 
 /** The account's full handle as the window's account grounds it; alone if none. */

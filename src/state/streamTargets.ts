@@ -159,6 +159,7 @@ const TAKES_UPDATE: Record<WindowKind, TakesUpdate> = {
   scheduled: TAKES_NOTHING,
   listens: TAKES_NOTHING,
   drafts: TAKES_NOTHING,
+  scrobble: TAKES_NOTHING,
 };
 
 /**
