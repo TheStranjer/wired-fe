@@ -16,11 +16,13 @@ type TimelineWindowProps = {
   readonly windowId: string;
   readonly label: string;
   readonly fetchPage: FetchPage;
+  /** Set when a catch-up must read the newest page only (./pagedFetch). */
+  readonly newestOnly?: boolean;
 };
 
 /** The timeline window: it loads its pages and renders the buffer's lines. */
 export function TimelineWindow(props: TimelineWindowProps): JSX.Element {
-  const { fetchPage, label, windowId } = props;
-  useTimeline(windowId, fetchPage);
+  const { fetchPage, label, newestOnly, windowId } = props;
+  useTimeline(windowId, fetchPage, newestOnly);
   return <BufferView label={label} windowId={windowId} />;
 }
