@@ -37,8 +37,11 @@ function numbered(context: CommandContext, number: number): Result<Shown, string
 /** What showing {@link open} means: the window it names when already open, else the new one beside the active. */
 function shownFor(context: CommandContext, open: OpenAction): Shown {
   const id = windowId(open.ref);
-  const exists = context.windows.windows.some((win) => win.id === id);
-  return exists ? { windowId: id, open: null } : { windowId: context.windows.activeId, open };
+  if (!context.windows.windows.some((win) => win.id === id)) {
+    return { windowId: context.windows.activeId, open };
+  }
+  // An open that asks for a tab still has something to tell a window already open.
+  return { windowId: id, open: open.tab === undefined ? null : open };
 }
 
 /** Runs the open command of {@link spec}, keeping the window it asks for instead of dispatching it. */

@@ -10,12 +10,12 @@
  * by identity.
  */
 
-import { type Buffer, capLines, type LineData, type PostLineData } from './buffer';
+import { type Buffer, capLines, joinBottom, type LineData, type PostLineData } from './buffer';
 import type { Status } from '../api/schemas/status';
 import { assignLabel, type LabelBook } from '../windows/labels';
 
-/** Which end of the scrollback a fetched page of statuses joins. */
-export type Where = 'newer' | 'older';
+/** Where a fetched page joins: either end of the scrollback, or its pinned footer. */
+export type Where = 'newer' | 'older' | 'pinned';
 
 /**
  * The key of the post line carrying status `id`, stable for the buffer's
@@ -83,13 +83,20 @@ function labelLines(
   return [lines, book];
 }
 
+/** {@link buffer} with {@link added} as its pinned footer, at the very bottom, marked filled. */
+function withFooter(buffer: Buffer, added: readonly PostLineData[], labels: LabelBook): Buffer {
+  const footer = added.map((line): PostLineData => ({ ...line, pinned: true }));
+  return { ...buffer, labels, lines: capLines([...buffer.lines, ...footer]), pinsLoaded: true };
+}
+
 /**
  * Put a page of statuses on the scrollback. `statuses` is in API order, newest
  * first: the ones already shown or repeated in the batch are skipped, the rest
  * are reversed into chronological order, labelled in the order they are added,
- * and appended under the existing lines (`newer`) or prepended above them
- * (`older`); the result is capped. The same buffer comes back when nothing new
- * arrived. Every line that joins records `accountKey`, the account that
+ * and appended under the existing lines (`newer`, above any pinned footer),
+ * prepended above them (`older`) or made the pinned footer (`pinned`); the
+ * result is capped. The same buffer comes back when nothing new arrived at
+ * either end. Every line that joins records `accountKey`, the account that
  * fetched it (decision 14); {@link addStatuses} is this for an unknown account.
  */
 export function addStatusesAs(
@@ -97,11 +104,15 @@ export function addStatusesAs(
 ): (buffer: Buffer, statuses: readonly Status[], where: Where) => Buffer {
   return (buffer, statuses, where) => {
     const chronological = freshStatuses(buffer.lines, statuses).toReversed();
-    if (chronological.length === 0) {
+    if (chronological.length === 0 && where !== 'pinned') {
       return buffer;
     }
     const [lines, labels] = labelLines(buffer.labels, chronological, accountKey);
-    const merged = where === 'newer' ? [...buffer.lines, ...lines] : [...lines, ...buffer.lines];
+    if (where === 'pinned') {
+      return withFooter(buffer, lines, labels);
+    }
+    const merged =
+      where === 'newer' ? joinBottom(buffer.lines, lines) : [...lines, ...buffer.lines];
     return { ...buffer, labels, lines: capLines(merged) };
   };
 }

@@ -1,0 +1,12 @@
+/* The pinned footer of a profile's scrollback: set off by a rule, under a dim
+   heading in the client's own voice. */
+
+.pinned {
+  border-top: var(--border-width) solid var(--color-border-idle);
+}
+
+.heading {
+  margin: 0;
+  color: var(--color-dim);
+  font: inherit;
+}

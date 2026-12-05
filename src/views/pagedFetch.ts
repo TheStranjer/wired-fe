@@ -118,7 +118,7 @@ export async function catchUpPage<T extends { readonly id: string }>(
         async (session) => await loader.fetchPage(session, page, signal),
       ),
     idOf: (item) => item.id,
-    reached: loader.newestOnly === true ? null : (item) => item.id === newest,
+    reached: loader.newestOnly === true || newest === null ? null : (item) => item.id === newest,
     limit: loader.pageSize,
   });
   if (signal.aborted) {

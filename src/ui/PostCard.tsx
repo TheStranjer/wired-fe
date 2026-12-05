@@ -164,6 +164,7 @@ export function PostCard(props: PostCardProps): JSX.Element {
         date={props.date}
         dm={dmStrip(props)}
         label={props.label}
+        pinned={props.pinned}
         selected={selected}
         timestamps={props.timestamps}
         via={props.via}

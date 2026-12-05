@@ -5,8 +5,8 @@
  * `Alt+N`, a click on the status line — and opening it again only activates
  * the window that already shows it, which is what the window reducer does with
  * an `open` for a view it has. A filter word (`mentions`, `boosts`…) sets the
- * window's filter, and `next`/`prev` (`]`/`[` in navigation mode) cycle it
- * (src/commands/notificationFilter). Other text after the command is posted as
+ * window's filter, and `next`/`prev` cycle it (src/commands/notificationFilter;
+ * the `]`/`[` keys do the same through `/tab`). Other text after the command is posted as
  * the active account, as typing it in the window would (WFE-283): the list is
  * not a timeline, so the post is only confirmed, not added to it
  * (src/state/postAsWindowAccount). `--in` places the window. Without an
@@ -60,8 +60,4 @@ export const command: CommandDefinition = {
     return t('commands.defs.notifications.summary');
   },
   run,
-  bindings: [
-    { mode: 'navigation', chord: '[', args: 'prev' },
-    { mode: 'navigation', chord: ']', args: 'next' },
-  ],
 };

@@ -1,10 +1,10 @@
 /**
  * The `profile` window kind (AGENTS.md "Windows, like IRC buffers", WFE-106):
  * one account, seen as the window's own account sees it — the whois block
- * (src/ui/WhoisBlock) above the scrollback of the account's posts, paged from
- * the account statuses endpoint through the shared loader
- * (src/views/TimelineWindow). The block's data arrives from ./useProfile; the
- * log region and the topic line name the account `@<acct>`, the way the
+ * (src/ui/WhoisBlock), the Posts / Posts & replies / Media tab row
+ * (./ProfileTabs) and the scrollback of the tab's statuses, paged from the
+ * account statuses endpoint (./ProfileFeed). The block's data arrives from
+ * ./useProfile; the log region and the topic line name the account `@<acct>`, the way the
  * window was opened (src/state/profileWindow, src/commands/defs/whois).
  * The block's follow counts run `/followers` and `/following` for the
  * account, and where the instance has scrobbles its `listens` button runs
@@ -16,20 +16,20 @@
 
 import type { JSX } from 'react';
 
+import { ProfileFeed } from './ProfileFeed';
+import { ProfileTabs } from './ProfileTabs';
 import { useEditOwnProfile } from './useEditOwnProfile';
 import { useProfile } from './useProfile';
-import { accountStatuses } from '../../api/endpoints/accountRead';
 import { useT } from '../../i18n/I18nProvider';
 import { postAsWindowAccount } from '../../state/postAsWindowAccount';
 import { displayFor, sessionHasFeature, windowAccountKey } from '../../state/selectors';
 import { useAppState } from '../../state/StateContext';
 import type { WindowKindDefinition } from '../../state/windowKind';
 import { WhoisBlock } from '../../ui/WhoisBlock';
+import { BufferView } from '../../views/BufferView';
 import { usePostActions } from '../../views/PostActionsContext';
-import { TimelineWindow } from '../../views/TimelineWindow';
-import type { FetchPage } from '../../views/useTimeline';
 
-/** The profile window: its account's whois block above its post timeline. */
+/** The profile window: its account's whois block and tabs above the tab's posts. */
 function ProfileWindow({ windowId }: { readonly windowId: string }): JSX.Element {
   const state = useAppState();
   const win = state.windows.windows.find((candidate) => candidate.id === windowId);
@@ -40,8 +40,7 @@ function ProfileWindow({ windowId }: { readonly windowId: string }): JSX.Element
   const onEdit = useEditOwnProfile(windowId);
   const logLabel = useT()('features.profile.log_label');
   const hasListens = sessionHasFeature(state, windowAccountKey(state, windowId), 'scrobbles');
-  const fetchPage: FetchPage = async (session, page, signal) =>
-    await accountStatuses(session, target, page === undefined ? {} : { page }, signal);
+  const tab = win?.tab ?? 'posts';
   return (
     <>
       {whois === null ? undefined : (
@@ -61,7 +60,9 @@ function ProfileWindow({ windowId }: { readonly windowId: string }): JSX.Element
           }
         />
       )}
-      <TimelineWindow fetchPage={fetchPage} label={win?.title ?? logLabel} windowId={windowId} />
+      <ProfileTabs selected={tab} windowId={windowId} />
+      <ProfileFeed tab={tab} target={target} windowId={windowId} />
+      <BufferView label={win?.title ?? logLabel} windowId={windowId} />
     </>
   );
 }
