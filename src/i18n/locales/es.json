@@ -339,7 +339,8 @@
         "summary": "Mostrar o cambiar tu configuración",
         "takes": "{key} toma {words}",
         "usage": "/set [clave [valor]]",
-        "usage_error": "Uso: {usage}"
+        "usage_error": "Uso: {usage}",
+        "listen_max_age_usage": "Uso: /set listenMaxAge 30m, 5h o 2d (del 1 al 99, luego m, h o d)"
       },
       "split": {
         "summary": "Dividir el panel activo en modo apilado",
@@ -529,6 +530,19 @@
       "report": {
         "summary": "Denunciar una cuenta a los moderadores",
         "usage": "/report [label|@user] [comment]"
+      },
+      "filters": {
+        "added": "Se añadió un filtro para “{phrase}”.",
+        "context_takes": "--context acepta {words}",
+        "expires_takes": "--expires acepta {words}",
+        "match": "#{number} {phrase} — {contexts}",
+        "no_entry": "No existe el filtro número {number}",
+        "no_match": "No hay ningún filtro con la frase “{phrase}”",
+        "removed": "Se eliminó el filtro “{phrase}”.",
+        "several": "Varios filtros coinciden con “{phrase}”. Utilice /filters {remove} #'<n>'",
+        "summary": "Listar, añadir y eliminar filtros de palabras clave",
+        "usage": "/filters [añadir '<phrase>' [--context '<list>'] [--whole] [--expires '<time>'] | eliminar '<phrase>'|#'<n>'] [--in '<placement>']",
+        "usage_error": "Uso: {usage}"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# panel} other {# paneles}}",
@@ -728,7 +742,8 @@
     "menu_scheduled": "Publicaciones programadas",
     "menu_bookmarks": "Marcadores",
     "menu_drafts": "Borradores",
-    "menu_scrobble": "Registrar reproducción"
+    "menu_scrobble": "Registrar reproducción",
+    "menu_filters": "Filtros"
   },
   "capabilities": {
     "cannot": {
@@ -1053,6 +1068,41 @@
       "no_text": "(sin texto)",
       "post_not_found": "No se pudo encontrar una publicación verificada en su servidor.",
       "sent": "Informe enviado a los moderadores de {server}."
+    },
+    "filters": {
+      "add": "Agregar filtro",
+      "cancel": "Cancelar",
+      "context_required": "Seleccione al menos un contexto.",
+      "contexts": "Contexto",
+      "drop": "Descartar en lugar de ocultar",
+      "drop_mark": "soltar",
+      "edit": "Editar",
+      "edit_form": "Editar filtro",
+      "edit_label": "Editar filtro “{phrase}”",
+      "empty": "Sin filtros.",
+      "expired": "expirado",
+      "expires_in": "expira en {time}",
+      "expiry": {
+        "day": "1 día",
+        "half_hour": "30 min",
+        "hour": "1 h",
+        "keep": "sin cambios",
+        "never": "nunca",
+        "six_hours": "6 h",
+        "twelve_hours": "12 h",
+        "week": "1 semana"
+      },
+      "expiry_label": "Caduca",
+      "list_label": "filtros",
+      "phrase": "Frase",
+      "phrase_required": "Introduce una frase.",
+      "remove": "Eliminar",
+      "remove_label": "Eliminar filtro “{phrase}”",
+      "remove_message": "Las publicaciones que solo coincidan con esta regla se volverán a mostrar.",
+      "remove_title": "¿Eliminar el filtro “{phrase}”?",
+      "save": "Guardar",
+      "whole_word": "Palabra completa",
+      "whole_word_mark": "palabra completa"
     }
   },
   "format": {
@@ -1075,7 +1125,8 @@
     "age_minutes": "{n}m",
     "age_now": "ahora",
     "age_seconds": "{n}s",
-    "age_spoken": "{unit, select, now {justo ahora, {moment}} seconds {{n, plural, one {hace # segundo} other {hace # segundos}}, {moment}} minutes {{n, plural, one {hace # minuto} other {hace # minutos}}, {moment}} hours {{n, plural, one {hace # hora} other {hace # horas}}, {moment}} days {{n, plural, one {hace # día} other {hace # días}}, {moment}} other {{moment}}}"
+    "age_spoken": "{unit, select, now {justo ahora, {moment}} seconds {{n, plural, one {hace # segundo} other {hace # segundos}}, {moment}} minutes {{n, plural, one {hace # minuto} other {hace # minutos}}, {moment}} hours {{n, plural, one {hace # hora} other {hace # horas}}, {moment}} days {{n, plural, one {hace # día} other {hace # días}}, {moment}} other {{moment}}}",
+    "age_ago": "{unit, select, now {ahora mismo} seconds {{n, plural, one {hace # segundo} other {hace # segundos}}} minutes {{n, plural, one {hace # minuto} other {hace # minutos}}} hours {{n, plural, one {hace # hora} other {hace # horas}}} days {{n, plural, one {hace # día} other {hace # días}}} other {{date}}}"
   },
   "keys": {
     "already_bound": "/{command}: {chord} ya está asignado a {line}",
@@ -1144,7 +1195,18 @@
     "bookmarks_title": "marcadores · @{handle}",
     "now_playing": "♪ Reproduciendo ahora: {kind, select, artist {{artist} — {title}} other {{title}}}",
     "scrobble_local": "Una escucha no puede ser únicamente local.",
-    "scrobble_title": "scrobble · @{handle}"
+    "scrobble_title": "scrobble · @{handle}",
+    "filter_contexts": {
+      "account": "perfiles",
+      "home": "Inicio",
+      "notifications": "notificaciones",
+      "public": "público",
+      "thread": "hilos"
+    },
+    "filters_stale": "El cambio se guardó, pero no se pudo volver a cargar la lista de filtros: {error}",
+    "filters_title": "filtros · @{handle}",
+    "setting_listen_max_age": "La antigüedad máxima que muestra una tarjeta: 30m, 5h o 2d",
+    "setting_listens": "Muestra la última reproducción de un autor en sus tarjetas"
   },
   "ui": {
     "account_picker_dialog": {
@@ -1337,7 +1399,8 @@
       "label": "Enlace: {title}, {provider}"
     },
     "listen_line": {
-      "untitled": "(sin título)"
+      "untitled": "(sin título)",
+      "spoken": "{hasArtist, select, no {Escuchando {title}, {age}} other {Escuchando {title} de {artist}, {age}}}"
     },
     "filtered_notice": {
       "card": "Filtrado: {titles}",
@@ -1386,7 +1449,9 @@
       "post_suggestions": "Sugerencias de publicación",
       "post_text": "Texto de la publicación",
       "send": "[ enviar ]",
-      "schedule": "[ horario ]"
+      "schedule": "[ horario ]",
+      "schedule_word": "horario",
+      "send_word": "Enviar"
     },
     "confirm": {
       "block": "Bloquear",
@@ -1484,7 +1549,8 @@
       "local": "local",
       "private": "privado",
       "public": "público",
-      "unlisted": "no listado"
+      "unlisted": "no listado",
+      "current": "Público: {audience}"
     },
     "catch_up": {
       "gap": "Algunas publicaciones entre aquí y las más recientes no se cargaron."

@@ -339,7 +339,8 @@
         "summary": "Ihre Einstellungen anzeigen oder ändern",
         "takes": "{key} nimmt {words}",
         "usage": "/set [Schlüssel [Wert]]",
-        "usage_error": "Verwendung: {usage}"
+        "usage_error": "Verwendung: {usage}",
+        "listen_max_age_usage": "Verwendung: /set listenMaxAge 30m, 5h oder 2d (1 bis 99, dann m, h oder d)"
       },
       "split": {
         "summary": "Den fokussierten Bereich gestapelt teilen",
@@ -529,6 +530,19 @@
       "report": {
         "summary": "Ein Konto an die Moderatoren melden",
         "usage": "/report [label|@user] [comment]"
+      },
+      "filters": {
+        "added": "Filter für „{phrase}“ hinzugefügt.",
+        "context_takes": "--context nimmt {words} entgegen",
+        "expires_takes": "--expires nimmt {words} entgegen",
+        "match": "#{number} {phrase} — {contexts}",
+        "no_entry": "Kein Filter mit der Nummer {number}",
+        "no_match": "Kein Filter mit dem Ausdruck “{phrase}”",
+        "removed": "Der Filter “{phrase}” wurde entfernt.",
+        "several": "Mehrere Filter stimmen mit “{phrase}” überein. Verwenden Sie /filters {remove} #'<n>'",
+        "summary": "Schlüsselwortfilter auflisten, hinzufügen und entfernen",
+        "usage": "/filters [hinzufügen '<phrase>' [--context '<list>'] [--whole] [--expires '<time>'] | entfernen '<phrase>'|#'<n>'] [--in '<placement>']",
+        "usage_error": "Verwendung: {usage}"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# Bereich} other {# Bereiche}}",
@@ -728,7 +742,8 @@
     "menu_scheduled": "Geplante Beiträge",
     "menu_bookmarks": "Lesezeichen",
     "menu_drafts": "Entwürfe",
-    "menu_scrobble": "Wiedergabe aufzeichnen"
+    "menu_scrobble": "Wiedergabe aufzeichnen",
+    "menu_filters": "Filter"
   },
   "capabilities": {
     "cannot": {
@@ -1053,6 +1068,41 @@
       "no_text": "(kein Text)",
       "post_not_found": "Ein geprüfter Beitrag konnte auf Ihrem Server nicht gefunden werden.",
       "sent": "Bericht an die Moderatoren von {server} gesendet."
+    },
+    "filters": {
+      "add": "Filter hinzufügen",
+      "cancel": "Abbrechen",
+      "context_required": "Wählen Sie mindestens einen Kontext aus.",
+      "contexts": "Kontext",
+      "drop": "Löschen statt Ausblenden",
+      "drop_mark": "fallen lassen",
+      "edit": "Bearbeiten",
+      "edit_form": "Filter bearbeiten",
+      "edit_label": "Filter “{phrase}” bearbeiten",
+      "empty": "Keine Filter.",
+      "expired": "abgelaufen",
+      "expires_in": "läuft in {time} ab",
+      "expiry": {
+        "day": "1 Tag",
+        "half_hour": "30 Min.",
+        "hour": "1 Std.",
+        "keep": "unverändert",
+        "never": "nie",
+        "six_hours": "6 Std.",
+        "twelve_hours": "12 Std.",
+        "week": "1 Woche"
+      },
+      "expiry_label": "Läuft ab",
+      "list_label": "Filter",
+      "phrase": "Ausdruck",
+      "phrase_required": "Geben Sie eine Phrase ein.",
+      "remove": "Entfernen",
+      "remove_label": "Filter “{phrase}” entfernen",
+      "remove_message": "Beiträge, die nur mit dieser Regel übereinstimmen, werden wieder angezeigt.",
+      "remove_title": "Filter “{phrase}” entfernen?",
+      "save": "Speichern",
+      "whole_word": "Ganzes Wort",
+      "whole_word_mark": "Ganzes Wort"
     }
   },
   "format": {
@@ -1075,7 +1125,8 @@
     "age_minutes": "{n}m",
     "age_now": "jetzt",
     "age_seconds": "{n}s",
-    "age_spoken": "{unit, select, now {gerade eben, {moment}} seconds {{n, plural, one {vor # Sekunde} other {vor # Sekunden}}, {moment}} minutes {{n, plural, one {vor # Minute} other {vor # Minuten}}, {moment}} hours {{n, plural, one {vor # Stunde} other {vor # Stunden}}, {moment}} days {{n, plural, one {vor # Tag} other {vor # Tagen}}, {moment}} other {{moment}}}"
+    "age_spoken": "{unit, select, now {gerade eben, {moment}} seconds {{n, plural, one {vor # Sekunde} other {vor # Sekunden}}, {moment}} minutes {{n, plural, one {vor # Minute} other {vor # Minuten}}, {moment}} hours {{n, plural, one {vor # Stunde} other {vor # Stunden}}, {moment}} days {{n, plural, one {vor # Tag} other {vor # Tagen}}, {moment}} other {{moment}}}",
+    "age_ago": "{unit, select, now {gerade eben} seconds {{n, plural, one {vor # Sekunde} other {vor # Sekunden}}} minutes {{n, plural, one {vor # Minute} other {vor # Minuten}}} hours {{n, plural, one {vor # Stunde} other {vor # Stunden}}} days {{n, plural, one {vor # Tag} other {vor # Tagen}}} other {{date}}}"
   },
   "keys": {
     "already_bound": "/{command}: {chord} ist bereits an {line} gebunden",
@@ -1144,7 +1195,18 @@
     "bookmarks_title": "Lesezeichen · @{handle}",
     "now_playing": "♪ Jetzt läuft: {kind, select, artist {{artist} — {title}} other {{title}}}",
     "scrobble_local": "Ein Listener kann nicht nur lokal sein.",
-    "scrobble_title": "scrobble · @{handle}"
+    "scrobble_title": "scrobble · @{handle}",
+    "filter_contexts": {
+      "account": "Profile",
+      "home": "Startseite",
+      "notifications": "Benachrichtigungen",
+      "public": "öffentlich",
+      "thread": "Threads"
+    },
+    "filters_stale": "Die Änderung wurde gespeichert, aber die Filterliste konnte nicht neu geladen werden: {error}",
+    "filters_title": "Filter · @{handle}",
+    "setting_listen_max_age": "Die älteste Wiedergabe, die eine Karte anzeigt: 30m, 5h oder 2d",
+    "setting_listens": "Zeige die letzte Wiedergabe eines Autors auf seinen Karten an"
   },
   "ui": {
     "account_picker_dialog": {
@@ -1337,7 +1399,8 @@
       "label": "Link: {title}, {provider}"
     },
     "listen_line": {
-      "untitled": "(ohne Titel)"
+      "untitled": "(ohne Titel)",
+      "spoken": "{hasArtist, select, no {Höre gerade {title}, {age}} other {Höre gerade {title} von {artist}, {age}}}"
     },
     "filtered_notice": {
       "card": "Gefiltert: {titles}",
@@ -1386,7 +1449,9 @@
       "post_suggestions": "Vorschläge für Beiträge",
       "post_text": "Beitragstext",
       "send": "[ senden ]",
-      "schedule": "[ Zeitplan ]"
+      "schedule": "[ Zeitplan ]",
+      "schedule_word": "Zeitplan",
+      "send_word": "Senden"
     },
     "confirm": {
       "block": "Blockieren",
@@ -1484,7 +1549,8 @@
       "local": "lokal",
       "private": "privat",
       "public": "öffentlich",
-      "unlisted": "nicht gelistet"
+      "unlisted": "nicht gelistet",
+      "current": "Zielgruppe: {audience}"
     },
     "catch_up": {
       "gap": "Einige Beiträge zwischen hier und den neuesten wurden nicht geladen."

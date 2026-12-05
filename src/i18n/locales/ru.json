@@ -339,7 +339,8 @@
         "summary": "Показать или изменить ваши настройки",
         "takes": "{key} принимает {words}",
         "usage": "/set [ключ [значение]]",
-        "usage_error": "Использование: {usage}"
+        "usage_error": "Использование: {usage}",
+        "listen_max_age_usage": "Использование: /set listenMaxAge 30m, 5h или 2d (от 1 до 99, затем m, h или d)"
       },
       "split": {
         "summary": "Разделить активную панель в виде стопки",
@@ -529,6 +530,19 @@
       "report": {
         "summary": "Пожаловаться на аккаунт модераторам",
         "usage": "/report [label|@user] [comment]"
+      },
+      "filters": {
+        "added": "Добавлен фильтр для “{phrase}”.",
+        "context_takes": "--context принимает {words}",
+        "expires_takes": "--expires принимает {words}",
+        "match": "#{number} {phrase} — {contexts}",
+        "no_entry": "Нет фильтра №{number}",
+        "no_match": "Нет фильтра с фразой “{phrase}”",
+        "removed": "Удалён фильтр “{phrase}”.",
+        "several": "Несколько фильтров совпадают с “{phrase}”. Используйте /filters {remove} #'<n>'",
+        "summary": "Перечислить, добавить и удалить фильтры ключевых слов",
+        "usage": "/filters [добавить '<phrase>' [--context '<list>'] [--whole] [--expires '<time>'] | удалить '<phrase>'|#'<n>'] [--in '<placement>']",
+        "usage_error": "Использование: {usage}"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# панель} other {# панелей}}",
@@ -728,7 +742,8 @@
     "menu_scheduled": "Запланированные публикации",
     "menu_bookmarks": "Закладки",
     "menu_drafts": "Черновики",
-    "menu_scrobble": "Отправить запись о прослушивании"
+    "menu_scrobble": "Отправить запись о прослушивании",
+    "menu_filters": "Фильтры"
   },
   "capabilities": {
     "cannot": {
@@ -1053,6 +1068,41 @@
       "no_text": "(нет текста)",
       "post_not_found": "Не удалось найти проверённое сообщение на вашем сервере.",
       "sent": "Жалоба отправлена модераторам {server}."
+    },
+    "filters": {
+      "add": "Добавить фильтр",
+      "cancel": "Отменить",
+      "context_required": "Выберите как минимум один контекст.",
+      "contexts": "Контекст",
+      "drop": "Удалить вместо скрытия",
+      "drop_mark": "отпустить",
+      "edit": "Редактировать",
+      "edit_form": "Изменить фильтр",
+      "edit_label": "Редактировать фильтр “{phrase}”",
+      "empty": "Нет фильтров.",
+      "expired": "истёк",
+      "expires_in": "истекает через {time}",
+      "expiry": {
+        "day": "1 день",
+        "half_hour": "30 мин",
+        "hour": "1 ч",
+        "keep": "без изменений",
+        "never": "никогда",
+        "six_hours": "6 ч",
+        "twelve_hours": "12 ч",
+        "week": "1 неделя"
+      },
+      "expiry_label": "Истекает",
+      "list_label": "фильтры",
+      "phrase": "Фраза",
+      "phrase_required": "Введите фразу.",
+      "remove": "Удалить",
+      "remove_label": "Удалить фильтр “{phrase}”",
+      "remove_message": "Посты, которые соответствуют только этому правилу, будут показаны снова.",
+      "remove_title": "Удалить фильтр “{phrase}”?",
+      "save": "Сохранить",
+      "whole_word": "Целое слово",
+      "whole_word_mark": "целое слово"
     }
   },
   "format": {
@@ -1075,7 +1125,8 @@
     "age_minutes": "{n}m",
     "age_now": "сейчас",
     "age_seconds": "{n}s",
-    "age_spoken": "{unit, select, now {только что, {moment}} seconds {{n, plural, one {# секунду назад} other {# секунд назад}}, {moment}} minutes {{n, plural, one {# минуту назад} other {# минут назад}}, {moment}} hours {{n, plural, one {# час назад} other {# часов назад}}, {moment}} days {{n, plural, one {# день назад} other {# дней назад}}, {moment}} other {{moment}}}"
+    "age_spoken": "{unit, select, now {только что, {moment}} seconds {{n, plural, one {# секунду назад} other {# секунд назад}}, {moment}} minutes {{n, plural, one {# минуту назад} other {# минут назад}}, {moment}} hours {{n, plural, one {# час назад} other {# часов назад}}, {moment}} days {{n, plural, one {# день назад} other {# дней назад}}, {moment}} other {{moment}}}",
+    "age_ago": "{unit, select, now {только что} seconds {{n, plural, one {# секунду назад} few {# секунды назад} many {# секунд назад} other {# секунд назад}}} minutes {{n, plural, one {# минуту назад} few {# минуты назад} many {# минут назад} other {# минут назад}}} hours {{n, plural, one {# час назад} few {# часа назад} many {# часов назад} other {# часов назад}}} days {{n, plural, one {# день назад} few {# дня назад} many {# дней назад} other {# дней назад}}} other {{date}}}"
   },
   "keys": {
     "already_bound": "/{command}: {chord} уже назначен на {line}",
@@ -1144,7 +1195,18 @@
     "bookmarks_title": "закладки · @{handle}",
     "now_playing": "♪ Сейчас играет: {kind, select, artist {{artist} — {title}} other {{title}}}",
     "scrobble_local": "Прослушивание не может быть только локальным.",
-    "scrobble_title": "scrobble · @{handle}"
+    "scrobble_title": "scrobble · @{handle}",
+    "filter_contexts": {
+      "account": "профили",
+      "home": "Главная",
+      "notifications": "уведомления",
+      "public": "публичный",
+      "thread": "темы"
+    },
+    "filters_stale": "Изменение было сохранено, но список фильтров не удалось перезагрузить: {error}",
+    "filters_title": "фильтры · @{handle}",
+    "setting_listen_max_age": "Самое старое прослушивание, которое отображает карточка: 30m, 5h или 2d",
+    "setting_listens": "Покажите последнее прослушивание автора на его карточках"
   },
   "ui": {
     "account_picker_dialog": {
@@ -1337,7 +1399,8 @@
       "label": "Ссылка: {title}, {provider}"
     },
     "listen_line": {
-      "untitled": "(без названия)"
+      "untitled": "(без названия)",
+      "spoken": "{hasArtist, select, no {Слушаю {title}, {age}} other {Слушаю {title} от {artist}, {age}}}"
     },
     "filtered_notice": {
       "card": "Отфильтровано: {titles}",
@@ -1386,7 +1449,9 @@
       "post_suggestions": "Предложения для публикаций",
       "post_text": "Текст записи",
       "send": "[ отправить ]",
-      "schedule": "[ расписание ]"
+      "schedule": "[ расписание ]",
+      "schedule_word": "расписание",
+      "send_word": "Отправить"
     },
     "confirm": {
       "block": "Заблокировать",
@@ -1484,7 +1549,8 @@
       "local": "локальный",
       "private": "частный",
       "public": "публичный",
-      "unlisted": "не в списке"
+      "unlisted": "не в списке",
+      "current": "Аудитория: {audience}"
     },
     "catch_up": {
       "gap": "Некоторые сообщения между этим местом и самыми новыми не загрузились."

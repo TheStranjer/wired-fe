@@ -339,7 +339,8 @@
         "summary": "显示或更改你的设置",
         "takes": "{key} 接受 {words}",
         "usage": "/set [键 [值]]",
-        "usage_error": "使用: {usage}"
+        "usage_error": "使用: {usage}",
+        "listen_max_age_usage": "用法：/set listenMaxAge 30m、5h 或 2d（1 到 99，然后是 m、h 或 d）"
       },
       "split": {
         "summary": "将焦点窗格以堆叠方式拆分",
@@ -529,6 +530,19 @@
       "report": {
         "summary": "向版主举报账号",
         "usage": "/report [label|@user] [comment]"
+      },
+      "filters": {
+        "added": "已为“{phrase}”添加筛选器。",
+        "context_takes": "--context 接受 {words}",
+        "expires_takes": "--expires 接受 {words}",
+        "match": "#{number} {phrase} — {contexts}",
+        "no_entry": "没有编号为 {number} 的过滤器",
+        "no_match": "没有包含短语“{phrase}”的筛选器",
+        "removed": "已删除筛选 “{phrase}”。",
+        "several": "有多个过滤器与“{phrase}”匹配。使用 /filters {remove} #'<n>'",
+        "summary": "列出、添加和删除关键字过滤器",
+        "usage": "/filters [添加 '<phrase>' [--context '<list>'] [--whole] [--expires '<time>'] | 删除 '<phrase>'|#'<n>'] [--in '<placement>']",
+        "usage_error": "用法: {usage}"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# 窗格} other {# 窗格}}",
@@ -728,7 +742,8 @@
     "menu_scheduled": "定时发布",
     "menu_bookmarks": "书签",
     "menu_drafts": "草稿",
-    "menu_scrobble": "提交收听记录"
+    "menu_scrobble": "提交收听记录",
+    "menu_filters": "筛选"
   },
   "capabilities": {
     "cannot": {
@@ -1053,6 +1068,41 @@
       "no_text": "(无文本)",
       "post_not_found": "在您的服务器上找不到已检查的帖子。",
       "sent": "已将报告发送给 {server} 的版主。"
+    },
+    "filters": {
+      "add": "添加筛选器",
+      "cancel": "取消",
+      "context_required": "请选择至少一个上下文。",
+      "contexts": "上下文",
+      "drop": "删除而不是隐藏",
+      "drop_mark": "放下",
+      "edit": "编辑",
+      "edit_form": "编辑筛选器",
+      "edit_label": "编辑筛选器 “{phrase}”",
+      "empty": "无筛选条件。",
+      "expired": "已过期",
+      "expires_in": "{time}后过期",
+      "expiry": {
+        "day": "1 天",
+        "half_hour": "30分钟",
+        "hour": "1小时",
+        "keep": "未更改",
+        "never": "从不",
+        "six_hours": "6小时",
+        "twelve_hours": "12 小时",
+        "week": "1周"
+      },
+      "expiry_label": "到期",
+      "list_label": "筛选",
+      "phrase": "短语",
+      "phrase_required": "请输入短语。",
+      "remove": "删除",
+      "remove_label": "删除筛选器 “{phrase}”",
+      "remove_message": "仅与该规则匹配的帖子将再次显示。",
+      "remove_title": "删除筛选“{phrase}”？",
+      "save": "保存",
+      "whole_word": "整词",
+      "whole_word_mark": "整词"
     }
   },
   "format": {
@@ -1075,7 +1125,8 @@
     "age_minutes": "{n}m",
     "age_now": "现在",
     "age_seconds": "{n}s",
-    "age_spoken": "{unit, select, now {刚刚, {moment}} seconds {{n, plural, one {# 秒前} other {# 秒前}}, {moment}} minutes {{n, plural, one {# 分钟前} other {# 分钟前}}, {moment}} hours {{n, plural, one {# 小时前} other {# 小时前}}, {moment}} days {{n, plural, one {# 天前} other {# 天前}}, {moment}} other {{moment}}}"
+    "age_spoken": "{unit, select, now {刚刚, {moment}} seconds {{n, plural, one {# 秒前} other {# 秒前}}, {moment}} minutes {{n, plural, one {# 分钟前} other {# 分钟前}}, {moment}} hours {{n, plural, one {# 小时前} other {# 小时前}}, {moment}} days {{n, plural, one {# 天前} other {# 天前}}, {moment}} other {{moment}}}",
+    "age_ago": "{unit, select, now {刚刚} seconds {{n, plural, one {#秒前} other {#秒前}}} minutes {{n, plural, one {#分钟前} other {#分钟前}}} hours {{n, plural, one {#小时前} other {#小时前}}} days {{n, plural, one {#天前} other {#天前}}} other {{date}}}"
   },
   "keys": {
     "already_bound": "/{command}: {chord} 已经绑定到 {line}",
@@ -1144,7 +1195,18 @@
     "bookmarks_title": "书签 · @{handle}",
     "now_playing": "♪ 正在播放: {kind, select, artist {{artist} — {title}} other {{title}}}",
     "scrobble_local": "监听不能仅限于本地。",
-    "scrobble_title": "scrobble · @{handle}"
+    "scrobble_title": "scrobble · @{handle}",
+    "filter_contexts": {
+      "account": "配置文件",
+      "home": "首页",
+      "notifications": "通知",
+      "public": "公开",
+      "thread": "主题"
+    },
+    "filters_stale": "更改已保存，但无法重新加载筛选器列表: {error}",
+    "filters_title": "筛选 · @{handle}",
+    "setting_listen_max_age": "卡片显示的最早收听时间：30m、5h 或 2d",
+    "setting_listens": "在其卡片上显示作者的最近一次收听"
   },
   "ui": {
     "account_picker_dialog": {
@@ -1337,7 +1399,8 @@
       "label": "链接: {title}, {provider}"
     },
     "listen_line": {
-      "untitled": "(未命名)"
+      "untitled": "(未命名)",
+      "spoken": "{hasArtist, select, no {正在收听 {title}, {age}} other {正在收听 {title}，由 {artist}, {age}}}"
     },
     "filtered_notice": {
       "card": "已筛选: {titles}",
@@ -1386,7 +1449,9 @@
       "post_suggestions": "帖子建议",
       "post_text": "帖子文本",
       "send": "[ 发送 ]",
-      "schedule": "[ 日程 ]"
+      "schedule": "[ 日程 ]",
+      "schedule_word": "日程",
+      "send_word": "发送"
     },
     "confirm": {
       "block": "屏蔽",
@@ -1484,7 +1549,8 @@
       "local": "本地",
       "private": "私有",
       "public": "公开",
-      "unlisted": "未列出"
+      "unlisted": "未列出",
+      "current": "受众: {audience}"
     },
     "catch_up": {
       "gap": "此处与最新帖子之间的一些帖子未加载。"

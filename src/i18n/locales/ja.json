@@ -339,7 +339,8 @@
         "summary": "設定を表示または変更する",
         "takes": "{key} は {words} を受け取ります",
         "usage": "/set [キー [値]]",
-        "usage_error": "使用: {usage}"
+        "usage_error": "使用: {usage}",
+        "listen_max_age_usage": "使用方法: /set listenMaxAge 30m、5h または 2d (1〜99、続けて m、h または d)"
       },
       "split": {
         "summary": "フォーカス中のペインをスタックで分割",
@@ -529,6 +530,19 @@
       "report": {
         "summary": "モデレーターにアカウントを報告する",
         "usage": "/report [label|@user] [comment]"
+      },
+      "filters": {
+        "added": "「{phrase}」のフィルターを追加しました。",
+        "context_takes": "--context は {words} を受け取ります",
+        "expires_takes": "--expires は {words} を受け取ります",
+        "match": "#{number} {phrase} — {contexts}",
+        "no_entry": "フィルター番号{number}がありません",
+        "no_match": "フレーズ “{phrase}” を含むフィルターはありません",
+        "removed": "フィルター“{phrase}”を削除しました。",
+        "several": "いくつかのフィルターが “{phrase}” と一致します。/filters {remove} #'<n>' を使用してください",
+        "summary": "キーワードフィルターの一覧表示、追加、削除",
+        "usage": "/filters [追加 '<phrase>' [--context '<list>'] [--whole] [--expires '<time>'] | 削除 '<phrase>'|#'<n>'] [--in '<placement>']",
+        "usage_error": "使用法: {usage}"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# ペイン} other {# ペイン}}",
@@ -728,7 +742,8 @@
     "menu_scheduled": "予約投稿",
     "menu_bookmarks": "ブックマーク",
     "menu_drafts": "下書き",
-    "menu_scrobble": "再生を記録"
+    "menu_scrobble": "再生を記録",
+    "menu_filters": "フィルター"
   },
   "capabilities": {
     "cannot": {
@@ -1053,6 +1068,41 @@
       "no_text": "（テキストなし）",
       "post_not_found": "サーバー上で確認済みの投稿が見つかりませんでした。",
       "sent": "レポートは {server} のモデレーターに送信されました。"
+    },
+    "filters": {
+      "add": "フィルターを追加",
+      "cancel": "キャンセル",
+      "context_required": "少なくとも1つのコンテキストを選択してください。",
+      "contexts": "コンテキスト",
+      "drop": "非表示ではなく削除する",
+      "drop_mark": "落とす",
+      "edit": "編集",
+      "edit_form": "フィルターを編集",
+      "edit_label": "フィルター “{phrase}” を編集",
+      "empty": "フィルターなし。",
+      "expired": "期限切れ",
+      "expires_in": "有効期限は{time}後です",
+      "expiry": {
+        "day": "1日",
+        "half_hour": "30分",
+        "hour": "1時間",
+        "keep": "変更なし",
+        "never": "決して",
+        "six_hours": "6時間",
+        "twelve_hours": "12時間",
+        "week": "1週間"
+      },
+      "expiry_label": "有効期限",
+      "list_label": "フィルター",
+      "phrase": "フレーズ",
+      "phrase_required": "フレーズを入力してください。",
+      "remove": "削除",
+      "remove_label": "フィルター “{phrase}” を削除",
+      "remove_message": "そのルールにのみ一致する投稿は再び表示されます。",
+      "remove_title": "フィルター “{phrase}” を削除しますか？",
+      "save": "保存",
+      "whole_word": "単語全体",
+      "whole_word_mark": "単語全体"
     }
   },
   "format": {
@@ -1075,7 +1125,8 @@
     "age_minutes": "{n}m",
     "age_now": "今",
     "age_seconds": "{n}s",
-    "age_spoken": "{unit, select, now {たった今, {moment}} seconds {{n, plural, one {# 秒前} other {# 秒前}}, {moment}} minutes {{n, plural, one {# 分前} other {# 分前}}, {moment}} hours {{n, plural, one {# 時間前} other {# 時間前}}, {moment}} days {{n, plural, one {# 日前} other {# 日前}}, {moment}} other {{moment}}}"
+    "age_spoken": "{unit, select, now {たった今, {moment}} seconds {{n, plural, one {# 秒前} other {# 秒前}}, {moment}} minutes {{n, plural, one {# 分前} other {# 分前}}, {moment}} hours {{n, plural, one {# 時間前} other {# 時間前}}, {moment}} days {{n, plural, one {# 日前} other {# 日前}}, {moment}} other {{moment}}}",
+    "age_ago": "{unit, select, now {たった今} seconds {{n, plural, one {#秒前} other {#秒前}}} minutes {{n, plural, one {#分前} other {#分前}}} hours {{n, plural, one {#時間前} other {#時間前}}} days {{n, plural, one {#日前} other {#日前}}} other {{date}}}"
   },
   "keys": {
     "already_bound": "/{command}: {chord} は既に {line} に割り当てられています",
@@ -1144,7 +1195,18 @@
     "bookmarks_title": "ブックマーク · @{handle}",
     "now_playing": "♪ 再生中: {kind, select, artist {{artist} — {title}} other {{title}}}",
     "scrobble_local": "listen はローカル専用にはできません。",
-    "scrobble_title": "scrobble · @{handle}"
+    "scrobble_title": "scrobble · @{handle}",
+    "filter_contexts": {
+      "account": "プロファイル",
+      "home": "ホーム",
+      "notifications": "通知",
+      "public": "公開",
+      "thread": "スレッド"
+    },
+    "filters_stale": "変更は保存されましたが、フィルターリストを再読み込みできませんでした: {error}",
+    "filters_title": "フィルター · @{handle}",
+    "setting_listen_max_age": "カードが表示する最も古い再生: 30m、5hまたは2d",
+    "setting_listens": "作者の最新の再生をカードに表示する"
   },
   "ui": {
     "account_picker_dialog": {
@@ -1337,7 +1399,8 @@
       "label": "リンク: {title}, {provider}"
     },
     "listen_line": {
-      "untitled": "(無題)"
+      "untitled": "(無題)",
+      "spoken": "{hasArtist, select, no {{title}を聴いています, {age}} other {{title}（{artist}）を聴いています, {age}}}"
     },
     "filtered_notice": {
       "card": "絞り込み済み: {titles}",
@@ -1386,7 +1449,9 @@
       "post_suggestions": "投稿の提案",
       "post_text": "投稿のテキスト",
       "send": "[ 送信 ]",
-      "schedule": "[ スケジュール ]"
+      "schedule": "[ スケジュール ]",
+      "schedule_word": "スケジュール",
+      "send_word": "送信"
     },
     "confirm": {
       "block": "ブロックする",
@@ -1484,7 +1549,8 @@
       "local": "ローカル",
       "private": "プライベート",
       "public": "公開",
-      "unlisted": "未掲載"
+      "unlisted": "未掲載",
+      "current": "対象: {audience}"
     },
     "catch_up": {
       "gap": "ここから最新の投稿までの間の一部の投稿が読み込まれませんでした。"
