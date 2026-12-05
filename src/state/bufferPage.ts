@@ -2,13 +2,15 @@
  * A fetched page arriving in one window (AGENTS.md "Windows, like IRC
  * buffers"): statuses, notifications or listens, each put on the scrollback by
  * its own transition (./bufferPosts, ./bufferNotifications, ./bufferListens).
- * One that lands in a window nobody is looking at leaves that window unread,
- * highlighted when a line that joined speaks to its account (./bufferUnread).
+ * What joins at the newer end is noted as new (./attention), and in a window
+ * nobody is looking at leaves it unread, highlighted when a line that joined
+ * speaks to its account (./bufferUnread). An older page does neither.
  * An action naming a closed window changes nothing.
  */
 
 import { putBuffer } from './appReducer';
 import type { AppState } from './appState';
+import { noteArrivals } from './attention';
 import type { Buffer } from './buffer';
 import { addListens } from './bufferListens';
 import { addNotificationsAs } from './bufferNotifications';
@@ -40,16 +42,18 @@ function joined(buffer: Buffer, action: PageAction, accountKey: string | null): 
   }
 }
 
-/** A page of lines joining a window, and the unread mark it leaves. */
+/** A page of lines joining a window, and the marks it leaves. */
 export function applyPage(state: AppState, action: PageAction): AppState {
-  const before = state.buffers.get(action.windowId);
+  const { windowId, where } = action;
+  const before = state.buffers.get(windowId);
   if (before === undefined) {
     return state;
   }
-  const after = joined(before, action, windowAccountKey(state, action.windowId));
-  const buffers = putBuffer(state.buffers, action.windowId, after);
-  const added = action.where === 'newer' ? addedLines(before, after) : [];
-  const windows = markArrivals(state, action.windowId, added);
+  const page = joined(before, action, windowAccountKey(state, windowId));
+  const newer = where === 'newer';
+  const after = newer ? noteArrivals(state, windowId, { before, after: page }) : page;
+  const buffers = putBuffer(state.buffers, windowId, after);
+  const windows = markArrivals(state, windowId, newer ? addedLines(before, after) : []);
   if (buffers === state.buffers && windows === state.windows) {
     return state;
   }

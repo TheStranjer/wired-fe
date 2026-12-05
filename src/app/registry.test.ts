@@ -25,6 +25,7 @@ const EXPECTED = [
   'float',
   'help',
   'home',
+  'jump',
   'local',
   'media',
   'more',

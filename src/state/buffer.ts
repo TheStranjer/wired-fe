@@ -8,8 +8,10 @@
  * given, so the app reducer can compose these freely.
  */
 
+import { joinBottom } from './bufferFooter';
 import type { FeedData } from './feedItem';
 import type { FollowData } from './followItem';
+import type { Fresh } from './freshData';
 import type { PageCursor } from '../api/pagination';
 import type { Account } from '../api/schemas/account';
 import type { Notification } from '../api/schemas/notification';
@@ -113,6 +115,8 @@ export type Buffer = {
   readonly scheduled?: readonly ScheduledStatus[];
   /** The pinned footer has been filled; absent until then, and in every other window. */
   readonly pinsLoaded?: true;
+  /** What is new to the reader (decision 21, ./bufferFresh); absent: nothing yet. */
+  readonly fresh?: Fresh;
 };
 
 /** The most lines one buffer holds; older lines drop off the top to make room. */
@@ -141,20 +145,6 @@ export function capLines(lines: readonly LineData[]): readonly LineData[] {
     return lines;
   }
   return lines.slice(lines.length - SCROLLBACK_LIMIT);
-}
-
-/** Whether {@link line} belongs to the pinned footer. */
-export function isPinned(line: LineData): boolean {
-  return line.kind === 'post' && line.pinned === true;
-}
-
-/** {@link lines} with {@link added} at the bottom, above the pinned footer if there is one. */
-export function joinBottom(
-  lines: readonly LineData[],
-  added: readonly LineData[],
-): readonly LineData[] {
-  const footer = lines.findIndex(isPinned);
-  return footer < 0 ? [...lines, ...added] : lines.toSpliced(footer, 0, ...added);
 }
 
 /**
