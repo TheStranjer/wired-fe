@@ -974,7 +974,8 @@
     "sync_unsupported": "同步：服务器没有设置存储；已停止同步",
     "followers_title": "粉丝 · @{handle}",
     "following_title": "关注中 · @{handle}",
-    "setting_timestamps": "帖子显示哪种时间卡片：{age} 还是 {clock}？"
+    "setting_timestamps": "帖子显示哪种时间卡片：{age} 还是 {clock}？",
+    "setting_body_font": "帖子正文和个人简介的字体；其他所有内容保持等宽字体"
   },
   "ui": {
     "account_picker_dialog": {
