@@ -98,7 +98,7 @@ function serveCreate(body: Record<string, unknown>): void {
 
 describe(postStatus, () => {
   it('creates the post and adds the answer to the window as newer', async () => {
-    serveCreate({ status: 'hello lain', visibility: 'public' });
+    serveCreate({ status: 'hello lain', visibility: 'public', language: 'en' });
     const { context, dispatch } = contextFor(signedIn());
 
     await expect(
@@ -123,7 +123,7 @@ describe(postStatus, () => {
   });
 
   it('aims an unset audience at the reader’s own default', async () => {
-    serveCreate({ status: 'private word', visibility: 'private' });
+    serveCreate({ status: 'private word', visibility: 'private', language: 'en' });
     const { context, dispatch } = contextFor(signedIn('private'));
 
     const message = await postStatus(context, {
@@ -140,6 +140,7 @@ describe(postStatus, () => {
     serveCreate({
       in_reply_to_id: '7',
       visibility: 'unlisted',
+      language: 'en',
       spoiler_text: 'nExt',
       status: 'replying',
     });

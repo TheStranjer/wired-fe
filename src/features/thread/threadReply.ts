@@ -60,6 +60,11 @@ export function replyDefaults(state: AppState, win: WindowState): ComposerFields
   };
 }
 
+/** The language of the post thread window {@link win} answers; null when it has none or is not on show. */
+export function replyTargetLanguage(state: AppState, win: WindowState): string | null {
+  return targetStatus(state, win)?.language ?? null;
+}
+
 /**
  * Posts {@link draft} into thread window {@link win} as a reply to its target,
  * and resolves to the message to show the reader, or to null when the post

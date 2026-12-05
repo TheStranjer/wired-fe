@@ -87,7 +87,7 @@ describe('/as', () => {
     expect(calls[0]).toStrictEqual({
       authorization: `Bearer token-${BOB}`,
       idempotencyKey: IDEMPOTENCY_KEY,
-      body: { status: 'hello there', visibility: 'public' },
+      body: { status: 'hello there', visibility: 'public', language: 'en' },
     });
     expect(context.print).toHaveBeenCalledWith('posted as @bob@wired.example');
   });
@@ -115,7 +115,7 @@ describe('/as', () => {
     expect(calls[0]).toStrictEqual({
       authorization: `Bearer token-${BOB}`,
       idempotencyKey: IDEMPOTENCY_KEY,
-      body: { status: 'Close the world.  Open the nExt', visibility: 'unlisted' },
+      body: { status: 'Close the world.  Open the nExt', visibility: 'unlisted', language: 'en' },
     });
   });
 

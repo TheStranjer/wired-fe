@@ -14,6 +14,7 @@
 
 import type { ComposerFields, Draft } from './draft';
 import type { Status, Visibility } from '../api/schemas/status';
+import { twoLetterCode } from '../lib/languageCode';
 
 /** The audiences a reply keeps for itself; anything else takes the default. */
 const KEPT_VISIBILITY: ReadonlyMap<Visibility, Visibility> = new Map([
@@ -53,17 +54,19 @@ function prefixedText(missing: readonly string[], text: string): string {
 /**
  * The {@link Draft} that answers {@link status} with {@link text}: the text
  * prefixed with `@<acct> ` for every respondent the reply must name, the
- * status's id as the answered post, the status's content warning, and the
- * status's audience when it is one a reply keeps — left unset otherwise, so
+ * status's id as the answered post, the status's content warning, its
+ * language when it has one (WFE-467), and the status's audience when it is one a reply keeps — left unset otherwise, so
  * the reader's default fills it (src/state/draft).
  */
 export function replyDraft(status: Status, ownAcct: string, text: string): Draft {
   const visibility = KEPT_VISIBILITY.get(status.visibility);
+  const language = twoLetterCode(status.language);
   return {
     text: prefixedText(missingAccts(respondentAccts(status), ownAcct, text), text),
     spoilerText: status.spoiler_text,
     ...(visibility === undefined ? {} : { visibility }),
     inReplyToId: status.id,
+    ...(language === null ? {} : { language }),
   };
 }
 

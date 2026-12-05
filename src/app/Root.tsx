@@ -52,6 +52,7 @@ import { type AppState, printAction } from '../state/appState';
 import { useAppDispatch, useAppState } from '../state/StateContext';
 import { LineRunnerProvider } from '../views/LineRunnerContext';
 import { PostActionsProvider } from '../views/PostActionsContext';
+import { usePostLanguagePreferences } from '../views/usePostLanguagePreferences';
 import { useStreams } from '../views/useStreams';
 import { STATUS_WINDOW_ID } from '../windows/model';
 
@@ -86,11 +87,12 @@ function useLoadFailures(): void {
   }, [dispatch]);
 }
 
-/** Mirrors the state out, keeps the streams open and the capabilities fresh. */
+/** Mirrors the state out, keeps the streams open, the capabilities fresh and the posting languages known. */
 function useBackgroundWork(state: AppState, ready: boolean): void {
   useStateMirrors(state, ready);
   useStreams();
   useRedetect(ready);
+  usePostLanguagePreferences(ready);
 }
 
 /** The shell regions, filled from the app state above it. */
