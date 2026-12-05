@@ -1,10 +1,8 @@
 /**
  * The buffer half of the app reducer: what arrives in a window's scrollback and
  * what the reader does to it (AGENTS.md "Windows, like IRC buffers"). Pages of
- * statuses and notifications come off the API through the transitions in
- * ./bufferPosts and ./bufferNotifications; one that lands in a window nobody is
- * looking at leaves that window unread, highlighted when a line that joined
- * speaks to its account — which is what ./bufferUnread decides.
+ * statuses, notifications and listens come off the API through ./bufferPage,
+ * which also marks a window nobody is looking at as unread.
  * Selection, content warnings, the load state and the asks for older history are
  * the reader's own moves; an edited or deleted status reaches every scrollback.
  * As everywhere in src/state each case hands back the very same state when its
@@ -16,30 +14,15 @@ import type { AppState } from './appState';
 import type { Buffer, BufferLoad } from './buffer';
 import { askForOlder, askToCatchUp } from './bufferAsks';
 import { deleteStatus, editStatus } from './bufferFeed';
-import { addNotificationsAs } from './bufferNotifications';
-import { addStatusesAs, type Where } from './bufferPosts';
+import { applyPage, type PageAction } from './bufferPage';
 import { selectEdge, selectKey, selectRelative, toggleRevealed } from './bufferSelection';
-import { addedLines, markArrivals } from './bufferUnread';
 import { type FeedAction, applyFeedAction } from './feedActions';
-import { windowAccountKey } from './selectors';
 import type { PageCursor } from '../api/pagination';
-import type { Notification } from '../api/schemas/notification';
 import type { Status } from '../api/schemas/status';
 
 /** One thing that can happen to the window scrollbacks. */
 export type BufferAction =
-  | {
-      readonly type: 'statuses';
-      readonly windowId: string;
-      readonly statuses: readonly Status[];
-      readonly where: Where;
-    }
-  | {
-      readonly type: 'notifications';
-      readonly windowId: string;
-      readonly notifications: readonly Notification[];
-      readonly where: Where;
-    }
+  | PageAction
   | FeedAction
   | { readonly type: 'statusUpdated'; readonly status: Status }
   | { readonly type: 'statusDeleted'; readonly id: string }
@@ -57,9 +40,6 @@ export type BufferAction =
   | { readonly type: 'requestOlder'; readonly windowId: string }
   | { readonly type: 'catchUp'; readonly windowId: string };
 
-/** A fetched page arriving in one window. */
-type PageAction = Extract<BufferAction, { readonly where: Where }>;
-
 /** The load action, named so its optional paging fields travel as one. */
 type LoadAction = Extract<BufferAction, { readonly type: 'load' }>;
 
@@ -67,7 +47,7 @@ type LoadAction = Extract<BufferAction, { readonly type: 'load' }>;
 type BroadcastAction = Extract<BufferAction, { readonly type: 'statusUpdated' | 'statusDeleted' }>;
 
 /** Anything that happens to the window the action names. */
-type WindowAction = Exclude<BufferAction, BroadcastAction | FeedAction>;
+type WindowAction = Exclude<BufferAction, BroadcastAction | FeedAction | PageAction>;
 
 /** The broadcast types, every one named, so a new action must say where it goes. */
 const BROADCAST_TYPES: Record<BroadcastAction['type'], true> = {
@@ -82,6 +62,9 @@ export function bufferReducer(state: AppState, action: BufferAction): AppState {
   }
   if (action.type === 'feed' || action.type === 'feedLive') {
     return applyFeedAction(state, action);
+  }
+  if ('where' in action) {
+    return applyPage(state, action);
   }
   return applyInWindow(state, action);
 }
@@ -101,9 +84,6 @@ function applyBroadcast(state: AppState, action: BroadcastAction): AppState {
 /** What the one window the action names does with its buffer. */
 function applyInWindow(state: AppState, action: WindowAction): AppState {
   switch (action.type) {
-    case 'statuses':
-    case 'notifications':
-      return applyPage(state, action);
     case 'select':
       return applyToBuffer(state, action, (buffer) => selectKey(buffer, action.key));
     case 'selectRelative':
@@ -119,26 +99,6 @@ function applyInWindow(state: AppState, action: WindowAction): AppState {
     case 'catchUp':
       return applyToBuffer(state, action, askToCatchUp);
   }
-}
-
-/** A page of lines joining a window, and the unread mark it leaves. */
-function applyPage(state: AppState, action: PageAction): AppState {
-  const before = state.buffers.get(action.windowId);
-  if (before === undefined) {
-    return state;
-  }
-  const accountKey = windowAccountKey(state, action.windowId);
-  const after =
-    action.type === 'statuses'
-      ? addStatusesAs(accountKey)(before, action.statuses, action.where)
-      : addNotificationsAs(accountKey)(before, action.notifications, action.where);
-  const buffers = putBuffer(state.buffers, action.windowId, after);
-  const added = action.where === 'newer' ? addedLines(before, after) : [];
-  const windows = markArrivals(state, action.windowId, added);
-  if (buffers === state.buffers && windows === state.windows) {
-    return state;
-  }
-  return { ...state, buffers, windows };
 }
 
 /** The buffers with one transition applied to every window's own. */

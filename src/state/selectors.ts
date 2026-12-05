@@ -13,7 +13,7 @@ import { type Buffer, EMPTY_BUFFER } from './buffer';
 import { resolveDisplay, type ResolvedDisplay } from './resolveDisplay';
 import type { StoredAccount } from '../accounts/accountStore';
 import type { ApiSession } from '../api/session';
-import type { Capabilities } from '../capabilities/capabilities';
+import { type Capabilities, type FeatureFlag, hasFeature } from '../capabilities/capabilities';
 import { findPlaced } from '../windows/desktopPanes';
 import type { Desktop, PlacedPane } from '../windows/desktopPanes';
 import { activeDesktop as activeDesktopOf } from '../windows/desktops';
@@ -69,6 +69,20 @@ export function capabilitiesFor(state: AppState, accountKey: string | null): Cap
     return null;
   }
   return state.profiles.get(account.origin)?.capabilities ?? null;
+}
+
+/**
+ * Whether the instance behind {@link accountKey}'s session, signed in or not,
+ * is known to carry {@link flag}.
+ */
+export function sessionHasFeature(
+  state: AppState,
+  accountKey: string | null,
+  flag: FeatureFlag,
+): boolean {
+  const origin = sessionFor(state, accountKey)?.origin;
+  const capabilities = origin === undefined ? undefined : state.profiles.get(origin)?.capabilities;
+  return capabilities !== undefined && hasFeature(capabilities, flag);
 }
 
 /** The window's scrollback; {@link EMPTY_BUFFER} when no buffer holds {@link windowId}. */

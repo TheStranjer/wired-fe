@@ -2,17 +2,18 @@
  * One line of a window's scrollback, whatever it holds (AGENTS.md "Layout":
  * src/views is the rendering shared by every window, because feature slices
  * cannot import each other). The line's kind picks the view: a client message
- * prints as it was stored, a post through the shared ./PostLine row, and a
+ * prints as it was stored, a post through the shared ./PostLine row, a
  * notification through ./NotificationLine — a mention as a post, the rest as a
- * `***` sentence. Nothing here holds state or maps an entity: each kind's own
+ * `***` sentence — and a listen through ../ui/ListenLine. Nothing here holds state or maps an entity: each kind's own
  * view reads the app state it needs and asks the one reducer for the move.
  */
 import type { JSX } from 'react';
 
 import { NotificationLine } from './NotificationLine';
 import { PostLine } from './PostLine';
-import type { LineData, SystemLineData } from '../state/buffer';
+import type { ListenLineData, LineData, SystemLineData } from '../state/buffer';
 import { useAppState } from '../state/StateContext';
+import { ListenLine } from '../ui/ListenLine';
 import { SystemLine } from '../ui/SystemLine';
 
 /** Props of {@link LineView}: the window a line is shown in, and the line. */
@@ -36,6 +37,12 @@ function SystemLineView(props: { readonly line: SystemLineData }): JSX.Element {
   );
 }
 
+/** One listen, with its age in the reader's clock format. */
+function ListenLineView(props: { readonly line: ListenLineData }): JSX.Element {
+  const { clockFormat } = useAppState().settings;
+  return <ListenLine clockFormat={clockFormat} listen={props.line.scrobble} />;
+}
+
 /** One scrollback line of any window, drawn by the view its kind asks for. */
 export function LineView(props: LineViewProps): JSX.Element {
   const { windowId, line } = props;
@@ -46,5 +53,7 @@ export function LineView(props: LineViewProps): JSX.Element {
       return <PostLine lineKey={line.key} status={line.status} windowId={windowId} />;
     case 'notification':
       return <NotificationLine line={line} windowId={windowId} />;
+    case 'listen':
+      return <ListenLineView line={line} />;
   }
 }

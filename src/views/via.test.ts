@@ -16,6 +16,7 @@ import { appReducer } from '../state/reducer';
 import { A_HOME, B_HOME } from '../test/feedItems';
 import { A_ACCOUNT, B_ACCOUNT, feedState, feedWindowId } from '../test/feedWindow';
 import { notification, status } from '../test/fixtures';
+import { listen } from '../test/listens';
 import { type WindowRef, windowId } from '../windows/model';
 
 const A_KEY = A_ACCOUNT.key;
@@ -38,6 +39,17 @@ function shown(items: readonly FeedItem[], feed: FeedSpec = SPEC): AppState {
 }
 
 describe(viaFor, () => {
+  it('marks no listen line', () => {
+    const state = appReducer(shown([]), {
+      type: 'listens',
+      windowId: WINDOW,
+      listens: [listen('1')],
+      where: 'newer',
+    });
+
+    expect(viaFor(state, WINDOW, 'listen:1')).toBeNull();
+  });
+
   it('names the one account that saw a line by its local part', () => {
     const state = shown([postItem(status('p'), A_HOME)]);
 

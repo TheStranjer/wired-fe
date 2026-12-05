@@ -27,7 +27,7 @@ const ACCOUNT: StoredAccount = {
 
 /** The account key every line of {@link buffer} records, in line order. */
 function recorded(buffer: Buffer): (string | null | undefined)[] {
-  return buffer.lines.map((line) => (line.kind === 'system' ? undefined : line.accountKey));
+  return buffer.lines.map((line) => ('accountKey' in line ? line.accountKey : undefined));
 }
 
 describe('the line producers', () => {

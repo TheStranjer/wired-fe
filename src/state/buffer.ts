@@ -14,6 +14,7 @@ import type { PageCursor } from '../api/pagination';
 import type { Account } from '../api/schemas/account';
 import type { Notification } from '../api/schemas/notification';
 import type { ScheduledStatus } from '../api/schemas/scheduledStatus';
+import type { Scrobble } from '../api/schemas/scrobble';
 import type { Status } from '../api/schemas/status';
 import { EMPTY_LABEL_BOOK, type LabelBook } from '../windows/labels';
 
@@ -65,8 +66,16 @@ export type NotificationLineData = {
   readonly seenBy?: readonly string[];
 };
 
+/** One listen in the scrollback, the listens window's line (decision 23). */
+export type ListenLineData = {
+  readonly kind: 'listen';
+  /** Identity stable for the life of the buffer, e.g. `listen:12`. */
+  readonly key: string;
+  readonly scrobble: Scrobble;
+};
+
 /** Anything that can sit on a line of a window's scrollback. */
-export type LineData = SystemLineData | PostLineData | NotificationLineData;
+export type LineData = SystemLineData | PostLineData | NotificationLineData | ListenLineData;
 
 /** Where the window's own content stands: never fetched, fetching, shown, failed. */
 export type BufferLoad = 'idle' | 'loading' | 'loaded' | 'error';

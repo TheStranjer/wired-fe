@@ -6,9 +6,9 @@
 
 import type { LineData, SystemLineData } from './buffer';
 
-/** The moment a post or notification line shows, in ms; a client message has none. */
+/** The moment a post or notification line shows, in ms; any other line has none. */
 function momentOf(line: LineData): number {
-  if (line.kind === 'system') {
+  if (line.kind === 'system' || line.kind === 'listen') {
     return Number.NEGATIVE_INFINITY;
   }
   return Date.parse(line.kind === 'post' ? line.status.created_at : line.notification.created_at);

@@ -14,6 +14,7 @@ import type { Buffer, LineData } from '../state/buffer';
 function lineAuthor(line: LineData): Account | null {
   switch (line.kind) {
     case 'system':
+    case 'listen':
       return null;
     case 'post':
       return (line.status.reblog ?? line.status).account;
