@@ -105,26 +105,18 @@ describe('the Posts tab', () => {
 
   it('catches up above the footer, reading one page while only pins are shown', async () => {
     let posts = [PINNED];
-    const listed = gate();
-    const asked = serveNine((query) => {
-      if (query['pinned'] === 'true') {
-        return HttpResponse.json([PINNED]);
-      }
-      listed.open();
-      return HttpResponse.json(posts);
-    });
+    const asked = serveNine((query) =>
+      HttpResponse.json(query['pinned'] === 'true' ? [PINNED] : posts),
+    );
     showNine(Component);
-    await listed.opened;
-    await screen.findByText('pinned post');
+    // An ask made before the first page has landed is dropped, so wait for it.
+    await screen.findByText('load: loaded');
 
     posts = [status('3', { content: '<p>fresh news</p>' }), PINNED];
-    await vi.waitFor(() => {
-      press('catch up');
+    press('catch up');
+    await screen.findByText('fresh news');
 
-      expect(screen.getByText('fresh news')).toBeInTheDocument();
-    });
-
-    expect(asked.slice(0, 3)).toStrictEqual([PINS, POSTS, POSTS]);
+    expect(asked).toStrictEqual([PINS, POSTS, POSTS]);
     expect(screen.getByRole('log').lastElementChild).toBe(footer());
   });
 });

@@ -36,6 +36,8 @@ export type StreamFamilies = {
   readonly publicLocal: boolean;
   readonly public: boolean;
   readonly tags: readonly string[];
+  /** The ids of the lists the frame names. */
+  readonly lists: readonly string[];
 };
 
 /** Whether {@link name} is the account's own stream: Mastodon's `user`, or wired-be's
@@ -73,6 +75,16 @@ function tagsOf(stream: readonly string[]): readonly string[] {
   return tags;
 }
 
+/** Every list the frame names: after a `list` element, or inside a `list:` one. */
+function listsOf(stream: readonly string[]): readonly string[] {
+  return stream.flatMap((name, index) => {
+    if (name === 'list') {
+      return stream.slice(index + 1, index + 2);
+    }
+    return name.startsWith('list:') ? [name.slice('list:'.length)] : [];
+  });
+}
+
 /**
  * The families {@link stream} addresses, whichever naming the backend used:
  * Mastodon and Pleroma send `['user']` and `['hashtag', 'rust']`, wired-be
@@ -85,6 +97,7 @@ export function streamFamilies(stream: readonly string[]): StreamFamilies {
     publicLocal: stream.includes('public:local'),
     public: stream.includes('public'),
     tags: tagsOf(stream),
+    lists: listsOf(stream),
   };
 }
 
@@ -160,6 +173,8 @@ const TAKES_UPDATE: Record<WindowKind, TakesUpdate> = {
   listens: TAKES_NOTHING,
   drafts: TAKES_NOTHING,
   scrobble: TAKES_NOTHING,
+  list: (win, update) => streamFamilies(update.stream).lists.some((id) => id === win.ref.target),
+  lists: TAKES_NOTHING,
 };
 
 /**

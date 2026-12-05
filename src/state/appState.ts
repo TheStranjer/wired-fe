@@ -1,10 +1,9 @@
 /**
- * The whole application as one immutable value, and the reducer that moves it
- * (AGENTS.md "Layout": src/state is the pure app state). Windows and their
- * scrollbacks, the accounts, what their instances turned out to be, the
- * keyboard's mode and the settings sit in one place so a command, a hotkey and
- * a click ask for one transition. Every case returns the state it was handed
- * when the action changes nothing; the pieces live in ./appReducer.
+ * The whole application as one immutable value, and the reducer that moves it.
+ * Windows, scrollbacks, accounts, instance profiles, the keyboard's mode and
+ * the settings sit in one place so a command, a hotkey and a click ask for one
+ * transition. Every case returns the state it was handed when the action
+ * changes nothing; the pieces live in ./appReducer.
  */
 
 import { type AccountPick, withoutLonelyPick } from './accountPick';
@@ -25,6 +24,7 @@ import type { CoreAction } from './coreActions';
 import { type DraftSlices, emptyDrafts } from './draftSlices';
 import { type FilterSlice, NO_FILTERS } from './filterState';
 import type { FollowOutcomes } from './followRequests';
+import { initialLists, type ListsSlice } from './lists';
 import { DEFAULT_SETTINGS, type Settings } from './settings';
 import { dropSignedOut } from './signedOut';
 import { INITIAL_SYNC, type SyncStatus } from './syncStatus';
@@ -46,44 +46,46 @@ export type InputModeState = 'insert' | 'navigation';
 export { printAction, type PrintAction } from './appPrint';
 export type { CoreAction } from './coreActions';
 
+/** The parts of the app state that their own modules describe. */
+type Slices = FilterSlice & ListsSlice & DraftSlices;
+
 /** Everything the shell renders, as one value. */
-export type AppState = FilterSlice &
-  DraftSlices & {
-    /** The numbered windows and which one is shown (src/windows). */
-    readonly windows: WindowsState;
-    /** The desktops: split trees of panes and floats, one active (src/windows). */
-    readonly layout: DesktopsState;
-    /** One scrollback per window, by window id; always holds the status window's. */
-    readonly buffers: ReadonlyMap<string, Buffer>;
-    /** The signed-in accounts, in order added. */
-    readonly accounts: readonly StoredAccount[];
-    /** The account commands act as; null while nobody is signed in. */
-    readonly activeAccountKey: string | null;
-    /** Keys of accounts whose token was refused and could not be refreshed. */
-    readonly expired: ReadonlySet<string>;
-    /** Signed-out keys refused a read, until answered (./anonRefusal). */
-    readonly anonRefused: ReadonlySet<string>;
-    /** What each instance turned out to be, by origin (decision 5). */
-    readonly profiles: ReadonlyMap<string, InstanceProfile>;
-    /** The profiles saved this session, by profile url (./accountUpdated). */
-    readonly savedProfiles: ReadonlyMap<string, Account>;
-    readonly mode: InputModeState;
-    readonly settings: Settings;
-    /** What the desk sync reports about itself (decision 17). */
-    readonly sync: SyncStatus;
-    /** The client-message counter: every printed line is keyed by its value. */
-    readonly seq: number;
-    /** The modal alerts the error lines raised, oldest first; the head is on screen (./alerts). */
-    readonly alerts: readonly Alert[];
-    /** The account picker's open question, or null. */
-    readonly accountPick: AccountPick | null;
-    /** Whether the start menu is open. */
-    readonly startMenu: boolean;
-    /** Whether the language list is open (WFE-310). */
-    readonly languageMenu: boolean;
-    /** The follow requests answered this session (./followRequests). */
-    readonly followRequests: FollowOutcomes;
-  };
+export type AppState = Slices & {
+  /** The numbered windows and which one is shown (src/windows). */
+  readonly windows: WindowsState;
+  /** The desktops: split trees of panes and floats, one active (src/windows). */
+  readonly layout: DesktopsState;
+  /** One scrollback per window, by window id; always holds the status window's. */
+  readonly buffers: ReadonlyMap<string, Buffer>;
+  /** The signed-in accounts, in order added. */
+  readonly accounts: readonly StoredAccount[];
+  /** The account commands act as; null while nobody is signed in. */
+  readonly activeAccountKey: string | null;
+  /** Keys of accounts whose token was refused and could not be refreshed. */
+  readonly expired: ReadonlySet<string>;
+  /** Signed-out keys refused a read, until answered (./anonRefusal). */
+  readonly anonRefused: ReadonlySet<string>;
+  /** What each instance turned out to be, by origin (decision 5). */
+  readonly profiles: ReadonlyMap<string, InstanceProfile>;
+  /** The profiles saved this session, by profile url (./accountUpdated). */
+  readonly savedProfiles: ReadonlyMap<string, Account>;
+  readonly mode: InputModeState;
+  readonly settings: Settings;
+  /** What the desk sync reports about itself (decision 17). */
+  readonly sync: SyncStatus;
+  /** The client-message counter: every printed line is keyed by its value. */
+  readonly seq: number;
+  /** The modal alerts the error lines raised, oldest first; the head is on screen (./alerts). */
+  readonly alerts: readonly Alert[];
+  /** The account picker's open question, or null. */
+  readonly accountPick: AccountPick | null;
+  /** Whether the start menu is open. */
+  readonly startMenu: boolean;
+  /** Whether the language list is open (WFE-310). */
+  readonly languageMenu: boolean;
+  /** The follow requests answered this session (./followRequests). */
+  readonly followRequests: FollowOutcomes;
+};
 
 /** The starting state: window 1, nobody signed in, insert mode, default settings. */
 export function initialAppState(settings: Settings = DEFAULT_SETTINGS): AppState {
@@ -109,6 +111,7 @@ export function initialAppState(settings: Settings = DEFAULT_SETTINGS): AppState
     languageMenu: false,
     followRequests: new Map(),
     ...NO_FILTERS,
+    ...initialLists(),
   };
 }
 
