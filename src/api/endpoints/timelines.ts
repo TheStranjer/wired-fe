@@ -5,6 +5,9 @@
  * normalizes their posts onto one model (decision 7). Each pages with
  * cursors: the request carries {@link pageQuery}'s parameters and the
  * response's `Link` header is wrapped by {@link toPage} into a {@link Page}.
+ * `GET /api/v1/bookmarks` answers the same shape, newest bookmark first; the
+ * ids in its `Link` header are bookmark ids, so a cursor is only ever one the
+ * header gave, never built from a status id.
  */
 import type { Result } from '../../lib/result';
 import type { ApiError } from '../errors';
@@ -47,6 +50,19 @@ export async function homeTimeline(
   signal?: AbortSignal,
 ): Promise<Result<Page<Status>, ApiError>> {
   return getTimeline(session, '/api/v1/timelines/home', pageQuery(page), signal);
+}
+
+/**
+ * One page of the posts {@link session} bookmarked, newest bookmark first.
+ * {@link page} picks the page by a `Link` cursor; {@link signal} can cancel the
+ * request, which answers the `aborted` error.
+ */
+export async function bookmarks(
+  session: ApiSession,
+  page?: PageRequest,
+  signal?: AbortSignal,
+): Promise<Result<Page<Status>, ApiError>> {
+  return getTimeline(session, '/api/v1/bookmarks', pageQuery(page), signal);
 }
 
 /**

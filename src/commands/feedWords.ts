@@ -11,6 +11,7 @@ import type { Provider } from './complete';
 import { FEED_SUBCOMMANDS } from './feedArgs';
 import { compareWords, wordsOf } from '../lib/words';
 import type { AppState } from '../state/appState';
+import { PLAIN_SOURCES } from '../state/feeds';
 
 /** A line that is a `/feed` command with at least one argument started. */
 const FEED_LINE = /^\s*\/feed\s/iu;
@@ -22,7 +23,7 @@ const FEED_ARGUMENT = ['open', 'edit', 'add', 'rm', 'rename', 'delete'];
 const SOURCE_ARGUMENT = ['new', 'add', 'rm'];
 
 /** The source kinds that take no argument, and `tag:` which wants one more. */
-const SOURCE_KINDS = ['home', 'mentions', 'dms', 'notifications', 'local', 'federated', 'tag:'];
+const SOURCE_KINDS = [...PLAIN_SOURCES, 'tag:'];
 
 /** The `<who>:` words a source can start with: every account and `*` for all of them. */
 function whoWords(state: AppState): readonly string[] {

@@ -143,6 +143,7 @@ const TAKES_UPDATE: Record<WindowKind, TakesUpdate> = {
   federated: (_win, update) => streamFamilies(update.stream).public,
   hashtag: takesTag,
   dm: takesDm,
+  bookmarks: TAKES_NOTHING,
   notifications: TAKES_NOTHING,
   thread: TAKES_NOTHING,
   profile: TAKES_NOTHING,

@@ -9,7 +9,8 @@
  * scrollback: the active window belongs to another account and shows its own
  * instance's stream.
  * `/followers` and `/following` are not posted: they open the list as read by
- * that account (../followListRun).
+ * that account (../followListRun). Nor is a command that declares `runAs`
+ * (`/bookmarks`): it runs as the named account.
  */
 
 import type { StoredAccount } from '../../accounts/accountStore';
@@ -20,6 +21,8 @@ import { t } from '../../i18n/translate';
 import { followListAs } from '../followListRun';
 import { notSignedInAs } from '../notSignedInAs';
 import { OK, fail } from '../outcome';
+import { parseInput } from '../parseInput';
+import { lookupCommand } from '../registry';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
 import { splitFirstWord } from '../words';
 
@@ -60,7 +63,23 @@ async function postAs(
   return OK;
 }
 
-/** Find the named account and post once through it, or refuse. */
+/** A command that can run as another account does so; any other text is posted. */
+async function sayAs(
+  context: CommandContext,
+  account: StoredAccount,
+  text: string,
+): Promise<CommandOutcome> {
+  const parsed = parseInput(text);
+  if (parsed.kind === 'command') {
+    const runAs = lookupCommand(context.registry, parsed.name)?.runAs;
+    if (runAs !== undefined) {
+      return await runAs(account, parsed.rest, context);
+    }
+  }
+  return await postAs(context, account, text);
+}
+
+/** Find the named account and say the text through it, or refuse. */
 async function handle(args: string, context: CommandContext): Promise<CommandOutcome> {
   const parts = splitAccountAndText(args);
   if (parts === null) {
@@ -72,7 +91,7 @@ async function handle(args: string, context: CommandContext): Promise<CommandOut
   if (account === null) {
     return notSignedInAs(word, accounts);
   }
-  return await (followListAs(text, account, context) ?? postAs(context, account, text));
+  return await (followListAs(text, account, context) ?? sayAs(context, account, text));
 }
 
 /** The `/as` definition. */

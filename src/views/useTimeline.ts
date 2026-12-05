@@ -21,11 +21,13 @@ export const TIMELINE_PAGE_SIZE = 40;
  * Keep one window's timeline filled: the first page when its buffer is idle,
  * each older page when the buffer asks for one, every outcome through the
  * application's reducer, and the page still in flight aborted on unmount.
+ * {@link newestOnly} is the loader's own (./pagedFetch).
  */
-export function useTimeline(windowId: string, fetchPage: FetchPage): void {
+export function useTimeline(windowId: string, fetchPage: FetchPage, newestOnly = false): void {
   usePagedBuffer(windowId, {
     deliver: (items, where, at) => statusesAction(at, items, where),
     fetchPage,
     pageSize: TIMELINE_PAGE_SIZE,
+    newestOnly,
   });
 }

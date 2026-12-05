@@ -35,6 +35,15 @@ describe(sourceTopic, () => {
   ] as const)('maps %s to its stream', (source, expected) => {
     expect(sourceTopic(source)).toStrictEqual(expected);
   });
+
+  it('has no stream for bookmarks, so a feed of them joins only the user stream', () => {
+    const state = feedState([spec('f1', [['a', 'bookmarks']])]);
+
+    expect(sourceTopic('bookmarks')).toBeNull();
+    expect(wantedStreams(state.windows.windows, A_ACCOUNT.key, state.settings.feeds)).toStrictEqual(
+      [{ stream: 'user' }],
+    );
+  });
 });
 
 describe('wantedStreams for feed windows', () => {

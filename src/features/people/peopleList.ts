@@ -28,6 +28,7 @@ export const PEOPLE_TITLES: Record<WindowKind, MessageKey | null> = {
   federated: 'features.people.recently_here',
   hashtag: 'features.people.recently_here',
   profile: 'features.people.recently_here',
+  bookmarks: 'features.people.recently_here',
   notifications: null,
   search: null,
   thread: 'features.people.in_thread',
