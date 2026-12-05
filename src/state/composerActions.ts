@@ -107,7 +107,7 @@ function live<V>(
 }
 
 /**
- * The state with only the drafts and media of windows still on the list:
+ * The state with only the drafts, media and scrobble forms of windows still on the list:
  * closing a composer forgets its text and its attachments, so opening one again
  * starts empty, while the command line's own media (WFE-287) stays. The same
  * state when nothing was dropped.
@@ -116,8 +116,10 @@ export function withLiveComposers(state: AppState): AppState {
   const open = new Set([COMMAND_LINE_MEDIA, ...state.windows.windows.map((win) => win.id)]);
   const composers = live(state.composers, open);
   const composerMedia = live(state.composerMedia, open);
-  if (composers === state.composers && composerMedia === state.composerMedia) {
+  const scrobbles = live(state.scrobbles, open);
+  const kept = composers === state.composers && composerMedia === state.composerMedia;
+  if (kept && scrobbles === state.scrobbles) {
     return state;
   }
-  return { ...state, composers, composerMedia };
+  return { ...state, composers, composerMedia, scrobbles };
 }

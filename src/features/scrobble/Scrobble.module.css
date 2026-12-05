@@ -1,0 +1,92 @@
+/* The scrobble window: a column of labelled inputs and the audience and send
+   row, with the window's client messages under it. Tokens only. */
+
+.window {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space);
+  padding: var(--space);
+  font-family: var(--font-mono);
+  color: var(--color-fg);
+}
+
+.linkRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space);
+}
+
+.field {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.input {
+  min-width: 0;
+  padding: 0 var(--space);
+  border: var(--border-width) solid var(--color-border-idle);
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font: inherit;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space);
+}
+
+.send {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-icon-idle);
+  cursor: pointer;
+}
+
+.send:disabled {
+  color: var(--color-dim);
+  cursor: default;
+}
+
+.input:focus-visible,
+.send:focus-visible {
+  outline: var(--border-width-focus) solid var(--color-accent);
+}
+
+.counter {
+  color: var(--color-dim);
+}
+
+.over {
+  color: var(--color-error);
+}
+
+.notice {
+  margin: 0;
+  padding: 0 var(--space);
+  color: var(--color-dim);
+}
+
+.error {
+  margin: 0;
+  color: var(--color-error);
+}
+
+.messages {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: calc(var(--line-height) * 3em);
+  padding: 0 var(--space);
+}

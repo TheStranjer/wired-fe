@@ -86,6 +86,7 @@
     "menu_requests": "Follow requests",
     "menu_same_window": "Same window",
     "menu_scheduled": "Scheduled posts",
+    "menu_scrobble": "Scrobble",
     "menu_search": "Search…",
     "no_view": "No view for this window",
     "open_view": "Open a view",
@@ -477,6 +478,11 @@
         "summary": "List, move or cancel scheduled posts",
         "usage": "/scheduled [cancel '<n>' | move '<n>' '<time>']",
         "usage_error": "Usage: {usage}"
+      },
+      "scrobble": {
+        "summary": "Post what you're listening to",
+        "title_too_long": "A title is at most {max, number} characters.",
+        "usage": "/scrobble ['<'url'>'|'<'text'>'] [--in '<'placement'>']"
       },
       "search": {
         "summary": "Search accounts, posts and tags",
@@ -975,6 +981,19 @@
       "reschedule": "Reschedule",
       "warning": "CW: {warning}"
     },
+    "scrobble": {
+      "album": "Album",
+      "artist": "Artist",
+      "form_label": "Scrobble",
+      "length": "Length",
+      "length_error": "Use ss, m:ss or h:mm:ss.",
+      "link": "Link",
+      "link_error": "A link starts with http:// or https://",
+      "log_label": "scrobble messages",
+      "send": "Send",
+      "signed_out": "Sign in to scrobble.",
+      "title": "Title"
+    },
     "search": {
       "account_line": "  @{acct} — {name}  (/whois @{acct})",
       "accounts": "Accounts:",
@@ -1048,6 +1067,7 @@
     "no_signed_in_account": "No signed-in account @{handle}",
     "not_a_source": "Not a source: \"{text}\" (try {home}, {mentions} or {tag})",
     "not_logged_in": "Not logged in. Type /connect",
+    "now_playing": "♪ Now playing: {kind, select, artist {{artist} — {title}} other {{title}}}",
     "poll_closed": "Can't edit a post whose poll has closed",
     "poll_option_empty": "Option {n} is empty",
     "poll_option_repeats": "Option {n} repeats option {first}",
@@ -1059,6 +1079,8 @@
     "schedule_invalid": "Not a time: {word}. Try {examples}.",
     "schedule_too_soon": "Scheduling needs at least 5 minutes: the earliest is {time}.",
     "scheduled_for": "Scheduled for {time}.",
+    "scrobble_local": "A listen can't be local-only.",
+    "scrobble_title": "scrobble · @{handle}",
     "session_expired": "Session expired for @{handle}. Type /connect to log in again.",
     "setting_avatars": "Show author avatars on posts",
     "setting_body_font": "The font of post bodies and bios; everything else stays monospace",

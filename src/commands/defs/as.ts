@@ -11,7 +11,8 @@
  * `/followers`, `/following` and `/listens` are not posted: they open their
  * window as read by that account (../followListRun, ../listensRun). Nor is
  * `/profile edit`: it opens that account's profile editor (../editProfile).
- * `/scheduled` acts on that account's scheduled posts (../scheduledRun). The
+ * `/scheduled` acts on that account's scheduled posts (../scheduledRun), and
+ * `/scrobble` posts or opens its window as that account (../scrobbleRun). The
  * follow request commands (../asCommands) are likewise run as that account:
  * `/as 2 /accept @bob`. So is a command that declares `runAs`:
  * `/as 2 /bookmarks`.
@@ -31,6 +32,7 @@ import { OK, fail } from '../outcome';
 import { parseInput } from '../parseInput';
 import { lookupCommand } from '../registry';
 import { scheduledAs } from '../scheduledRun';
+import { scrobbleAs } from '../scrobbleRun';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
 import { splitFirstWord } from '../words';
 
@@ -104,6 +106,7 @@ async function handle(args: string, context: CommandContext): Promise<CommandOut
     followListAs(text, account, context) ??
     listensAs(text, account, context) ??
     scheduledAs(text, account, context) ??
+    scrobbleAs(text, account, context) ??
     asCommand(text, context, account.key);
   return await (opened ?? sayAs(context, account, text));
 }

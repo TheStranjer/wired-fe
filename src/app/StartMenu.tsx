@@ -6,6 +6,8 @@
  * the pane menus' dialog. Whether it is open lives in the app state, so
  * `/start`, its hotkeys and a click on the button all open the same menu; Esc
  * closes it and gives focus back to the button, as does a click outside it.
+ * While the posting account's instance takes listens, `Scrobble` runs
+ * `/scrobble --in float` (./launcherEntries).
  * While someone is signed in, `Edit profile` runs `/profile edit --in float`.
  * Its last row, `Language…` (WFE-310), runs `/lang --pick`, which swaps the
  * views for the list of interface languages (./LanguageList, the
@@ -16,7 +18,7 @@ import { useEffect, useId, useMemo, useRef } from 'react';
 import type { JSX } from 'react';
 
 import { LanguageList } from './LanguageList';
-import { startMenuEntries } from './launcherEntries';
+import { scrobbleEntries, startMenuEntries } from './launcherEntries';
 import { paneMenuEntries } from './paneMenu';
 import type { PaneMenuEntry } from './paneMenu';
 import styles from './StartMenu.module.css';
@@ -58,17 +60,19 @@ function useClose(): () => void {
 /** The open list of views, id `id`: it takes focus on its first row as it opens, and a chosen row closes the menu and runs its line. */
 function StartPopup(props: { readonly id: string; readonly close: () => void }): JSX.Element {
   const registry = useAvailableRegistry();
-  const { settings, accounts } = useAppState();
+  const state = useAppState();
+  const { settings, accounts } = state;
   const { run } = usePostActions();
   const popupRef = useRef<HTMLDivElement | null>(null);
   const t = useT();
   const entries = useMemo(
     () => [
       ...startMenuEntries(paneMenuEntries(registry, settings.feeds, t)),
+      ...scrobbleEntries(state, registry, t('app.menu_scrobble')),
       ...profileEntries(accounts.length > 0, t('app.menu_edit_profile')),
       languageEntry(t('app.language_row')),
     ],
-    [registry, settings.feeds, accounts.length, t],
+    [state, registry, settings.feeds, accounts.length, t],
   );
   useEffect(() => {
     popupRef.current?.querySelector('button')?.focus();

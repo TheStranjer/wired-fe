@@ -1,11 +1,11 @@
 /**
- * The composer's audience select: who may see the post, one select over the
+ * The composer's audience select (the scrobble form's too, without `local`): who may see the post, one select over the
  * audiences the instance serves, `local` last when it is one. An edit cannot
  * change the audience of the post it rewrites (WFE-268: Mastodon refuses it),
  * so there the select is disabled and offers just the post's own.
  */
 
-import type { ChangeEvent, JSX } from 'react';
+import type { ChangeEvent, JSX, KeyboardEvent } from 'react';
 
 import styles from './Composer.module.css';
 import type { Visibility } from '../api/schemas/status';
@@ -32,10 +32,12 @@ function choices(allowLocal: boolean): readonly Visibility[] {
 
 /** What the select shows and the callback it drives. */
 type VisibilitySelectProps = {
-  readonly fields: ComposerFields;
+  readonly fields: Pick<ComposerFields, 'visibility' | 'editing'>;
   /** Whether the instance serves local-only posts (decision 5). */
   readonly allowLocal: boolean;
-  readonly onChange: (patch: Partial<ComposerFields>) => void;
+  readonly onChange: (patch: Pick<ComposerFields, 'visibility'>) => void;
+  /** A key pressed on the select, for a form that sends by chord. */
+  readonly onKeyDown?: (event: KeyboardEvent) => void;
 };
 
 /** Who may see the post, one select; a change it cannot name changes nothing. */
@@ -55,6 +57,7 @@ export function VisibilitySelect(props: VisibilitySelectProps): JSX.Element {
           props.onChange({ visibility: chosen });
         }
       }}
+      onKeyDown={props.onKeyDown}
       value={props.fields.visibility}
     >
       {offered.map((name) => (
