@@ -8,6 +8,7 @@
 import * as v from 'valibot';
 
 import { NOTIFICATION_FILTERS } from '../lib/notificationFilter';
+import { PROFILE_TABS } from '../lib/profileTab';
 import type { WindowRef } from '../windows/model';
 import type { SplitTree } from '../windows/splitTree';
 
@@ -57,6 +58,8 @@ const DeskWindowSchema = v.object({
   display: DisplaySchema,
   /** A notifications window's filter; an older desk has none, and an unknown word reads as all. */
   filter: v.optional(v.fallback(v.picklist(NOTIFICATION_FILTERS), 'all')),
+  /** A profile window's tab; an older desk has none, and an unknown word reads as posts. */
+  tab: v.optional(v.fallback(v.picklist(PROFILE_TABS), 'posts')),
 });
 
 /** A split tree: a pane showing a window, or two subtrees. */
