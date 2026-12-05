@@ -25,6 +25,7 @@ import { usePostActions, type PostActions } from './PostActionsContext';
 import {
   cardName,
   dmCardProps,
+  previewOf,
   sharedPostProps,
   viewerFor,
   type PostLineTarget,
@@ -135,6 +136,7 @@ export function PostLine(props: PostLineTarget): JSX.Element {
         boostedBy={view.boostedBy}
         onOpenMedia={openMediaOf(actions, shared.label)}
         onPop={popOf(actions, shared.label)}
+        preview={previewOf(status)}
         ref={rowRef}
         actionLines={actions.linesFor(shared.label)}
         onAction={pressOf(signedOut, confirm.onAction, actions)}

@@ -52,7 +52,14 @@
   "bookmarked": false,
   "muted": false,
   "pinned": false,
-  "card": null,
+  "card": {
+    "url": "https://nxt.example/layer07",
+    "title": "Layer 07: Society",
+    "description": "Notes from the Wired.",
+    "type": "link",
+    "provider_name": "nxt",
+    "image": "https://nxt.example/card.png"
+  },
   "filtered": [],
   "application": null,
   "pleroma": {

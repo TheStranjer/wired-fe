@@ -67,6 +67,11 @@ export function cardName(status: Status): {
   };
 }
 
+/** The link preview of the displayed status (the original, for a boost). */
+export function previewOf(status: Status): PostCardProps['preview'] {
+  return (status.reblog ?? status).card;
+}
+
 /**
  * The direct-message parts of a card (WFE-234): who the post names, and, in a
  * DM window, how the bubble sits: the viewer's own to the right, and a

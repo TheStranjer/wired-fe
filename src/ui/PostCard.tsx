@@ -6,7 +6,9 @@
  * presentational, with the same props as the row plus the avatars, the display
  * name, whether avatars and images show and the action bar's command lines;
  * without images the attachments are the row's placeholder lines. A boost adds
- * who boosted it above the author. The bar of {@link PostActions} closes the
+ * who boosted it above the author. A link preview ({@link LinkCard}) sits under
+ * the body unless the post has attachments, a quote or a closed content
+ * warning. The bar of {@link PostActions} closes the
  * card and carries the tallies; the audience, the reactions and the edit mark
  * stay above it in {@link PostMeta}.
  */
@@ -16,6 +18,7 @@ import { Avatar } from './Avatar';
 import { CardBoost } from './CardBoost';
 import { cardClassKeys, dmStrip } from './cardDm';
 import { CardHead } from './CardHead';
+import { LinkCard } from './LinkCard';
 import { MediaGrid } from './MediaGrid';
 import { MediaList } from './MediaList';
 import { PollView } from './PollView';
@@ -58,7 +61,18 @@ function CardMedia(props: PostCardProps): JSX.Element {
   );
 }
 
-/** Everything under the identity: the body, the quote, the poll, the
+/** The link preview, unless attachments or a quote take its place or the post
+ * is still behind its content warning. */
+function CardPreview(props: PostCardProps): JSX.Element | null {
+  const { preview, media, quote, spoilerText, revealed } = props;
+  const closed = spoilerText !== '' && !revealed;
+  if (preview === null || media.length > 0 || quote !== null || closed) {
+    return null;
+  }
+  return <LinkCard {...preview} showImage={props.showImages} />;
+}
+
+/** Everything under the identity: the body, the preview, the quote, the poll, the
  * attachments, the metadata and the action bar. */
 function CardContent(props: PostCardProps): JSX.Element {
   const { quote, poll, spoilerText, revealed, onToggleReveal } = props;
@@ -74,6 +88,7 @@ function CardContent(props: PostCardProps): JSX.Element {
           spoilerText={spoilerText}
         />
       </div>
+      <CardPreview {...props} />
       {quote === null ? undefined : <QuoteBlock {...quote} />}
       {poll === null ? undefined : (
         <PollView clockFormat={props.clockFormat} label={props.label} poll={poll} />

@@ -140,7 +140,22 @@
   "bookmarked": true,
   "pinned": false,
   "muted": false,
-  "card": null,
+  "card": {
+    "url": "https://nxt.example/layer07",
+    "title": "Layer 07: Society",
+    "description": "Notes from the Wired.",
+    "type": "link",
+    "provider_name": "nxt",
+    "author_name": "",
+    "author_url": "",
+    "provider_url": "https://nxt.example/",
+    "html": "",
+    "width": 400,
+    "height": 200,
+    "image": "https://nxt.example/card.png",
+    "embed_url": "",
+    "blurhash": null
+  },
   "filtered": [],
   "application": { "name": "WiredFE", "website": null },
   "pleroma": {

@@ -12,9 +12,10 @@
  * null instead of failing the parent status. The `pleroma` block contributes
  * `emoji_reactions` and `conversation_id`; `local_only` is read from
  * `visibility === 'local'`, never from `pleroma.local`, which means "authored
- * here", not "seen only here". Unknown keys — `card`, `filtered`, `quote_id`,
- * `application` and the rest — are dropped: WiredFE renders posts, it does not
- * re-serialize them.
+ * here", not "seen only here". `card`, the link preview, is parsed by
+ * ./previewCard, where a broken one is null too. Unknown keys — `filtered`,
+ * `quote_id`, `application` and the rest — are dropped: WiredFE renders posts,
+ * it does not re-serialize them.
  */
 
 import * as v from 'valibot';
@@ -30,6 +31,8 @@ import type { Mention } from './mention';
 import { MentionSchema } from './mention';
 import type { Poll } from './poll';
 import { PollSchema } from './poll';
+import type { PreviewCard } from './previewCard';
+import { PreviewCardSchema } from './previewCard';
 import type { Reaction } from './reaction';
 import { StatusPleromaSchema } from './statusPleroma';
 import { rawQuote } from './statusQuote';
@@ -61,6 +64,7 @@ export type Status = {
   readonly tags: readonly Tag[];
   readonly emojis: readonly CustomEmoji[];
   readonly poll: Poll | null;
+  readonly card: PreviewCard | null;
   readonly replies_count: number;
   readonly reblogs_count: number;
   readonly favourites_count: number;
@@ -109,6 +113,7 @@ const StatusWireSchema = v.object({
   tags: v.optional(v.array(TagSchema), []),
   emojis: v.optional(v.array(CustomEmojiSchema), []),
   poll: v.optional(v.nullable(PollSchema), null),
+  card: v.optional(PreviewCardSchema, null),
   replies_count: CountSchema,
   reblogs_count: CountSchema,
   favourites_count: CountSchema,

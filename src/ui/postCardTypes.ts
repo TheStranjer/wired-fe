@@ -4,6 +4,7 @@
  */
 import type { ChatMark, DmRecipient } from './cardDm';
 import type { EmojiRef } from './emojify';
+import type { LinkCardData } from './LinkCard';
 import type { PostActionLine, PostActionLines, ReactPicker } from './postActionTypes';
 import type { PostRowProps } from './PostRow';
 
@@ -25,6 +26,8 @@ export type PostCardProps = Omit<PostRowProps, 'author' | 'boostedBy'> & {
   /** Who boosted the post, with their picture; null when nothing boosted it. */
   readonly boostedBy:
     (NonNullable<PostRowProps['boostedBy']> & { readonly avatar: AvatarUrls }) | null;
+  /** The preview of the page the post links to (decision 15); null without one. */
+  readonly preview: LinkCardData | null;
   /** Whether avatars show; false leaves the card text-only. */
   readonly showAvatar: boolean;
   /** Whether media draws as a grid; false leaves the IRC placeholder lines. */
