@@ -37,6 +37,7 @@ const EXPECTED = [
   'raise',
   'refresh',
   'select',
+  'show',
   'split',
   'tag',
   'thread',
