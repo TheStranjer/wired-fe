@@ -520,6 +520,11 @@
       },
       "drafts": {
         "summary": "Перечислите ваши неотправленные черновики"
+      },
+      "scrobble": {
+        "summary": "Опубликуйте, что вы слушаете",
+        "title_too_long": "Заголовок может содержать не более {max, number} символов.",
+        "usage": "/scrobble ['<'url'>'|'<'text'>'] [--in '<'placement'>']"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# панель} other {# панелей}}",
@@ -718,7 +723,8 @@
     "menu_requests": "Следовать запросам",
     "menu_scheduled": "Запланированные публикации",
     "menu_bookmarks": "Закладки",
-    "menu_drafts": "Черновики"
+    "menu_drafts": "Черновики",
+    "menu_scrobble": "Отправить запись о прослушивании"
   },
   "capabilities": {
     "cannot": {
@@ -1024,6 +1030,19 @@
       "quote_of": "Цитата из поста @{who}",
       "reply_to": "Ответить @{who}",
       "topic": "неотправленные черновики"
+    },
+    "scrobble": {
+      "album": "Альбом",
+      "artist": "Артист",
+      "form_label": "Зафиксировать воспроизведение",
+      "length": "Длина",
+      "length_error": "Используйте ss, m:ss или h:mm:ss.",
+      "link": "Ссылка",
+      "link_error": "Ссылка начинается с http:// или https://",
+      "log_label": "Регистрировать сообщения",
+      "send": "Отправить",
+      "signed_out": "Войдите, чтобы скробблить.",
+      "title": "Заголовок"
     }
   },
   "format": {
@@ -1112,7 +1131,10 @@
     "schedule_invalid": "Не время: {word}. Попробуйте {examples}.",
     "schedule_too_soon": "Планирование требует как минимум 5 минут: самое раннее — {time}.",
     "scheduled_for": "Запланировано на {time}.",
-    "bookmarks_title": "закладки · @{handle}"
+    "bookmarks_title": "закладки · @{handle}",
+    "now_playing": "♪ Сейчас играет: {kind, select, artist {{artist} — {title}} other {{title}}}",
+    "scrobble_local": "Прослушивание не может быть только локальным.",
+    "scrobble_title": "scrobble · @{handle}"
   },
   "ui": {
     "account_picker_dialog": {

@@ -520,6 +520,11 @@
       },
       "drafts": {
         "summary": "未送信の下書きを一覧で表示してください"
+      },
+      "scrobble": {
+        "summary": "今聴いているものを投稿して",
+        "title_too_long": "タイトルは最大{max, number}文字です。",
+        "usage": "/scrobble ['<'url'>'|'<'text'>'] [--in '<'placement'>']"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# ペイン} other {# ペイン}}",
@@ -718,7 +723,8 @@
     "menu_requests": "リクエストに従う",
     "menu_scheduled": "予約投稿",
     "menu_bookmarks": "ブックマーク",
-    "menu_drafts": "下書き"
+    "menu_drafts": "下書き",
+    "menu_scrobble": "再生を記録"
   },
   "capabilities": {
     "cannot": {
@@ -1024,6 +1030,19 @@
       "quote_of": "@{who}の投稿の引用",
       "reply_to": "@{who}に返信",
       "topic": "未送信の下書き"
+    },
+    "scrobble": {
+      "album": "アルバム",
+      "artist": "アーティスト",
+      "form_label": "再生を記録",
+      "length": "長さ",
+      "length_error": "ss、m:ss、またはh:mm:ssを使用してください。",
+      "link": "リンク",
+      "link_error": "リンクはhttp://またはhttps://で始まります",
+      "log_label": "メッセージを記録する",
+      "send": "送信",
+      "signed_out": "再生履歴を記録するにはサインインしてください。",
+      "title": "タイトル"
     }
   },
   "format": {
@@ -1112,7 +1131,10 @@
     "schedule_invalid": "時間ではありません: {word}。{examples} を試してください。",
     "schedule_too_soon": "スケジューリングには少なくとも5分必要です: 最も早いのは{time}です。",
     "scheduled_for": "予定は{time}です。",
-    "bookmarks_title": "ブックマーク · @{handle}"
+    "bookmarks_title": "ブックマーク · @{handle}",
+    "now_playing": "♪ 再生中: {kind, select, artist {{artist} — {title}} other {{title}}}",
+    "scrobble_local": "listen はローカル専用にはできません。",
+    "scrobble_title": "scrobble · @{handle}"
   },
   "ui": {
     "account_picker_dialog": {

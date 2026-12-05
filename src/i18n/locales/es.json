@@ -520,6 +520,11 @@
       },
       "drafts": {
         "summary": "Enumera tus borradores no enviados"
+      },
+      "scrobble": {
+        "summary": "Publica lo que estás escuchando",
+        "title_too_long": "Un título tiene como máximo {max, number} caracteres.",
+        "usage": "/scrobble ['<'url'>'|'<'text'>'] [--in '<'placement'>']"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# panel} other {# paneles}}",
@@ -718,7 +723,8 @@
     "menu_requests": "Seguir solicitudes",
     "menu_scheduled": "Publicaciones programadas",
     "menu_bookmarks": "Marcadores",
-    "menu_drafts": "Borradores"
+    "menu_drafts": "Borradores",
+    "menu_scrobble": "Registrar reproducción"
   },
   "capabilities": {
     "cannot": {
@@ -1024,6 +1030,19 @@
       "quote_of": "Cita de la publicación de @{who}",
       "reply_to": "Responder a @{who}",
       "topic": "borradores no enviados"
+    },
+    "scrobble": {
+      "album": "Álbum",
+      "artist": "Artista",
+      "form_label": "Registrar reproducción",
+      "length": "Longitud",
+      "length_error": "Usa ss, m:ss o h:mm:ss.",
+      "link": "Enlace",
+      "link_error": "Un enlace comienza con http:// o https://",
+      "log_label": "Registrar mensajes",
+      "send": "Enviar",
+      "signed_out": "Inicia sesión para scrobblear.",
+      "title": "Título"
     }
   },
   "format": {
@@ -1112,7 +1131,10 @@
     "schedule_invalid": "No es una hora: {word}. Prueba {examples}.",
     "schedule_too_soon": "La programación requiere al menos 5 minutos: lo más temprano es {time}.",
     "scheduled_for": "Programado para {time}.",
-    "bookmarks_title": "marcadores · @{handle}"
+    "bookmarks_title": "marcadores · @{handle}",
+    "now_playing": "♪ Reproduciendo ahora: {kind, select, artist {{artist} — {title}} other {{title}}}",
+    "scrobble_local": "Una escucha no puede ser únicamente local.",
+    "scrobble_title": "scrobble · @{handle}"
   },
   "ui": {
     "account_picker_dialog": {

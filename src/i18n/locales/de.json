@@ -520,6 +520,11 @@
       },
       "drafts": {
         "summary": "Liste deine nicht gesendeten Entwürfe auf"
+      },
+      "scrobble": {
+        "summary": "Poste, was du gerade hörst",
+        "title_too_long": "Ein Titel darf höchstens {max, number} Zeichen haben.",
+        "usage": "/scrobble ['<'url'>'|'<'text'>'] [--in '<'placement'>']"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# Bereich} other {# Bereiche}}",
@@ -718,7 +723,8 @@
     "menu_requests": "Anfragen befolgen",
     "menu_scheduled": "Geplante Beiträge",
     "menu_bookmarks": "Lesezeichen",
-    "menu_drafts": "Entwürfe"
+    "menu_drafts": "Entwürfe",
+    "menu_scrobble": "Wiedergabe aufzeichnen"
   },
   "capabilities": {
     "cannot": {
@@ -1024,6 +1030,19 @@
       "quote_of": "Zitat aus dem Beitrag von @{who}",
       "reply_to": "Auf @{who} antworten",
       "topic": "ungesendete Entwürfe"
+    },
+    "scrobble": {
+      "album": "Album",
+      "artist": "Künstler",
+      "form_label": "Wiedergabe erfassen",
+      "length": "Länge",
+      "length_error": "Verwenden Sie ss, m:ss oder h:mm:ss.",
+      "link": "Link",
+      "link_error": "Ein Link beginnt mit http:// oder https://",
+      "log_label": "Nachrichten aufzeichnen",
+      "send": "Senden",
+      "signed_out": "Melde dich an, um zu scrobbeln.",
+      "title": "Titel"
     }
   },
   "format": {
@@ -1112,7 +1131,10 @@
     "schedule_invalid": "Keine gültige Uhrzeit: {word}. Versuche {examples}.",
     "schedule_too_soon": "Für die Planung werden mindestens 5 Minuten benötigt: der früheste Zeitpunkt ist {time}.",
     "scheduled_for": "Geplant für {time}.",
-    "bookmarks_title": "Lesezeichen · @{handle}"
+    "bookmarks_title": "Lesezeichen · @{handle}",
+    "now_playing": "♪ Jetzt läuft: {kind, select, artist {{artist} — {title}} other {{title}}}",
+    "scrobble_local": "Ein Listener kann nicht nur lokal sein.",
+    "scrobble_title": "scrobble · @{handle}"
   },
   "ui": {
     "account_picker_dialog": {

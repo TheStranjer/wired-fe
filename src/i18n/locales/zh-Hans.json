@@ -520,6 +520,11 @@
       },
       "drafts": {
         "summary": "列出您未发送的草稿"
+      },
+      "scrobble": {
+        "summary": "发布你正在听的内容",
+        "title_too_long": "标题最多为{max, number}个字符。",
+        "usage": "/scrobble ['<'url'>'|'<'text'>'] [--in '<'placement'>']"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# 窗格} other {# 窗格}}",
@@ -718,7 +723,8 @@
     "menu_requests": "遵循请求",
     "menu_scheduled": "定时发布",
     "menu_bookmarks": "书签",
-    "menu_drafts": "草稿"
+    "menu_drafts": "草稿",
+    "menu_scrobble": "提交收听记录"
   },
   "capabilities": {
     "cannot": {
@@ -1024,6 +1030,19 @@
       "quote_of": "引用 @{who} 的帖子",
       "reply_to": "回复 @{who}",
       "topic": "未发送的草稿"
+    },
+    "scrobble": {
+      "album": "专辑",
+      "artist": "艺术家",
+      "form_label": "记录播放",
+      "length": "长度",
+      "length_error": "使用 ss、m:ss 或 h:mm:ss。",
+      "link": "链接",
+      "link_error": "链接以 http:// 或 https:// 开头",
+      "log_label": "记录消息",
+      "send": "发送",
+      "signed_out": "登录以开始记录播放（scrobble）。",
+      "title": "标题"
     }
   },
   "format": {
@@ -1112,7 +1131,10 @@
     "schedule_invalid": "不是有效的时间：{word}。试试 {examples}。",
     "schedule_too_soon": "安排至少需要5分钟: 最早时间是{time}。",
     "scheduled_for": "定于{time}。",
-    "bookmarks_title": "书签 · @{handle}"
+    "bookmarks_title": "书签 · @{handle}",
+    "now_playing": "♪ 正在播放: {kind, select, artist {{artist} — {title}} other {{title}}}",
+    "scrobble_local": "监听不能仅限于本地。",
+    "scrobble_title": "scrobble · @{handle}"
   },
   "ui": {
     "account_picker_dialog": {
