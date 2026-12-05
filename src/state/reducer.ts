@@ -14,37 +14,21 @@
  * cannot quietly find no home.
  */
 
-import type { AccountPickAction } from './accountPick';
-import type { AccountUpdatedAction } from './accountUpdated';
-import type { AlertAction } from './alerts';
-import type { AnonRefusalAction } from './anonRefusal';
 import { type AppState, type CoreAction, coreReducer } from './appState';
 import { bufferReducer, type BufferAction } from './bufferActions';
 import { type ComposerAction, composerReducer, withLiveComposers } from './composerActions';
 import { type ComposerMediaAction, composerMediaReducer } from './composerMedia';
 import { type RestoreAction, restoreReducer } from './deskRestore';
+import { withoutHidden } from './filterHide';
 import { type FollowAction, applyFollowAction } from './followActions';
-import type { LanguageMenuAction } from './languageMenu';
-import type { RelistAction } from './notificationFilter';
 import { type PlaceAction, placeReducer } from './placeAction';
-import type { SignInAction } from './signIn';
-import { isSmallAction, smallReducer } from './smallActions';
-import type { StartMenuAction } from './startMenu';
-import type { SyncAction } from './syncStatus';
+import { type SmallAction, isSmallAction, smallReducer } from './smallActions';
 
 /** One thing that can happen to the application as a whole. */
 export type AppAction =
   | CoreAction
   | RestoreAction
-  | SignInAction
-  | AnonRefusalAction
-  | SyncAction
-  | AlertAction
-  | RelistAction
-  | AccountUpdatedAction
-  | AccountPickAction
-  | StartMenuAction
-  | LanguageMenuAction
+  | SmallAction
   | PlaceAction
   | BufferAction
   | FollowAction
@@ -77,7 +61,7 @@ const COMPOSER_ACTION_TYPES: Record<ComposerAction['type'], true> = {
 /** Move the app state along by one action; the same state when nothing changes. */
 export function appReducer(state: AppState, action: AppAction): AppState {
   if (isBufferAction(action)) {
-    return bufferReducer(state, action);
+    return bufferReducer(state, withoutHidden(action));
   }
   if (isComposerAction(action)) {
     return composerReducer(state, action);

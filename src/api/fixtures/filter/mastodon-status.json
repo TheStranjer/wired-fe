@@ -1,0 +1,39 @@
+{
+  "id": "115001",
+  "uri": "https://mastodon.example/users/lain/statuses/115001",
+  "created_at": "2026-12-01T10:00:00.000Z",
+  "content": "<p>spoilers ahead</p>",
+  "visibility": "public",
+  "replies_count": 0,
+  "reblogs_count": 0,
+  "favourites_count": 0,
+  "account": {
+    "id": "1",
+    "username": "lain",
+    "acct": "lain",
+    "display_name": "Lain",
+    "url": "https://mastodon.example/@lain",
+    "avatar": "https://mastodon.example/avatar.png",
+    "avatar_static": "https://mastodon.example/avatar.png",
+    "header": "https://mastodon.example/header.png",
+    "header_static": "https://mastodon.example/header.png",
+    "created_at": "2026-01-01T00:00:00.000Z",
+    "note": "",
+    "followers_count": 0,
+    "following_count": 0,
+    "statuses_count": 1
+  },
+  "filtered": [
+    {
+      "filter": {
+        "id": "19",
+        "title": "No spoilers",
+        "context": ["home", "public"],
+        "expires_at": null,
+        "filter_action": "warn"
+      },
+      "keyword_matches": ["spoilers"],
+      "status_matches": null
+    }
+  ]
+}

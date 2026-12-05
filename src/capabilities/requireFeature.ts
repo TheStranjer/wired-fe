@@ -43,6 +43,7 @@ const FEATURE_MESSAGES: Readonly<Record<FeatureFlag, MessageKey>> = {
   scrobbles: 'capabilities.cannot.scrobbles',
   homeMarker: 'capabilities.cannot.home_marker',
   notificationsMarker: 'capabilities.cannot.notifications_marker',
+  filtersV1: 'capabilities.cannot.filters_v1',
 };
 
 /** How a backend family is named on screen; null where the family says nothing. */

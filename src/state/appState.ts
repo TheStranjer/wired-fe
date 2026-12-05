@@ -20,9 +20,10 @@ import {
   withAccounts,
   withExpired,
 } from './appReducer';
+import { applyLayout, applyWindows } from './appWindows';
 import type { Buffer } from './buffer';
 import type { ComposerFields, ComposerMedia } from './draft';
-import { applyLayoutAction, applyWindowsAction } from './layoutSync';
+import { type FilterSlice, NO_FILTERS } from './filterState';
 import { DEFAULT_SETTINGS, type Settings } from './settings';
 import { dropSignedOut } from './signedOut';
 import { INITIAL_SYNC, type SyncStatus } from './syncStatus';
@@ -44,7 +45,7 @@ import type { WindowsAction } from '../windows/reducer';
 export type InputModeState = 'insert' | 'navigation';
 
 /** Everything the shell renders, as one value. */
-export type AppState = {
+export type AppState = FilterSlice & {
   /** The numbered windows and which one is shown (src/windows). */
   readonly windows: WindowsState;
   /** The desktops: split trees of panes and floats, one active (src/windows). */
@@ -124,6 +125,7 @@ export function initialAppState(settings: Settings = DEFAULT_SETTINGS): AppState
     accountPick: null,
     startMenu: false,
     languageMenu: false,
+    ...NO_FILTERS,
   };
 }
 
@@ -151,24 +153,6 @@ export function coreReducer(state: AppState, action: CoreAction): AppState {
     case 'settings':
       return replacing(state, 'settings', mergedSettings(state.settings, action.settings));
   }
-}
-
-/** A window action, with the buffers brought back in line with the list. */
-function applyWindows(state: AppState, action: WindowsAction): AppState {
-  const { windows, layout } = applyWindowsAction(state, action);
-  const buffers = syncBuffers(windows.windows, state.buffers);
-  if (windows === state.windows && layout === state.layout && buffers === state.buffers) {
-    return state;
-  }
-  return { ...state, windows, layout, buffers };
-}
-
-/** A layout action: the desktops moved along, the active window following focus. */
-function applyLayout(state: AppState, action: LayoutAction): AppState {
-  const { windows, layout } = applyLayoutAction(state, action);
-  return windows === state.windows && layout === state.layout
-    ? state
-    : { ...state, windows, layout };
 }
 
 /** Everything a window shows, wiped from its scrollback; `/clear` and Ctrl+L. */

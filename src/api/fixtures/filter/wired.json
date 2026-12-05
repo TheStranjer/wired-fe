@@ -1,0 +1,10 @@
+[
+  {
+    "id": "7",
+    "phrase": "spoilers",
+    "context": ["home", "public"],
+    "whole_word": true,
+    "irreversible": false,
+    "expires_at": null
+  }
+]

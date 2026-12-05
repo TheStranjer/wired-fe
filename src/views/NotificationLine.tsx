@@ -12,6 +12,7 @@
  */
 import type { JSX } from 'react';
 
+import { FilteredExcerpt } from './FilteredExcerpt';
 import { openActor, withoutActor } from './notificationActor';
 import { NotificationCard } from './NotificationCard';
 import { hasWords } from './notificationExcerpt';
@@ -117,12 +118,36 @@ function IrcNotification(props: NotificationLineProps): JSX.Element {
   if (notification.kind === 'quote' && notification.status !== null) {
     return (
       <>
-        <NotificationMessage {...props} marked={false} />
+        <FilteredMessage {...props} marked={false} noticed={false} />
         {mentionRow(props, notification.status)}
       </>
     );
   }
-  return <NotificationMessage {...props} marked />;
+  return <FilteredMessage {...props} marked noticed />;
+}
+
+/**
+ * The client message with a collapsed post's words left out, and — when
+ * `noticed`, i.e. no post row below says so itself — the notice under it.
+ */
+function FilteredMessage(
+  props: NotificationLineProps & { readonly marked: boolean; readonly noticed: boolean },
+): JSX.Element {
+  const { windowId, line, marked, noticed } = props;
+  return (
+    <FilteredExcerpt line={line} windowId={windowId}>
+      {({ notification, notice }) => (
+        <>
+          <NotificationMessage
+            line={{ ...line, notification }}
+            marked={marked}
+            windowId={windowId}
+          />
+          {noticed ? notice : undefined}
+        </>
+      )}
+    </FilteredExcerpt>
+  );
 }
 
 /** One notification: a card or an IRC line, as the window's resolved density says. */

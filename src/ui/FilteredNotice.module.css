@@ -1,0 +1,42 @@
+/* The notice of a filtered post: dim, so it stays out of the way. In cards it
+   is a dim frame like a card's; in lines it is one line of plain text that
+   happens to be a button. Selection never rests on colour alone. */
+
+.card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space);
+  margin-block-end: var(--space);
+  border: var(--border-width) solid var(--color-dim);
+  padding: var(--space);
+  overflow-wrap: anywhere;
+  color: var(--color-dim);
+}
+
+.label {
+  color: var(--color-dim);
+}
+
+.toggle {
+  margin-inline-start: auto;
+}
+
+.line {
+  display: block;
+  inline-size: 100%;
+  border: 0;
+  padding: 0;
+  background: none;
+  font: inherit;
+  text-align: start;
+  overflow-wrap: anywhere;
+  color: var(--color-dim);
+  cursor: pointer;
+}
+
+.selected {
+  display: block;
+  border-inline-start: calc(var(--border-width-focus) * 2) solid var(--color-fg);
+  background: var(--color-bar-bg);
+}

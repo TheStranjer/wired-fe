@@ -1,10 +1,11 @@
 /**
- * The app's small actions: sign-in, a saved profile, anonymous refusal, sync, alerts, the
- * notification relist, the account picker, the start menu and the language
- * list. Each is a one-line transition into its own slice; ./reducer hands them
- * here as one group. {@link SMALL_ACTION_TYPES} has to name every member of
- * {@link SmallAction} for this file to compile, and {@link smallReducer}'s
- * switches are exhaustive, so a new small action cannot quietly find no home.
+ * The app's small actions: sign-in, a saved profile, anonymous refusal, sync,
+ * alerts, the notification relist, the reader's filters, the account picker, the
+ * start menu and the language list. Each is a one-line transition into its own
+ * slice; ./reducer hands them here as one group. {@link SMALL_ACTION_TYPES} has
+ * to name every member of {@link SmallAction} for this file to compile, and the
+ * switches behind {@link smallReducer} are exhaustive, so a new small action
+ * cannot quietly find no home.
  */
 
 import { type AccountPickAction, accountPickReducer } from './accountPick';
@@ -12,20 +13,22 @@ import { type AccountUpdatedAction, accountUpdatedReducer } from './accountUpdat
 import { type AlertAction, withAlertDismissed } from './alerts';
 import { type AnonRefusalAction, anonRefusalReducer } from './anonRefusal';
 import type { AppState } from './appState';
+import { type FilterAction, filterReducer, isFilterAction } from './filterState';
 import { type LanguageMenuAction, languageMenuReducer } from './languageMenu';
 import { type RelistAction, relistReducer } from './notificationFilter';
 import { type SignInAction, signInReducer } from './signIn';
 import { type StartMenuAction, startMenuReducer } from './startMenu';
 import { type SyncAction, syncReducer } from './syncStatus';
 
-/** The sign-in, saved profile, sync, alert, relist, account picker, start menu and language list actions: each a one-line transition, handled by {@link smallReducer}. */
-type SmallAction =
+/** The sign-in, saved profile, sync, alert, relist, filter, account picker, start menu and language list actions: each a one-line transition, handled by {@link smallReducer}. */
+export type SmallAction =
   | SignInAction
   | AccountUpdatedAction
   | AnonRefusalAction
   | SyncAction
   | AlertAction
   | RelistAction
+  | FilterAction
   | AccountPickAction
   | StartMenuAction
   | LanguageMenuAction;
@@ -40,13 +43,15 @@ const SMALL_ACTION_TYPES: Record<SmallAction['type'], true> = {
   syncUnsupported: true,
   dismissAlert: true,
   relist: true,
+  filters: true,
+  toggleFiltered: true,
   openAccountPick: true,
   closeAccountPick: true,
   startMenu: true,
   languageMenu: true,
 };
 
-/** Whether this action is one of the small slices' (sign-in, sync, alerts, account picker). */
+/** Whether this action is one of the small slices' (sign-in, sync, alerts, filters, account picker). */
 export function isSmallAction(action: { readonly type: string }): action is SmallAction {
   return Object.hasOwn(SMALL_ACTION_TYPES, action.type);
 }
@@ -85,6 +90,14 @@ export function smallReducer(state: AppState, action: SmallAction): AppState {
   if (isMenuAction(action)) {
     return menuReducer(state, action);
   }
+  return isFilterAction(action) ? filterReducer(state, action) : sliceReducer(state, action);
+}
+
+/** The small actions that are neither a menu's nor the filters'. */
+type SliceAction = Exclude<SmallAction, MenuAction | FilterAction>;
+
+/** The transition of one {@link SliceAction}. */
+function sliceReducer(state: AppState, action: SliceAction): AppState {
   switch (action.type) {
     case 'signedIn':
       return signInReducer(state, action);

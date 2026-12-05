@@ -40,10 +40,16 @@ const WIRED_FLAGS: readonly FeatureFlag[] = [
   'scrobbles',
   'notificationsMarker',
   'homeMarker',
+  'filtersV1',
 ];
 
 /** The flags every Mastodon has, whatever its API version. */
-const MASTODON_FLAGS: readonly FeatureFlag[] = ['editing', 'homeMarker', 'notificationsMarker'];
+const MASTODON_FLAGS: readonly FeatureFlag[] = [
+  'editing',
+  'homeMarker',
+  'notificationsMarker',
+  'filtersV1',
+];
 
 /** The capabilities of a {@link backend} that advertises {@link flags} and no limits. */
 function capsWith(
