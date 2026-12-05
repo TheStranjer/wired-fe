@@ -461,6 +461,10 @@
         "summary": "Reply in one line; with no text, open a composer (r prefills, Shift+r composes)",
         "usage": "/reply [label] [text]"
       },
+      "report": {
+        "summary": "Report an account to the moderators",
+        "usage": "/report [label|@user] [comment]"
+      },
       "requests": {
         "summary": "Open your pending follow requests",
         "usage": "/requests [--in '<placement>']"
@@ -960,6 +964,12 @@
       "waiting_approval": "Account created. It is awaiting approval by a moderator.",
       "waiting_confirmation": "Account created. Check your email to confirm your address, then log in."
     },
+    "report": {
+      "no_rule": "Check at least one rule.",
+      "no_text": "(no text)",
+      "post_not_found": "A checked post could not be found on your server.",
+      "sent": "Report sent to the moderators of {server}."
+    },
     "requests": {
       "empty": "No pending follow requests.",
       "list_label": "follow requests",
@@ -1227,6 +1237,7 @@
       "mute": "Mute author",
       "open": "Open in browser",
       "pin": "Pin",
+      "report": "Report…",
       "thread": "Open thread",
       "unpin": "Unpin"
     },
@@ -1265,6 +1276,28 @@
     "react_button": {
       "label": "React to post {label}"
     },
+    "report_dialog": {
+      "cancel": "Cancel",
+      "categories": "Category",
+      "category_legal": "Illegal content",
+      "category_other": "Other",
+      "category_spam": "Spam",
+      "category_violation": "Breaks server rules",
+      "comment": "Comment",
+      "counter": "{used}/{max}",
+      "forward": "Forward to {domain}",
+      "posts": "Posts",
+      "rules": "Broken rules",
+      "send": "Send",
+      "sending": "Sending the report",
+      "title": "Report @{handle}"
+    },
+    "report_follow_up": {
+      "block": "Block",
+      "mute": "Mute",
+      "not_now": "Not now",
+      "title": "Also mute or block @{handle}?"
+    },
     "sensitive_label": {
       "word": "sensitive"
     },
@@ -1289,7 +1322,9 @@
       "followed_by": "they follow you",
       "following": "you follow them",
       "listens": "listens",
+      "menu": "More actions for @{handle}",
       "muted": "muted",
+      "report": "Report @{handle}…",
       "show_followers": "Show {count, plural, one {# follower} other {# followers}} of @{handle}",
       "show_following": "Show {count, plural, one {# account} other {# accounts}} followed by @{handle}",
       "show_listens": "Show listens of @{handle}",

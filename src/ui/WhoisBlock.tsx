@@ -11,6 +11,7 @@
  */
 import type { JSX } from 'react';
 
+import { ProfileMenu } from './ProfileMenu';
 import { RemoteHtml } from './RemoteHtml';
 import styles from './WhoisBlock.module.css';
 import { EditLine, ListensLine } from './WhoisButtons';
@@ -62,10 +63,15 @@ export type WhoisBlockProps = {
   readonly onEdit?: ((click: ClickModifiers) => void) | undefined;
   /** Open the account's listens, as `/listens` would; absent, there is no button. */
   readonly onShowListens?: (() => void) | undefined;
+  /** Report the account; absent (your own, or signed out) shows no menu. */
+  readonly onReport?: (() => void) | undefined;
 };
 
 /** The account's own data in {@link WhoisBlockProps}: everything but the handlers. */
-export type WhoisData = Omit<WhoisBlockProps, 'onShowList' | 'onEdit' | 'onShowListens'>;
+export type WhoisData = Omit<
+  WhoisBlockProps,
+  'onShowList' | 'onEdit' | 'onShowListens' | 'onReport'
+>;
 
 /** The relationships in speaking order, each with the words it speaks. */
 const RELATIONSHIPS: readonly [keyof WhoisBlockProps['relationships'], MessageKey][] = [
@@ -152,7 +158,7 @@ function CountsLine(
 /** The account header of a profile window, IRC whois style. */
 export function WhoisBlock(props: WhoisBlockProps & { readonly card?: boolean }): JSX.Element {
   const { displayName, handle, bioHtml, fields, counts, joined, relationships, onShowList } = props;
-  const { card = false, onShowListens } = props;
+  const { card = false, onShowListens, onReport } = props;
   const t = useT();
   const words = relationshipWords(t, relationships);
   return (
@@ -172,6 +178,7 @@ export function WhoisBlock(props: WhoisBlockProps & { readonly card?: boolean })
       )}
       {words.length === 0 ? undefined : <WhoisLine indent>{words.join(' · ')}</WhoisLine>}
       {props.onEdit === undefined ? undefined : <EditLine onEdit={props.onEdit} />}
+      {onReport === undefined ? undefined : <ProfileMenu handle={handle} onReport={onReport} />}
     </div>
   );
 }

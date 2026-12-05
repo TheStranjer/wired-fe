@@ -1,0 +1,16 @@
+{
+  "report": {
+    "id": "71",
+    "action_taken": false,
+    "category": "other",
+    "comment": "spam links",
+    "forwarded": false,
+    "status_ids": ["103"],
+    "rule_ids": null,
+    "created_at": "2026-12-04T10:15:00.000Z"
+  },
+  "rules": [
+    { "id": "1", "text": "Be kind.", "hint": "No harassment." },
+    { "id": "2", "text": "No spam." }
+  ]
+}
