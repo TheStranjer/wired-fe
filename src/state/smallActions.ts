@@ -1,9 +1,9 @@
 /**
  * The app's small actions: sign-in, a saved profile, anonymous refusal, sync,
  * alerts, the notification relist, the reader's filters, the account picker, the
- * start menu, the language list, the report dialog, the unread counts and post
- * languages. Each is a one-line transition into its own slice; ./reducer hands
- * them here as one group.
+ * start menu, the language list, the report dialog, the unread counts, post
+ * languages and the catch-up signals. Each is a one-line transition into its own
+ * slice; ./reducer hands them here as one group.
  * {@link SMALL_ACTION_TYPES} has to name every member of {@link SmallAction}
  * for this file to compile, and the switches behind {@link smallReducer} are
  * exhaustive, so a new small action cannot quietly find no home.
@@ -14,6 +14,8 @@ import { type AccountUpdatedAction, accountUpdatedReducer } from './accountUpdat
 import { type AlertAction, withAlertDismissed } from './alerts';
 import { type AnonRefusalAction, anonRefusalReducer } from './anonRefusal';
 import type { AppState } from './appState';
+import { applyCatchUpSignal } from './catchUpActions';
+import type { CatchUpSignalAction } from './catchUpSignal';
 import { type FilterAction, filterReducer, isFilterAction } from './filterState';
 import { type LanguageMenuAction, languageMenuReducer } from './languageMenu';
 import { type RelistAction, relistReducer } from './notificationFilter';
@@ -24,7 +26,7 @@ import { type StartMenuAction, startMenuReducer } from './startMenu';
 import { type SyncAction, syncReducer } from './syncStatus';
 import { isUnreadAction, type UnreadAction, unreadReducer } from './unreadCounts';
 
-/** The sign-in, saved profile, sync, alert, relist, filter, account picker, start menu, language list, report, unread count and post language actions: each a one-line transition, handled by {@link smallReducer}. */
+/** The sign-in, saved profile, sync, alert, relist, filter, account picker, start menu, language list, report, unread count, post language and catch-up signal actions: each a one-line transition, handled by {@link smallReducer}. */
 export type SmallAction =
   | SignInAction
   | AccountUpdatedAction
@@ -38,7 +40,8 @@ export type SmallAction =
   | LanguageMenuAction
   | ReportAction
   | UnreadAction
-  | PostLanguageAction;
+  | PostLanguageAction
+  | CatchUpSignalAction;
 
 /** The action types of {@link SmallAction}, every one of them by name. */
 const SMALL_ACTION_TYPES: Record<SmallAction['type'], true> = {
@@ -63,6 +66,7 @@ const SMALL_ACTION_TYPES: Record<SmallAction['type'], true> = {
   streamStatus: true,
   postLanguagePreferred: true,
   postLanguagePicked: true,
+  catchUpSignal: true,
 };
 
 /** Whether this action is one of the small slices' (sign-in, sync, alerts, filters, account picker). */
@@ -102,26 +106,34 @@ function menuReducer(state: AppState, action: MenuAction): AppState {
   }
 }
 
-/** The saved profile and post language actions: what is held about one account. */
-type AccountDataAction = AccountUpdatedAction | PostLanguageAction;
+/** The sign-in, saved profile, anonymous refusal and post language actions: the accounts'. */
+type AccountAction = SignInAction | AccountUpdatedAction | AnonRefusalAction | PostLanguageAction;
 
-/** The action types of {@link AccountDataAction}. */
-const ACCOUNT_DATA_ACTION_TYPES: ReadonlySet<string> = new Set([
+/** The action types of {@link AccountAction}. */
+const ACCOUNT_ACTION_TYPES: ReadonlySet<string> = new Set([
+  'signedIn',
   'accountUpdated',
+  'anonRefused',
+  'anonHandled',
   'postLanguagePreferred',
   'postLanguagePicked',
 ]);
 
-/** Whether this small action is about what is held for one account. */
-function isAccountDataAction(action: SmallAction): action is AccountDataAction {
-  return ACCOUNT_DATA_ACTION_TYPES.has(action.type);
+/** Whether this small action is one of the accounts'. */
+function isAccountAction(action: SmallAction): action is AccountAction {
+  return ACCOUNT_ACTION_TYPES.has(action.type);
 }
 
-/** The transition of one saved profile or post language action. */
-function accountDataReducer(state: AppState, action: AccountDataAction): AppState {
+/** The transition of one {@link AccountAction}. */
+function accountReducer(state: AppState, action: AccountAction): AppState {
   switch (action.type) {
+    case 'signedIn':
+      return signInReducer(state, action);
     case 'accountUpdated':
       return accountUpdatedReducer(state, action);
+    case 'anonRefused':
+    case 'anonHandled':
+      return anonRefusalReducer(state, action);
     case 'postLanguagePreferred':
     case 'postLanguagePicked':
       return postLanguageReducer(state, action);
@@ -136,26 +148,18 @@ export function smallReducer(state: AppState, action: SmallAction): AppState {
   if (isMenuAction(action)) {
     return menuReducer(state, action);
   }
-  if (isAccountDataAction(action)) {
-    return accountDataReducer(state, action);
+  if (isAccountAction(action)) {
+    return accountReducer(state, action);
   }
   return isFilterAction(action) ? filterReducer(state, action) : sliceReducer(state, action);
 }
 
-/** The small actions that are no menu's, account's data, the filters' or the unread counts'. */
-type SliceAction = Exclude<
-  SmallAction,
-  MenuAction | AccountDataAction | FilterAction | UnreadAction
->;
+/** The small actions that are not a menu's, an account's, the filters' or the unread counts'. */
+type SliceAction = Exclude<SmallAction, MenuAction | AccountAction | FilterAction | UnreadAction>;
 
 /** The transition of one {@link SliceAction}. */
 function sliceReducer(state: AppState, action: SliceAction): AppState {
   switch (action.type) {
-    case 'signedIn':
-      return signInReducer(state, action);
-    case 'anonRefused':
-    case 'anonHandled':
-      return anonRefusalReducer(state, action);
     case 'sync':
     case 'syncUnsupported':
       return syncReducer(state, action);
@@ -163,5 +167,7 @@ function sliceReducer(state: AppState, action: SliceAction): AppState {
       return withAlertDismissed(state);
     case 'relist':
       return relistReducer(state, action);
+    case 'catchUpSignal':
+      return applyCatchUpSignal(state, action.signal);
   }
 }

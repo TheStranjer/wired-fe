@@ -14,7 +14,7 @@ import { publicTimeline } from '../../api/endpoints/timelines';
 import { useT } from '../../i18n/I18nProvider';
 import { t } from '../../i18n/translate';
 import { type WindowKindDefinition, postToWindow } from '../../state/windowKind';
-import { TimelineWindow } from '../../views/TimelineWindow';
+import { TimelineCatchUp, TimelineWindow } from '../../views/TimelineWindow';
 import type { FetchPage } from '../../views/useTimeline';
 
 /** The instance's own posts, `local: true` on every request the window makes. */
@@ -27,10 +27,16 @@ function LocalWindow({ windowId }: { readonly windowId: string }): JSX.Element {
   return <TimelineWindow fetchPage={fetchLocalPage} label={label} windowId={windowId} />;
 }
 
+/** The local window's catch-up while no pane draws it. */
+function LocalCatchUp({ windowId }: { readonly windowId: string }): JSX.Element {
+  return <TimelineCatchUp fetchPage={fetchLocalPage} windowId={windowId} />;
+}
+
 /** The self-registered definition src/app/windowKinds.ts collects. */
 export const windowKind: WindowKindDefinition = {
   kind: 'local',
   topic: () => t('features.local.topic'),
   Component: LocalWindow,
+  CatchUp: LocalCatchUp,
   onPost: postToWindow,
 };

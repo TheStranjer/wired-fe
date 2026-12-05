@@ -30,7 +30,9 @@ import { Shell } from './Shell';
 import { StartMenu } from './StartMenu';
 import { StatusBar } from './StatusBar';
 import { appStores } from './stores';
+import { UndrawnCatchUps } from './UndrawnCatchUps';
 import { useAttachments } from './useAttachments';
+import { useCatchUpSignals } from './useCatchUpSignals';
 import { useDeskPersistence } from './useDeskPersistence';
 import { useDeskSync } from './useDeskSync';
 import { useDocumentTitle } from './useDocumentTitle';
@@ -90,7 +92,7 @@ function useLoadFailures(): void {
   }, [dispatch]);
 }
 
-/** Mirrors the state out, watches the tab, keeps drafts and streams, refreshes capabilities, filters and posting languages. */
+/** Mirrors the state out, watches the tab, keeps drafts, streams, capabilities, filters and posting languages, and catches windows up. */
 function useBackgroundWork(state: AppState, ready: boolean): void {
   useStateMirrors(state, ready);
   useTabAttention();
@@ -99,6 +101,7 @@ function useBackgroundWork(state: AppState, ready: boolean): void {
   useRedetect(ready);
   useFilters(ready, appStores().profiles);
   usePostLanguagePreferences(ready);
+  useCatchUpSignals();
 }
 
 /** The shell regions, filled from the app state above it. */
@@ -144,6 +147,7 @@ export function Root(): JSX.Element {
           {modals}
           {drop}
           {attachments.input}
+          <UndrawnCatchUps />
         </LineRunnerProvider>
       </PostActionsProvider>
     </MediaReviewHost>

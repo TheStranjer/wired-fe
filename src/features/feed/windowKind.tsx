@@ -14,6 +14,7 @@
 import type { JSX } from 'react';
 
 import { useFeed } from './useFeed';
+import { useUndrawnFeedCatchUp } from './useFeedCatchUp';
 import { useFeedReadingPlace } from './useFeedReadingPlace';
 import { useT } from '../../i18n/I18nProvider';
 import { t } from '../../i18n/translate';
@@ -38,6 +39,12 @@ function FeedWindow({ windowId }: { readonly windowId: string }): JSX.Element {
   return <FeedLines key={windowId} windowId={windowId} />;
 }
 
+/** The feed window's catch-up while no pane draws it. */
+function FeedCatchUp({ windowId }: { readonly windowId: string }): null {
+  useUndrawnFeedCatchUp(windowId);
+  return null;
+}
+
 /** The self-registered definition src/app/windowKinds.ts collects. */
 export const windowKind: WindowKindDefinition = {
   kind: 'feed',
@@ -51,5 +58,6 @@ export const windowKind: WindowKindDefinition = {
         });
   },
   Component: FeedWindow,
+  CatchUp: FeedCatchUp,
   onPost: postAccountless,
 };
