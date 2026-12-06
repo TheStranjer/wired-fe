@@ -12,6 +12,7 @@ import type { FollowOutcomes } from './followRequests';
 import type { ListsSlice } from './lists';
 import type { PlaceRequestSlice } from './placeRequest';
 import type { PostLanguages } from './postLanguage';
+import type { RecipientListSlice } from './recipientList';
 import type { ReportRequest } from './report';
 import type { Settings } from './settings';
 import type { SyncStatus } from './syncStatus';
@@ -34,7 +35,8 @@ export type AppState = DraftSlices &
   FilterSlice &
   ListsSlice &
   UnreadState &
-  PlaceRequestSlice & {
+  PlaceRequestSlice &
+  RecipientListSlice & {
     /** The numbered windows and which one is shown (src/windows). */
     readonly windows: WindowsState;
     /** The desktops: split trees of panes and floats, one active (src/windows). */

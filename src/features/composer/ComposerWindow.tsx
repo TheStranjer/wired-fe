@@ -73,7 +73,7 @@ function WindowHeader({
   return (
     <>
       <ComposerDraftNote accountKey={header.accountKey} windowId={windowId} />
-      <ComposerHeader accounts={accounts} {...header} />
+      <ComposerHeader accounts={accounts} windowId={windowId} {...header} />
     </>
   );
 }

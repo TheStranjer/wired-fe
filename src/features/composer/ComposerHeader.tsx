@@ -3,11 +3,12 @@
  * or the dim excerpt of the post a bound composer answers (./ReplyingTo,
  * WFE-244), quotes (./QuotingPost, WFE-262) or edits (./EditingPost, WFE-268)
  * — those post as the account of the line they came from, so they have no
- * picker.
+ * picker. A reply also shows who it goes to (./ComposerRecipients, WFE-478).
  */
 
 import type { JSX } from 'react';
 
+import { ComposerRecipients } from './ComposerRecipients';
 import { EditingPost } from './EditingPost';
 import { PostAs } from './PostAs';
 import { QuotingPost } from './QuotingPost';
@@ -17,6 +18,7 @@ import type { ComposerFields } from '../../state/draft';
 
 /** What the header needs: the draft's bindings and the picker's inputs. */
 type ComposerHeaderProps = {
+  readonly windowId: string;
   readonly fields: ComposerFields;
   readonly accounts: readonly StoredAccount[];
   readonly accountKey: string | null;
@@ -27,7 +29,16 @@ type ComposerHeaderProps = {
 export function ComposerHeader(props: ComposerHeaderProps): JSX.Element {
   const { fields } = props;
   if (fields.inReplyTo !== undefined) {
-    return <ReplyingTo status={fields.inReplyTo.status} />;
+    return (
+      <>
+        <ReplyingTo status={fields.inReplyTo.status} />
+        <ComposerRecipients
+          accountKey={props.accountKey}
+          fields={fields}
+          windowId={props.windowId}
+        />
+      </>
+    );
   }
   if (fields.quoteOf !== undefined) {
     return <QuotingPost status={fields.quoteOf.status} />;

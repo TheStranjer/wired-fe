@@ -22,6 +22,7 @@ import { isListsAction, type ListsAction, listsReducer } from './lists';
 import { type RelistAction, relistReducer } from './notificationFilter';
 import { type PlaceRequestAction, placeRequestReducer } from './placeRequest';
 import { type PostLanguageAction, postLanguageReducer } from './postLanguage';
+import { type RecipientListAction, recipientListReducer } from './recipientList';
 import { type ReportAction, reportReducer } from './report';
 import { type SignInAction, signInReducer } from './signIn';
 import { type StartMenuAction, startMenuReducer } from './startMenu';
@@ -40,6 +41,7 @@ export type SmallAction =
   | AccountPickAction
   | StartMenuAction
   | LanguageMenuAction
+  | RecipientListAction
   | ReportAction
   | UnreadAction
   | PostLanguageAction
@@ -63,6 +65,7 @@ const SMALL_ACTION_TYPES: Record<SmallAction['type'], true> = {
   closeAccountPick: true,
   startMenu: true,
   languageMenu: true,
+  recipientList: true,
   report: true,
   unreadCounted: true,
   unreadArrived: true,
@@ -185,6 +188,8 @@ function sliceReducer(state: AppState, action: SliceAction): AppState {
       return withAlertDismissed(state);
     case 'relist':
       return relistReducer(state, action);
+    case 'recipientList':
+      return recipientListReducer(state, action);
     case 'catchUpSignal':
       return applyCatchUpSignal(state, action.signal);
   }
