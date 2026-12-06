@@ -173,7 +173,49 @@
         "summary": "Mostrar o sobrescribir {density}, {avatars} y {images} de esta ventana",
         "takes": "{key} toma {values}",
         "usage": "/display [clave [valor] | restablecer [clave]]",
-        "usage_error": "Uso: {usage}"
+        "usage_error": "Uso: {usage}",
+        "choices": {
+          "avatars": {
+            "description": "Mostrar u ocultar avatares aquí",
+            "detail": "/display {avatars} seguido de una palabra de conmutación sobrescribe la configuración de avatar solo para esta ventana."
+          },
+          "cards": {
+            "description": "Publicaciones como tarjetas, con avatar y barra de acciones"
+          },
+          "density": {
+            "description": "¿Cómo se muestran las publicaciones aquí?",
+            "detail": "/display {density} {cards} o /display {density} {lines} anula cómo esta ventana muestra las publicaciones; la configuración conserva su valor en otro lugar."
+          },
+          "false": {
+            "description": "Igual que desactivado"
+          },
+          "images": {
+            "description": "Mostrar u ocultar imágenes en línea aquí",
+            "detail": "/display {images} seguido de una palabra de alternancia anula si esta ventana muestra imágenes en línea."
+          },
+          "lines": {
+            "description": "Una línea por publicación, como en IRC"
+          },
+          "no": {
+            "description": "Igual que desactivado"
+          },
+          "off": {
+            "description": "Ocúltalo en esta ventana"
+          },
+          "on": {
+            "description": "Muéstralo en esta ventana"
+          },
+          "reset": {
+            "description": "Borrar las anulaciones de esta ventana",
+            "detail": "/display {reset} borra todas las sobrescrituras de esta ventana; /display {reset} '<key>' borra una, volviendo a tu configuración."
+          },
+          "true": {
+            "description": "Igual que en"
+          },
+          "yes": {
+            "description": "Igual que en"
+          }
+        }
       },
       "dm": {
         "summary": "Envía un mensaje directo en una sola línea",
@@ -202,16 +244,64 @@
       },
       "feed": {
         "summary": "Crear, cambiar y abrir feeds ({subcommands})",
-        "usage": "/feed [lista] | /feed '<name>' | /feed editar '<name>' | /feed nuevo ['<name> <source>'…] | /feed añadir|eliminar '<name> <source>'… | /feed renombrar '<old> <new>' | /feed eliminar '<name>'"
+        "usage": "/feed [lista] | /feed '<name>' | /feed editar '<name>' | /feed nuevo ['<name> <source>'…] | /feed añadir|eliminar '<name> <source>'… | /feed renombrar '<old> <new>' | /feed eliminar '<name>'",
+        "choices": {
+          "add": "Agregar fuentes a un feed",
+          "delete": "Eliminar feed",
+          "edit": "Abrir el editor de un feed",
+          "list": "Enumera tus feeds",
+          "new": "Crear un feed",
+          "open": "Abrir el feed",
+          "rename": "Renombrar un feed",
+          "rm": "Eliminar fuentes de un feed",
+          "saved": "Un feed guardado",
+          "source": "Una fuente: una cuenta y lo que lee"
+        }
       },
       "float": {
         "already_floating": "El panel enfocado ya es flotante.",
         "no_pane": "No hay panel para flotar en este escritorio.",
-        "summary": "Separar el panel enfocado en una ventana flotante, o abrir una vista en un panel nuevo."
+        "summary": "Separar el panel enfocado en una ventana flotante, o abrir una vista en un panel nuevo.",
+        "choices": {
+          "move": {
+            "description": "Mover ligeramente la ventana flotante enfocada",
+            "detail": "/float {move} '<dx>' '<dy>' mueve el float enfocado en esos porcentajes del viewport."
+          },
+          "size": {
+            "description": "Redimensionar el flotante enfocado",
+            "detail": "/float {size} '<dw>' '<dh>' aumenta o reduce la ventana flotante enfocada en esos porcentajes del área de visualización."
+          }
+        }
       },
       "focus": {
         "summary": "Enfoca el panel en una dirección, o recorre los paneles.",
-        "usage_error": "Uso: {usage}"
+        "usage_error": "Uso: {usage}",
+        "choices": {
+          "down": {
+            "description": "Enfocar el panel inferior",
+            "detail": "/focus {down} (o {j}, como en vim) mueve el foco al panel de abajo. En el borde del escritorio no ocurre nada."
+          },
+          "left": {
+            "description": "Enfoca el panel de la izquierda",
+            "detail": "/focus {left} (o {h}, como en vim) mueve el foco al panel de la izquierda. En el borde del escritorio no sucede nada."
+          },
+          "next": {
+            "description": "Enfocar el siguiente panel",
+            "detail": "/focus {next} recorre los paneles: primero los en mosaico y luego los flotantes, y vuelve al inicio al llegar al final."
+          },
+          "prev": {
+            "description": "Enfocar el panel anterior",
+            "detail": "/focus {prev} retrocede por los paneles: primero los flotantes y luego los en mosaico; al llegar al inicio, continúa desde el final."
+          },
+          "right": {
+            "description": "Enfoca el panel de la derecha",
+            "detail": "/focus {right} (o {l}, como en vim) mueve el foco al panel de la derecha. En el borde del escritorio no ocurre nada."
+          },
+          "up": {
+            "description": "Enfoca el panel superior.",
+            "detail": "/focus {up} (o {k}, como en vim) mueve el foco al panel superior. En el borde del escritorio no ocurre nada."
+          }
+        }
       },
       "follow": {
         "summary": "Seguir una cuenta",
@@ -281,7 +371,39 @@
       "notifications": {
         "summary": "Abre tus notificaciones, o filtra por tipo",
         "usage": "/notificaciones [todas|menciones|impulsos|favoritos|seguimientos|encuestas|reacciones|siguiente|anterior] [texto] [--in '<placement>']",
-        "not_focused": "Enfoca una ventana de notificaciones para recorrer su filtro"
+        "not_focused": "Enfoca una ventana de notificaciones para recorrer su filtro",
+        "choices": {
+          "all": {
+            "description": "Todo tipo de notificaciones"
+          },
+          "boosts": {
+            "description": "Personas que impulsan tus publicaciones"
+          },
+          "favourites": {
+            "description": "Personas que han marcado tus publicaciones como favoritas"
+          },
+          "follows": {
+            "description": "Nuevos seguidores"
+          },
+          "mentions": {
+            "description": "Respuestas y publicaciones que te mencionan"
+          },
+          "next": {
+            "description": "Cambiar al siguiente filtro",
+            "detail": "/notifications {next} avanza el filtro de la ventana al siguiente de la lista y, al llegar al final, vuelve al principio."
+          },
+          "polls": {
+            "description": "Encuestas que han finalizado"
+          },
+          "prev": {
+            "description": "Cambiar al filtro anterior",
+            "detail": "/notifications {prev} mueve el filtro de la ventana al elemento anterior de la lista; al llegar al inicio, continúa desde el final."
+          },
+          "reactions": {
+            "description": "Personas reaccionando a tus publicaciones con emojis",
+            "detail": "/notifications {reactions} muestra reacciones emoji. Solo las instancias que las tengan ofrecen este filtro."
+          }
+        }
       },
       "only": {
         "no_panes": "No hay paneles en este escritorio",
@@ -384,7 +506,25 @@
       "swap": {
         "summary": "Intercambiar la ventana del panel enfocado con su vecino",
         "usage": "/swap '<left|right|up|down>'",
-        "usage_error": "Uso: {usage}"
+        "usage_error": "Uso: {usage}",
+        "choices": {
+          "down": {
+            "description": "Intercambiar con el panel inferior",
+            "detail": "/swap {down} (o {j}, como en vim) intercambia la ventana de este panel con la de abajo, y el foco sigue a la ventana. En el borde del escritorio no ocurre nada."
+          },
+          "left": {
+            "description": "Intercambiar con el panel de la izquierda.",
+            "detail": "/swap {left} (o {h}, como en vim) intercambia la ventana de este panel con la de la izquierda, y el foco sigue a la ventana. En el borde del escritorio no ocurre nada."
+          },
+          "right": {
+            "description": "Intercambiar con el panel de la derecha",
+            "detail": "/swap {right} (o {l}, como en vim) intercambia la ventana de este panel con la de la derecha, y el foco sigue la ventana. En el borde del escritorio no ocurre nada."
+          },
+          "up": {
+            "description": "Intercambiar con el panel superior",
+            "detail": "/swap {up} (o {k}, como en vim) intercambia la ventana de este panel con la de arriba, y el enfoque sigue a la ventana. En el borde del escritorio no pasa nada."
+          }
+        }
       },
       "sync": {
         "accounts": "Sincronizar cuentas: {accounts}",
@@ -593,7 +733,16 @@
       },
       "list": {
         "summary": "Abrir la cronología de una lista y crear, renombrar, eliminar y rellenar listas",
-        "usage": "/list '<title|id>' | /list abrir '<list>' | /list nuevo '<title>' [--replies seguidos|lista|ninguno] | /list renombrar '<list> <title>' | /list eliminar '<list>' | /list añadir|eliminar '<list>' @user"
+        "usage": "/list '<title|id>' | /list abrir '<list>' | /list nuevo '<title>' [--replies seguidos|lista|ninguno] | /list renombrar '<list> <title>' | /list eliminar '<list>' | /list añadir|eliminar '<list>' @user",
+        "choices": {
+          "add": "Agregar una cuenta a una lista",
+          "delete": "Eliminar una lista",
+          "new": "Haz una lista",
+          "open": "Abrir la cronología de una lista",
+          "remove": "Eliminar una cuenta de una lista",
+          "rename": "Renombrar una lista",
+          "title": "Una de tus listas"
+        }
       },
       "lists": {
         "summary": "Muestra tus listas y adminístralas.",
@@ -681,7 +830,78 @@
     "list_not_found": "No hay lista {name}",
     "list_removed": "eliminó a @{acct} de {title}",
     "list_renamed": "renombró la lista {old} a {title}",
-    "list_replies": "--replies acepta {words}"
+    "list_replies": "--replies acepta {words}",
+    "view_choices": {
+      "bookmarks": {
+        "description": "Tus marcadores"
+      },
+      "composer": {
+        "description": "Un compositor"
+      },
+      "dm": {
+        "description": "Una conversación por mensaje directo",
+        "detail": "Necesita a quién escribir, como en {dm} @lain@wired.example."
+      },
+      "drafts": {
+        "description": "Tus borradores guardados"
+      },
+      "federated": {
+        "description": "La cronología federada"
+      },
+      "feed": {
+        "description": "Uno de tus feeds guardados",
+        "detail": "Necesita el nombre de un feed guardado, por ejemplo {feed} main."
+      },
+      "filters": {
+        "description": "Tus frases silenciadas"
+      },
+      "home": {
+        "description": "Tu cronología de inicio"
+      },
+      "list": {
+        "description": "Una de tus listas",
+        "detail": "Necesita el título de una lista, por ejemplo {list} Amigos."
+      },
+      "lists": {
+        "description": "Tus listas"
+      },
+      "local": {
+        "description": "La cronología local"
+      },
+      "notifications": {
+        "description": "Tus notificaciones"
+      },
+      "profile": {
+        "description": "Perfil de una cuenta",
+        "detail": "Acepta una cuenta, como {profile} @lain@wired.example. Sin una, muestra la tuya."
+      },
+      "requests": {
+        "description": "Solicitudes de seguimiento"
+      },
+      "scheduled": {
+        "description": "Tus publicaciones programadas"
+      },
+      "search": {
+        "description": "Resultados de búsqueda",
+        "detail": "Necesita qué buscar, como en {search} fediverse."
+      },
+      "tag": {
+        "description": "Cronología de un hashtag",
+        "detail": "Necesita un nombre de hashtag, como {tag} rust."
+      },
+      "thread": {
+        "description": "Una publicación y sus respuestas",
+        "detail": "Toma una etiqueta de publicación, por ejemplo {thread} a3. Sin ella, muestra el hilo de la publicación enfocada."
+      },
+      "whois": {
+        "description": "El perfil de una cuenta",
+        "detail": "Acepta una cuenta, como en {whois} @lain@wired.example. Si no se especifica, muestra la tuya."
+      },
+      "win": {
+        "description": "Una ventana que ya está abierta",
+        "detail": "Necesita un número de ventana, como {win} 3, y muestra esa ventana."
+      }
+    }
   },
   "accounts": {
     "login_expired": "El inicio de sesión expiró o no se inició aquí. Vuelve a intentarlo.",

@@ -173,7 +173,49 @@
         "summary": "显示或覆盖此窗口的{density}、{avatars}和{images}",
         "takes": "{key} 接受 {values}",
         "usage": "/display [键 [值] | 重置 [键]]",
-        "usage_error": "用法: {usage}"
+        "usage_error": "用法: {usage}",
+        "choices": {
+          "avatars": {
+            "description": "在此显示或隐藏头像",
+            "detail": "/display {avatars} 后跟一个切换词将仅覆盖此窗口的头像设置。"
+          },
+          "cards": {
+            "description": "将帖子显示为卡片，带头像和操作栏"
+          },
+          "density": {
+            "description": "这里的帖子如何显示？",
+            "detail": "/display {density} {cards} 或 /display {density} {lines} 会覆盖此窗口绘制帖子的方式；该设置在其他地方保留其值。"
+          },
+          "false": {
+            "description": "与关闭相同"
+          },
+          "images": {
+            "description": "在此显示或隐藏内联图像",
+            "detail": "/display {images} 后接一个开关词会覆盖此窗口是否显示内嵌图像。"
+          },
+          "lines": {
+            "description": "像 IRC 那样，每个帖子一行"
+          },
+          "no": {
+            "description": "与“关闭”相同"
+          },
+          "off": {
+            "description": "把它藏在这个窗口里"
+          },
+          "on": {
+            "description": "在此窗口中显示它"
+          },
+          "reset": {
+            "description": "清除此窗口的覆盖项",
+            "detail": "/display {reset} 清除该窗口的所有覆盖；/display {reset} '<key>' 清除一个，恢复为你的设置。"
+          },
+          "true": {
+            "description": "与…相同"
+          },
+          "yes": {
+            "description": "与…相同"
+          }
+        }
       },
       "dm": {
         "summary": "以一行发送私信",
@@ -202,16 +244,64 @@
       },
       "feed": {
         "summary": "创建、修改和打开订阅源 ({subcommands})",
-        "usage": "/feed [列表] | /feed '<name>' | /feed 编辑 '<name>' | /feed 新建 ['<name> <source>'…] | /feed 添加|删除 '<name> <source>'… | /feed 重命名 '<old> <new>' | /feed 删除 '<name>'"
+        "usage": "/feed [列表] | /feed '<name>' | /feed 编辑 '<name>' | /feed 新建 ['<name> <source>'…] | /feed 添加|删除 '<name> <source>'… | /feed 重命名 '<old> <new>' | /feed 删除 '<name>'",
+        "choices": {
+          "add": "将来源添加到订阅源",
+          "delete": "删除订阅源",
+          "edit": "打开订阅源的编辑器",
+          "list": "列出你的订阅源",
+          "new": "创建提要",
+          "open": "打开订阅源",
+          "rename": "重命名订阅源",
+          "rm": "从 Feed 中移除来源",
+          "saved": "已保存的订阅源",
+          "source": "来源：一个账户及其读取的内容"
+        }
       },
       "float": {
         "already_floating": "焦点窗格已是浮动状态。",
         "no_pane": "在此桌面上没有可浮动的窗格。",
-        "summary": "将当前聚焦的窗格分离为浮动窗口，或在新的窗格中打开视图。"
+        "summary": "将当前聚焦的窗格分离为浮动窗口，或在新的窗格中打开视图。",
+        "choices": {
+          "move": {
+            "description": "微调已聚焦的浮动窗口",
+            "detail": "/float {move} '<dx>' '<dy>' 将被聚焦的浮动窗口按视口的这些百分比移动。"
+          },
+          "size": {
+            "description": "调整被聚焦的浮动窗口的大小",
+            "detail": "/float {size} '<dw>' '<dh>' 将聚焦的浮动窗口按视口的这些百分比放大或缩小。"
+          }
+        }
       },
       "focus": {
         "summary": "将焦点移到某个方向的窗格，或在窗格之间循环切换。",
-        "usage_error": "用法: {usage}"
+        "usage_error": "用法: {usage}",
+        "choices": {
+          "down": {
+            "description": "聚焦下面的窗格",
+            "detail": "/focus {down} (或 {j}，如同 vim) 将焦点移动到下方的窗格。在桌面边缘不会发生任何事情。"
+          },
+          "left": {
+            "description": "将焦点放在左侧窗格上",
+            "detail": "/focus {left} (或 {h}, 如 vim) 将焦点移动到左侧的窗格。处于桌面边缘时不会发生任何事情。"
+          },
+          "next": {
+            "description": "将焦点移到下一个窗格",
+            "detail": "/focus {next} 在窗格之间循环，先是平铺的，然后是浮动的，到末尾时回到开始。"
+          },
+          "prev": {
+            "description": "将焦点移到上一个窗格",
+            "detail": "/focus {prev} 反向在窗格间切换：先遍历浮动窗格，然后遍历平铺窗格；到达起点时会回到末尾。"
+          },
+          "right": {
+            "description": "将焦点放到右侧窗格",
+            "detail": "/focus {right} (或 {l}，如在 vim 中) 将焦点移动到右侧窗格。在桌面边缘不会有任何反应。"
+          },
+          "up": {
+            "description": "将焦点移到上方的窗格。",
+            "detail": "/focus {up} (或 {k}，像在 vim 中一样) 将焦点移动到上方的窗格。在桌面边缘不会发生任何事。"
+          }
+        }
       },
       "follow": {
         "summary": "关注账号",
@@ -281,7 +371,39 @@
       "notifications": {
         "summary": "打开你的通知，或按类型筛选",
         "usage": "/通知 [全部|提及|转发|收藏|关注|投票|反应|下一个|上一个] [文本] [--in '<placement>']",
-        "not_focused": "将焦点置于通知窗口以循环其过滤器"
+        "not_focused": "将焦点置于通知窗口以循环其过滤器",
+        "choices": {
+          "all": {
+            "description": "各种通知"
+          },
+          "boosts": {
+            "description": "正在提升你帖子的用户"
+          },
+          "favourites": {
+            "description": "收藏了你帖子的人"
+          },
+          "follows": {
+            "description": "新关注者"
+          },
+          "mentions": {
+            "description": "提到你的回复和帖子"
+          },
+          "next": {
+            "description": "切换到下一个筛选器",
+            "detail": "/notifications {next} 将窗口的筛选器移动到列表中的下一个条目，到了末尾会回到开头。"
+          },
+          "polls": {
+            "description": "已结束的投票"
+          },
+          "prev": {
+            "description": "切换到上一个筛选器",
+            "detail": "/notifications {prev} 将窗口的筛选器移动到列表中的上一个项目；到达开头时循环回到末尾。"
+          },
+          "reactions": {
+            "description": "用表情符号对你的帖子作出反应的人",
+            "detail": "/notifications {reactions} 显示 emoji 反应。只有具有它们的实例才提供此筛选器。"
+          }
+        }
       },
       "only": {
         "no_panes": "此桌面上没有窗格",
@@ -384,7 +506,25 @@
       "swap": {
         "summary": "将焦点窗格的窗口与其相邻窗口互换",
         "usage": "/swap '<left|right|up|down>'",
-        "usage_error": "用法: {usage}"
+        "usage_error": "用法: {usage}",
+        "choices": {
+          "down": {
+            "description": "与下方窗格交换",
+            "detail": "/swap {down} (或 {j}，如同 vim) 将此窗格的窗口与下面的窗口交换，焦点随窗口移动。在桌面边缘不会发生任何操作。"
+          },
+          "left": {
+            "description": "与左侧窗格交换。",
+            "detail": "/swap {left} (或 {h}, 如 vim 中) 将此窗格的窗口与左侧的窗口互换，焦点会跟随窗口。在桌面边缘不会发生任何事情。"
+          },
+          "right": {
+            "description": "与右侧窗格交换",
+            "detail": "/swap {right}（或 {l}，如同 vim）将此窗格的窗口与右侧的窗口互换，焦点随窗口移动。在桌面边缘不会发生任何操作。"
+          },
+          "up": {
+            "description": "与上方窗格交换",
+            "detail": "/swap {up} (或 {k}, 如 vim) 将此窗格的窗口与上方的窗口互换，焦点会跟随窗口。在桌面边缘不会发生任何事。"
+          }
+        }
       },
       "sync": {
         "accounts": "同步账户: {accounts}",
@@ -593,7 +733,16 @@
       },
       "list": {
         "summary": "打开列表的时间线，并创建、重命名、删除和填充列表",
-        "usage": "/list '<title|id>' | /list 打开 '<list>' | /list 新建 '<title>' [--replies 关注的|列表|无] | /list 重命名 '<list> <title>' | /list 删除 '<list>' | /list 添加|移除 '<list>' @user"
+        "usage": "/list '<title|id>' | /list 打开 '<list>' | /list 新建 '<title>' [--replies 关注的|列表|无] | /list 重命名 '<list> <title>' | /list 删除 '<list>' | /list 添加|移除 '<list>' @user",
+        "choices": {
+          "add": "将账户添加到列表",
+          "delete": "删除列表",
+          "new": "请列出一个清单",
+          "open": "打开列表的时间线",
+          "remove": "从列表中删除账号",
+          "rename": "重命名列表",
+          "title": "你的其中一个列表"
+        }
       },
       "lists": {
         "summary": "显示你的列表并管理它们",
@@ -681,7 +830,78 @@
     "list_not_found": "没有名为 {name} 的列表",
     "list_removed": "已将@{acct}从{title}移除",
     "list_renamed": "已将列表 {old} 重命名为 {title}",
-    "list_replies": "--replies 接受 {words}"
+    "list_replies": "--replies 接受 {words}",
+    "view_choices": {
+      "bookmarks": {
+        "description": "你的书签"
+      },
+      "composer": {
+        "description": "作曲家"
+      },
+      "dm": {
+        "description": "一段私信对话",
+        "detail": "需要写给谁，例如 {dm} @lain@wired.example。"
+      },
+      "drafts": {
+        "description": "您保存的草稿"
+      },
+      "federated": {
+        "description": "联邦时间线"
+      },
+      "feed": {
+        "description": "你保存的订阅源之一",
+        "detail": "需要已保存的订阅源名称，例如 {feed} main。"
+      },
+      "filters": {
+        "description": "您已静音的短语"
+      },
+      "home": {
+        "description": "你的主页时间线"
+      },
+      "list": {
+        "description": "你的列表之一",
+        "detail": "需要列表标题，例如 {list} 朋友。"
+      },
+      "lists": {
+        "description": "您的列表"
+      },
+      "local": {
+        "description": "本地时间线"
+      },
+      "notifications": {
+        "description": "你的通知"
+      },
+      "profile": {
+        "description": "账户的个人资料",
+        "detail": "接受一个账户，例如 {profile} @lain@wired.example。未提供则显示您自己的。"
+      },
+      "requests": {
+        "description": "关注请求"
+      },
+      "scheduled": {
+        "description": "您的定时帖子"
+      },
+      "search": {
+        "description": "搜索结果",
+        "detail": "需要指定要搜索的内容，例如 {search} fediverse。"
+      },
+      "tag": {
+        "description": "话题标签的时间线",
+        "detail": "需要一个标签名，例如 {tag} rust。"
+      },
+      "thread": {
+        "description": "一条帖子及其回复",
+        "detail": "接受一个帖子标签，例如 {thread} a3。不指定时显示当前聚焦帖子的线程。"
+      },
+      "whois": {
+        "description": "账户的个人资料",
+        "detail": "接受一个账户，例如 {whois} @lain@wired.example。若未提供，则显示您自己的。"
+      },
+      "win": {
+        "description": "已经打开的窗口",
+        "detail": "需要一个窗口编号，例如 {win} 3，并显示该窗口。"
+      }
+    }
   },
   "accounts": {
     "login_expired": "登录已过期或未在此处启动。请重试。",

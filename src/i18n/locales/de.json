@@ -173,7 +173,49 @@
         "summary": "Die {density}, {avatars} und {images} dieses Fensters anzeigen oder überschreiben",
         "takes": "{key} nimmt {values}",
         "usage": "/display [Schlüssel [Wert] | zurücksetzen [Schlüssel]]",
-        "usage_error": "Verwendung: {usage}"
+        "usage_error": "Verwendung: {usage}",
+        "choices": {
+          "avatars": {
+            "description": "Avatare hier ein- oder ausblenden",
+            "detail": "/display {avatars} gefolgt von einem Schaltwort überschreibt die Avatar-Einstellung nur für dieses Fenster."
+          },
+          "cards": {
+            "description": "Beiträge als Karten, mit Avatar und Aktionsleiste"
+          },
+          "density": {
+            "description": "Wie werden Beiträge hier angezeigt?",
+            "detail": "/display {density} {cards} oder /display {density} {lines} überschreibt, wie dieses Fenster Beiträge darstellt; die Einstellung behält ihren Wert an anderer Stelle."
+          },
+          "false": {
+            "description": "Wie 'Aus'"
+          },
+          "images": {
+            "description": "Inline-Bilder hier ein- oder ausblenden",
+            "detail": "/display {images} gefolgt von einem Schaltwort überschreibt, ob dieses Fenster Inline-Bilder anzeigt."
+          },
+          "lines": {
+            "description": "Eine Zeile pro Beitrag, wie im IRC"
+          },
+          "no": {
+            "description": "Entspricht „Aus“"
+          },
+          "off": {
+            "description": "Verstecke es in diesem Fenster"
+          },
+          "on": {
+            "description": "Zeigen Sie es in diesem Fenster"
+          },
+          "reset": {
+            "description": "Die Überschreibungen dieses Fensters löschen",
+            "detail": "/display {reset} löscht alle Überschreibungen dieses Fensters; /display {reset} '<key>' löscht eine und stellt deine Einstellung wieder her."
+          },
+          "true": {
+            "description": "Wie auf"
+          },
+          "yes": {
+            "description": "Wie auf"
+          }
+        }
       },
       "dm": {
         "summary": "Sende eine Direktnachricht in einer Zeile",
@@ -202,16 +244,64 @@
       },
       "feed": {
         "summary": "Feeds erstellen, ändern und öffnen ({subcommands})",
-        "usage": "/feed [Liste] | /feed '<name>' | /feed bearbeiten '<name>' | /feed neu ['<name> <source>'…] | /feed hinzufügen|entfernen '<name> <source>'… | /feed umbenennen '<old> <new>' | /feed löschen '<name>'"
+        "usage": "/feed [Liste] | /feed '<name>' | /feed bearbeiten '<name>' | /feed neu ['<name> <source>'…] | /feed hinzufügen|entfernen '<name> <source>'… | /feed umbenennen '<old> <new>' | /feed löschen '<name>'",
+        "choices": {
+          "add": "Quellen zu einem Feed hinzufügen",
+          "delete": "Feed löschen",
+          "edit": "Editor eines Feeds öffnen",
+          "list": "Liste deine Feeds auf",
+          "new": "Feed erstellen",
+          "open": "Feed öffnen",
+          "rename": "Feed umbenennen",
+          "rm": "Quellen aus einem Feed entfernen",
+          "saved": "Ein gespeicherter Feed",
+          "source": "Eine Quelle: ein Konto und was es liest"
+        }
       },
       "float": {
         "already_floating": "Der fokussierte Bereich ist bereits schwebend.",
         "no_pane": "Auf diesem Desktop gibt es kein Panel, das man schwebend anzeigen kann.",
-        "summary": "Den fokussierten Bereich in ein schwebendes Fenster auskoppeln oder eine Ansicht in einem neuen Bereich öffnen."
+        "summary": "Den fokussierten Bereich in ein schwebendes Fenster auskoppeln oder eine Ansicht in einem neuen Bereich öffnen.",
+        "choices": {
+          "move": {
+            "description": "Das fokussierte schwebende Fenster leicht verschieben",
+            "detail": "/float {move} '<dx>' '<dy>' verschiebt das fokussierte Float um diese Prozentsätze des Viewports."
+          },
+          "size": {
+            "description": "Die Größe des fokussierten schwebenden Fensters ändern",
+            "detail": "/float {size} '<dw>' '<dh>' vergrößert oder verkleinert das fokussierte Float um diese Prozentsätze des Ansichtsbereichs."
+          }
+        }
       },
       "focus": {
         "summary": "Fokussiere den Bereich in eine Richtung oder wechsle zyklisch durch die Bereiche.",
-        "usage_error": "Verwendung: {usage}"
+        "usage_error": "Verwendung: {usage}",
+        "choices": {
+          "down": {
+            "description": "Den unteren Bereich fokussieren",
+            "detail": "/focus {down} (oder {j}, wie in vim) verschiebt den Fokus auf den Bereich darunter. Am Rand des Desktops passiert nichts."
+          },
+          "left": {
+            "description": "Setze den Fokus auf den linken Bereich.",
+            "detail": "/focus {left} (oder {h}, wie in vim) verschiebt den Fokus auf den Bereich links. Am Rand des Desktops passiert nichts."
+          },
+          "next": {
+            "description": "Den Fokus auf das nächste Panel setzen",
+            "detail": "/focus {next} durchläuft die Bereiche: zuerst die gekachelten, dann die schwebenden, und beginnt am Ende wieder von vorne."
+          },
+          "prev": {
+            "description": "Den Fokus auf den vorherigen Bereich setzen",
+            "detail": "/focus {prev} bewegt den Fokus rückwärts durch die Paneele: zuerst die Floats, dann die geteilten (tiled); beim Erreichen des Anfangs wird zum Ende zurückgesprungen."
+          },
+          "right": {
+            "description": "Fokussieren Sie den rechten Bereich",
+            "detail": "/focus {right} (oder {l}, wie in vim) verschiebt den Fokus auf den rechten Bereich. Am Rand des Desktops passiert nichts."
+          },
+          "up": {
+            "description": "Setzen Sie den Fokus auf das obere Panel.",
+            "detail": "/focus {up} (oder {k}, wie in vim) verschiebt den Fokus auf das darüberliegende Pane. Am Rand des Desktops passiert nichts."
+          }
+        }
       },
       "follow": {
         "summary": "Einem Konto folgen",
@@ -281,7 +371,39 @@
       "notifications": {
         "summary": "Öffne deine Benachrichtigungen, oder filtere sie nach Art",
         "usage": "/benachrichtigungen [alle|erwähnungen|boosts|favoriten|folgen|umfragen|reaktionen|nächste|vorherige] [text] [--in '<placement>']",
-        "not_focused": "Fokussieren Sie ein Benachrichtigungsfenster, um dessen Filter durchzuschalten"
+        "not_focused": "Fokussieren Sie ein Benachrichtigungsfenster, um dessen Filter durchzuschalten",
+        "choices": {
+          "all": {
+            "description": "Alle Arten von Benachrichtigungen"
+          },
+          "boosts": {
+            "description": "Personen, die deine Beiträge bewerben"
+          },
+          "favourites": {
+            "description": "Personen, die deine Beiträge als Favoriten markiert haben"
+          },
+          "follows": {
+            "description": "Neue Follower"
+          },
+          "mentions": {
+            "description": "Antworten und Beiträge, die dich erwähnen"
+          },
+          "next": {
+            "description": "Zum nächsten Filter wechseln",
+            "detail": "/notifications {next} setzt den Filter des Fensters auf den nächsten Eintrag der Liste und springt am Ende wieder zum Anfang."
+          },
+          "polls": {
+            "description": "Abgeschlossene Umfragen"
+          },
+          "prev": {
+            "description": "Zum vorherigen Filter wechseln",
+            "detail": "/notifications {prev} setzt den Filter des Fensters auf den vorherigen Eintrag in der Liste; beim Erreichen des Anfangs wird zum letzten Eintrag gesprungen."
+          },
+          "reactions": {
+            "description": "Personen, die auf deine Beiträge mit Emojis reagieren",
+            "detail": "/notifications {reactions} zeigt Emoji-Reaktionen an. Nur Instanzen, die solche haben, bieten diesen Filter an."
+          }
+        }
       },
       "only": {
         "no_panes": "Auf diesem Desktop sind keine Bereiche vorhanden",
@@ -384,7 +506,25 @@
       "swap": {
         "summary": "Das Fenster des fokussierten Bereichs mit dem benachbarten Fenster tauschen",
         "usage": "/swap '<left|right|up|down>'",
-        "usage_error": "Verwendung: {usage}"
+        "usage_error": "Verwendung: {usage}",
+        "choices": {
+          "down": {
+            "description": "Mit dem unteren Bereich tauschen",
+            "detail": "/swap {down} (oder {j}, wie in vim) vertauscht das Fenster dieses Bereichs mit dem darunterliegenden, und der Fokus folgt dem Fenster. Am Rand des Desktops passiert nichts."
+          },
+          "left": {
+            "description": "Mit dem linken Bereich tauschen.",
+            "detail": "/swap {left} (oder {h}, wie in vim) tauscht das Fenster dieses Panes mit dem links davon liegenden Fenster, und der Fokus folgt dem Fenster. Am Rand des Desktops passiert nichts."
+          },
+          "right": {
+            "description": "Mit dem rechten Bereich tauschen",
+            "detail": "/swap {right} (oder {l}, wie in vim) tauscht das Fenster dieses Panels mit dem rechts davon, und der Fokus folgt dem Fenster. Am Rand des Desktops passiert nichts."
+          },
+          "up": {
+            "description": "Mit dem oberen Bereich tauschen",
+            "detail": "/swap {up} (oder {k}, wie in vim) tauscht das Fenster dieses Bereichs mit dem darüber, und der Fokus folgt dem Fenster. Am Rand des Desktops passiert nichts."
+          }
+        }
       },
       "sync": {
         "accounts": "Konten synchronisieren: {accounts}",
@@ -593,7 +733,16 @@
       },
       "list": {
         "summary": "Die Timeline einer Liste öffnen und Listen erstellen, umbenennen, löschen und füllen",
-        "usage": "/list '<title|id>' | /list öffnen '<list>' | /list neu '<title>' [--replies gefolgt|Liste|keine] | /list umbenennen '<list> <title>' | /list löschen '<list>' | /list hinzufügen|entfernen '<list>' @user"
+        "usage": "/list '<title|id>' | /list öffnen '<list>' | /list neu '<title>' [--replies gefolgt|Liste|keine] | /list umbenennen '<list> <title>' | /list löschen '<list>' | /list hinzufügen|entfernen '<list>' @user",
+        "choices": {
+          "add": "Ein Konto zu einer Liste hinzufügen",
+          "delete": "Liste löschen",
+          "new": "Erstelle eine Liste",
+          "open": "Die Zeitleiste einer Liste öffnen",
+          "remove": "Ein Konto aus einer Liste entfernen",
+          "rename": "Liste umbenennen",
+          "title": "Eine deiner Listen"
+        }
       },
       "lists": {
         "summary": "Zeige deine Listen und verwalte sie",
@@ -681,7 +830,78 @@
     "list_not_found": "Keine Liste {name}",
     "list_removed": "hat @{acct} aus {title} entfernt",
     "list_renamed": "hat die Liste {old} in {title} umbenannt",
-    "list_replies": "--replies akzeptiert {words}"
+    "list_replies": "--replies akzeptiert {words}",
+    "view_choices": {
+      "bookmarks": {
+        "description": "Ihre Lesezeichen"
+      },
+      "composer": {
+        "description": "Ein Komponist"
+      },
+      "dm": {
+        "description": "Eine Direktnachrichten-Unterhaltung",
+        "detail": "Benötigt, an wen geschrieben werden soll, z. B. {dm} @lain@wired.example."
+      },
+      "drafts": {
+        "description": "Ihre gespeicherten Entwürfe"
+      },
+      "federated": {
+        "description": "Die föderierte Timeline"
+      },
+      "feed": {
+        "description": "Einer deiner gespeicherten Feeds",
+        "detail": "Der Name eines gespeicherten Feeds wird benötigt, zum Beispiel {feed} main."
+      },
+      "filters": {
+        "description": "Ihre stummgeschalteten Phrasen"
+      },
+      "home": {
+        "description": "Deine Start‑Timeline"
+      },
+      "list": {
+        "description": "Eine deiner Listen",
+        "detail": "Benötigt den Titel einer Liste, z. B. {list} Freunde."
+      },
+      "lists": {
+        "description": "Ihre Listen"
+      },
+      "local": {
+        "description": "Die lokale Timeline"
+      },
+      "notifications": {
+        "description": "Ihre Benachrichtigungen"
+      },
+      "profile": {
+        "description": "Profil eines Kontos",
+        "detail": "Akzeptiert ein Konto, z. B. {profile} @lain@wired.example. Ohne eines wird dein eigenes angezeigt."
+      },
+      "requests": {
+        "description": "Anfragen zum Folgen"
+      },
+      "scheduled": {
+        "description": "Ihre geplanten Beiträge"
+      },
+      "search": {
+        "description": "Suchergebnisse",
+        "detail": "Es muss angegeben werden, wonach gesucht werden soll, z. B. {search} fediverse."
+      },
+      "tag": {
+        "description": "Timeline eines Hashtags",
+        "detail": "Benötigt einen Hashtag-Namen, z. B. {tag} rust."
+      },
+      "thread": {
+        "description": "Ein Beitrag und seine Antworten",
+        "detail": "Nimmt eine Beitragskennzeichnung, z. B. {thread} a3. Ohne diese zeigt es den Thread des fokussierten Beitrags an."
+      },
+      "whois": {
+        "description": "Profil eines Kontos",
+        "detail": "Nimmt ein Konto, z. B. {whois} @lain@wired.example. Ohne Angabe wird dein eigenes angezeigt."
+      },
+      "win": {
+        "description": "Ein Fenster, das bereits geöffnet ist",
+        "detail": "Benötigt eine Fensternummer, wie z. B. {win} 3, und zeigt dieses Fenster an."
+      }
+    }
   },
   "accounts": {
     "login_expired": "Die Anmeldung ist abgelaufen oder wurde hier nicht gestartet. Bitte versuchen Sie es erneut.",

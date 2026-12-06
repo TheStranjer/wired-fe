@@ -173,7 +173,49 @@
         "summary": "このウィンドウの{density}、{avatars}、{images}を表示または上書きする",
         "takes": "{key} は {values} を受け取ります",
         "usage": "/display [キー [値] | リセット [キー]]",
-        "usage_error": "使用方法: {usage}"
+        "usage_error": "使用方法: {usage}",
+        "choices": {
+          "avatars": {
+            "description": "ここでアバターを表示または非表示にします",
+            "detail": "/display {avatars} の後に切り替えワードを続けると、このウィンドウに対するアバター設定だけが上書きされます。"
+          },
+          "cards": {
+            "description": "投稿をカード表示（アバターとアクションバー付き）"
+          },
+          "density": {
+            "description": "ここでは投稿がどのように表示されますか？",
+            "detail": "/display {density} {cards} または /display {density} {lines} は、このウィンドウが投稿を描画する方法を上書きします。設定は他の場所で値を保持します。"
+          },
+          "false": {
+            "description": "オフと同じ"
+          },
+          "images": {
+            "description": "ここでインライン画像を表示または非表示にする",
+            "detail": "/display {images} に続けてスイッチワードを付けると、このウィンドウがインライン画像を表示するかどうかが上書きされます。"
+          },
+          "lines": {
+            "description": "IRC のように投稿ごとに1行"
+          },
+          "no": {
+            "description": "オフと同じ"
+          },
+          "off": {
+            "description": "それをこのウィンドウに隠して"
+          },
+          "on": {
+            "description": "このウィンドウに表示してください"
+          },
+          "reset": {
+            "description": "このウィンドウのオーバーライドをクリア",
+            "detail": "/display {reset} はこのウィンドウのすべてのオーバーライドをクリアします; /display {reset} '<key>' は1つをクリアし、あなたの設定に戻します。"
+          },
+          "true": {
+            "description": "オンと同じ"
+          },
+          "yes": {
+            "description": "と同じ"
+          }
+        }
       },
       "dm": {
         "summary": "ダイレクトメッセージを1行で送信する",
@@ -202,16 +244,64 @@
       },
       "feed": {
         "summary": "フィードを作成、変更、開く ({subcommands})",
-        "usage": "/feed [一覧] | /feed '<name>' | /feed 編集 '<name>' | /feed 新規 ['<name> <source>'…] | /feed 追加|削除 '<name> <source>'… | /feed 名前変更 '<old> <new>' | /feed 削除 '<name>'"
+        "usage": "/feed [一覧] | /feed '<name>' | /feed 編集 '<name>' | /feed 新規 ['<name> <source>'…] | /feed 追加|削除 '<name> <source>'… | /feed 名前変更 '<old> <new>' | /feed 削除 '<name>'",
+        "choices": {
+          "add": "フィードにソースを追加する",
+          "delete": "フィードを削除",
+          "edit": "フィードのエディタを開く",
+          "list": "フィードを一覧表示してください",
+          "new": "フィードを作成する",
+          "open": "フィードを開く",
+          "rename": "フィード名を変更",
+          "rm": "フィードからソースを削除する",
+          "saved": "保存済みのフィード",
+          "source": "情報源: アカウントとそのアカウントが読むもの"
+        }
       },
       "float": {
         "already_floating": "フォーカスされたペインは既にフロートになっています。",
         "no_pane": "このデスクトップにはフロートできるペインがありません。",
-        "summary": "フォーカスされているペインをフロートとして切り離す、またはビューを新しいペインで開く。"
+        "summary": "フォーカスされているペインをフロートとして切り離す、またはビューを新しいペインで開く。",
+        "choices": {
+          "move": {
+            "description": "フォーカス中のフロートを少し動かす",
+            "detail": "/float {move} '<dx>' '<dy>' はフォーカスされたフロートをビューポートのその割合だけ移動します。"
+          },
+          "size": {
+            "description": "フォーカスされたフロートのサイズを変更する",
+            "detail": "/float {size} '<dw>' '<dh>' はフォーカスされたフロートをビューポートのこれらのパーセントだけ拡大または縮小します。"
+          }
+        }
       },
       "focus": {
         "summary": "ペインをある方向にフォーカスするか、ペインを順に切り替えます。",
-        "usage_error": "使用方法: {usage}"
+        "usage_error": "使用方法: {usage}",
+        "choices": {
+          "down": {
+            "description": "下のペインにフォーカスする",
+            "detail": "/focus {down} (または {j}、vim のように) は下のペインにフォーカスを移します。デスクトップの端では何も起こりません。"
+          },
+          "left": {
+            "description": "左側のペインにフォーカスしてください",
+            "detail": "/focus {left} (または {h}、vim のように) は左側のペインにフォーカスを移します。デスクトップの端では何も起こりません。"
+          },
+          "next": {
+            "description": "次のペインにフォーカスを移す",
+            "detail": "/focus {next} はペインを順に切り替えます。タイル型が先で、その後フロート型が来て、最後で折り返します。"
+          },
+          "prev": {
+            "description": "前のペインにフォーカスを移す",
+            "detail": "/focus {prev} はペインを逆方向にたどります。まずフロート（浮動）を、その後タイルされたペインを選択し、先頭に達すると末尾に戻ります。"
+          },
+          "right": {
+            "description": "右側のペインにフォーカスを当ててください",
+            "detail": "/focus {right} (または {l}、vim と同様) は右側のペインにフォーカスを移動します。デスクトップの端では何も起こりません。"
+          },
+          "up": {
+            "description": "上のペインにフォーカスしてください。",
+            "detail": "/focus {up} (または {k}、vim のように) は上のペインにフォーカスを移します。デスクトップの端では何も起こりません。"
+          }
+        }
       },
       "follow": {
         "summary": "アカウントをフォロー",
@@ -281,7 +371,39 @@
       "notifications": {
         "summary": "通知を開くか、種類で絞り込んでください",
         "usage": "/通知 [すべて|メンション|ブースト|お気に入り|フォロー|投票|リアクション|次|前] [テキスト] [--in '<placement>']",
-        "not_focused": "通知ウィンドウにフォーカスして、フィルターを切り替えてください"
+        "not_focused": "通知ウィンドウにフォーカスして、フィルターを切り替えてください",
+        "choices": {
+          "all": {
+            "description": "あらゆる種類の通知"
+          },
+          "boosts": {
+            "description": "あなたの投稿をブーストしている人々"
+          },
+          "favourites": {
+            "description": "あなたの投稿をお気に入りにした人"
+          },
+          "follows": {
+            "description": "新しいフォロワー"
+          },
+          "mentions": {
+            "description": "あなたに言及している返信と投稿"
+          },
+          "next": {
+            "description": "次のフィルターに切り替える",
+            "detail": "/notifications {next} はウィンドウのフィルターをリストの次の項目に進め、末尾で先頭に戻ります。"
+          },
+          "polls": {
+            "description": "終了した投票"
+          },
+          "prev": {
+            "description": "前のフィルターに切り替える",
+            "detail": "/notifications {prev} はウィンドウのフィルターをリストの前の項目に移動します。先頭に到達した場合は末尾に戻ります。"
+          },
+          "reactions": {
+            "description": "あなたの投稿に絵文字で反応している人々",
+            "detail": "/notifications {reactions} は絵文字リアクションを表示します。リアクションがあるインスタンスのみがこのフィルターを提供します。"
+          }
+        }
       },
       "only": {
         "no_panes": "このデスクトップにはペインがありません",
@@ -384,7 +506,25 @@
       "swap": {
         "summary": "フォーカスされているペインのウィンドウを隣のウィンドウと入れ替える",
         "usage": "/swap '<left|right|up|down>'",
-        "usage_error": "使用方法: {usage}"
+        "usage_error": "使用方法: {usage}",
+        "choices": {
+          "down": {
+            "description": "下のペインと入れ替える",
+            "detail": "/swap {down} (または {j}、vim のように) はこのペインのウィンドウと下のウィンドウを入れ替え、フォーカスはウィンドウに移動します。デスクトップの端では何も起こりません。"
+          },
+          "left": {
+            "description": "左のペインと入れ替える。",
+            "detail": "/swap {left} (または {h}、vimと同様) はこのペインのウィンドウを左側のウィンドウと入れ替え、フォーカスはウィンドウに追従します。デスクトップの端では何も起こりません。"
+          },
+          "right": {
+            "description": "右のペインと入れ替え",
+            "detail": "/swap {right}（または {l}、vim のように）は、このペインのウィンドウを右側のウィンドウと交換し、フォーカスはウィンドウに追従します。デスクトップの端では何も起きません。"
+          },
+          "up": {
+            "description": "上のペインと入れ替え",
+            "detail": "/swap {up} (または {k}, vim のように) はこのペインのウィンドウを上のウィンドウと入れ替え、フォーカスはそのウィンドウに移ります。デスクトップの端では何も起こりません。"
+          }
+        }
       },
       "sync": {
         "accounts": "アカウントを同期する: {accounts}",
@@ -593,7 +733,16 @@
       },
       "list": {
         "summary": "リストのタイムラインを開き、リストを作成、名前を変更、削除し、リストに項目を追加する",
-        "usage": "/list '<title|id>' | /list 開く '<list>' | /list 新規 '<title>' [--replies フォロー中|リスト|なし] | /list 名前変更 '<list> <title>' | /list 削除 '<list>' | /list 追加|削除 '<list>' @user"
+        "usage": "/list '<title|id>' | /list 開く '<list>' | /list 新規 '<title>' [--replies フォロー中|リスト|なし] | /list 名前変更 '<list> <title>' | /list 削除 '<list>' | /list 追加|削除 '<list>' @user",
+        "choices": {
+          "add": "アカウントをリストに追加する",
+          "delete": "リストを削除",
+          "new": "リストを作ってください",
+          "open": "リストのタイムラインを開く",
+          "remove": "リストからアカウントを削除する",
+          "rename": "リストの名前を変更する",
+          "title": "あなたのリストの1つ"
+        }
       },
       "lists": {
         "summary": "あなたのリストを表示して管理してください。",
@@ -681,7 +830,78 @@
     "list_not_found": "リスト {name} がありません",
     "list_removed": "{title}から@{acct}を削除しました",
     "list_renamed": "リスト「{old}」を「{title}」に名前を変更しました",
-    "list_replies": "--replies は {words} を受け取ります"
+    "list_replies": "--replies は {words} を受け取ります",
+    "view_choices": {
+      "bookmarks": {
+        "description": "あなたのブックマーク"
+      },
+      "composer": {
+        "description": "作曲家"
+      },
+      "dm": {
+        "description": "ダイレクトメッセージの会話",
+        "detail": "書く相手が必要です。例: {dm} @lain@wired.example。"
+      },
+      "drafts": {
+        "description": "保存済みの下書き"
+      },
+      "federated": {
+        "description": "連合タイムライン"
+      },
+      "feed": {
+        "description": "保存済みのフィードの1つ",
+        "detail": "保存されたフィードの名前が必要です。例: {feed} main"
+      },
+      "filters": {
+        "description": "ミュートしたフレーズ"
+      },
+      "home": {
+        "description": "ホームのタイムライン"
+      },
+      "list": {
+        "description": "あなたのリストの1つ",
+        "detail": "リストのタイトルが必要です（例: {list} 友達）。"
+      },
+      "lists": {
+        "description": "あなたのリスト"
+      },
+      "local": {
+        "description": "ローカルタイムライン"
+      },
+      "notifications": {
+        "description": "あなたの通知"
+      },
+      "profile": {
+        "description": "アカウントのプロフィール",
+        "detail": "アカウントを受け取ります。例: {profile} @lain@wired.example。指定しない場合は自分のアカウントが表示されます。"
+      },
+      "requests": {
+        "description": "フォローリクエスト"
+      },
+      "scheduled": {
+        "description": "あなたの予約投稿"
+      },
+      "search": {
+        "description": "検索結果",
+        "detail": "何を検索するかを指定する必要があります。例: {search} fediverse。"
+      },
+      "tag": {
+        "description": "ハッシュタグのタイムライン",
+        "detail": "ハッシュタグ名が必要です。例: {tag} rust"
+      },
+      "thread": {
+        "description": "投稿とその返信",
+        "detail": "投稿ラベルを受け取ります（例: {thread} a3）。指定しない場合は、フォーカスされている投稿のスレッドを表示します。"
+      },
+      "whois": {
+        "description": "アカウントのプロフィール",
+        "detail": "アカウントを受け取ります。例: {whois} @lain@wired.example。指定しない場合は自分のアカウントを表示します。"
+      },
+      "win": {
+        "description": "既に開いているウィンドウ",
+        "detail": "{win} 3 のようにウィンドウ番号が必要で、そのウィンドウを表示します。"
+      }
+    }
   },
   "accounts": {
     "login_expired": "ログインの有効期限が切れたか、ここでログインが開始されていません。再度お試しください。",
