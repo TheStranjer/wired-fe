@@ -39,6 +39,7 @@ const CHOSEN: Settings = {
   openInByKind: { thread: 'vsplit' },
   postAs: 'a#1',
   replyIn: 'float',
+  replyMentionsInBody: true,
   streamMade: true,
   theme: 'bnet',
   timestamps: 'clock',

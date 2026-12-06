@@ -2,7 +2,7 @@
  * What saying something in a thread window means (WFE-104, WFE-286): the rule
  * both the command line's plain text and the window's docked input box reply
  * by. The text answers the window's target post: src/state/replyDraft prefixes
- * the respondents the answer must name, keeps the audience and the content
+ * the respondents the answer must name (or lists them as `to`, WFE-477), keeps the audience and the content
  * warning of the post answered, and everything else the draft settled on — a
  * `/cw` warning, a `/vis`, a `/poll` — wins over those defaults. The send
  * itself is what src/state/postStatus does for every postable window.
@@ -13,8 +13,10 @@ import { t } from '../../i18n/translate';
 import type { AppState } from '../../state/appState';
 import type { ComposerFields, Draft } from '../../state/draft';
 import { postStatus } from '../../state/postStatus';
+import { allAddressed } from '../../state/recipients';
+import { replierFor } from '../../state/replier';
 import { replyDraft } from '../../state/replyDraft';
-import { accountByKey, bufferFor } from '../../state/selectors';
+import { bufferFor } from '../../state/selectors';
 import type { PostContext } from '../../state/windowKind';
 import type { WindowState } from '../../windows/model';
 
@@ -37,11 +39,6 @@ export function replyAuthor(state: AppState, win: WindowState): string {
   return targetStatus(state, win)?.account.acct ?? '';
 }
 
-/** The handle of the account {@link win} posts as; '' when it has none. */
-function ownHandle(state: AppState, win: WindowState): string {
-  return accountByKey(state, win.ref.accountKey)?.handle ?? '';
-}
-
 /** The reply {@link built} carries everything else {@link draft} settled on. */
 function withUserFields(draft: Draft, built: Draft): Draft {
   return { ...built, ...draft, text: built.text };
@@ -57,9 +54,10 @@ export function replyDefaults(state: AppState, win: WindowState): ComposerFields
   if (target === null) {
     return null;
   }
-  const answer = replyDraft(target, ownHandle(state, win), '');
+  const answer = replyDraft(target, replierFor(state, win.ref.accountKey), '');
   return {
     text: '',
+    recipients: allAddressed(answer.to ?? []),
     spoiler: target.spoiler_text,
     visibility: answer.visibility ?? state.settings.defaultVisibility,
   };
@@ -87,6 +85,9 @@ export async function postReply(
   return await postStatus(context, {
     accountKey: win.ref.accountKey,
     windowId: win.id,
-    draft: withUserFields(draft, replyDraft(target, ownHandle(context.state, win), draft.text)),
+    draft: withUserFields(
+      draft,
+      replyDraft(target, replierFor(context.state, win.ref.accountKey), draft.text),
+    ),
   });
 }

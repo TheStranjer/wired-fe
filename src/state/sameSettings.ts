@@ -35,6 +35,7 @@ function sameBehaviour(a: Settings, b: Settings): boolean {
     a.keyOverrides === b.keyOverrides &&
     a.language === b.language &&
     a.postAs === b.postAs &&
+    a.replyMentionsInBody === b.replyMentionsInBody &&
     a.streamMade === b.streamMade &&
     samePlacement(a, b)
   );

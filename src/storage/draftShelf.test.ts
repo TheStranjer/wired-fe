@@ -39,9 +39,17 @@ describe(createDraftShelf, () => {
       savedDraft({ savedAt: NOW }),
     ]);
     const shelf = createDraftShelf(store, () => NOW);
-    shelf.put(KEY, savedDraft({ recipients: ['lain', 'alice@other.example'] }));
+    shelf.put(
+      KEY,
+      savedDraft({
+        recipients: { all: ['lain', 'alice@other.example'], addressed: ['lain'] },
+      }),
+    );
 
-    expect(shelf.find(KEY, 'new')?.recipients).toStrictEqual(['lain', 'alice@other.example']);
+    expect(shelf.find(KEY, 'new')?.recipients).toStrictEqual({
+      all: ['lain', 'alice@other.example'],
+      addressed: ['lain'],
+    });
     expect(shelf.find(KEY, 'reply:5')).toStrictEqual(
       savedDraft({ context: 'reply:5', savedAt: NOW }),
     );

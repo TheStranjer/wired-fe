@@ -47,11 +47,14 @@ function byNine(extras: Record<string, unknown> = {}): Status {
   });
 }
 
+/** Lain, who writes the handles into the text. */
+const LAIN = { ownAcct: 'lain@wired.example', inBody: true };
+
 describe(replyDraft, () => {
   it('answers the status and names its author and mentions, once each', () => {
     const post = byNine({ mentions: [mentionOf('alice'), mentionOf('bob'), mentionOf('alice')] });
 
-    expect(replyDraft(post, 'lain@wired.example', 'close the world')).toStrictEqual({
+    expect(replyDraft(post, LAIN, 'close the world')).toStrictEqual({
       text: '@nine@pleroma.example @alice@wired.example @bob@wired.example close the world',
       spoilerText: '',
       inReplyToId: '7',
@@ -61,7 +64,9 @@ describe(replyDraft, () => {
   it('skips the author when it is the reader, whichever case names them', () => {
     const mine = status('7');
 
-    expect(replyDraft(mine, 'LAIN@wired.EXAMPLE', 'present day')).toStrictEqual({
+    expect(
+      replyDraft(mine, { ...LAIN, ownAcct: 'LAIN@wired.EXAMPLE' }, 'present day'),
+    ).toStrictEqual({
       text: 'present day',
       spoilerText: '',
       inReplyToId: '7',
@@ -71,7 +76,7 @@ describe(replyDraft, () => {
   it('skips anyone the typed text already names, in any case', () => {
     const post = byNine();
 
-    expect(replyDraft(post, 'lain@wired.example', '@Nine@Pleroma.Example, sure')).toStrictEqual({
+    expect(replyDraft(post, LAIN, '@Nine@Pleroma.Example, sure')).toStrictEqual({
       text: '@alice@wired.example @bob@wired.example @Nine@Pleroma.Example, sure',
       spoilerText: '',
       inReplyToId: '7',
@@ -80,7 +85,7 @@ describe(replyDraft, () => {
 
   it('keeps the audience of a direct, private or unlisted post', () => {
     for (const visibility of ['direct', 'private', 'unlisted'] as const) {
-      expect(replyDraft(byNine({ visibility }), 'lain@wired.example', 'hush')).toStrictEqual({
+      expect(replyDraft(byNine({ visibility }), LAIN, 'hush')).toStrictEqual({
         text: '@nine@pleroma.example @alice@wired.example @bob@wired.example hush',
         spoilerText: '',
         visibility,
@@ -91,7 +96,7 @@ describe(replyDraft, () => {
 
   it('leaves a public or local post to the default audience', () => {
     for (const visibility of ['public', 'local'] as const) {
-      expect(replyDraft(byNine({ visibility }), 'lain@wired.example', 'hello')).toStrictEqual({
+      expect(replyDraft(byNine({ visibility }), LAIN, 'hello')).toStrictEqual({
         text: '@nine@pleroma.example @alice@wired.example @bob@wired.example hello',
         spoilerText: '',
         inReplyToId: '7',
@@ -102,7 +107,7 @@ describe(replyDraft, () => {
   it('carries the content warning of the post answered', () => {
     const post = byNine({ spoiler_text: 'lain spoilers' });
 
-    expect(replyDraft(post, 'lain@wired.example', 'she is everywhere')).toStrictEqual({
+    expect(replyDraft(post, LAIN, 'she is everywhere')).toStrictEqual({
       text: '@nine@pleroma.example @alice@wired.example @bob@wired.example she is everywhere',
       spoilerText: 'lain spoilers',
       inReplyToId: '7',
@@ -112,7 +117,7 @@ describe(replyDraft, () => {
 
 describe(replyFields, () => {
   const own = (defaultVisibility: Visibility): Parameters<typeof replyFields>[1] => ({
-    ownAcct: 'lain@wired.example',
+    ...LAIN,
     accountKey: 'https://wired.example#1',
     defaultVisibility,
   });
@@ -122,6 +127,7 @@ describe(replyFields, () => {
 
     expect(replyFields(post, own('public'))).toStrictEqual({
       text: '@nine@pleroma.example @alice@wired.example @bob@wired.example ',
+      recipients: { all: [], addressed: [] },
       spoiler: 'lain spoilers',
       visibility: 'public',
       inReplyTo: { status: post, accountKey: 'https://wired.example#1' },

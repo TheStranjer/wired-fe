@@ -20,8 +20,8 @@ import { type DraftTarget, type SavedDraft, parseDraftContext } from '../../stat
 import { type OpenAction, resolveReplyPlacement } from '../../state/placement';
 import { clickOpen } from '../../state/placementFromClick';
 import { type RefreshDeps, withFreshToken } from '../../state/refreshSession';
+import { replierFor } from '../../state/replier';
 import { replyFields } from '../../state/replyDraft';
-import { accountByKey } from '../../state/selectors';
 import type { Dispatch } from '../../state/StateContext';
 import { threadWindowOpen } from '../../state/threadWindow';
 import { windowId } from '../../windows/model';
@@ -65,9 +65,10 @@ async function boundFields(
     return ok({ quoteOf: bound });
   }
   if (kind === 'reply') {
-    const ownAcct = accountByKey(state, accountKey)?.handle ?? '';
     const { defaultVisibility } = state.settings;
-    return ok(replyFields(status, { ownAcct, accountKey, defaultVisibility }));
+    return ok(
+      replyFields(status, { ...replierFor(state, accountKey), accountKey, defaultVisibility }),
+    );
   }
   const source = await withFreshToken(
     refresh,

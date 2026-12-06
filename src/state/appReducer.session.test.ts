@@ -134,6 +134,7 @@ describe(mergedSettings, () => {
       openInByKind: {},
       postAs: null,
       replyIn: 'float',
+      replyMentionsInBody: false,
       streamMade: false,
       theme: 'wired',
       timestamps: 'age',

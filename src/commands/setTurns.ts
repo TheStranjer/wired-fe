@@ -26,7 +26,14 @@ function isOneOf<T extends string>(values: readonly T[], raw: string): raw is T 
 }
 
 /** The listed keys whose value is a switch. */
-type BooleanKey = 'avatars' | 'effects' | 'expandMedia' | 'images' | 'listenSources' | 'listens';
+type BooleanKey =
+  | 'avatars'
+  | 'effects'
+  | 'expandMedia'
+  | 'images'
+  | 'listenSources'
+  | 'listens'
+  | 'replyMentionsInBody';
 
 /** The listed keys whose value is one of a few words. */
 type EnumKey = Exclude<SettingKey['key'], BooleanKey | 'listenMaxAge'>;
@@ -46,6 +53,8 @@ function booleanPatch(key: BooleanKey, value: boolean): Partial<Settings> {
       return { listenSources: value };
     case 'listens':
       return { listens: value };
+    case 'replyMentionsInBody':
+      return { replyMentionsInBody: value };
   }
 }
 
@@ -90,6 +99,7 @@ function isBooleanKey(key: SettingKey['key']): key is BooleanKey {
     'images',
     'listenSources',
     'listens',
+    'replyMentionsInBody',
   ];
   return keys.includes(key);
 }

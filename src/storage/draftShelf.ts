@@ -24,6 +24,17 @@ const PollSchema = v.object({
   hideTotals: v.exactOptional(v.boolean()),
 });
 
+const AcctsSchema = v.pipe(v.array(v.string()), v.readonly());
+
+/** Recipients as kept: all and addressed; a save from WFE-476 held one list, which was both. */
+const RecipientsSchema = v.union([
+  v.object({ all: AcctsSchema, addressed: AcctsSchema }),
+  v.pipe(
+    AcctsSchema,
+    v.transform((accts) => ({ all: accts, addressed: accts })),
+  ),
+]);
+
 const DraftSchema = v.object({
   context: v.string(),
   box: v.picklist(['composer', 'thread', 'dm']),
@@ -33,7 +44,7 @@ const DraftSchema = v.object({
   visibility: v.picklist(['public', 'unlisted', 'private', 'direct', 'local']),
   poll: v.exactOptional(PollSchema),
   language: v.exactOptional(v.string()),
-  recipients: v.exactOptional(v.pipe(v.array(v.string()), v.readonly())),
+  recipients: v.exactOptional(RecipientsSchema),
   hadMedia: v.boolean(),
   savedAt: v.number(),
 });

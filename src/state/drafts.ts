@@ -111,7 +111,7 @@ export function draftFields(fields: DraftFields | ComposerFields): DraftFields {
     visibility,
     ...(poll === undefined ? {} : { poll }),
     ...(language === undefined ? {} : { language }),
-    ...(recipients === undefined || recipients.length === 0 ? {} : { recipients }),
+    ...(recipients === undefined || recipients.all.length === 0 ? {} : { recipients }),
   };
 }
 
