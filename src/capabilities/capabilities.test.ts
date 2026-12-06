@@ -36,9 +36,25 @@ const ALL_FLAGS: readonly FeatureFlag[] = [
   'notificationsMarker',
   'filtersV1',
   'unreadCount',
+  'explicitAddressing',
 ];
 
 describe(deriveCapabilities, () => {
+  it('sets explicitAddressing for Pleroma, Akkoma and Wired that advertise it, and for no Mastodon', () => {
+    const advertising = ['pleroma_explicit_addressing'];
+    const flagged = (name: string, features: readonly string[]): boolean =>
+      hasFeature(
+        deriveCapabilities({ nodeInfo: nodeInfoNamed(name, features), v1: null, v2: null }),
+        'explicitAddressing',
+      );
+
+    expect(flagged('pleroma', advertising)).toBe(true);
+    expect(flagged('akkoma', advertising)).toBe(true);
+    expect(flagged('wired', advertising)).toBe(true);
+    expect(flagged('pleroma', [])).toBe(false);
+    expect(flagged('mastodon', advertising)).toBe(false);
+  });
+
   it('gives a Wired instance with the full feature list every flag', () => {
     const caps = deriveCapabilities({
       nodeInfo: nodeInfoNamed('wired'),

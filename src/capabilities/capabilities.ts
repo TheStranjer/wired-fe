@@ -37,6 +37,7 @@ export const FEATURE_FLAGS = [
   'notificationsMarker',
   'filtersV1',
   'unreadCount',
+  'explicitAddressing',
 ] as const;
 
 /** A UI feature WiredFE can switch on (decision 5); never a raw feature string. */
@@ -78,6 +79,7 @@ const PLEROMA_FEATURE_FLAGS: readonly (readonly [string, FeatureFlag])[] = [
   ['pleroma_custom_emoji_reactions', 'customEmojiReactions'],
   ['quote_posting', 'quotePosting'],
   ['editing', 'editing'],
+  ['pleroma_explicit_addressing', 'explicitAddressing'],
 ];
 
 /** The first Mastodon API version (4.5) that accepts `quoted_status_id` (FEP-044f). */
@@ -108,14 +110,11 @@ function mastodonFlags(v2: InstanceV2 | null): readonly FeatureFlag[] {
  * The flags of the Pleroma dialect: what it advertises among {@link advertised},
  * `markdown` iff its v1 `post_formats` lists it, and `localOnlyPosts` and
  * `passwordResetApi` always — no document says whether either works, but
- * Wired, Pleroma and Akkoma all do (the reset is `/api/v1/pleroma/password_reset`
- * or `/auth/password`; Mastodon has no such API), so the whole dialect is
- * assumed to. `settingsStore` (`/api/v1/pleroma/settings/:app`) is likewise
- * always present: Wired serves it and Pleroma and Akkoma have for longer than
- * any version supported. `scrobbles` (decision 23) and `notificationsMarker`
- * (decision 22) are always on too: nothing advertises them, and Wired, Pleroma
- * and Akkoma all serve their endpoints, as they do `filtersV1`. `homeMarker` and
- * `unreadCount` are not the dialect's (see {@link flagsFor}).
+ * Wired, Pleroma and Akkoma all do (Mastodon has no such API), so the whole
+ * dialect is assumed to. `settingsStore` is likewise always present, as are
+ * `scrobbles` (decision 23), `notificationsMarker` (decision 22) and
+ * `filtersV1`: nothing advertises them and all three servers serve their
+ * endpoints. `homeMarker` and `unreadCount` are not the dialect's (see {@link flagsFor}).
  */
 function pleromaFlags(
   advertised: ReadonlySet<string>,

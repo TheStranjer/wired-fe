@@ -14,6 +14,7 @@ export const WIRED_FEATURES: readonly string[] = [
   'mastodon_api',
   'pleroma_emoji_reactions',
   'pleroma_custom_emoji_reactions',
+  'pleroma_explicit_addressing',
   'editing',
   'quote_posting',
 ];

@@ -33,6 +33,7 @@ const DraftSchema = v.object({
   visibility: v.picklist(['public', 'unlisted', 'private', 'direct', 'local']),
   poll: v.exactOptional(PollSchema),
   language: v.exactOptional(v.string()),
+  recipients: v.exactOptional(v.pipe(v.array(v.string()), v.readonly())),
   hadMedia: v.boolean(),
   savedAt: v.number(),
 });

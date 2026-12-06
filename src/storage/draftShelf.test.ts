@@ -32,6 +32,21 @@ describe(createDraftShelf, () => {
     expect(again.list('other')).toStrictEqual([]);
   });
 
+  it('keeps the recipients, and still loads an old save without them', () => {
+    const store = createStore('drafts', memoryBackend());
+    store.set(KEY, [
+      savedDraft({ context: 'reply:5', savedAt: NOW }),
+      savedDraft({ savedAt: NOW }),
+    ]);
+    const shelf = createDraftShelf(store, () => NOW);
+    shelf.put(KEY, savedDraft({ recipients: ['lain', 'alice@other.example'] }));
+
+    expect(shelf.find(KEY, 'new')?.recipients).toStrictEqual(['lain', 'alice@other.example']);
+    expect(shelf.find(KEY, 'reply:5')).toStrictEqual(
+      savedDraft({ context: 'reply:5', savedAt: NOW }),
+    );
+  });
+
   it('overwrites the draft of the same context', () => {
     const shelf = createDraftShelf(createStore('drafts', memoryBackend()));
     shelf.put(KEY, savedDraft({ text: 'first' }));

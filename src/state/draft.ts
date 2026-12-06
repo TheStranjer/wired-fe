@@ -9,6 +9,7 @@
  */
 
 import type { BoxMemory } from './boxMemory';
+import { addressed } from './draftAddressing';
 import type { NewStatus } from '../api/endpoints/statusWrite';
 import type { Status, Visibility } from '../api/schemas/status';
 import { twoLetterCode } from '../lib/languageCode';
@@ -33,6 +34,8 @@ export type Draft = {
   readonly scheduledAt?: string;
   /** The post's ISO 639-1 language; empty sends none, absent takes the default (./postLanguage). */
   readonly language?: string;
+  /** Accts without a leading `@` the post is addressed to; sent only where explicit addressing works. */
+  readonly to?: readonly string[];
 };
 
 /** The draft's content warning and language as sent; an empty one counts as unset. */
@@ -50,11 +53,17 @@ function writtenExtras({
  * The {@link NewStatus} to send for {@link draft}: the text and the audience
  * (the draft's own when it names one, {@link defaultVisibility} otherwise),
  * plus every other field the draft set; an empty spoilerText or language counts as unset.
+ * Recipients go along only when {@link explicitAddressing} is true.
  */
-export function draftToNewStatus(draft: Draft, defaultVisibility: Visibility): NewStatus {
+export function draftToNewStatus(
+  draft: Draft,
+  defaultVisibility: Visibility,
+  explicitAddressing = false,
+): NewStatus {
   return {
     status: draft.text,
     ...writtenExtras(draft),
+    ...addressed(draft.to, explicitAddressing),
     visibility: draft.visibility ?? defaultVisibility,
     ...(draft.mediaIds === undefined ? {} : { mediaIds: draft.mediaIds }),
     ...(draft.poll === undefined ? {} : { poll: draft.poll }),
@@ -99,6 +108,8 @@ export type ComposerFields = {
   readonly memory?: BoxMemory;
   /** The language picked in this box; empty is "none", absent while nothing was picked. */
   readonly language?: string | undefined;
+  /** Accts the post is addressed to, without a leading `@`; absent or empty for none. */
+  readonly recipients?: readonly string[] | undefined;
 };
 
 /** The language the box picked, else the replied-to post's; nothing when neither has one. */
@@ -113,9 +124,10 @@ function languageOf(fields: ComposerFields): Pick<Draft, 'language'> {
  * a reply composer's draft answers the post it is bound to and a quote composer's quotes it.
  */
 export function fieldsToDraft(fields: ComposerFields): Draft {
-  const { poll, mediaIds, inReplyTo, quoteOf } = fields;
+  const { poll, mediaIds, inReplyTo, quoteOf, recipients } = fields;
   return {
     text: fields.text,
+    ...(recipients === undefined || recipients.length === 0 ? {} : { to: recipients }),
     ...(inReplyTo === undefined ? {} : { inReplyToId: inReplyTo.status.id }),
     ...(quoteOf === undefined ? {} : { quoteId: quoteOf.status.id }),
     ...(fields.spoiler === '' ? {} : { spoilerText: fields.spoiler }),
