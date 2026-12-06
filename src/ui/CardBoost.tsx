@@ -9,6 +9,8 @@ import { Avatar } from './Avatar';
 import { BoostLine } from './BoostLine';
 import styles from './CardBoost.module.css';
 import type { PostRowProps } from './PostRow';
+import { ProfileButton } from './ProfileButton';
+import type { ClickModifiers } from '../lib/clickModifiers';
 
 /** Props of {@link CardBoost}. */
 export type CardBoostProps = {
@@ -20,26 +22,45 @@ export type CardBoostProps = {
     | null;
   /** Whether avatars show. */
   readonly showAvatar: boolean;
+  /** Called with the click when the booster's picture or nick is clicked; omit
+   * to leave them plain. */
+  readonly onSelectBooster?: ((click: ClickModifiers) => void) | undefined;
 };
+
+/** The booster's small picture, a button to their profile when there is a way there. */
+function BoosterAvatar(props: {
+  readonly boostedBy: NonNullable<CardBoostProps['boostedBy']>;
+  readonly onSelect: CardBoostProps['onSelectBooster'];
+}): JSX.Element {
+  const { boostedBy, onSelect } = props;
+  const picture = (
+    <Avatar
+      animate={false}
+      handle={boostedBy.fullHandle}
+      size="small"
+      src={boostedBy.avatar.src}
+      staticSrc={boostedBy.avatar.staticSrc}
+    />
+  );
+  return onSelect === undefined ? (
+    picture
+  ) : (
+    <ProfileButton form="picture" handle={boostedBy.fullHandle} onOpen={onSelect}>
+      {picture}
+    </ProfileButton>
+  );
+}
 
 /** Who boosted the post, with their small picture when avatars show. */
 export function CardBoost(props: CardBoostProps): JSX.Element | null {
-  const { boostedBy, showAvatar } = props;
+  const { boostedBy, showAvatar, onSelectBooster } = props;
   if (boostedBy === null) {
     return null;
   }
   return (
     <div className={styles['boost']}>
-      {showAvatar ? (
-        <Avatar
-          animate={false}
-          handle={boostedBy.fullHandle}
-          size="small"
-          src={boostedBy.avatar.src}
-          staticSrc={boostedBy.avatar.staticSrc}
-        />
-      ) : undefined}
-      <BoostLine boostedBy={boostedBy} />
+      {showAvatar ? <BoosterAvatar boostedBy={boostedBy} onSelect={onSelectBooster} /> : undefined}
+      <BoostLine boostedBy={boostedBy} onSelectBooster={onSelectBooster} />
     </div>
   );
 }

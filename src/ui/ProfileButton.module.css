@@ -1,0 +1,26 @@
+/* A picture or a display name that opens a profile: a button dressed as the
+   plain content it wraps, so nothing moves. */
+
+.button {
+  margin: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+.button:focus-visible {
+  outline: var(--border-width-focus) solid var(--color-border-focus);
+}
+
+.picture {
+  display: block;
+  flex: none;
+}
+
+.name {
+  display: inline;
+}

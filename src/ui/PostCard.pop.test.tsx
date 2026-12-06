@@ -1,7 +1,7 @@
 /**
  * Tests for the double-click that pops a post card out (WFE-241): a
  * double-click on the card's text asks `onPop` once; on a body link, the nick,
- * a button of the action bar or a content-warning toggle it does not.
+ * the avatar, a button of the action bar or a content-warning toggle it does not.
  */
 import { fireEvent, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
@@ -18,13 +18,13 @@ describe('PostCard double-click', () => {
     expect(onPop).toHaveBeenCalledTimes(1);
   });
 
-  it('pops the post when the avatar is double-clicked', () => {
+  it('does not pop the post when the avatar is double-clicked', () => {
     const onPop = vi.fn<() => void>();
     renderCard({ onPop });
 
     fireEvent.doubleClick(screen.getByRole('img', { name: 'Avatar of @alice@m.example' }));
 
-    expect(onPop).toHaveBeenCalledTimes(1);
+    expect(onPop).not.toHaveBeenCalled();
   });
 
   it('does not pop for a double-click on a link in the body', () => {

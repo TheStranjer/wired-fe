@@ -42,16 +42,18 @@ function authorOf(status: Status): Account {
 type Acting = { readonly state: AppState; readonly windowId: string };
 
 /**
- * The nick click's move: a handler asking for {@link status}'s author's
- * profile window, owned by the window's own account (src/state/profileWindow)
- * and placed as the click says (src/state/placementFromClick).
+ * The click's move on {@link account}: a handler asking for their profile
+ * window, owned by the window's own account (src/state/profileWindow) and
+ * placed as the click says (src/state/placementFromClick). The nick, the
+ * avatar and the display name of an author, and the booster's, all use it.
  */
-function openAuthor(status: Status, acting: Acting, go: Dispatch): (click: ClickModifiers) => void {
+function openProfile(
+  account: Account,
+  acting: Acting,
+  go: Dispatch,
+): (click: ClickModifiers) => void {
   return (click) => {
-    const open = profileWindowOpen(
-      authorOf(status),
-      windowAccountKey(acting.state, acting.windowId),
-    );
+    const open = profileWindowOpen(account, windowAccountKey(acting.state, acting.windowId));
     go(clickOpen(acting.state.settings, open, click));
   };
 }
@@ -140,7 +142,8 @@ export function sharedPostProps(
     onSelect: () => {
       go({ type: 'select', windowId, key: lineKey });
     },
-    onSelectAuthor: openAuthor(status, { state, windowId }, go),
+    onSelectAuthor: openProfile(authorOf(status), { state, windowId }, go),
+    onSelectBooster: openProfile(status.account, { state, windowId }, go),
     onToggleReveal: () => {
       go({ type: 'toggleReveal', windowId, key: lineKey });
     },

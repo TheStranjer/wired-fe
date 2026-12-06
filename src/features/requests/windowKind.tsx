@@ -14,13 +14,17 @@ import { listFollowRequests } from '../../api/endpoints/followRequests';
 import type { Account } from '../../api/schemas/account';
 import { useT } from '../../i18n/I18nProvider';
 import { t } from '../../i18n/translate';
+import type { ClickModifiers } from '../../lib/clickModifiers';
 import { escapeHtml } from '../../lib/escapeHtml';
 import { followOutcome } from '../../state/followRequests';
+import { clickOpen } from '../../state/placementFromClick';
 import { postAsWindowAccount } from '../../state/postAsWindowAccount';
+import { profileWindowOpen } from '../../state/profileWindow';
 import { bufferFor, windowAccountKey } from '../../state/selectors';
 import { useAppDispatch, useAppState } from '../../state/StateContext';
 import type { WindowKindDefinition } from '../../state/windowKind';
 import { Avatar } from '../../ui/Avatar';
+import { ProfileButton } from '../../ui/ProfileButton';
 import { RemoteHtml } from '../../ui/RemoteHtml';
 import { FollowRequestButtons } from '../../views/FollowRequestButtons';
 import { LineView } from '../../views/LineView';
@@ -36,20 +40,30 @@ function Row(props: {
   readonly accountKey: string | null;
 }): JSX.Element {
   const { account, accountKey } = props;
-  const answered = followOutcome(useAppState(), accountKey, account.id) !== null;
+  const state = useAppState();
+  const dispatch = useAppDispatch();
+  const answered = followOutcome(state, accountKey, account.id) !== null;
+  const handle = `@${account.acct}`;
+  const open = (click: ClickModifiers): void => {
+    dispatch(clickOpen(state.settings, profileWindowOpen(account, accountKey), click));
+  };
   const name = account.display_name === '' ? account.username : account.display_name;
   return (
     <li className={answered ? styles['answered'] : styles['row']}>
-      <Avatar
-        animate={false}
-        handle={`@${account.acct}`}
-        size="medium"
-        src={account.avatar}
-        staticSrc={account.avatar_static}
-      />
+      <ProfileButton form="picture" handle={handle} onOpen={open}>
+        <Avatar
+          animate={false}
+          handle={handle}
+          size="medium"
+          src={account.avatar}
+          staticSrc={account.avatar_static}
+        />
+      </ProfileButton>
       <span className={styles['who']}>
-        <RemoteHtml emojis={account.emojis} html={escapeHtml(name)} inline />
-        <span className={styles['handle']}>{`@${account.acct}`}</span>
+        <ProfileButton form="name" handle={handle} name={name} onOpen={open}>
+          <RemoteHtml emojis={account.emojis} html={escapeHtml(name)} inline />
+        </ProfileButton>
+        <span className={styles['handle']}>{handle}</span>
       </span>
       <FollowRequestButtons
         accountId={account.id}

@@ -108,7 +108,7 @@ describe('notifications as cards', () => {
     const { container } = renderLine(seeded(note('follow', null)));
 
     expect(lineText(container)).toContain('followed you');
-    expect(screen.getAllByRole('button')).toHaveLength(1);
+    expect(screen.getAllByRole('button')).toHaveLength(2);
   });
 
   it('shows a kind that names no actor as plain words', () => {

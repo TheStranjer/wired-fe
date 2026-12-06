@@ -29,6 +29,7 @@ import { PostBody } from './PostBody';
 import styles from './PostCard.module.css';
 import { CardIdentity } from './PostCardParts';
 import type { PostCardProps } from './postCardTypes';
+import { ProfileButton } from './ProfileButton';
 import { QuoteBlock } from './QuoteBlock';
 import { postArticleProps } from './rowClick';
 import { useT } from '../i18n/I18nProvider';
@@ -111,26 +112,52 @@ function CardContent(props: PostCardProps): JSX.Element {
 
 /** The author's picture beside the text; a chat bubble goes without one. */
 function CardAvatar(
-  props: Pick<PostCardProps, 'author' | 'showAvatar' | 'chat'>,
+  props: Pick<PostCardProps, 'author' | 'showAvatar' | 'chat' | 'onSelectAuthor'>,
 ): JSX.Element | null {
-  const { author, showAvatar, chat } = props;
+  const { author, showAvatar, chat, onSelectAuthor } = props;
   if (!showAvatar || chat !== null) {
     return null;
   }
   return (
-    <Avatar
-      animate={false}
-      handle={author.fullHandle}
-      size="medium"
-      src={author.avatar.src}
-      staticSrc={author.avatar.staticSrc}
-    />
+    <ProfileButton form="picture" handle={author.fullHandle} onOpen={onSelectAuthor}>
+      <Avatar
+        animate={false}
+        handle={author.fullHandle}
+        size="medium"
+        src={author.avatar.src}
+        staticSrc={author.avatar.staticSrc}
+      />
+    </ProfileButton>
   );
 }
 
-/** One post as a card; clicking it selects it, clicking the nick opens the author. */
+/** The avatar beside the identity and the content. */
+function CardMain(props: PostCardProps): JSX.Element {
+  const { author, chat } = props;
+  return (
+    <div className={styles['main']}>
+      <CardAvatar
+        author={author}
+        chat={chat}
+        onSelectAuthor={props.onSelectAuthor}
+        showAvatar={props.showAvatar}
+      />
+      <div className={styles['text']}>
+        <CardIdentity
+          author={author}
+          chat={chat}
+          onSelectAuthor={props.onSelectAuthor}
+          replyTo={props.replyTo}
+        />
+        <CardContent {...props} />
+      </div>
+    </div>
+  );
+}
+
+/** One post as a card; clicking it selects it, clicking the avatar, the name or the nick opens the author. */
 export function PostCard(props: PostCardProps): JSX.Element {
-  const { author, selected, chat, ref } = props;
+  const { author, selected, ref } = props;
   const t = useT();
   return (
     <article
@@ -159,20 +186,13 @@ export function PostCard(props: PostCardProps): JSX.Element {
         timestamps={props.timestamps}
         via={props.via}
       />
-      <CardBoost boostedBy={props.boostedBy} showAvatar={props.showAvatar} />
+      <CardBoost
+        boostedBy={props.boostedBy}
+        onSelectBooster={props.onSelectBooster}
+        showAvatar={props.showAvatar}
+      />
       {props.listen}
-      <div className={styles['main']}>
-        <CardAvatar author={author} chat={chat} showAvatar={props.showAvatar} />
-        <div className={styles['text']}>
-          <CardIdentity
-            author={author}
-            chat={chat}
-            onSelectAuthor={props.onSelectAuthor}
-            replyTo={props.replyTo}
-          />
-          <CardContent {...props} />
-        </div>
-      </div>
+      <CardMain {...props} />
     </article>
   );
 }

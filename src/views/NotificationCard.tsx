@@ -11,6 +11,7 @@
  */
 import type { JSX } from 'react';
 
+import { ActorAvatar } from './ActorAvatar';
 import { FilteredExcerpt } from './FilteredExcerpt';
 import { openActor, withoutActor } from './notificationActor';
 import styles from './NotificationCard.module.css';
@@ -32,7 +33,6 @@ import { clickOpen } from '../state/placementFromClick';
 import { bufferFor, displayFor, windowAccountKey } from '../state/selectors';
 import { useAppDispatch, useAppState } from '../state/StateContext';
 import { threadWindowOpen } from '../state/threadWindow';
-import { Avatar } from '../ui/Avatar';
 import { CardTime } from '../ui/CardTime';
 import { onMiddleClick } from '../ui/middleClick';
 import { ViaMark } from '../ui/ViaMark';
@@ -96,25 +96,15 @@ function Header(props: NotificationCardProps & { readonly marked: boolean }): JS
       : null;
   const entry = entryOf(line.notification, origin, label);
   const handle = fullHandle(account, origin);
+  const open = openActor({ state, go: dispatch }, windowId, account);
   return (
     <div className={styles['header']}>
       {displayFor(state, windowId).avatars ? (
-        <Avatar
-          animate={false}
-          handle={`@${handle}`}
-          size="small"
-          src={account.avatar}
-          staticSrc={account.avatar_static}
-        />
+        <ActorAvatar account={account} handle={handle} open={entry.actor ? open : undefined} />
       ) : undefined}
       <NotificationIcon emoji={line.notification.emoji} kind={line.notification.kind} />
       <span className={styles['text']}>
-        {entry.actor ? (
-          <ActorButton
-            handle={handle}
-            open={openActor({ state, go: dispatch }, windowId, account)}
-          />
-        ) : undefined}
+        {entry.actor ? <ActorButton handle={handle} open={open} /> : undefined}
         {entry.actor ? ' ' : undefined}
         {entry.text}
       </span>
