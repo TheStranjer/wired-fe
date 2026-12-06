@@ -747,6 +747,17 @@
       "lists": {
         "summary": "Muestra tus listas y adminístralas.",
         "usage": "/lists [--in '<placement>']"
+      },
+      "recipients": {
+        "added": "Dirigido a {acct}",
+        "line": "{mark} {acct}",
+        "no_composer": "Enfoca primero el cuadro de respuesta (/reply)",
+        "no_recipients": "Esta respuesta no tiene destinatarios para elegir",
+        "removed": "Ya no está dirigido a {acct}",
+        "summary": "Elija a quién va dirigida una respuesta",
+        "unknown": "No hay destinatario {acct} en esta respuesta",
+        "unsupported": "Este servidor solo puede dirigir una respuesta a través de las @menciones en su texto.",
+        "usage": "/recipients [listar | rm '<acct>' | agregar '<acct>']"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# panel} other {# paneles}}",
@@ -1109,7 +1120,13 @@
       "replied": "↳ respondió a @{author}",
       "replying": "Respondiendo a @{author}: {excerpt}",
       "topic": "compositor",
-      "topic_as": "compositor, publicando como @{handle}"
+      "topic_as": "compositor, publicando como @{handle}",
+      "recipients_done": "[ hecho ]",
+      "recipients_label": "Destinatarios de la respuesta",
+      "recipients_more": "Para: {handles} y {count} más",
+      "recipients_none": "Para: nadie excepto el hilo",
+      "recipients_text": "Para: (en el texto)",
+      "recipients_to": "Para: {handles}"
     },
     "dm": {
       "log_label": "mensaje directo",

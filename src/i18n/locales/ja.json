@@ -747,6 +747,17 @@
       "lists": {
         "summary": "あなたのリストを表示して管理してください。",
         "usage": "/lists [--in '<placement>']"
+      },
+      "recipients": {
+        "added": "宛先: {acct}",
+        "line": "{mark} {acct}",
+        "no_composer": "まず返信作成欄にフォーカスしてください (/reply)",
+        "no_recipients": "この返信には選択できる受信者がいません",
+        "removed": "{acct} 宛てではなくなりました",
+        "summary": "返信の宛先を選択してください",
+        "unknown": "この返信には受信者 {acct} がいません",
+        "unsupported": "このサーバーはテキスト内の@メンションを通じてしか返信を指定できません。",
+        "usage": "/recipients [一覧 | 削除 '<acct>' | 追加 '<acct>']"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# ペイン} other {# ペイン}}",
@@ -1109,7 +1120,13 @@
       "replied": "↳ @{author}に返信しました",
       "replying": "返信先 @{author}: {excerpt}",
       "topic": "作曲家",
-      "topic_as": "作成者、@{handle}として投稿"
+      "topic_as": "作成者、@{handle}として投稿",
+      "recipients_done": "[ 完了 ]",
+      "recipients_label": "返信の宛先",
+      "recipients_more": "宛先: {handles} とあと{count}件",
+      "recipients_none": "宛先: スレッド以外の誰にも",
+      "recipients_text": "宛先: (本文中)",
+      "recipients_to": "宛先: {handles}"
     },
     "dm": {
       "log_label": "ダイレクトメッセージ",

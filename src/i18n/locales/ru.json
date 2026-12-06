@@ -747,6 +747,17 @@
       "lists": {
         "summary": "Покажи свои списки и управляй ими.",
         "usage": "/lists [--in '<placement>']"
+      },
+      "recipients": {
+        "added": "Адресовано {acct}",
+        "line": "{mark} {acct}",
+        "no_composer": "Сначала сфокусируйте поле ответа (/reply)",
+        "no_recipients": "У этого ответа нет получателей для выбора",
+        "removed": "Больше не адресовано {acct}",
+        "summary": "Выберите, кому адресован ответ",
+        "unknown": "Нет получателя {acct} в этом ответе",
+        "unsupported": "Этот сервер может адресовать ответ только через @упоминания в своём тексте.",
+        "usage": "/recipients [список | удалить '<acct>' | добавить '<acct>']"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# панель} other {# панелей}}",
@@ -1109,7 +1120,13 @@
       "replied": "↳ ответил(а) @{author}",
       "replying": "Ответ @{author}: {excerpt}",
       "topic": "композитор",
-      "topic_as": "редактор, публикует как @{handle}"
+      "topic_as": "редактор, публикует как @{handle}",
+      "recipients_done": "[ готово ]",
+      "recipients_label": "Получатели ответа",
+      "recipients_more": "Кому: {handles} и ещё {count}",
+      "recipients_none": "Кому: никому, кроме треда",
+      "recipients_text": "Кому: (в тексте)",
+      "recipients_to": "Кому: {handles}"
     },
     "dm": {
       "log_label": "личное сообщение",

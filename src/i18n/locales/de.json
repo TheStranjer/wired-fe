@@ -747,6 +747,17 @@
       "lists": {
         "summary": "Zeige deine Listen und verwalte sie",
         "usage": "/lists [--in '<placement>']"
+      },
+      "recipients": {
+        "added": "Adressiert an {acct}",
+        "line": "{mark} {acct}",
+        "no_composer": "Fokussieren Sie zuerst das Antwortfeld (/reply)",
+        "no_recipients": "Für diese Antwort stehen keine Empfänger zur Auswahl",
+        "removed": "Nicht mehr an {acct} adressiert",
+        "summary": "Wählen Sie, an wen eine Antwort gerichtet ist",
+        "unknown": "Kein Empfänger {acct} in dieser Antwort",
+        "unsupported": "Dieser Server kann eine Antwort nur über die @Erwähnungen in seinem Text adressieren.",
+        "usage": "/recipients [auflisten | entfernen '<acct>' | hinzufügen '<acct>']"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# Bereich} other {# Bereiche}}",
@@ -1109,7 +1120,13 @@
       "replied": "↳ hat @{author} geantwortet",
       "replying": "Antwort an @{author}: {excerpt}",
       "topic": "Komponist",
-      "topic_as": "Ersteller, postet als @{handle}"
+      "topic_as": "Ersteller, postet als @{handle}",
+      "recipients_done": "[ erledigt ]",
+      "recipients_label": "Empfänger der Antwort",
+      "recipients_more": "An: {handles} und {count} weitere",
+      "recipients_none": "An: niemand außer dem Thread",
+      "recipients_text": "An: (im Text)",
+      "recipients_to": "An: {handles}"
     },
     "dm": {
       "log_label": "Direktnachricht",

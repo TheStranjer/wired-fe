@@ -747,6 +747,17 @@
       "lists": {
         "summary": "显示你的列表并管理它们",
         "usage": "/lists [--in '<placement>']"
+      },
+      "recipients": {
+        "added": "致 {acct}",
+        "line": "{mark} {acct}",
+        "no_composer": "请先聚焦回复编辑框 (/reply)",
+        "no_recipients": "此回复没有可供选择的收件人",
+        "removed": "不再发送给 {acct}",
+        "summary": "选择回复的收件人",
+        "unknown": "此回复中没有收件人 {acct}",
+        "unsupported": "该服务器只能通过文本中的@提及来发送回复。",
+        "usage": "/recipients [列出 | 删除 '<acct>' | 添加 '<acct>']"
       }
     },
     "desktop_line": "{label}: {count, plural, one {# 窗格} other {# 窗格}}",
@@ -1109,7 +1120,13 @@
       "replied": "↳ 回复了 @{author}",
       "replying": "回复 @{author}: {excerpt}",
       "topic": "作曲家",
-      "topic_as": "撰写器，以 @{handle} 发布"
+      "topic_as": "撰写器，以 @{handle} 发布",
+      "recipients_done": "[ 已完成 ]",
+      "recipients_label": "回复收件人",
+      "recipients_more": "收件人: {handles} 以及另外 {count} 位",
+      "recipients_none": "收件人：仅限该线程",
+      "recipients_text": "收件人: (在正文中)",
+      "recipients_to": "收件人: {handles}"
     },
     "dm": {
       "log_label": "私信",
