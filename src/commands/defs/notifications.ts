@@ -24,6 +24,7 @@ import {
 import { notificationsWindowOpen } from '../../state/notificationsWindow';
 import { postAsAccount } from '../../state/postAsWindowAccount';
 import { filterNotifications } from '../notificationFilter';
+import { notificationChoices } from '../notificationWords';
 import { accountWindowRun, placedRun, splitPlacement } from '../openWindowRun';
 import type { CommandDefinition } from '../types';
 
@@ -60,4 +61,5 @@ export const command: CommandDefinition = {
     return t('commands.defs.notifications.summary');
   },
   run,
+  choices: notificationChoices,
 };

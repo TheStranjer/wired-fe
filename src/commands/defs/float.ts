@@ -16,6 +16,7 @@ import { OK, fail } from '../outcome';
 import { VIEW_USAGE, placeShown, viewToShow } from '../splitRun';
 import { tmuxBindings } from '../tmuxBindings';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
+import { floatChoices } from '../viewProvider';
 
 /** Every form of the command: /help shows it, a bad view echoes it. */
 const USAGE = `/float ${VIEW_USAGE} | /float ${ADJUST_USAGE}`;
@@ -54,6 +55,7 @@ export const command: CommandDefinition = {
     return t('commands.defs.float.summary');
   },
   bindings: [...tmuxBindings('f', ''), { mode: 'navigation', chord: 'w f', args: '' }],
+  choices: floatChoices,
   run: async (args, context) => {
     const [first, ...rest] = wordsOf(args);
     const word = first?.toLowerCase();

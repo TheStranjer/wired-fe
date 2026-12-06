@@ -1,26 +1,71 @@
 /**
- * Tab completion of the filter words after `/notifications` and its aliases
- * (decision 6): the first argument completes to the filters and the cycling
- * words; `reactions` only where the instance has them.
+ * The argument choices of `/notifications` and its aliases (WFE-484, decision
+ * 6): the first argument is a filter or a cycling word, and `reactions` is
+ * offered only where the instance behind the focused window has them. The
+ * words are the ones src/lib/notificationFilter lists, so what completes is
+ * exactly what the command accepts; ./argumentProvider turns the declaration
+ * into completion.
  */
 
-import type { Provider } from './complete';
-import { FILTER_STEPS, NOTIFICATION_FILTERS } from '../lib/notificationFilter';
-import { compareWords } from '../lib/words';
+import { messageChoice } from './argumentChoice';
+import type { ArgumentChoice, ChoiceContext } from './choiceTypes';
+import { literals } from '../i18n/messages';
+import { offersReactions } from '../state/notificationFilter';
 
-/** A line that is the command and its first, unfinished word. */
-const FIRST_ARGUMENT = /^\s*\/(?:notifications|notifs|n)\s+[a-z]*$/iu;
-
-/** The provider for the word after `/notifications`; {@link reactions} offers that filter too. */
-export function notificationProvider(reactions: boolean): Provider {
-  const words = [...NOTIFICATION_FILTERS, ...FILTER_STEPS].filter(
-    (word) => word !== 'reactions' || reactions,
-  );
-  return {
-    accepts: (_word, isFirstWord, line) => !isFirstWord && FIRST_ARGUMENT.test(line ?? ''),
-    candidates: (word) => {
-      const prefix = word.toLowerCase();
-      return words.filter((candidate) => candidate.startsWith(prefix)).toSorted(compareWords);
+/** The filters, then the cycling words, in the order the usage names them. */
+const WORDS: readonly ArgumentChoice[] = [
+  messageChoice('all', { description: 'commands.defs.notifications.choices.all.description' }),
+  messageChoice('mentions', {
+    description: 'commands.defs.notifications.choices.mentions.description',
+  }),
+  messageChoice('boosts', {
+    description: 'commands.defs.notifications.choices.boosts.description',
+  }),
+  messageChoice('favourites', {
+    description: 'commands.defs.notifications.choices.favourites.description',
+  }),
+  messageChoice('follows', {
+    description: 'commands.defs.notifications.choices.follows.description',
+  }),
+  messageChoice('polls', { description: 'commands.defs.notifications.choices.polls.description' }),
+  messageChoice(
+    'reactions',
+    {
+      description: 'commands.defs.notifications.choices.reactions.description',
+      detail: 'commands.defs.notifications.choices.reactions.detail',
     },
-  };
+    literals('reactions'),
+  ),
+  messageChoice(
+    'next',
+    {
+      description: 'commands.defs.notifications.choices.next.description',
+      detail: 'commands.defs.notifications.choices.next.detail',
+    },
+    literals('next'),
+  ),
+  messageChoice(
+    'prev',
+    {
+      description: 'commands.defs.notifications.choices.prev.description',
+      detail: 'commands.defs.notifications.choices.prev.detail',
+    },
+    literals('prev'),
+  ),
+];
+
+/**
+ * What `/notifications` takes once the arguments {@link given} are typed: a
+ * filter or cycling word first, then nothing. `reactions` is left out unless
+ * the instance behind the active window offers them (read from {@link context}).
+ */
+export function notificationChoices(
+  given: readonly string[],
+  context: ChoiceContext,
+): readonly ArgumentChoice[] {
+  if (given.length > 0) {
+    return [];
+  }
+  const reactions = offersReactions(context.state, context.state.windows.activeId);
+  return WORDS.filter((one) => one.word !== 'reactions' || reactions);
 }

@@ -7,8 +7,10 @@
  * `rename` is the reader's to make up, so it completes to nothing.
  */
 
-import type { Provider } from './complete';
+import type { Described, Provider } from './complete';
 import { FEED_SUBCOMMANDS } from './feedArgs';
+import type { MessageKey } from '../i18n/messages';
+import { t } from '../i18n/translate';
 import { compareWords, wordsOf } from '../lib/words';
 import type { AppState } from '../state/appState';
 import { PLAIN_SOURCES } from '../state/feeds';
@@ -60,10 +62,41 @@ function wordsFor(word: string, before: string, state: AppState): readonly strin
   return position >= 3 && SOURCE_ARGUMENT.includes(sub) ? sourceWords(word, state) : [];
 }
 
-/** The provider for the words after `/feed`, over the accounts and feeds {@link state} holds. */
+/** What each subcommand does, as the row of the suggestion list says it. */
+const SUBCOMMAND_ROWS: ReadonlyMap<string, MessageKey> = new Map([
+  ['list', 'commands.defs.feed.choices.list'],
+  ['new', 'commands.defs.feed.choices.new'],
+  ['add', 'commands.defs.feed.choices.add'],
+  ['rm', 'commands.defs.feed.choices.rm'],
+  ['rename', 'commands.defs.feed.choices.rename'],
+  ['delete', 'commands.defs.feed.choices.delete'],
+  ['open', 'commands.defs.feed.choices.open'],
+  ['edit', 'commands.defs.feed.choices.edit'],
+]);
+
+/** The rows of a source word (`@lain:home`) and of a saved feed's name. */
+const SOURCE_ROW: MessageKey = 'commands.defs.feed.choices.source';
+const SAVED_ROW: MessageKey = 'commands.defs.feed.choices.saved';
+
+/** The row for {@link word} of the words {@link before}: a subcommand, a source or a saved feed. */
+function rowOf(word: string, before: string): Described {
+  const done = wordsOf(before);
+  const sub = (done[1] ?? '').toLowerCase();
+  const subcommand = done.length === 1 ? SUBCOMMAND_ROWS.get(word) : undefined;
+  const isSource = done.length >= 3 && SOURCE_ARGUMENT.includes(sub);
+  const kind = isSource ? SOURCE_ROW : SAVED_ROW;
+  return { word, label: word, description: t(subcommand ?? kind) };
+}
+
+/**
+ * The provider for the words after `/feed`, over the accounts and feeds
+ * {@link state} holds; its rows say what each subcommand, source and saved
+ * feed is.
+ */
 export function feedProvider(state: AppState): Provider {
   return {
     accepts: (_word, isFirstWord, line) => !isFirstWord && FEED_LINE.test(line ?? ''),
     candidates: (word, before = '') => wordsFor(word, before, state).toSorted(compareWords),
+    describe: (candidate, before = '') => rowOf(candidate, before),
   };
 }

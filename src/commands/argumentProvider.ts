@@ -4,7 +4,8 @@
  * described by this one provider, so no command needs a provider module of
  * its own. It reads the line the way the command line does: the first word
  * names a command (a name or an alias), `/as <account>` in front of it is
- * skipped, and a `//literal` line is text, not a command.
+ * skipped, and a `//literal` line is text, not a command. A `@handle`, `#tag`
+ * or `:emoji:` word is left to the providers of the buffers' words.
  */
 
 import { carries } from './available';
@@ -15,6 +16,13 @@ import { compareWords, wordsOf } from '../lib/words';
 
 /** The word that starts a command on the command line. */
 const COMMAND_PREFIX = '/';
+
+/**
+ * A word that starts `@`, `#` or `:` is a handle, a tag or an emoji, which the
+ * providers of the buffers' words complete anywhere in the line (`/vsplit
+ * whois @la`), so this provider leaves it to them.
+ */
+const BUFFER_WORD = /^[@#:]/u;
 
 /** The command that runs another one as an account: its name and the account come first. */
 const AS_WORD = '/as';
@@ -63,8 +71,10 @@ function choicesAfter(
  */
 export function argumentProvider(registry: Registry, context: ChoiceContext): Provider {
   return {
-    accepts: (_word, isFirstWord, line) =>
-      !isFirstWord && calledBy(registry, wordsOf(line ?? ''))?.definition.choices !== undefined,
+    accepts: (word, isFirstWord, line) =>
+      !isFirstWord &&
+      !BUFFER_WORD.test(word) &&
+      calledBy(registry, wordsOf(line ?? ''))?.definition.choices !== undefined,
     candidates: (word, before = '') => {
       const prefix = word.toLowerCase();
       return choicesAfter(registry, before, context)

@@ -9,6 +9,7 @@ import { t } from '../../i18n/translate';
 import { VIEW_USAGE, splitRun } from '../splitRun';
 import { tmuxBindings } from '../tmuxBindings';
 import type { CommandDefinition } from '../types';
+import { viewChoices } from '../viewProvider';
 
 /** The command's grammar: /help shows it, a bad argument echoes it. */
 function usage(): string {
@@ -26,5 +27,6 @@ export const command: CommandDefinition = {
     return t('commands.defs.split.summary');
   },
   run: splitRun('column', usage),
+  choices: viewChoices,
   bindings: [...tmuxBindings('"', ''), { mode: 'navigation', chord: 'w s', args: '' }],
 };

@@ -6,17 +6,27 @@
  */
 
 import type { ArgumentChoice } from './choiceTypes';
+import type { MessageKey, MessageValues } from '../i18n/messages';
+import { t } from '../i18n/translate';
 
 /**
- * The choice {@link word}, described by {@link description} (one line) and
- * {@link detail} (the tooltip). Both are functions, e.g. `() => t('key')`,
- * called each time the text is read.
+ * The choice {@link word}, described by {@link description} (one line) and,
+ * where the word needs more than a line, {@link detail} (the tooltip). Both
+ * are functions, e.g. `() => t('key')`, called each time the text is read.
  */
 export function choice(
   word: string,
   description: () => string,
-  detail: () => string,
+  detail?: () => string,
 ): ArgumentChoice {
+  if (detail === undefined) {
+    return {
+      word,
+      get description(): string {
+        return description();
+      },
+    };
+  }
   return {
     word,
     get description(): string {
@@ -26,4 +36,23 @@ export function choice(
       return detail();
     },
   };
+}
+
+/**
+ * The choice {@link word} whose description (one line) and detail (a tooltip,
+ * where it needs one) are the catalog messages of {@link messages}, read with
+ * {@link values} each time they are shown. A word the reader types goes in
+ * {@link values} as an argument (`literals(word)`), never as message text.
+ */
+export function messageChoice(
+  word: string,
+  messages: { readonly description: MessageKey; readonly detail?: MessageKey | undefined },
+  values?: MessageValues,
+): ArgumentChoice {
+  const { description, detail } = messages;
+  return choice(
+    word,
+    () => t(description, values),
+    detail === undefined ? undefined : () => t(detail, values),
+  );
 }

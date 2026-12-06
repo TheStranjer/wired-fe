@@ -5,9 +5,11 @@
  * list title. A title of several words completes from whatever of it is typed.
  * The titles are the ones the app has read for the account the line acts as.
  */
-import type { Provider } from './complete';
+import type { Described, Provider } from './complete';
 import { LIST_SUBCOMMANDS } from './listContext';
 import { findAccount } from '../accounts/findAccount';
+import type { MessageKey } from '../i18n/messages';
+import { t } from '../i18n/translate';
 import { compareWords, wordsOf } from '../lib/words';
 import type { AppState } from '../state/appState';
 
@@ -53,9 +55,30 @@ function wordsFor(word: string, done: string, lists: readonly string[]): readonl
   return [...subs, ...titles(word, typed, lists)];
 }
 
-/** The provider for the words after `/list`, over the lists {@link state} holds. */
+/** What each subcommand does, as the row of the suggestion list says it. */
+const SUBCOMMAND_ROWS: ReadonlyMap<string, MessageKey> = new Map([
+  ['open', 'commands.defs.list.choices.open'],
+  ['new', 'commands.defs.list.choices.new'],
+  ['rename', 'commands.defs.list.choices.rename'],
+  ['delete', 'commands.defs.list.choices.delete'],
+  ['add', 'commands.defs.list.choices.add'],
+  ['remove', 'commands.defs.list.choices.remove'],
+]);
+
+/** The row of {@link word}: a subcommand right after `/list`, otherwise a list's title. */
+function rowOf(word: string, before: string): Described {
+  const first = LIST_LINE.exec(before)?.[2] === '';
+  const key = (first ? SUBCOMMAND_ROWS.get(word) : undefined) ?? 'commands.defs.list.choices.title';
+  return { word, label: word, description: t(key) };
+}
+
+/**
+ * The provider for the words after `/list`, over the lists {@link state}
+ * holds; its rows say what each subcommand is and which words are lists.
+ */
 export function listProvider(state: AppState): Provider {
   return {
+    describe: (candidate, before = '') => rowOf(candidate, before),
     accepts: (word, isFirstWord, line) =>
       !isFirstWord && !word.startsWith('@') && LIST_LINE.test(line ?? ''),
     candidates: (word, before = '') => {
