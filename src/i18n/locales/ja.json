@@ -133,7 +133,33 @@
         "no_empty": "空のデスクトップはありません",
         "summary": "一覧表示、切り替え（Alt+1..9、Alt+[ および Alt+]）、作成（内容があるデスクトップの後にのみ）、閉じる（Ctrl+B &、× またはステータス行のミドルクリック）または空のデスクトップを整理",
         "usage": "/desktop [list] | /desktop '<number>' | /desktop 次へ | /desktop 前へ | /desktop 新規 | /desktop 閉じる [number] | /desktop 整理",
-        "usage_error": "使用法: {usage}"
+        "usage_error": "使用法: {usage}",
+        "choices": {
+          "close": {
+            "description": "デスクトップを閉じる",
+            "detail": "/desktop close [number] はそのデスクトップを閉じます。番号がない場合はアクティブなデスクトップを閉じます。ウィンドウは開いたままです (/win)。最後のデスクトップは決して閉じられません。"
+          },
+          "list": {
+            "description": "デスクトップを一覧表示する",
+            "detail": "/desktop {list} は各デスクトップを1行で表示し、そのペインを示し、アクティブなものに星印を付けます。"
+          },
+          "new": {
+            "description": "新しいデスクトップを作成する",
+            "detail": "/desktop {new} は最後のデスクトップの後にデスクトップを作成して表示します。最後のデスクトップが空の場合は拒否されます。"
+          },
+          "next": {
+            "description": "次のデスクトップに移動",
+            "detail": "/desktop {next} 右のデスクトップに移動し、最後のデスクトップに何かがある場合はさらにその先のデスクトップに移ります。"
+          },
+          "prev": {
+            "description": "前のデスクトップに移動",
+            "detail": "/desktop {prev} ステップで左のデスクトップへ移動します; 最初のデスクトップの左では最後に戻ります。"
+          },
+          "prune": {
+            "description": "空のデスクトップを閉じる",
+            "detail": "/desktop {prune} はアクティブなデスクトップ以外のすべての空のデスクトップを閉じ、いくつ閉じたかを表示します。"
+          }
+        }
       },
       "detach": {
         "cleared": "添付ファイルが削除されました",
@@ -244,7 +270,13 @@
         "no_pane": "移動するペインがありません",
         "summary": "フォーカスされているペインを別のデスクトップに移動する",
         "usage": "/mvd '<number>' [フォロー]",
-        "usage_error": "使用法: /mvd '<number>' [follow]"
+        "usage_error": "使用法: /mvd '<number>' [follow]",
+        "choices": {
+          "follow": {
+            "description": "そのデスクトップにも切り替えてください。",
+            "detail": "/mvd '<number>' follow はペインを移動した後に対象のデスクトップに切り替わってしまい、このデスクトップに留まりません。"
+          }
+        }
       },
       "notifications": {
         "summary": "通知を開くか、種類で絞り込んでください",

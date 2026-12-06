@@ -133,7 +133,33 @@
         "no_empty": "没有空的桌面",
         "summary": "列出、切换（Alt+1..9、Alt+[ 和 Alt+]）、创建（仅在有内容的桌面之后）、关闭（Ctrl+B &、× 或状态栏中键点击）或清理空桌面",
         "usage": "/desktop [list] | /desktop '<number>' | /desktop 下一个 | /desktop 上一个 | /desktop 新建 | /desktop 关闭 [number] | /desktop 清理",
-        "usage_error": "用法: {usage}"
+        "usage_error": "用法: {usage}",
+        "choices": {
+          "close": {
+            "description": "关闭桌面",
+            "detail": "/desktop close [number] 会关闭该桌面，若不提供数字则关闭当前活动的桌面。其窗口保持打开 (/win)。最后一个桌面永远不会被关闭。"
+          },
+          "list": {
+            "description": "列出桌面",
+            "detail": "/desktop {list} 为每个桌面打印一行及其窗格，并在活动桌面上标注一个星号。"
+          },
+          "new": {
+            "description": "创建新桌面",
+            "detail": "/desktop {new} 在最后一个桌面之后创建一个桌面并显示它。当最后一个桌面为空时，会被拒绝。"
+          },
+          "next": {
+            "description": "切换到下一个桌面",
+            "detail": "/desktop {next} 移动到右侧的桌面，当最后一个桌面上有内容时会再移动到其之后的一个桌面。"
+          },
+          "prev": {
+            "description": "切换到上一个桌面",
+            "detail": "/desktop 向左移动 {prev} 步到桌面；在第一个的左侧会环回到最后一个。"
+          },
+          "prune": {
+            "description": "关闭空的桌面",
+            "detail": "/desktop {prune} 关闭除当前活动桌面以外的所有空桌面，并显示关闭了多少个。"
+          }
+        }
       },
       "detach": {
         "cleared": "附件已清除",
@@ -244,7 +270,13 @@
         "no_pane": "没有可移动的窗格",
         "summary": "将当前聚焦的窗格移动到另一个桌面",
         "usage": "/mvd '<number>' [跟随]",
-        "usage_error": "用法: /mvd '<number>' [follow]"
+        "usage_error": "用法: /mvd '<number>' [follow]",
+        "choices": {
+          "follow": {
+            "description": "也切换到那个桌面。",
+            "detail": "/mvd '<number>' follow 会移动窗格，然后显示目标桌面，而不是停留在当前桌面。"
+          }
+        }
       },
       "notifications": {
         "summary": "打开你的通知，或按类型筛选",

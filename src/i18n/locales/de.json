@@ -133,7 +133,33 @@
         "no_empty": "Keine leeren Desktops",
         "summary": "Auflisten, wechseln (Alt+1..9, Alt+[ und Alt+]), erstellen (nur nach einem Desktop, auf dem etwas ist), schließen (Ctrl+B &, ein × oder ein Mittelklick auf die Statuszeile) oder leere Desktops bereinigen",
         "usage": "/desktop [list] | /desktop '<number>' | /desktop weiter | /desktop zurück | /desktop neu | /desktop schließen [number] | /desktop aufräumen",
-        "usage_error": "Verwendung: {usage}"
+        "usage_error": "Verwendung: {usage}",
+        "choices": {
+          "close": {
+            "description": "Einen Desktop schließen",
+            "detail": "/desktop close [number] schließt diesen Desktop, oder den aktiven ohne Angabe einer Zahl. Seine Fenster bleiben geöffnet (/win). Der letzte Desktop wird niemals geschlossen."
+          },
+          "list": {
+            "description": "Die Desktops auflisten",
+            "detail": "/desktop {list} gibt eine Zeile pro Desktop mit seinen Paneelen aus und markiert den aktiven mit einem Stern."
+          },
+          "new": {
+            "description": "Neuen Desktop erstellen",
+            "detail": "/desktop {new} erstellt einen Desktop nach dem letzten und zeigt ihn an. Es wird abgelehnt, solange der letzte Desktop leer ist."
+          },
+          "next": {
+            "description": "Zum nächsten Desktop wechseln",
+            "detail": "/desktop {next} wechselt zum rechten Desktop und geht einen Schritt über den letzten hinaus, wenn auf dem letzten etwas ist."
+          },
+          "prev": {
+            "description": "Zum vorherigen Desktop wechseln",
+            "detail": "/desktop {prev} Schritte zum Desktop links; links vom ersten springt er zum letzten."
+          },
+          "prune": {
+            "description": "Leere Desktops schließen",
+            "detail": "/desktop {prune} schließt alle leeren Desktops außer dem aktiven und gibt an, wie viele geschlossen wurden."
+          }
+        }
       },
       "detach": {
         "cleared": "Anhänge gelöscht",
@@ -244,7 +270,13 @@
         "no_pane": "Kein Bereich zum Verschieben vorhanden",
         "summary": "Das fokussierte Teilfenster auf einen anderen Desktop verschieben",
         "usage": "/mvd '<number>' [folgen]",
-        "usage_error": "Verwendung: /mvd '<number>' [follow]"
+        "usage_error": "Verwendung: /mvd '<number>' [follow]",
+        "choices": {
+          "follow": {
+            "description": "Wechsle auch zu diesem Desktop.",
+            "detail": "/mvd '<number>' follow verschiebt das Pane und zeigt dann den Ziel-Desktop an, anstatt auf diesem zu bleiben."
+          }
+        }
       },
       "notifications": {
         "summary": "Öffne deine Benachrichtigungen, oder filtere sie nach Art",

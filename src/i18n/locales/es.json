@@ -133,7 +133,33 @@
         "no_empty": "No hay escritorios vacíos",
         "summary": "Listar, cambiar (Alt+1..9, Alt+[ y Alt+]), crear (solo después de un escritorio con algo en él), cerrar (Ctrl+B &, una × o un clic central en la barra de estado) o eliminar escritorios vacíos",
         "usage": "/desktop [list] | /desktop '<number>' | /desktop siguiente | /desktop anterior | /desktop nuevo | /desktop cerrar [number] | /desktop podar",
-        "usage_error": "Uso: {usage}"
+        "usage_error": "Uso: {usage}",
+        "choices": {
+          "close": {
+            "description": "Cerrar un escritorio",
+            "detail": "/desktop close [number] cierra ese escritorio, o el activo si no se especifica un número. Sus ventanas permanecen abiertas (/win). El último escritorio nunca se cierra."
+          },
+          "list": {
+            "description": "Lista los escritorios",
+            "detail": "/desktop {list} imprime una línea por escritorio con sus paneles y una estrella en el activo."
+          },
+          "new": {
+            "description": "Crear un nuevo escritorio",
+            "detail": "/desktop {new} crea un escritorio después del último y lo muestra. Se rechaza cuando el último escritorio está vacío."
+          },
+          "next": {
+            "description": "Ir al siguiente escritorio",
+            "detail": "/desktop {next} salta al escritorio de la derecha, avanzando uno más allá del último cuando éste tiene algo en él."
+          },
+          "prev": {
+            "description": "Ir al escritorio anterior",
+            "detail": "/desktop {prev} pasos al escritorio de la izquierda; a la izquierda del primero se envuelve hasta el último."
+          },
+          "prune": {
+            "description": "Cerrar los escritorios vacíos",
+            "detail": "/desktop {prune} cierra todos los escritorios vacíos excepto el activo y dice cuántos se cerraron."
+          }
+        }
       },
       "detach": {
         "cleared": "archivos adjuntos eliminados",
@@ -244,7 +270,13 @@
         "no_pane": "No hay panel para mover",
         "summary": "Mover el panel enfocado a otro escritorio",
         "usage": "/mvd '<number>' [seguir]",
-        "usage_error": "Uso: /mvd '<number>' [follow]"
+        "usage_error": "Uso: /mvd '<number>' [follow]",
+        "choices": {
+          "follow": {
+            "description": "Cambia también a ese escritorio.",
+            "detail": "/mvd '<number>' follow mueve el pane y luego muestra el escritorio de destino, en lugar de permanecer en este."
+          }
+        }
       },
       "notifications": {
         "summary": "Abre tus notificaciones, o filtra por tipo",
