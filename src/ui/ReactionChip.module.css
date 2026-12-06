@@ -3,8 +3,14 @@
    picture never runs into the number. */
 
 .emoji {
+  width: 1.2em;
   height: 1.2em;
+  object-fit: contain;
   vertical-align: middle;
+  border: 0;
+  outline: none;
+  background: none;
+  box-shadow: none;
 }
 
 .count {
