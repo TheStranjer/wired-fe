@@ -1346,7 +1346,8 @@
     "engagement_title": "谁 · [{label}]",
     "list_source_one_account": "一个列表属于一个账户，所以请为其命名: {example}",
     "list_window_title": "列表 · {title}",
-    "setting_listen_sources": "显示该次收听在哪个应用中播放"
+    "setting_listen_sources": "显示该次收听在哪个应用中播放",
+    "setting_reply_mentions_in_body": "将回复所针对的人的用户名写入回复文本，而不是放在收件人列表中。"
   },
   "ui": {
     "account_picker_dialog": {

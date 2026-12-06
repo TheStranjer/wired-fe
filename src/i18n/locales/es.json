@@ -1346,7 +1346,8 @@
     "engagement_title": "quién · [{label}]",
     "list_source_one_account": "Una lista pertenece a una cuenta, así que nómbrala: {example}",
     "list_window_title": "lista · {title}",
-    "setting_listen_sources": "Mostrar en qué aplicación se reprodujo una escucha"
+    "setting_listen_sources": "Mostrar en qué aplicación se reprodujo una escucha",
+    "setting_reply_mentions_in_body": "Escribe los nombres de usuario de las personas a las que responde una respuesta en el propio texto, no en una lista de destinatarios."
   },
   "ui": {
     "account_picker_dialog": {

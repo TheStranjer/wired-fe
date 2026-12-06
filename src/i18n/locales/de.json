@@ -1346,7 +1346,8 @@
     "engagement_title": "wer · [{label}]",
     "list_source_one_account": "Eine Liste gehört zu einem Konto, also benennen Sie sie: {example}",
     "list_window_title": "Liste · {title}",
-    "setting_listen_sources": "Anzeigen, in welcher App eine Wiedergabe stattgefunden hat"
+    "setting_listen_sources": "Anzeigen, in welcher App eine Wiedergabe stattgefunden hat",
+    "setting_reply_mentions_in_body": "Schreibe die Handles der Personen, auf die sich eine Antwort richtet, in den Antworttext, nicht in die Empfängerliste."
   },
   "ui": {
     "account_picker_dialog": {

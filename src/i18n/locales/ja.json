@@ -1346,7 +1346,8 @@
     "engagement_title": "誰 · [{label}]",
     "list_source_one_account": "リストは1つのアカウントに属しているので、名前を付けてください: {example}",
     "list_window_title": "リスト · {title}",
-    "setting_listen_sources": "どのアプリで再生されたかを表示する"
+    "setting_listen_sources": "どのアプリで再生されたかを表示する",
+    "setting_reply_mentions_in_body": "返信が誰に対するものかのハンドル（ユーザー名）を、宛先リストではなく返信本文に書いてください。"
   },
   "ui": {
     "account_picker_dialog": {
