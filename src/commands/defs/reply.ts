@@ -18,7 +18,7 @@
  * reply composer instead (WFE-244): a composer window bound to the post, as the
  * line's account, its text holding the mentions, its audience the post's
  * capped by the default and its content warning the post's; it opens where
- * `--in`, `openIn.composer` or `replyIn` (default `split`) say. The answer is
+ * `--in`, `openIn.composer` or `replyIn` (default `float`) say. The answer is
  * in the post's language unless `--lang` names another (WFE-467).
  */
 

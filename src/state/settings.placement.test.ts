@@ -33,8 +33,8 @@ describe('the stored placement settings', () => {
     });
   });
 
-  it('defaults where a reply composer opens to split, and reads every placement back', () => {
-    expect(parse({}).replyIn).toBe('split');
+  it('defaults where a reply composer opens to float, and reads every placement back', () => {
+    expect(parse({}).replyIn).toBe('float');
 
     for (const replyIn of PLACEMENTS) {
       expect(parse({ replyIn }).replyIn).toBe(replyIn);

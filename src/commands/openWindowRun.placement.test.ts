@@ -180,8 +180,20 @@ describe(openReplyWindow, () => {
     title: 'compose',
   };
 
-  it('places by replyIn, split unless the reader chose otherwise', () => {
+  it('places by replyIn, float unless the reader chose otherwise', () => {
     const context = contextWith(DEFAULT_SETTINGS);
+
+    openReplyWindow(context, COMPOSER, null);
+
+    expect(context.dispatch).toHaveBeenCalledWith({
+      type: 'openPlaced',
+      action: COMPOSER,
+      placement: 'float',
+    });
+  });
+
+  it('splits when the reader set replyIn to split', () => {
+    const context = contextWith({ ...DEFAULT_SETTINGS, replyIn: 'split' });
 
     openReplyWindow(context, COMPOSER, null);
 

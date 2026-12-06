@@ -4,7 +4,7 @@
  * `GET /api/v1/statuses/<id>/source` and a composer window bound to the post
  * opens, as the account of its line, holding that text, the content warning
  * and the post's audience; it opens where `--in`, `openIn.composer` or
- * `replyIn` (default `split`) say, with nothing printed or put in the command
+ * `replyIn` (default `float`) say, with nothing printed or put in the command
  * line. A boost stands for its original, a `--in` that names no placement is
  * refused, and a source read the instance turns down opens nothing. Sending
  * the edit lives in ./edit.test.ts, the refusals in ./edit.refusals.test.ts.
@@ -73,7 +73,7 @@ function dispatched(given: CommandContext): AppAction[] {
 }
 
 describe('/edit without text', () => {
-  it('opens a composer bound to the post, split beside the focused pane', async () => {
+  it('opens a composer bound to the post, floating over the focused pane', async () => {
     getSource({ id: 'p', text: 'what lain wrote', spoiler_text: 'warning' });
     const given = context();
 
@@ -87,7 +87,7 @@ describe('/edit without text', () => {
         ref: { kind: 'composer', accountKey: `${ORIGIN}#1`, target: '1' },
         title: 'compose',
       },
-      placement: 'split',
+      placement: 'float',
     });
     expect(given.setInput).not.toHaveBeenCalled();
     expect(given.print).not.toHaveBeenCalled();

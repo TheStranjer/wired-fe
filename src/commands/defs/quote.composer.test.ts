@@ -2,7 +2,7 @@
  * Tests for the quote composer `/quote` opens when there is no text (WFE-262):
  * the composer window is bound to the labelled (or selected) post and posts as
  * the account of its line, its fields holding only the quoted post; it opens
- * where `--in`, `openIn.composer` or `replyIn` (default `split`) say; a `--in`
+ * where `--in`, `openIn.composer` or `replyIn` (default `float`) say; a `--in`
  * that names no placement is refused; the capability gate still comes first;
  * and nothing is created until the composer sends.
  */
@@ -40,7 +40,7 @@ function home(settings = DEFAULT_SETTINGS, selectedId?: string): CommandContext 
 }
 
 describe('/quote with no text', () => {
-  it('opens a composer bound to the labelled post, split beside the focused pane', async () => {
+  it('opens a composer bound to the labelled post, floating over the focused pane', async () => {
     const context = home();
 
     const outcome = await command.run('a0', context);
@@ -53,7 +53,7 @@ describe('/quote with no text', () => {
         ref: { kind: 'composer', accountKey: LAIN.key, target: '1' },
         title: 'compose',
       },
-      placement: 'split',
+      placement: 'float',
     });
     expect(context.print).not.toHaveBeenCalled();
   });

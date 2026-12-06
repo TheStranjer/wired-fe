@@ -3,7 +3,7 @@
  * the composer window is bound to the labelled (or selected) post and posts as
  * the account of its line, its fields holding the mentions, the post's audience
  * capped by the default and the post's content warning; it opens where `--in`,
- * `openIn.composer` or `replyIn` (default `split`) say; a `--in` that names no
+ * `openIn.composer` or `replyIn` (default `float`) say; a `--in` that names no
  * placement is refused; and text still posts at once, with nothing opened.
  */
 import { describe, expect, it, vi } from 'vitest';
@@ -112,7 +112,7 @@ function dispatched(context: CommandContext): AppAction[] {
 }
 
 describe('/reply with no text', () => {
-  it('opens a composer bound to the labelled post, split beside the focused pane', async () => {
+  it('opens a composer bound to the labelled post, floating over the focused pane', async () => {
     const context = feedState([POST]);
 
     const outcome = await command.run('a0', context);
@@ -125,7 +125,7 @@ describe('/reply with no text', () => {
         ref: { kind: 'composer', accountKey: LAIN.key, target: '1' },
         title: 'compose',
       },
-      placement: 'split',
+      placement: 'float',
     });
     expect(context.print).not.toHaveBeenCalled();
   });
@@ -182,17 +182,17 @@ describe('/reply with no text', () => {
   });
 
   it('opens where replyIn says, and over it where openIn.composer says', async () => {
-    const byReplyIn = feedState([POST], { ...DEFAULT_SETTINGS, replyIn: 'float' });
+    const byReplyIn = feedState([POST], { ...DEFAULT_SETTINGS, replyIn: 'split' });
     const byKind = feedState([POST], {
       ...DEFAULT_SETTINGS,
-      replyIn: 'float',
+      replyIn: 'split',
       openInByKind: { composer: 'vsplit' },
     });
 
     await command.run('a0', byReplyIn);
     await command.run('a0', byKind);
 
-    expect(dispatched(byReplyIn)[0]).toMatchObject({ placement: 'float' });
+    expect(dispatched(byReplyIn)[0]).toMatchObject({ placement: 'split' });
     expect(dispatched(byKind)[0]).toMatchObject({ placement: 'vsplit' });
   });
 

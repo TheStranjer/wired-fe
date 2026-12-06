@@ -68,7 +68,7 @@ describe('the shell persisting settings', () => {
       openIn: 'here',
       openInByKind: {},
       postAs: null,
-      replyIn: 'split',
+      replyIn: 'float',
       streamMade: false,
       theme: 'wired',
       timestamps: 'age',

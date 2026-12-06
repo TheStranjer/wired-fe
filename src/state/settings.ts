@@ -100,7 +100,7 @@ export const DEFAULT_SETTINGS: Settings = {
   openIn: 'here',
   openInByKind: {},
   postAs: null,
-  replyIn: 'split',
+  replyIn: 'float',
   streamMade: false,
   theme: 'wired',
   timestamps: 'age',

@@ -18,7 +18,7 @@
  * and Enter sends it. With no text — `/quote a3`, the card's quote button,
  * `Shift+c` (`Shift+q` is `/close`'s) — it opens a quote composer instead
  * (WFE-262): a composer window bound to the post, as the line's account; it
- * opens where `--in`, `openIn.composer` or `replyIn` (default `split`) say.
+ * opens where `--in`, `openIn.composer` or `replyIn` (default `float`) say.
  */
 
 import { createStatus } from '../../api/endpoints/statusWrite';
