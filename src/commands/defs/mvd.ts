@@ -9,6 +9,7 @@
 import { t } from '../../i18n/translate';
 import { wordsOf } from '../../lib/words';
 import { activeDesktop } from '../../windows/desktops';
+import { mvdChoices } from '../desktopChoices';
 import { desktopNumber } from '../desktopNumber';
 import { OK, fail, syncRun } from '../outcome';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
@@ -61,4 +62,5 @@ export const command: CommandDefinition = {
     return t('commands.defs.mvd.summary');
   },
   run: syncRun(handle),
+  choices: mvdChoices,
 };

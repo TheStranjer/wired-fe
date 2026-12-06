@@ -17,6 +17,7 @@ import { appendRefusal } from '../../windows/desktopAppend';
 import { isEmptyDesktop } from '../../windows/desktopPanes';
 import type { LayoutAction } from '../../windows/layoutAction';
 import type { CommandBinding } from '../bindingTypes';
+import { desktopChoices } from '../desktopChoices';
 import { desktopLines } from '../desktopList';
 import { desktopNumber } from '../desktopNumber';
 import { OK, fail, syncRun } from '../outcome';
@@ -162,4 +163,5 @@ export const command: CommandDefinition = {
   },
   run: syncRun(handle),
   bindings: BINDINGS,
+  choices: desktopChoices,
 };

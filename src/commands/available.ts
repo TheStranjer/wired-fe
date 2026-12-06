@@ -21,25 +21,34 @@ export type CommandScope = {
   readonly capabilities: Capabilities | null;
 };
 
-/** The flags {@link definition} requires, as a list: none, one or several. */
-function requiredFlags(definition: CommandDefinition): readonly FeatureFlag[] {
-  const { requires } = definition;
+/** The flags a `requires` field names, as a list: none, one or several. */
+function requiredFlags(
+  requires: FeatureFlag | readonly FeatureFlag[] | undefined,
+): readonly FeatureFlag[] {
   if (requires === undefined) {
     return [];
   }
   return typeof requires === 'string' ? [requires] : requires;
 }
 
-/** Whether {@link definition} may exist in {@link scope}. */
-function isAvailable(definition: CommandDefinition, scope: CommandScope): boolean {
-  if (!scope.signedIn) {
-    return true;
-  }
-  const { capabilities } = scope;
-  const flags = requiredFlags(definition);
+/**
+ * Whether a backend with {@link capabilities} (null: unknown) carries every
+ * flag of {@link requires}; no flags are carried by any backend. A command
+ * and an argument choice (WFE-482) are gated by this one rule.
+ */
+export function carries(
+  requires: FeatureFlag | readonly FeatureFlag[] | undefined,
+  capabilities: Capabilities | null,
+): boolean {
+  const flags = requiredFlags(requires);
   return (
     flags.length === 0 || (capabilities !== null && flags.every((f) => hasFeature(capabilities, f)))
   );
+}
+
+/** Whether {@link definition} may exist in {@link scope}. */
+function isAvailable(definition: CommandDefinition, scope: CommandScope): boolean {
+  return !scope.signedIn || carries(definition.requires, scope.capabilities);
 }
 
 /** {@link definition} with the usage its backend shows, when that depends on the backend. */
@@ -90,7 +99,7 @@ export function unavailableRefusal(context: CommandContext, name: string): strin
   if (definition === undefined) {
     return null;
   }
-  for (const flag of requiredFlags(definition)) {
+  for (const flag of requiredFlags(definition.requires)) {
     const gate = requireFeature(context, context.state.activeAccountKey, flag);
     if (!gate.ok) {
       return gate.error;

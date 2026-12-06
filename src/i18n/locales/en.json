@@ -266,6 +266,32 @@
         "usage": "/delete [label]"
       },
       "desktop": {
+        "choices": {
+          "close": {
+            "description": "Close a desktop",
+            "detail": "/desktop close [number] closes that desktop, or the active one without a number. Its windows stay open (/win). The last desktop is never closed."
+          },
+          "list": {
+            "description": "List the desktops",
+            "detail": "/desktop {list} prints one line per desktop with its panes, and a star on the active one."
+          },
+          "new": {
+            "description": "Make a new desktop",
+            "detail": "/desktop {new} makes a desktop after the last one and shows it. It is refused while the last desktop is empty."
+          },
+          "next": {
+            "description": "Go to the next desktop",
+            "detail": "/desktop {next} steps to the desktop on the right, making one past the last when that one has something on it."
+          },
+          "prev": {
+            "description": "Go to the previous desktop",
+            "detail": "/desktop {prev} steps to the desktop on the left; left of the first it wraps to the last."
+          },
+          "prune": {
+            "description": "Close the empty desktops",
+            "detail": "/desktop {prune} closes every empty desktop except the active one, and says how many went."
+          }
+        },
         "closed": "closed desktop {number} (its windows are still open: /win)",
         "closed_empty": "{count, plural, one {closed # empty desktop} other {closed # empty desktops}}",
         "last_desktop": "Can't close the last desktop",
@@ -422,6 +448,12 @@
       },
       "mvd": {
         "already_on": "Already on desktop {number}",
+        "choices": {
+          "follow": {
+            "description": "Switch to that desktop too",
+            "detail": "/mvd '<number>' follow moves the pane and then shows the target desktop, instead of staying on this one."
+          }
+        },
         "no_pane": "No pane to move",
         "summary": "Move the focused pane to another desktop",
         "usage": "/mvd '<number>' [follow]",
