@@ -20,7 +20,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      # Prism commits on top of the pushed commit and pushes to master. If
+      # another merge lands while it translates, the push is rejected as
+      # non-fast-forward; the retry below handles that.
       - name: Prism Auto-Translate
+        id: prism
+        continue-on-error: true
         uses: TheStranjer/prism@master
         with:
           source_file: 'src/i18n/locales/en.json'
@@ -28,6 +33,27 @@ jobs:
           author_name: ${{ secrets.AUTHOR_NAME }}
           author_email: ${{ secrets.AUTHOR_EMAIL }}
           # OPENAI_API_KEY is the name Prism's README uses; accept either.
+          api_token: ${{ secrets.OPENAI_TRANSLATE_KEY || secrets.OPENAI_API_KEY }}
+          github_token: ${{ secrets.PAT }}
+          delivery_method: 'push'
+          llm_commit_messages: true
+      # Lost the push race: start again from the current tip of master. Prism
+      # still diffs the triggering commit and backfills any key the locales
+      # lack, so nothing from the first attempt is lost.
+      - name: Check out latest master
+        if: steps.prism.outcome == 'failure'
+        uses: actions/checkout@v4
+        with:
+          ref: master
+          fetch-depth: 0
+      - name: Prism Auto-Translate (retry on latest master)
+        if: steps.prism.outcome == 'failure'
+        uses: TheStranjer/prism@master
+        with:
+          source_file: 'src/i18n/locales/en.json'
+          target_languages: 'es,ru,ja,zh-Hans,de'
+          author_name: ${{ secrets.AUTHOR_NAME }}
+          author_email: ${{ secrets.AUTHOR_EMAIL }}
           api_token: ${{ secrets.OPENAI_TRANSLATE_KEY || secrets.OPENAI_API_KEY }}
           github_token: ${{ secrets.PAT }}
           delivery_method: 'push'
