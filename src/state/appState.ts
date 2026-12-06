@@ -69,6 +69,7 @@ export function initialAppState(settings: Settings = DEFAULT_SETTINGS): AppState
     report: null,
     postLanguage: NO_POST_LANGUAGES,
     placeRequest: null,
+    recipientList: null,
     ...initialLists(),
   };
 }

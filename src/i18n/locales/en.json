@@ -664,6 +664,17 @@
         "summary": "React to a post with an emoji",
         "usage": "/react [label] '<emoji>'"
       },
+      "recipients": {
+        "added": "Addressed to {acct}",
+        "line": "{mark} {acct}",
+        "no_composer": "Focus a reply composer first (/reply)",
+        "no_recipients": "This reply has no recipients to choose from",
+        "removed": "No longer addressed to {acct}",
+        "summary": "Choose who a reply is addressed to",
+        "unknown": "No recipient {acct} in this reply",
+        "unsupported": "This server can only address a reply through the @mentions in its text",
+        "usage": "/recipients [list | rm '<acct>' | add '<acct>']"
+      },
       "refresh": {
         "summary": "Load what the focused window missed; /refresh {all} does every window shown",
         "usage": "/refresh [{all}]"
@@ -1110,6 +1121,12 @@
       "posted_as": "Posted as @{author}",
       "quoted": "❝ quoted @{author}",
       "quoting": "Quoting @{author}: {excerpt}",
+      "recipients_done": "[ done ]",
+      "recipients_label": "Reply recipients",
+      "recipients_more": "To: {handles} and {count} more",
+      "recipients_none": "To: nobody but the thread",
+      "recipients_text": "To: (in the text)",
+      "recipients_to": "To: {handles}",
       "replied": "↳ replied to @{author}",
       "replying": "Replying to @{author}: {excerpt}",
       "topic": "composer",

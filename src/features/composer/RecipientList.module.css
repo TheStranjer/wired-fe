@@ -1,0 +1,40 @@
+/* The list of a reply's recipients: a checkbox row per acct and a done button; the box is Overlay's. */
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.box:focus-visible {
+  outline: var(--border-width-focus) solid var(--color-accent);
+}
+
+.done {
+  align-self: flex-end;
+  padding: 0 calc(var(--space) * 2);
+  border: var(--border-width) solid var(--color-dim);
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font: inherit;
+  cursor: pointer;
+}
+
+.done:hover {
+  border-color: var(--color-border-focus);
+}
+
+.done:focus-visible {
+  outline: var(--border-width-focus) solid var(--color-accent);
+}

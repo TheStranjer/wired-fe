@@ -1,0 +1,21 @@
+/* The "To: …" line of a reply composer: dim text that is a button. */
+
+.line {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-dim);
+  font: inherit;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.line:hover {
+  color: var(--color-fg);
+}
+
+.line:focus-visible {
+  outline: var(--border-width-focus) solid var(--color-accent);
+}

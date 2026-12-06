@@ -33,6 +33,9 @@ export const IMAGE_ALT = 'The Wired mascot';
 const LAIN: Person = { id: 'AhZlainAcc00000000000001', name: 'lain', display: 'Lain Iwakura' };
 const ALICE: Person = { id: 'AhZalic3Acc00000000000001', name: 'alice', display: 'Alice' };
 
+/** A local who is only ever named in a post, so a reply to it has a second recipient. */
+const EVE: Person = { id: 'AhZev3Acc0000000000000001', name: 'eve', display: 'Eve' };
+
 /** verify_credentials' answer: the account the session's token belongs to. */
 export const SELF: Json = accountJson(LAIN);
 
@@ -62,6 +65,7 @@ const POSTS: readonly Post[] = [
     who: ALICE,
     html: '<p>the LAN is all one network</p>',
     at: moment('09:45'),
+    mentions: [EVE],
     pictures: [
       {
         id: 'AhZmedia0000000000000001',
