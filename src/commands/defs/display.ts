@@ -7,7 +7,7 @@
  * `reset` clears every override of the window and `reset <key>` clears one,
  * back to the setting. A word that names no key, a value the key does not
  * take, or a stray extra word is refused with what would have passed, and
- * nothing changes. Completion of keys and values is displayProvider's.
+ * nothing changes. Completion of keys and values is declared in displayChoices.
  */
 
 import { literals } from '../../i18n/messages';
@@ -17,6 +17,7 @@ import { resolveDisplay } from '../../state/resolveDisplay';
 import type { DisplayChange } from '../../windows/display';
 import { activeWindow } from '../../windows/model';
 import { BOOLEAN_MEANINGS, BOOLEAN_WORDS, shown } from '../booleanWords';
+import { displayChoices } from '../displayChoices';
 import {
   DISPLAY_KEYS,
   type DisplayKey,
@@ -131,4 +132,5 @@ export const command: CommandDefinition = {
     return t('commands.defs.display.summary', literals('density', 'avatars', 'images'));
   },
   run: syncRun(handle),
+  choices: displayChoices,
 };

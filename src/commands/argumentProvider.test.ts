@@ -98,6 +98,12 @@ describe(argumentProvider, () => {
     expect(PROVIDER.accepts('r', false)).toBe(false);
   });
 
+  it('leaves a handle, a tag and an emoji word to the providers of the buffers', () => {
+    expect(PROVIDER.accepts('@la', false, '/pick @la')).toBe(false);
+    expect(PROVIDER.accepts('#ru', false, '/pick red #ru')).toBe(false);
+    expect(PROVIDER.accepts(':fl', false, '/pick :fl')).toBe(false);
+  });
+
   it('does not accept a command that declares no choices', () => {
     expect(PROVIDER.accepts('x', false, '/plain x')).toBe(false);
     expect(PROVIDER.candidates('x', '/plain ')).toStrictEqual([]);

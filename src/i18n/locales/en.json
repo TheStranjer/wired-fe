@@ -306,6 +306,48 @@
         "summary": "Drop every attachment waiting for the next post"
       },
       "display": {
+        "choices": {
+          "avatars": {
+            "description": "Show or hide avatars here",
+            "detail": "/display {avatars} followed by a switch word overrides the avatar setting for this window only."
+          },
+          "cards": {
+            "description": "Posts as cards, with avatar and action bar"
+          },
+          "density": {
+            "description": "How posts are drawn here",
+            "detail": "/display {density} {cards} or /display {density} {lines} overrides how this window draws posts; the setting keeps its value elsewhere."
+          },
+          "false": {
+            "description": "Same as off"
+          },
+          "images": {
+            "description": "Show or hide inline images here",
+            "detail": "/display {images} followed by a switch word overrides whether this window shows inline images."
+          },
+          "lines": {
+            "description": "One line per post, as in IRC"
+          },
+          "no": {
+            "description": "Same as off"
+          },
+          "off": {
+            "description": "Hide it in this window"
+          },
+          "on": {
+            "description": "Show it in this window"
+          },
+          "reset": {
+            "description": "Clear this window's overrides",
+            "detail": "/display {reset} clears every override of this window; /display {reset} '<key>' clears one, back to your setting."
+          },
+          "true": {
+            "description": "Same as on"
+          },
+          "yes": {
+            "description": "Same as on"
+          }
+        },
         "cleared": "Display overrides cleared",
         "inherited": "{key} inherited",
         "line": "{key} = {value}  ({source, select, inherited {inherited} other {overridden}})",
@@ -344,6 +386,18 @@
         "usage": "/federated [text] [--in '<placement>']"
       },
       "feed": {
+        "choices": {
+          "add": "Add sources to a feed",
+          "delete": "Delete a feed",
+          "edit": "Open the editor of a feed",
+          "list": "List your feeds",
+          "new": "Make a feed",
+          "open": "Open a feed",
+          "rename": "Rename a feed",
+          "rm": "Remove sources from a feed",
+          "saved": "A saved feed",
+          "source": "A source: an account and what it reads"
+        },
         "summary": "Make, change and open feeds ({subcommands})",
         "usage": "/feed [list] | /feed '<name>' | /feed edit '<name>' | /feed new ['<name> <source>'…] | /feed add|rm '<name> <source>'… | /feed rename '<old> <new>' | /feed delete '<name>'"
       },
@@ -362,10 +416,46 @@
       },
       "float": {
         "already_floating": "The focused pane is already a float",
+        "choices": {
+          "move": {
+            "description": "Nudge the focused float",
+            "detail": "/float {move} '<dx>' '<dy>' moves the focused float by those percents of the viewport."
+          },
+          "size": {
+            "description": "Resize the focused float",
+            "detail": "/float {size} '<dw>' '<dh>' grows or shrinks the focused float by those percents of the viewport."
+          }
+        },
         "no_pane": "There is no pane to float on this desktop",
         "summary": "Tear the focused pane off into a float, or open a view in a new one"
       },
       "focus": {
+        "choices": {
+          "down": {
+            "description": "Focus the pane below",
+            "detail": "/focus {down} (or {j}, as in vim) moves focus to the pane below. At the edge of the desktop nothing happens."
+          },
+          "left": {
+            "description": "Focus the pane on the left",
+            "detail": "/focus {left} (or {h}, as in vim) moves focus to the pane on the left. At the edge of the desktop nothing happens."
+          },
+          "next": {
+            "description": "Focus the next pane",
+            "detail": "/focus {next} cycles through the panes, the tiled ones first and then the floats, wrapping at the end."
+          },
+          "prev": {
+            "description": "Focus the previous pane",
+            "detail": "/focus {prev} cycles back through the panes, the floats first and then the tiled ones, wrapping at the start."
+          },
+          "right": {
+            "description": "Focus the pane on the right",
+            "detail": "/focus {right} (or {l}, as in vim) moves focus to the pane on the right. At the edge of the desktop nothing happens."
+          },
+          "up": {
+            "description": "Focus the pane above",
+            "detail": "/focus {up} (or {k}, as in vim) moves focus to the pane above. At the edge of the desktop nothing happens."
+          }
+        },
         "summary": "Focus the pane in a direction, or cycle through the panes",
         "usage_error": "Usage: {usage}"
       },
@@ -416,6 +506,15 @@
         "usage": "/lang [code|name|auto]"
       },
       "list": {
+        "choices": {
+          "add": "Add an account to a list",
+          "delete": "Delete a list",
+          "new": "Make a list",
+          "open": "Open the timeline of a list",
+          "remove": "Remove an account from a list",
+          "rename": "Rename a list",
+          "title": "One of your lists"
+        },
         "summary": "Open a list's timeline, and make, rename, delete and fill lists",
         "usage": "/list '<title|id>' | /list open '<list>' | /list new '<title>' [--replies followed|list|none] | /list rename '<list> <title>' | /list delete '<list>' | /list add|remove '<list>' @user"
       },
@@ -460,6 +559,38 @@
         "usage_error": "Usage: /mvd '<number>' [follow]"
       },
       "notifications": {
+        "choices": {
+          "all": {
+            "description": "Every kind of notification"
+          },
+          "boosts": {
+            "description": "People boosting your posts"
+          },
+          "favourites": {
+            "description": "People favouriting your posts"
+          },
+          "follows": {
+            "description": "New followers"
+          },
+          "mentions": {
+            "description": "Replies and posts that mention you"
+          },
+          "next": {
+            "description": "Switch to the next filter",
+            "detail": "/notifications {next} steps the window's filter to the next one in the list, wrapping at the end."
+          },
+          "polls": {
+            "description": "Polls that have ended"
+          },
+          "prev": {
+            "description": "Switch to the previous filter",
+            "detail": "/notifications {prev} steps the window's filter to the one before it in the list, wrapping at the start."
+          },
+          "reactions": {
+            "description": "People reacting to your posts with emoji",
+            "detail": "/notifications {reactions} shows emoji reactions. Only instances that have them offer this filter."
+          }
+        },
         "not_focused": "Focus a notifications window to cycle its filter",
         "summary": "Open your notifications, or filter them by kind",
         "usage": "/notifications [all|mentions|boosts|favourites|follows|polls|reactions|next|prev] [text] [--in '<placement>']"
@@ -605,6 +736,24 @@
         "summary": "Open the start menu, to open a view as a float"
       },
       "swap": {
+        "choices": {
+          "down": {
+            "description": "Swap with the pane below",
+            "detail": "/swap {down} (or {j}, as in vim) swaps this pane's window with the one below, and focus follows the window. At the edge of the desktop nothing happens."
+          },
+          "left": {
+            "description": "Swap with the pane on the left",
+            "detail": "/swap {left} (or {h}, as in vim) swaps this pane's window with the one on the left, and focus follows the window. At the edge of the desktop nothing happens."
+          },
+          "right": {
+            "description": "Swap with the pane on the right",
+            "detail": "/swap {right} (or {l}, as in vim) swaps this pane's window with the one on the right, and focus follows the window. At the edge of the desktop nothing happens."
+          },
+          "up": {
+            "description": "Swap with the pane above",
+            "detail": "/swap {up} (or {k}, as in vim) swaps this pane's window with the one above, and focus follows the window. At the edge of the desktop nothing happens."
+          }
+        },
         "summary": "Swap the focused pane’s window with its neighbour",
         "usage": "/swap '<left|right|up|down>'",
         "usage_error": "Usage: {usage}"
@@ -835,6 +984,77 @@
     "unknown_command": "Unknown command: /{name}. Try /help",
     "unknown_command_plain": "Unknown command: /{name}",
     "usage": "Usage: {usage}",
+    "view_choices": {
+      "bookmarks": {
+        "description": "Your bookmarks"
+      },
+      "composer": {
+        "description": "A composer"
+      },
+      "dm": {
+        "description": "A direct-message conversation",
+        "detail": "Needs who to write to, as in {dm} @lain@wired.example."
+      },
+      "drafts": {
+        "description": "Your saved drafts"
+      },
+      "federated": {
+        "description": "The federated timeline"
+      },
+      "feed": {
+        "description": "One of your saved feeds",
+        "detail": "Needs the name of a saved feed, as in {feed} main."
+      },
+      "filters": {
+        "description": "Your muted phrases"
+      },
+      "home": {
+        "description": "Your home timeline"
+      },
+      "list": {
+        "description": "One of your lists",
+        "detail": "Needs the title of a list, as in {list} Friends."
+      },
+      "lists": {
+        "description": "Your lists"
+      },
+      "local": {
+        "description": "The local timeline"
+      },
+      "notifications": {
+        "description": "Your notifications"
+      },
+      "profile": {
+        "description": "An account's profile",
+        "detail": "Takes an account, as in {profile} @lain@wired.example. Without one it shows your own."
+      },
+      "requests": {
+        "description": "Follow requests"
+      },
+      "scheduled": {
+        "description": "Your scheduled posts"
+      },
+      "search": {
+        "description": "Search results",
+        "detail": "Needs what to search for, as in {search} fediverse."
+      },
+      "tag": {
+        "description": "A hashtag's timeline",
+        "detail": "Needs a hashtag name, as in {tag} rust."
+      },
+      "thread": {
+        "description": "A post and its replies",
+        "detail": "Takes a post label, as in {thread} a3. Without one it shows the thread of the focused post."
+      },
+      "whois": {
+        "description": "An account's profile",
+        "detail": "Takes an account, as in {whois} @lain@wired.example. Without one it shows your own."
+      },
+      "win": {
+        "description": "A window that is already open",
+        "detail": "Needs a window number, as in {win} 3, and shows that window."
+      }
+    },
     "view_needs_argument": "{word} needs an argument",
     "view_no_argument": "{word} takes no argument",
     "view_unknown": "Unknown view: {view}",

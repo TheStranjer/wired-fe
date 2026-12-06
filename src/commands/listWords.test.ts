@@ -4,6 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 
+import { LIST_SUBCOMMANDS } from './listContext';
 import { listLineAccount, listProvider } from './listWords';
 import { parseViewSpec } from './viewSpec';
 import { appReducer } from '../state/reducer';
@@ -54,6 +55,27 @@ describe(listProvider, () => {
     expect(accepts('/list', true, '/list')).toBe(false);
     expect(accepts('w', false, '/win w')).toBe(false);
     expect(accepts('w', false)).toBe(false);
+  });
+});
+
+describe('the rows of list words', () => {
+  it('describe each subcommand right after /list', () => {
+    for (const word of LIST_SUBCOMMANDS) {
+      const row = listProvider(STATE).describe?.(word, '/list ');
+
+      expect(row?.word).toBe(word);
+      expect(row?.description).toMatch(/\S/u);
+      expect(row?.description).not.toBe('One of your lists');
+    }
+  });
+
+  it('describe a title as a list, after a subcommand or on its own', () => {
+    const { describe: row } = listProvider(STATE);
+
+    expect(row?.('Work', '/list ')?.description).toBe('One of your lists');
+    expect(row?.('Work', '/list open ')?.description).toBe('One of your lists');
+    expect(row?.('open', '/list add ')?.description).toBe('One of your lists');
+    expect(row?.('Work')?.label).toBe('Work');
   });
 });
 

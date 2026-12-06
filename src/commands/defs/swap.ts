@@ -8,6 +8,7 @@
 
 import { t } from '../../i18n/translate';
 import { wordsOf } from '../../lib/words';
+import { swapChoices } from '../directionChoices';
 import { directionOf } from '../directionWords';
 import { OK, fail, syncRun } from '../outcome';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
@@ -39,4 +40,5 @@ export const command: CommandDefinition = {
   },
   bindings: [{ mode: 'navigation', chord: 'w x', args: 'right' }],
   run: syncRun(handle),
+  choices: swapChoices,
 };

@@ -9,6 +9,7 @@
 import { t } from '../../i18n/translate';
 import { wordsOf } from '../../lib/words';
 import type { CommandBinding } from '../bindingTypes';
+import { focusChoices } from '../directionChoices';
 import { focusStepOf } from '../directionWords';
 import { OK, fail, syncRun } from '../outcome';
 import { tmuxBindings } from '../tmuxBindings';
@@ -55,4 +56,5 @@ export const command: CommandDefinition = {
   },
   run: syncRun(handle),
   bindings: BINDINGS,
+  choices: focusChoices,
 };

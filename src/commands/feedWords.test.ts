@@ -7,9 +7,11 @@
 import { describe, expect, it } from 'vitest';
 
 import { startCompletion } from './complete';
+import { FEED_SUBCOMMANDS } from './feedArgs';
 import { feedProvider } from './feedWords';
 import { accountKey } from '../accounts/accountStore';
 import { type AppState, coreReducer, initialAppState } from '../state/appState';
+import { describedRow } from '../test/describedRow';
 
 /** A session with lain signed in and two saved feeds. */
 function session(): AppState {
@@ -95,5 +97,32 @@ describe(feedProvider, () => {
 
   it('declines when the engine passes no line', () => {
     expect(feedProvider(session()).accepts('m', false)).toBe(false);
+  });
+
+  it('describes the subcommands, the saved feeds and the sources', () => {
+    const provider = feedProvider(session());
+
+    expect(describedRow(provider, 'rm', '/feed ').description).toBe('Remove sources from a feed');
+    expect(describedRow(provider, 'main', '/feed ').description).toBe('A saved feed');
+    expect(describedRow(provider, 'main', '/feed open ').description).toBe('A saved feed');
+    expect(describedRow(provider, '*:home', '/feed new main ')).toStrictEqual({
+      word: '*:home',
+      label: '*:home',
+      description: 'A source: an account and what it reads',
+    });
+  });
+
+  it('describes every subcommand', () => {
+    const provider = feedProvider(session());
+    for (const word of FEED_SUBCOMMANDS) {
+      const { description } = describedRow(provider, word, '/feed ');
+
+      expect(description).toMatch(/\S/u);
+      expect(description).not.toBe('A saved feed');
+    }
+  });
+
+  it('describes without the text before the word as a saved feed', () => {
+    expect(feedProvider(session()).describe?.('main')?.description).toBe('A saved feed');
   });
 });

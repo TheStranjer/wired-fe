@@ -5,13 +5,14 @@
  * the line is a view spec (src/commands/viewSpec) opened the way its own
  * command opens it — `/vsplit tag rust`, `/vsplit win 3`. A spec that is not
  * one echoes the usage and splits nothing. Completion of the view names is
- * viewProvider's; their arguments complete as they do for the open commands.
+ * declared in viewProvider; their arguments complete as they do for the open commands.
  */
 
 import { t } from '../../i18n/translate';
 import { VIEW_USAGE, splitRun } from '../splitRun';
 import { tmuxBindings } from '../tmuxBindings';
 import type { CommandDefinition } from '../types';
+import { viewChoices } from '../viewProvider';
 
 /** The command's grammar: /help shows it, a bad argument echoes it. */
 function usage(): string {
@@ -29,5 +30,6 @@ export const command: CommandDefinition = {
     return t('commands.defs.vsplit.summary');
   },
   run: splitRun('row', usage),
+  choices: viewChoices,
   bindings: [...tmuxBindings('%', ''), { mode: 'navigation', chord: 'w v', args: '' }],
 };
