@@ -5,7 +5,7 @@
  * serves. Custom emoji are not offered on a `/react` line unless the instance
  * has `customEmojiReactions`. Without a loadable registry there are no
  * commands to offer, and the rest stands on its own. `/display` arguments
- * (its keys and their values), `/desktop` and `/mvd` arguments, `/focus` and
+ * (its keys and their values), `/focus` and
  * `/swap` directions, and the view names after `/vsplit` and `/split` are
  * offered ahead of everything else, as are the subcommands, feed names and
  * sources after `/feed`; the listed instances after `/connect` (WFE-307);
@@ -14,7 +14,9 @@
  * before all of them, so the argument of a command that takes a post prefers
  * a label, and a `[` word completes to one anywhere on the line. The languages
  * after `/lang` complete too (WFE-310), and the filter words after
- * `/notifications`. Command rows carry their detail, with
+ * `/notifications`. The arguments of every command that declares `choices`
+ * (WFE-482; `/desktop` and `/mvd`) complete and are described after those,
+ * from the registry the backend can do. Command rows carry their detail, with
  * the keys of the effective keymap (WFE-311). The rows are described when they are
  * shown and the hook follows the language, so a switch redraws them in it.
  */
@@ -24,10 +26,10 @@ import { useMemo } from 'react';
 import { appRegistry } from './registry';
 import { useAvailableRegistry } from './useAvailableRegistry';
 import { hasFeature } from '../capabilities/capabilities';
+import { argumentProvider } from '../commands/argumentProvider';
 import { commandProvider } from '../commands/commandProvider';
 import type { Provider } from '../commands/complete';
 import { connectProvider } from '../commands/connectWords';
-import { desktopProvider } from '../commands/desktopWords';
 import { directionProvider } from '../commands/directionWords';
 import { displayProvider } from '../commands/displayWords';
 import { feedProvider } from '../commands/feedWords';
@@ -83,7 +85,6 @@ export function useCompletionProviders(searched: HandleSearch, line: string): re
     ? [
         labels,
         displayProvider(),
-        desktopProvider(),
         directionProvider(),
         languageProvider(),
         notificationProvider(offersReactions(state, state.windows.activeId)),
@@ -91,6 +92,7 @@ export function useCompletionProviders(searched: HandleSearch, line: string): re
         connectProvider(buildConfig.instances),
         feedProvider(state),
         listProvider(state),
+        argumentProvider(registry, { capabilities, state }),
         commandProvider(registry, keymap),
         ...seen,
       ]

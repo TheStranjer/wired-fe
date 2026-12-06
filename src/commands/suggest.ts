@@ -39,10 +39,15 @@ function showingNow(completing: CompletionState | null): string | undefined {
 function rowsOf(
   describe: NonNullable<Provider['describe']>,
   candidates: readonly string[],
+  before: string,
 ): readonly Suggestion[] {
   const rows = new Map<string, Suggestion>();
   for (const candidate of candidates) {
-    const note = describe(candidate) ?? { word: candidate, label: candidate, description: '' };
+    const note = describe(candidate, before) ?? {
+      word: candidate,
+      label: candidate,
+      description: '',
+    };
     const words = [...(rows.get(note.word)?.words ?? []), candidate];
     rows.set(note.word, { ...note, words });
   }
@@ -66,7 +71,7 @@ export function suggestionView(
   if (found === null || describe === undefined) {
     return null;
   }
-  const rows = rowsOf(describe, found.candidates);
+  const rows = rowsOf(describe, found.candidates, found.text.slice(0, found.wordStart));
   const now = showingNow(completing);
   const active = rows.findIndex((row) => now !== undefined && row.words.includes(now));
   return { rows, active, pick: (word) => completeTo(found, word) };

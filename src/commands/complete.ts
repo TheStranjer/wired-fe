@@ -47,10 +47,10 @@ export type Provider = {
    */
   readonly candidates: (word: string, before?: string) => readonly string[];
   /**
-   * The row a suggestion list shows for one of {@link candidates}; undefined
-   * for a word with nothing to say. A provider without it has no list.
+   * The row a suggestion list shows for one of {@link candidates} (undefined: none);
+   * without it there is no list. {@link before} is as for {@link candidates}.
    */
-  readonly describe?: (candidate: string) => Described | undefined;
+  readonly describe?: (candidate: string, before?: string) => Described | undefined;
   /** True when the provider is also asked about the empty word after a space (`/fav `). */
   readonly bare?: true;
 };
