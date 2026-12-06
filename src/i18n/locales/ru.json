@@ -804,7 +804,8 @@
       "home_marker": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} не может сохранить ваше место в домашней ленте",
       "notifications_marker": "{owner, select, handle {@{handle}'s server} other {Этот сервер}}{brand} не может сохранить ваше место в уведомлениях",
       "filters_v1": "{owner, select, handle {@{handle}'s server} other {Этот сервер}}{brand} не может перечислить ваши фильтры",
-      "unread_count": "{owner, select, handle {@{handle}'s сервер} other {Этот сервер}}{brand} не может посчитать непрочитанные уведомления"
+      "unread_count": "{owner, select, handle {@{handle}'s сервер} other {Этот сервер}}{brand} не может посчитать непрочитанные уведомления",
+      "explicit_addressing": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} не может адресовать сообщения выбранным получателям"
     }
   },
   "features": {
@@ -1550,6 +1551,10 @@
       "mute": "Отключить звук",
       "not_now": "Не сейчас",
       "title": "Также приглушить или заблокировать @{handle}?"
+    },
+    "profile_button": {
+      "open": "Открыть профиль {handle}",
+      "open_named": "Открыть профиль {name} ({handle})"
     }
   },
   "views": {

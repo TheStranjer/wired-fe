@@ -804,7 +804,8 @@
       "home_marker": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} no puede mantener tu lugar en la cronología principal",
       "notifications_marker": "{owner, select, handle {@{handle}'s server} other {Este servidor}}{brand} no puede mantener tu lugar en las notificaciones",
       "filters_v1": "{owner, select, handle {@{handle}'s server} other {Este servidor}}{brand} no puede listar tus filtros",
-      "unread_count": "{owner, select, handle {@{handle}'s servidor} other {Este servidor}}{brand} no puede contar las notificaciones no leídas"
+      "unread_count": "{owner, select, handle {@{handle}'s servidor} other {Este servidor}}{brand} no puede contar las notificaciones no leídas",
+      "explicit_addressing": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} no puede dirigir publicaciones a los destinatarios seleccionados"
     }
   },
   "features": {
@@ -1550,6 +1551,10 @@
       "mute": "Silenciar",
       "not_now": "Ahora no",
       "title": "¿También silenciar o bloquear a @{handle}?"
+    },
+    "profile_button": {
+      "open": "Abrir el perfil de {handle}",
+      "open_named": "Abrir el perfil de {name} ({handle})"
     }
   },
   "views": {

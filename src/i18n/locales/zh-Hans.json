@@ -804,7 +804,8 @@
       "home_marker": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} 无法在主时间线中为你保留位置",
       "notifications_marker": "{owner, select, handle {@{handle}'s server} other {此服务器}}{brand} 无法在通知中为你保留位置",
       "filters_v1": "{owner, select, handle {@{handle}'s server} other {此服务器}}{brand} 无法列出你的筛选器",
-      "unread_count": "{owner, select, handle {@{handle}'s 服务器} other {此服务器}}{brand} 无法计算未读通知"
+      "unread_count": "{owner, select, handle {@{handle}'s 服务器} other {此服务器}}{brand} 无法计算未读通知",
+      "explicit_addressing": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} 无法将帖子发送给所选收件人"
     }
   },
   "features": {
@@ -1550,6 +1551,10 @@
       "mute": "静音",
       "not_now": "现在不要",
       "title": "也要将 @{handle} 静音还是屏蔽？"
+    },
+    "profile_button": {
+      "open": "打开 {handle} 的个人资料",
+      "open_named": "打开 {name} ({handle}) 的个人资料"
     }
   },
   "views": {

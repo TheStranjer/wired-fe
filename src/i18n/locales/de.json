@@ -804,7 +804,8 @@
       "home_marker": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} kann deinen Platz in der Home-Timeline nicht behalten",
       "notifications_marker": "{owner, select, handle {@{handle}'s server} other {Dieser Server}}{brand} kann deinen Platz in den Benachrichtigungen nicht freihalten",
       "filters_v1": "{owner, select, handle {@{handle}'s server} other {Dieser Server}}{brand} kann deine Filter nicht auflisten",
-      "unread_count": "{owner, select, handle {@{handle}'s Server} other {Dieser Server}}{brand} kann ungelesene Benachrichtigungen nicht zählen"
+      "unread_count": "{owner, select, handle {@{handle}'s Server} other {Dieser Server}}{brand} kann ungelesene Benachrichtigungen nicht zählen",
+      "explicit_addressing": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} kann Beiträge nicht an die gewählten Empfänger richten"
     }
   },
   "features": {
@@ -1550,6 +1551,10 @@
       "mute": "Stummschalten",
       "not_now": "Jetzt nicht",
       "title": "Auch @{handle} stummschalten oder blockieren?"
+    },
+    "profile_button": {
+      "open": "Profil von {handle} öffnen",
+      "open_named": "Profil von {name} ({handle}) öffnen"
     }
   },
   "views": {
