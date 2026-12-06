@@ -15,30 +15,25 @@
  * back), which ../setPlacement handles; `replyIn` is where the composer a
  * reply opens goes (WFE-244). The
  * `local` audience of `defaultVisibility` needs `localOnlyPosts` on the active
- * account's instance (WFE-172) and is not listed without it.
+ * account's instance (WFE-172) and is not listed without it. The keys and the
+ * words each takes complete and are described from ../setChoices (WFE-483).
  */
 
 import { requireFeature } from '../../capabilities/requireFeature';
-import { availableVisibilities } from '../../capabilities/visibilities';
 import { t } from '../../i18n/translate';
-import { formatListenMaxAge } from '../../state/listenAge';
 import { capabilitiesFor } from '../../state/selectors';
 import { SETTING_KEYS, type SettingKey } from '../../state/settingKeys';
-import type { Settings } from '../../state/settings';
-import { BOOLEAN_WORDS, shown } from '../booleanWords';
+import { BOOLEAN_WORDS } from '../booleanWords';
 import { OK, fail, syncRun } from '../outcome';
+import { setChoices } from '../setChoices';
 import { listKindPlacements, setPerKind } from '../setPlacement';
 import { turnOf } from '../setTurns';
+import { valueWord, wordsFor } from '../setWords';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
 
 /** The command's one form. */
 function usage(): string {
   return t('commands.defs.set.usage');
-}
-
-/** How the value of {@link key} reads. */
-function valueWord(settings: Settings, key: SettingKey['key']): string {
-  return key === 'listenMaxAge' ? formatListenMaxAge(settings.listenMaxAge) : shown(settings[key]);
 }
 
 /** The listed line of {@link meta}, taken from {@link context}'s state. */
@@ -50,21 +45,13 @@ function listed(context: CommandContext, meta: SettingKey): string {
   });
 }
 
-/** The words {@link meta} takes for the active account's backend: `local` only where it exists. */
-function wordsFor(context: CommandContext, meta: SettingKey): readonly string[] | undefined {
-  if (meta.key !== 'defaultVisibility') {
-    return meta.values;
-  }
-  return availableVisibilities(capabilitiesFor(context.state, context.state.activeAccountKey));
-}
-
 /** Why a value was refused: the age's usage, or the words the knob takes. */
 function refusal(context: CommandContext, meta: SettingKey): string {
   if (meta.kind === 'age') {
     return t('commands.defs.set.listen_max_age_usage');
   }
-  const words = wordsFor(context, meta);
-  const list = words === undefined ? BOOLEAN_WORDS : words.join('|');
+  const capabilities = capabilitiesFor(context.state, context.state.activeAccountKey);
+  const list = meta.kind === 'enum' ? wordsFor(capabilities, meta).join('|') : BOOLEAN_WORDS;
   return t('commands.defs.set.takes', { key: meta.key, words: list });
 }
 
@@ -124,5 +111,6 @@ export const command: CommandDefinition = {
   get summary(): string {
     return t('commands.defs.set.summary');
   },
+  choices: setChoices,
   run: syncRun((args, context) => setPerKind(args, context) ?? handle(args, context)),
 };

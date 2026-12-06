@@ -22,10 +22,10 @@ import type { Placement } from '../state/placement';
 import type { WindowKind } from '../windows/model';
 
 /** What a dotted key starts with. */
-const PREFIX = 'openIn.';
+export const PREFIX = 'openIn.';
 
 /** The word that takes a kind's own choice back. */
-const DEFAULT_WORD = 'default';
+export const DEFAULT_WORD = 'default';
 
 /** The one line `/set` prints for {@link kind}: its own placement, or that it follows the default. */
 function kindLine(context: CommandContext, kind: WindowKind): string {
