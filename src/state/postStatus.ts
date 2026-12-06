@@ -19,7 +19,7 @@ import { statusesAction } from './pageActions';
 import { withPostLanguage } from './postLanguage';
 import { withFreshToken } from './refreshSession';
 import { scheduledNote } from './schedule';
-import { accountByKey } from './selectors';
+import { accountByKey, sessionHasFeature } from './selectors';
 import type { PostContext } from './windowKind';
 import { createStatus } from '../api/endpoints/statusWrite';
 import { describeApiError } from '../api/errors';
@@ -100,7 +100,11 @@ export async function createPost(
   }
   const refresh = context.refresh ?? { refresher: null, dispatch, getState: () => state };
   const spoken = withPostLanguage(state, account.key, draft);
-  const status = draftToNewStatus(spoken, state.settings.defaultVisibility);
+  const status = draftToNewStatus(
+    spoken,
+    state.settings.defaultVisibility,
+    sessionHasFeature(state, account.key, 'explicitAddressing'),
+  );
   const key = crypto.randomUUID();
   const created = await withFreshToken(
     refresh,

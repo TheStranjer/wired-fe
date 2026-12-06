@@ -27,13 +27,19 @@ import {
 import { server } from '../test/server';
 
 /** The feature strings a Wired instance advertises in its NodeInfo metadata. */
-const WIRED_FEATURES: readonly string[] = ['pleroma_emoji_reactions', 'quote_posting', 'editing'];
+const WIRED_FEATURES: readonly string[] = [
+  'pleroma_emoji_reactions',
+  'quote_posting',
+  'editing',
+  'pleroma_explicit_addressing',
+];
 
 /** The flags {@link WIRED_FEATURES} turns on, then those every Wired has whatever it advertises. */
 const WIRED_FLAGS: readonly FeatureFlag[] = [
   'emojiReactions',
   'quotePosting',
   'editing',
+  'explicitAddressing',
   'localOnlyPosts',
   'passwordResetApi',
   'settingsStore',
@@ -184,7 +190,7 @@ describe(detectInstance, () => {
 
     const result = await detectInstance(ORIGIN);
 
-    const flags = WIRED_FLAGS.slice(3);
+    const flags = WIRED_FLAGS.slice(4);
 
     expect(result).toStrictEqual(ok(profile(TITLE, capsWith('wired', flags))));
   });

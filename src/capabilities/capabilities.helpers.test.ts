@@ -23,6 +23,7 @@ const ALL_FLAGS: readonly FeatureFlag[] = [
   'notificationsMarker',
   'filtersV1',
   'unreadCount',
+  'explicitAddressing',
 ];
 
 describe(hasFeature, () => {

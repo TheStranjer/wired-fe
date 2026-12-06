@@ -14,6 +14,8 @@ export type DraftFields = {
   readonly poll?: NonNullable<NewStatus['poll']>;
   /** The language picked in the box (WFE-467). */
   readonly language?: string;
+  /** The accts the post is addressed to, without a leading `@` (WFE-476). */
+  readonly recipients?: readonly string[];
 };
 
 /** What a composer remembers for its unsent draft (WFE-465, ./composerDrafts). */

@@ -104,13 +104,14 @@ export function composerAddressee(fields: ComposerFields): string {
 
 /** The parts of {@link fields} a draft keeps; never media. */
 export function draftFields(fields: DraftFields | ComposerFields): DraftFields {
-  const { text, spoiler, visibility, poll, language } = fields;
+  const { text, spoiler, visibility, poll, language, recipients } = fields;
   return {
     text,
     spoiler,
     visibility,
     ...(poll === undefined ? {} : { poll }),
     ...(language === undefined ? {} : { language }),
+    ...(recipients === undefined || recipients.length === 0 ? {} : { recipients }),
   };
 }
 

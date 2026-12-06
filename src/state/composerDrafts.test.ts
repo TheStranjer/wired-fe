@@ -9,6 +9,7 @@ import { type AppState, initialAppState } from './appState';
 import { composerSnapshots, discardedFields, openedFields, touchedFields } from './composerDrafts';
 import { composerWindowOpen } from './composerWindow';
 import type { ComposerFields } from './draft';
+import { draftFields } from './drafts';
 import { type AppAction, appReducer } from './reducer';
 import { accountKey, type StoredAccount } from '../accounts/accountStore';
 import { savedDraft } from '../test/draftShelf';
@@ -79,6 +80,22 @@ describe('the fields of an opened box', () => {
     expect(discardedFields(restored).language).toBeUndefined();
     expect(openedFields({ ...PREFILL, language: 'ja' }, saved).language).toBe('ja');
     expect(openedFields(PREFILL, savedDraft())).not.toHaveProperty('language');
+  });
+
+  it('restores the draft’s recipients, and discards them again', () => {
+    const restored = openedFields(PREFILL, savedDraft({ recipients: ['lain'] }));
+
+    expect(restored.recipients).toStrictEqual(['lain']);
+    expect(discardedFields(restored).recipients).toBeUndefined();
+    expect(openedFields(PREFILL, savedDraft())).not.toHaveProperty('recipients');
+  });
+
+  it('keeps recipients in a draft only when there are some', () => {
+    const restored = openedFields(PREFILL, savedDraft({ recipients: ['lain'] }));
+
+    expect(draftFields(restored).recipients).toStrictEqual(['lain']);
+    expect(draftFields({ ...restored, recipients: [] })).not.toHaveProperty('recipients');
+    expect(draftFields(PREFILL)).not.toHaveProperty('recipients');
   });
 
   it('marks and discards only a box that was opened', () => {

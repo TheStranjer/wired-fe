@@ -31,6 +31,7 @@ const ALL_FLAGS: Readonly<Record<FeatureFlag, true>> = {
   notificationsMarker: true,
   filtersV1: true,
   unreadCount: true,
+  explicitAddressing: true,
 };
 
 const FLAGS = Object.keys(ALL_FLAGS) as FeatureFlag[];

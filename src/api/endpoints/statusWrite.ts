@@ -34,6 +34,8 @@ export type NewStatus = {
     readonly hideTotals?: boolean;
   };
   readonly quoteId?: string;
+  /** Accts (`nick` or `nick@host`) the post goes to besides its @mentions; an empty list sends nothing. */
+  readonly to?: readonly string[];
   /** Post it later, at this ISO 8601 UTC time; only a create sends it. */
   readonly scheduledAt?: string;
 };
@@ -62,6 +64,11 @@ function statusBody(input: NewStatus): Record<string, unknown> {
   };
 }
 
+/** The `to` field of a create: only a non-empty list, since an empty one would address nobody. */
+function addressing({ to }: NewStatus): { readonly to?: readonly string[] } {
+  return to === undefined || to.length === 0 ? {} : { to };
+}
+
 /**
  * Creates a post on {@link session}'s instance: one POST to
  * `/api/v1/statuses` with {@link statusBody}'s mapping and the
@@ -81,6 +88,7 @@ export async function createStatus(
     method: 'POST',
     json: {
       ...statusBody(input),
+      ...addressing(input),
       ...(scheduledAt === undefined ? {} : { scheduled_at: scheduledAt }),
     },
     headers: { 'Idempotency-Key': idempotencyKey },
@@ -97,7 +105,7 @@ export async function createStatus(
 export async function editStatus(
   session: ApiSession,
   id: string,
-  input: Omit<NewStatus, 'visibility' | 'inReplyToId' | 'quoteId' | 'scheduledAt'>,
+  input: Omit<NewStatus, 'visibility' | 'inReplyToId' | 'quoteId' | 'scheduledAt' | 'to'>,
 ): Promise<Result<Status, ApiError>> {
   return sessionRequestData(session, {
     path: `/api/v1/statuses/${encodeURIComponent(id)}`,
