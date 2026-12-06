@@ -11,6 +11,7 @@ import { bubbleName } from './cardDm';
 import { Nick } from './Nick';
 import styles from './PostCard.module.css';
 import type { PostCardProps } from './postCardTypes';
+import { ProfileButton } from './ProfileButton';
 import { RemoteHtml } from './RemoteHtml';
 import { useT } from '../i18n/I18nProvider';
 import { escapeHtml } from '../lib/escapeHtml';
@@ -29,7 +30,9 @@ export function CardIdentity(
   return (
     <>
       <div className={styles['name']}>
-        <RemoteHtml emojis={author.displayNameEmojis} html={escapeHtml(name)} inline />
+        <ProfileButton form="name" handle={author.fullHandle} name={name} onOpen={onSelectAuthor}>
+          <RemoteHtml emojis={author.displayNameEmojis} html={escapeHtml(name)} inline />
+        </ProfileButton>
       </div>
       <div className={styles['handle']}>
         <Nick

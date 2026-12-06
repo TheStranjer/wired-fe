@@ -1487,6 +1487,10 @@
       "pinned": "pinned",
       "reply_to": "↳ re {label}:"
     },
+    "profile_button": {
+      "open": "Open profile of {handle}",
+      "open_named": "Open profile of {name} ({handle})"
+    },
     "prompt_dialog": {
       "cancel": "Cancel",
       "ok": "OK",

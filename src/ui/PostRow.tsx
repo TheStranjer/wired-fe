@@ -98,6 +98,8 @@ export type PostRowProps = {
   readonly onPop: () => void;
   /** Called with the click when the nick is clicked. */
   readonly onSelectAuthor: (click: ClickModifiers) => void;
+  /** Called with the click when the booster is clicked; omit to leave it plain. */
+  readonly onSelectBooster?: ((click: ClickModifiers) => void) | undefined;
   /** Called with the href of a link in the body that was clicked, and the
    * click; returns true when the app opened it itself, so the browser must not. */
   readonly onContentLink: (href: string, click: ClickModifiers) => boolean;
@@ -109,6 +111,7 @@ export type PostRowProps = {
 type LineProps = Omit<
   PostRowProps,
   | 'boostedBy'
+  | 'onSelectBooster'
   | 'poll'
   | 'media'
   | 'sensitive'
@@ -161,11 +164,10 @@ function PostLine(props: LineProps): JSX.Element {
 
 /** One post as a chat line; clicking the row selects it, clicking the nick opens the author. */
 export function PostRow(props: PostRowProps): JSX.Element {
-  const { boostedBy, poll, media, sensitive, autoExpand, onOpenMedia, selected, ref, ...line } =
-    props;
+  const { boostedBy, onSelectBooster, poll, media, sensitive, autoExpand, ...rest } = props;
+  const { onOpenMedia, selected, ref, ...line } = rest;
   const { onSelect, onPop, onContentLink } = line;
   const t = useT();
-
   return (
     <article
       {...postArticleProps({
@@ -180,7 +182,9 @@ export function PostRow(props: PostRowProps): JSX.Element {
       className={[styles['row'], selected ? styles['selected'] : undefined].join(' ')}
       ref={ref}
     >
-      {boostedBy === null ? undefined : <BoostLine boostedBy={boostedBy} />}
+      {boostedBy === null ? undefined : (
+        <BoostLine boostedBy={boostedBy} onSelectBooster={onSelectBooster} />
+      )}
       <PostLine {...line} />
       {poll === null ? undefined : (
         <PollView clockFormat={line.clockFormat} label={line.label} poll={poll} />

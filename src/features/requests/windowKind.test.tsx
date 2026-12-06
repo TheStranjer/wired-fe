@@ -117,7 +117,9 @@ describe('the requests window kind', () => {
     fireEvent.click(screen.getByRole('button', { name: 'answer' }));
 
     expect(within(first).getByText('rejected')).toBeInTheDocument();
-    expect(within(first).queryByRole('button')).not.toBeInTheDocument();
+    expect(
+      within(first).queryByRole('button', { name: /follow request/u }),
+    ).not.toBeInTheDocument();
   });
 
   it('says when nothing is pending', async () => {

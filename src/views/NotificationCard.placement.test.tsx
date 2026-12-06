@@ -63,6 +63,33 @@ describe('the placement of a notification actor click', () => {
   });
 });
 
+describe('the placement of a notification avatar click', () => {
+  const OPEN = `Open profile of ${ACTOR}`;
+
+  it('opens the actor’s profile in the focused pane on a plain click', () => {
+    renderLine(NotificationLine, seeded(note('follow', null)));
+
+    fireEvent.click(screen.getByRole('button', { name: OPEN }));
+
+    expect(placed()).toHaveTextContent(`panes: ${ACTOR} | floats: -`);
+  });
+
+  it('opens a float on Ctrl+click', () => {
+    renderLine(NotificationLine, seeded(note('follow', null)));
+
+    fireEvent.click(screen.getByRole('button', { name: OPEN }), { ctrlKey: true });
+
+    expect(placed()).toHaveTextContent(`panes: notifications | floats: ${ACTOR}`);
+  });
+
+  it('leaves the picture plain when the sentence names no actor', () => {
+    renderLine(NotificationLine, seeded(note('severed_relationships', null)));
+
+    expect(screen.queryByRole('button', { name: OPEN })).toBeNull();
+    expect(screen.getByRole('img', { name: `Avatar of ${ACTOR}` })).toBeVisible();
+  });
+});
+
 describe('the placement of a notification excerpt click', () => {
   const EXCERPT = '"look"';
   const post = status('q', { content: '<p>look</p>' });
