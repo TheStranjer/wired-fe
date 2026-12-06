@@ -494,7 +494,18 @@
         "takes": "{key} nimmt {words}",
         "usage": "/set [Schlüssel [Wert]]",
         "usage_error": "Verwendung: {usage}",
-        "listen_max_age_usage": "Verwendung: /set listenMaxAge 30m, 5h oder 2d (1 bis 99, dann m, h oder d)"
+        "listen_max_age_usage": "Verwendung: /set listenMaxAge 30m, 5h oder 2d (1 bis 99, dann m, h oder d)",
+        "choices": {
+          "current": "{description} (aktuell)",
+          "default_description": "Befolgen Sie die Einstellung {key}",
+          "default_detail": "Nimmt die Auswahl zurück: Diese Art von Fenster öffnet sich dort, wo {key} es angibt.",
+          "detail_age": "Jetzt {current}. Akzeptiert ein Alter: 30m, 5h oder 2d (1 bis 99, dann m, h oder d).",
+          "detail_words": "Jetzt {current}. Benötigt {words}.",
+          "off": "Schalte es aus",
+          "on": "Schalte es ein",
+          "open_in_kind_description": "Wo {kind}-Fenster geöffnet werden",
+          "open_in_kind_detail": "Jetzt {current}. Nimmt {words}. Ein {kind}-Fenster ohne eigene Wahl öffnet sich dort, wo {key} es angibt."
+        }
       },
       "split": {
         "summary": "Den fokussierten Bereich gestapelt teilen",
@@ -1584,7 +1595,96 @@
     "list_source_one_account": "Eine Liste gehört zu einem Konto, also benennen Sie sie: {example}",
     "list_window_title": "Liste · {title}",
     "setting_listen_sources": "Anzeigen, in welcher App eine Wiedergabe stattgefunden hat",
-    "setting_reply_mentions_in_body": "Schreibe die Handles der Personen, auf die sich eine Antwort richtet, in den Antworttext, nicht in die Empfängerliste."
+    "setting_reply_mentions_in_body": "Schreibe die Handles der Personen, auf die sich eine Antwort richtet, in den Antworttext, nicht in die Empfängerliste.",
+    "setting_values": {
+      "body_font": {
+        "mono": {
+          "description": "Monospace, wie der Rest der Shell"
+        },
+        "prose": {
+          "description": "Eine proportionale Schriftart, die bei langen Beiträgen angenehmer ist."
+        }
+      },
+      "clock_format": {
+        "h12": {
+          "description": "12-Stunden-Format mit AM- und PM-Anzeige"
+        },
+        "h24": {
+          "description": "24-Stunden-Uhr"
+        }
+      },
+      "density": {
+        "cards": {
+          "description": "Beiträge als Karten, mit Avatar, Namen und Aktionsleiste"
+        },
+        "lines": {
+          "description": "Beiträge jeweils als eine Zeile im IRC‑Stil"
+        }
+      },
+      "placement": {
+        "float": {
+          "description": "In einem schwebenden Fenster",
+          "detail": "Das Fenster öffnet sich in einem neuen schwebenden Fenster, das innerhalb des Ansichtsbereichs verschoben werden kann."
+        },
+        "here": {
+          "description": "Im fokussierten Bereich",
+          "detail": "Das Fenster übernimmt das fokussierte Paneel, wie es beim Öffnen schon immer der Fall war."
+        },
+        "hidden": {
+          "description": "Geöffnet, aber nicht angezeigt",
+          "detail": "Das Fenster öffnet sich im Hintergrund, ohne den Fokus zu übernehmen, ähnlich wie ein IRC-Puffer; zeige es später in der Fensterliste an."
+        },
+        "split": {
+          "description": "Unter dem fokussierten Bereich",
+          "detail": "Der fokussierte Bereich wird in zwei übereinander gestapelte Bereiche aufgeteilt, und das Fenster wird im unteren Bereich angezeigt."
+        },
+        "vsplit": {
+          "description": "Neben dem fokussierten Bereich",
+          "detail": "Der fokussierte Bereich teilt sich in zwei nebeneinander liegende Teile, und das Fenster wird im neuen angezeigt."
+        }
+      },
+      "theme": {
+        "bnet": {
+          "description": "Schwarz und hellgrau mit Battle.net-Gold"
+        },
+        "lain": {
+          "description": "Fast schwarz und zartes Rosé mit einem knalligen Pink-Akzent"
+        },
+        "wired": {
+          "description": "Standard: fast schwarz und grau-weiß mit einem limettenfarbenen Akzent"
+        }
+      },
+      "timestamps": {
+        "age": {
+          "description": "Wie lange her, z. B. 5m oder 2d?"
+        },
+        "clock": {
+          "description": "Die Tageszeit, zu der der Beitrag veröffentlicht wurde."
+        }
+      },
+      "visibility": {
+        "direct": {
+          "description": "Nur die genannten Personen",
+          "detail": "Direktnachricht: Nur die im Beitrag genannten Konten können sie sehen."
+        },
+        "local": {
+          "description": "Nur diese Instanz",
+          "detail": "Der Beitrag bleibt auf Ihrer eigenen Instanz und wird niemals ins Fediverse gesendet."
+        },
+        "private": {
+          "description": "Nur für Follower",
+          "detail": "Nur deine Follower und alle Erwähnten können den Beitrag sehen."
+        },
+        "public": {
+          "description": "Alle, in öffentlichen Timelines gelistet",
+          "detail": "Jeder kann den Beitrag sehen, und er erscheint in den öffentlichen Timelines."
+        },
+        "unlisted": {
+          "description": "Alle, aber nicht in den öffentlichen Timelines.",
+          "detail": "Jeder, der den Link hat, kann den Beitrag sehen, aber er erscheint nicht in den öffentlichen Timelines."
+        }
+      }
+    }
   },
   "ui": {
     "account_picker_dialog": {

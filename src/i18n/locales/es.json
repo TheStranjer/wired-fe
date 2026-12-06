@@ -494,7 +494,18 @@
         "takes": "{key} toma {words}",
         "usage": "/set [clave [valor]]",
         "usage_error": "Uso: {usage}",
-        "listen_max_age_usage": "Uso: /set listenMaxAge 30m, 5h o 2d (del 1 al 99, luego m, h o d)"
+        "listen_max_age_usage": "Uso: /set listenMaxAge 30m, 5h o 2d (del 1 al 99, luego m, h o d)",
+        "choices": {
+          "current": "{description} (actual)",
+          "default_description": "Sigue la configuración {key}",
+          "default_detail": "Revoca la elección: este tipo de ventana se abre donde indica {key}.",
+          "detail_age": "Ahora {current}. Acepta una edad: 30m, 5h o 2d (1 a 99, luego m, h o d).",
+          "detail_words": "Ahora {current}. Toma {words}.",
+          "off": "Apágalo",
+          "on": "Enciéndelo",
+          "open_in_kind_description": "Dónde se abren las ventanas de {kind}",
+          "open_in_kind_detail": "Ahora {current}. Toma {words}. Una ventana {kind} sin opción propia se abre donde dice {key}."
+        }
       },
       "split": {
         "summary": "Dividir el panel activo en modo apilado",
@@ -1584,7 +1595,96 @@
     "list_source_one_account": "Una lista pertenece a una cuenta, así que nómbrala: {example}",
     "list_window_title": "lista · {title}",
     "setting_listen_sources": "Mostrar en qué aplicación se reprodujo una escucha",
-    "setting_reply_mentions_in_body": "Escribe los nombres de usuario de las personas a las que responde una respuesta en el propio texto, no en una lista de destinatarios."
+    "setting_reply_mentions_in_body": "Escribe los nombres de usuario de las personas a las que responde una respuesta en el propio texto, no en una lista de destinatarios.",
+    "setting_values": {
+      "body_font": {
+        "mono": {
+          "description": "Monoespaciado, como el resto del shell"
+        },
+        "prose": {
+          "description": "Una tipografía proporcional, más cómoda para publicaciones largas."
+        }
+      },
+      "clock_format": {
+        "h12": {
+          "description": "Reloj de 12 horas, con a. m. y p. m."
+        },
+        "h24": {
+          "description": "Reloj de 24 horas"
+        }
+      },
+      "density": {
+        "cards": {
+          "description": "Publicaciones como tarjetas, con avatar, nombre y barra de acciones"
+        },
+        "lines": {
+          "description": "Publica cada entrada como una sola línea al estilo IRC"
+        }
+      },
+      "placement": {
+        "float": {
+          "description": "En una ventana flotante",
+          "detail": "La ventana se abre en un nuevo panel flotante que se puede arrastrar dentro del área de visualización."
+        },
+        "here": {
+          "description": "En el panel enfocado",
+          "detail": "La ventana toma el panel enfocado, como siempre lo hacía al abrirse."
+        },
+        "hidden": {
+          "description": "Abierto pero no mostrado",
+          "detail": "La ventana se abre en segundo plano sin tomar el foco, como un búfer de IRC; muéstrala más tarde desde la lista de ventanas."
+        },
+        "split": {
+          "description": "Debajo del panel enfocado",
+          "detail": "El panel enfocado se divide en dos, apilados, y la ventana se muestra en la inferior."
+        },
+        "vsplit": {
+          "description": "Al lado del panel enfocado",
+          "detail": "El panel enfocado se divide en dos, lado a lado, y la ventana se muestra en el nuevo."
+        }
+      },
+      "theme": {
+        "bnet": {
+          "description": "Negro y gris pálido con dorado de Battle.net"
+        },
+        "lain": {
+          "description": "Casi negro y rosa suave con un acento fucsia"
+        },
+        "wired": {
+          "description": "Por defecto: casi negro y blanco grisáceo con un acento lima"
+        }
+      },
+      "timestamps": {
+        "age": {
+          "description": "¿Hace cuánto tiempo, por ejemplo 5m o 2d?"
+        },
+        "clock": {
+          "description": "La hora del día en que se publicó la entrada"
+        }
+      },
+      "visibility": {
+        "direct": {
+          "description": "Solo las personas mencionadas",
+          "detail": "Un mensaje directo: solo las cuentas mencionadas en la publicación pueden verlo."
+        },
+        "local": {
+          "description": "Solo esta instancia",
+          "detail": "La publicación permanece en tu propia instancia y nunca se envía al fediverso."
+        },
+        "private": {
+          "description": "Solo para seguidores",
+          "detail": "Solo tus seguidores, y cualquier persona mencionada, pueden ver la publicación."
+        },
+        "public": {
+          "description": "Todo el mundo, aparece en líneas de tiempo públicas",
+          "detail": "Cualquiera puede ver la publicación y aparece en las líneas de tiempo públicas."
+        },
+        "unlisted": {
+          "description": "Todo el mundo, pero fuera de las líneas de tiempo públicas.",
+          "detail": "Cualquiera que tenga el enlace puede ver la publicación, pero no aparece en las líneas de tiempo públicas."
+        }
+      }
+    }
   },
   "ui": {
     "account_picker_dialog": {

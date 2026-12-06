@@ -494,7 +494,18 @@
         "takes": "{key} は {words} を受け取ります",
         "usage": "/set [キー [値]]",
         "usage_error": "使用: {usage}",
-        "listen_max_age_usage": "使用方法: /set listenMaxAge 30m、5h または 2d (1〜99、続けて m、h または d)"
+        "listen_max_age_usage": "使用方法: /set listenMaxAge 30m、5h または 2d (1〜99、続けて m、h または d)",
+        "choices": {
+          "current": "{description} (現在)",
+          "default_description": "{key} の設定に従ってください",
+          "default_detail": "選択を取り消す: この種のウィンドウは{key}が示す場所に開きます。",
+          "detail_age": "現在 {current}。年齢を指定します: 30m、5h または 2d（1〜99、続けて m、h または d）。",
+          "detail_words": "今は {current}。{words} を取ります。",
+          "off": "それをオフにしてください",
+          "on": "それをオンにして",
+          "open_in_kind_description": "どこで{kind}のウィンドウが開くか",
+          "open_in_kind_detail": "今は{current}。{words}を取ります。{key}が指す場所に、独自の選択肢を持たない{kind}ウィンドウが開きます。"
+        }
       },
       "split": {
         "summary": "フォーカス中のペインをスタックで分割",
@@ -1584,7 +1595,96 @@
     "list_source_one_account": "リストは1つのアカウントに属しているので、名前を付けてください: {example}",
     "list_window_title": "リスト · {title}",
     "setting_listen_sources": "どのアプリで再生されたかを表示する",
-    "setting_reply_mentions_in_body": "返信が誰に対するものかのハンドル（ユーザー名）を、宛先リストではなく返信本文に書いてください。"
+    "setting_reply_mentions_in_body": "返信が誰に対するものかのハンドル（ユーザー名）を、宛先リストではなく返信本文に書いてください。",
+    "setting_values": {
+      "body_font": {
+        "mono": {
+          "description": "等幅（モノスペース）、シェルの他の部分と同様に"
+        },
+        "prose": {
+          "description": "プロポーショナル書体で、長い投稿でも読みやすい。"
+        }
+      },
+      "clock_format": {
+        "h12": {
+          "description": "午前・午後の12時間表示"
+        },
+        "h24": {
+          "description": "24時間表記"
+        }
+      },
+      "density": {
+        "cards": {
+          "description": "投稿をカード表示（アバター、名前、アクションバー付き）"
+        },
+        "lines": {
+          "description": "投稿をそれぞれIRC風の1行で表示する"
+        }
+      },
+      "placement": {
+        "float": {
+          "description": "フローティングウィンドウ内",
+          "detail": "ウィンドウは、ビューポート内でドラッグして移動できる新しいフローティングウィンドウで開きます。"
+        },
+        "here": {
+          "description": "フォーカスのあるペイン内",
+          "detail": "ウィンドウは、開くときは常にそうしていたように、フォーカスされているペインを受け取ります。"
+        },
+        "hidden": {
+          "description": "開いているが表示されていません",
+          "detail": "ウィンドウはIRCのバッファのようにフォーカスを奪わずバックグラウンドで開きます。ウィンドウ一覧から後で表示してください。"
+        },
+        "split": {
+          "description": "フォーカスされたペインの下",
+          "detail": "フォーカスされているペインが上下に2つに分割され、ウィンドウは下側のペインに表示されます。"
+        },
+        "vsplit": {
+          "description": "フォーカス中のペインの横",
+          "detail": "フォーカスされたペインが左右に並んで2つに分割され、新しいペインにウィンドウが表示されます。"
+        }
+      },
+      "theme": {
+        "bnet": {
+          "description": "黒と薄いグレーにBattle.netのゴールド"
+        },
+        "lain": {
+          "description": "ほぼ黒とソフトローズ、ホットピンクのアクセント付き"
+        },
+        "wired": {
+          "description": "デフォルト: ほぼ黒と灰白の配色にライムのアクセント"
+        }
+      },
+      "timestamps": {
+        "age": {
+          "description": "どのくらい前か（例：5m または 2d）"
+        },
+        "clock": {
+          "description": "投稿が行われた時間帯"
+        }
+      },
+      "visibility": {
+        "direct": {
+          "description": "言及された人のみ",
+          "detail": "ダイレクトメッセージ：投稿で言及されたアカウントのみがそれを見ることができます。"
+        },
+        "local": {
+          "description": "このインスタンスのみ",
+          "detail": "投稿は自分のインスタンスにとどまり、フェディバースには決して送信されません。"
+        },
+        "private": {
+          "description": "フォロワー限定",
+          "detail": "あなたのフォロワーと、メンションされた人だけが投稿を閲覧できます。"
+        },
+        "public": {
+          "description": "全員、公開タイムラインに表示されます",
+          "detail": "投稿は誰でも見られ、公開タイムラインに表示されます。"
+        },
+        "unlisted": {
+          "description": "全員。ただし公開タイムラインからは除外する。",
+          "detail": "リンクを知っている人なら誰でも投稿を閲覧できますが、公開タイムラインには表示されません。"
+        }
+      }
+    }
   },
   "ui": {
     "account_picker_dialog": {

@@ -494,7 +494,18 @@
         "takes": "{key} 接受 {words}",
         "usage": "/set [键 [值]]",
         "usage_error": "使用: {usage}",
-        "listen_max_age_usage": "用法：/set listenMaxAge 30m、5h 或 2d（1 到 99，然后是 m、h 或 d）"
+        "listen_max_age_usage": "用法：/set listenMaxAge 30m、5h 或 2d（1 到 99，然后是 m、h 或 d）",
+        "choices": {
+          "current": "{description} (当前)",
+          "default_description": "遵循 {key} 设置",
+          "default_detail": "撤销选择: 这种窗口会在{key}指定的位置打开。",
+          "detail_age": "现在 {current}。接受的年龄格式：30m、5h 或 2d（1 到 99，然后是 m、h 或 d）。",
+          "detail_words": "现在 {current}。需要 {words}。",
+          "off": "把它关掉",
+          "on": "把它打开",
+          "open_in_kind_description": "在哪里打开{kind}窗口",
+          "open_in_kind_detail": "现在 {current}。需要 {words}。在{key}所指处，打开了一个没有自身选择的{kind}窗口。"
+        }
       },
       "split": {
         "summary": "将焦点窗格以堆叠方式拆分",
@@ -1584,7 +1595,96 @@
     "list_source_one_account": "一个列表属于一个账户，所以请为其命名: {example}",
     "list_window_title": "列表 · {title}",
     "setting_listen_sources": "显示该次收听在哪个应用中播放",
-    "setting_reply_mentions_in_body": "将回复所针对的人的用户名写入回复文本，而不是放在收件人列表中。"
+    "setting_reply_mentions_in_body": "将回复所针对的人的用户名写入回复文本，而不是放在收件人列表中。",
+    "setting_values": {
+      "body_font": {
+        "mono": {
+          "description": "等宽字体，像 shell 的其他部分一样"
+        },
+        "prose": {
+          "description": "比例字体，更适合较长的帖子。"
+        }
+      },
+      "clock_format": {
+        "h12": {
+          "description": "12 小时制，显示上午和下午"
+        },
+        "h24": {
+          "description": "24 小时制"
+        }
+      },
+      "density": {
+        "cards": {
+          "description": "帖子以卡片形式显示，带头像、名称和操作栏"
+        },
+        "lines": {
+          "description": "将每条帖子以 IRC 风格显示为一行"
+        }
+      },
+      "placement": {
+        "float": {
+          "description": "在浮动窗口中",
+          "detail": "该窗口在一个可在视口内拖动的新浮动窗口中打开。"
+        },
+        "here": {
+          "description": "在聚焦的窗格中",
+          "detail": "窗口接管焦点所在的窗格，一如打开时一直那样。"
+        },
+        "hidden": {
+          "description": "已打开但未显示",
+          "detail": "该窗口像 IRC 的缓冲区一样在后台打开，不会获取焦点；以后可从窗口列表中将其显示出来。"
+        },
+        "split": {
+          "description": "在聚焦窗格下方",
+          "detail": "被聚焦的窗格被分成两个，垂直堆叠，窗口在下方的窗格中显示。"
+        },
+        "vsplit": {
+          "description": "在焦点窗格旁边",
+          "detail": "聚焦的窗格被并排分成两个，窗口显示在新的窗格中。"
+        }
+      },
+      "theme": {
+        "bnet": {
+          "description": "黑色和浅灰色，搭配 Battle.net 金色"
+        },
+        "lain": {
+          "description": "近黑色与柔和玫瑰色，辅以鲜艳粉红色点缀"
+        },
+        "wired": {
+          "description": "默认：近黑色和灰白色，配以青柠色点缀"
+        }
+      },
+      "timestamps": {
+        "age": {
+          "description": "多久之前，例如 5m 或 2d？"
+        },
+        "clock": {
+          "description": "帖子发布的时间段"
+        }
+      },
+      "visibility": {
+        "direct": {
+          "description": "只有被提到的人",
+          "detail": "私信：只有在帖子中被提及的账户可以看到。"
+        },
+        "local": {
+          "description": "仅此实例",
+          "detail": "该帖子保留在您自己的实例上，绝不会发送到联邦网络（fediverse）。"
+        },
+        "private": {
+          "description": "仅限关注者",
+          "detail": "只有你的关注者，以及被提及的任何人，可以看到该帖子。"
+        },
+        "public": {
+          "description": "所有人，显示在公开时间线中",
+          "detail": "任何人都可以看到该帖子，并且它会显示在公开时间线上。"
+        },
+        "unlisted": {
+          "description": "所有人，但不出现在公共时间线中。",
+          "detail": "任何拥有链接的人都可以查看该帖子，但它不会出现在公共时间线中。"
+        }
+      }
+    }
   },
   "ui": {
     "account_picker_dialog": {
