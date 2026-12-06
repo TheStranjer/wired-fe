@@ -74,7 +74,7 @@ describe('the setting metadata /set reads', () => {
     ]);
 
     for (const meta of enums) {
-      expect(meta.values?.length).toBeGreaterThan(0);
+      expect(meta.values.length).toBeGreaterThan(0);
       expect(meta.description.length).toBeGreaterThan(0);
     }
   });

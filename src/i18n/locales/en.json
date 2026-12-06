@@ -726,6 +726,17 @@
         "usage_error": "Usage: {usage}"
       },
       "set": {
+        "choices": {
+          "current": "{description} (current)",
+          "default_description": "Follow the {key} setting",
+          "default_detail": "Takes the choice back: this kind of window opens wherever {key} says.",
+          "detail_age": "Now {current}. Takes an age: 30m, 5h or 2d (1 to 99, then m, h or d).",
+          "detail_words": "Now {current}. Takes {words}.",
+          "off": "Turn it off",
+          "on": "Turn it on",
+          "open_in_kind_description": "Where {kind} windows open",
+          "open_in_kind_detail": "Now {current}. Takes {words}. A {kind} window with no choice of its own opens where {key} says."
+        },
         "listed": "  {key} = {value}  — {description}",
         "listen_max_age_usage": "Usage: /set listenMaxAge 30m, 5h or 2d (1 to 99, then m, h or d)",
         "no_setting": "No setting {key}. Try /set",
@@ -1574,6 +1585,73 @@
     "setting_reply_mentions_in_body": "Write the handles of the people a reply answers into its text, not a recipient list",
     "setting_theme": "The colors the shell is painted in",
     "setting_timestamps": "What cards show for a post’s time: {age} or {clock}",
+    "setting_values": {
+      "body_font": {
+        "mono": { "description": "Monospace, like the rest of the shell" },
+        "prose": { "description": "A proportional face, easier on long posts" }
+      },
+      "clock_format": {
+        "h12": { "description": "12-hour clock, with am and pm" },
+        "h24": { "description": "24-hour clock" }
+      },
+      "density": {
+        "cards": { "description": "Posts as cards, with avatar, name and action bar" },
+        "lines": { "description": "Posts as one IRC-style line each" }
+      },
+      "placement": {
+        "float": {
+          "description": "In a floating window",
+          "detail": "The window opens in a new float that can be dragged around inside the viewport."
+        },
+        "here": {
+          "description": "In the focused pane",
+          "detail": "The window takes the focused pane, as opening always did."
+        },
+        "hidden": {
+          "description": "Opened but not shown",
+          "detail": "The window opens in the background without taking focus, like an IRC buffer; show it later from the window list."
+        },
+        "split": {
+          "description": "Under the focused pane",
+          "detail": "The focused pane splits in two, stacked, and the window shows in the lower one."
+        },
+        "vsplit": {
+          "description": "Beside the focused pane",
+          "detail": "The focused pane splits in two, side by side, and the window shows in the new one."
+        }
+      },
+      "theme": {
+        "bnet": { "description": "Black and pale grey with Battle.net gold" },
+        "lain": { "description": "Near-black and soft rose with a hot pink accent" },
+        "wired": { "description": "The default: near-black and grey-white with a lime accent" }
+      },
+      "timestamps": {
+        "age": { "description": "How long ago, such as 5m or 2d" },
+        "clock": { "description": "The time of day the post was made" }
+      },
+      "visibility": {
+        "direct": {
+          "description": "Only the people mentioned",
+          "detail": "A direct message: only the accounts mentioned in the post can see it."
+        },
+        "local": {
+          "description": "Only this instance",
+          "detail": "The post stays on your own instance and is never sent to the fediverse."
+        },
+        "private": {
+          "description": "Followers only",
+          "detail": "Only your followers, and anyone mentioned, can see the post."
+        },
+        "public": {
+          "description": "Everyone, listed on public timelines",
+          "detail": "Anyone can see the post, and it shows on the public timelines."
+        },
+        "unlisted": {
+          "description": "Everyone, but off the public timelines",
+          "detail": "Anyone with the link can see the post, but it is not on the public timelines."
+        }
+      }
+    },
     "skip_no_settings_store": "no settings store",
     "skip_not_signed_in": "not signed in",
     "skip_session_expired": "session expired",

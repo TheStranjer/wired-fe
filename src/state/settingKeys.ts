@@ -16,6 +16,16 @@ import {
   TIMESTAMP_STYLES,
   VISIBILITIES,
 } from './settings';
+import {
+  BODY_FONT_DOCS,
+  CLOCK_FORMAT_DOCS,
+  DENSITY_DOCS,
+  PLACEMENT_DOCS,
+  THEME_DOCS,
+  TIMESTAMP_DOCS,
+  VISIBILITY_DOCS,
+  type ValueDoc,
+} from './settingValueDocs';
 import { literals } from '../i18n/messages';
 import { t } from '../i18n/translate';
 
@@ -25,17 +35,36 @@ type ListedSettingKey = Exclude<
   'keyOverrides' | 'feeds' | 'language' | 'openInByKind' | 'postAs' | 'streamMade'
 >;
 
-/** One knob the reader can set, as the `/set` command lists and checks it. */
-export type SettingKey = {
+/** What every knob has: the field it turns and its line of description. */
+type SettingBase = {
   /** Which field of {@link Settings} it turns — a listed one; the key overrides are not a knob. */
   readonly key: ListedSettingKey;
-  /** Whether the knob takes one of {@link values}, an on/off word or an age such as `2d`. */
-  readonly kind: 'enum' | 'boolean' | 'age';
-  /** The words an enum knob takes; absent for the others. */
-  readonly values?: readonly string[];
   /** One line saying what the knob does, printed beside its value. */
   readonly description: string;
 };
+
+/**
+ * One knob the reader can set, as the `/set` command lists and checks it: an
+ * enum takes one of its `values`, each described in
+ * `valueDocs` (WFE-483, so a word cannot be added undescribed); a boolean
+ * takes an on/off word and an age a value such as `2d`.
+ */
+export type SettingKey = SettingBase &
+  (
+    | {
+        readonly kind: 'enum';
+        readonly values: readonly string[];
+        readonly valueDocs: Readonly<Record<string, ValueDoc>>;
+      }
+    | {
+        readonly kind: 'boolean' | 'age';
+        readonly values?: undefined;
+        readonly valueDocs?: undefined;
+      }
+  );
+
+/** A knob that takes one of a few words. */
+export type EnumSettingKey = Extract<SettingKey, { readonly kind: 'enum' }>;
 
 /** Every setting, in the order `/set` prints them. */
 export const SETTING_KEYS: readonly SettingKey[] = [
@@ -50,6 +79,7 @@ export const SETTING_KEYS: readonly SettingKey[] = [
     key: 'bodyFont',
     kind: 'enum',
     values: BODY_FONTS,
+    valueDocs: BODY_FONT_DOCS,
     get description(): string {
       return t('state.setting_body_font');
     },
@@ -58,6 +88,7 @@ export const SETTING_KEYS: readonly SettingKey[] = [
     key: 'clockFormat',
     kind: 'enum',
     values: CLOCK_FORMATS,
+    valueDocs: CLOCK_FORMAT_DOCS,
     get description(): string {
       return t('state.setting_clock_format');
     },
@@ -66,6 +97,7 @@ export const SETTING_KEYS: readonly SettingKey[] = [
     key: 'defaultVisibility',
     kind: 'enum',
     values: VISIBILITIES,
+    valueDocs: VISIBILITY_DOCS,
     get description(): string {
       return t('state.setting_default_visibility');
     },
@@ -74,6 +106,7 @@ export const SETTING_KEYS: readonly SettingKey[] = [
     key: 'density',
     kind: 'enum',
     values: DENSITIES,
+    valueDocs: DENSITY_DOCS,
     get description(): string {
       return t('state.setting_density');
     },
@@ -124,6 +157,7 @@ export const SETTING_KEYS: readonly SettingKey[] = [
     key: 'openIn',
     kind: 'enum',
     values: PLACEMENTS,
+    valueDocs: PLACEMENT_DOCS,
     get description(): string {
       return t('state.setting_open_in', literals(...PLACEMENTS));
     },
@@ -132,6 +166,7 @@ export const SETTING_KEYS: readonly SettingKey[] = [
     key: 'replyIn',
     kind: 'enum',
     values: PLACEMENTS,
+    valueDocs: PLACEMENT_DOCS,
     get description(): string {
       return t('state.setting_reply_in', literals(...PLACEMENTS));
     },
@@ -147,6 +182,7 @@ export const SETTING_KEYS: readonly SettingKey[] = [
     key: 'theme',
     kind: 'enum',
     values: THEMES,
+    valueDocs: THEME_DOCS,
     get description(): string {
       return t('state.setting_theme');
     },
@@ -155,6 +191,7 @@ export const SETTING_KEYS: readonly SettingKey[] = [
     key: 'timestamps',
     kind: 'enum',
     values: TIMESTAMP_STYLES,
+    valueDocs: TIMESTAMP_DOCS,
     get description(): string {
       return t('state.setting_timestamps', literals(...TIMESTAMP_STYLES));
     },
