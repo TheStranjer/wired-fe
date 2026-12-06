@@ -10,6 +10,7 @@
 
 import type { BoxMemory } from './boxMemory';
 import { addressed } from './draftAddressing';
+import { type Recipients, addressedAccts } from './recipients';
 import type { NewStatus } from '../api/endpoints/statusWrite';
 import type { Status, Visibility } from '../api/schemas/status';
 import { twoLetterCode } from '../lib/languageCode';
@@ -108,8 +109,8 @@ export type ComposerFields = {
   readonly memory?: BoxMemory;
   /** The language picked in this box; empty is "none", absent while nothing was picked. */
   readonly language?: string | undefined;
-  /** Accts the post is addressed to, without a leading `@`; absent or empty for none. */
-  readonly recipients?: readonly string[] | undefined;
+  /** Who a reply answers, and who of them it is addressed to (WFE-477). */
+  readonly recipients?: Recipients | undefined;
 };
 
 /** The language the box picked, else the replied-to post's; nothing when neither has one. */
@@ -124,10 +125,11 @@ function languageOf(fields: ComposerFields): Pick<Draft, 'language'> {
  * a reply composer's draft answers the post it is bound to and a quote composer's quotes it.
  */
 export function fieldsToDraft(fields: ComposerFields): Draft {
-  const { poll, mediaIds, inReplyTo, quoteOf, recipients } = fields;
+  const { poll, mediaIds, inReplyTo, quoteOf } = fields;
+  const to = addressedAccts(fields.recipients);
   return {
     text: fields.text,
-    ...(recipients === undefined || recipients.length === 0 ? {} : { to: recipients }),
+    ...(to.length === 0 ? {} : { to }),
     ...(inReplyTo === undefined ? {} : { inReplyToId: inReplyTo.status.id }),
     ...(quoteOf === undefined ? {} : { quoteId: quoteOf.status.id }),
     ...(fields.spoiler === '' ? {} : { spoilerText: fields.spoiler }),

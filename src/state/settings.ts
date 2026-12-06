@@ -3,14 +3,12 @@
  * holds the pure app state): plain data with one default record, the valibot
  * schema that reads them back from storage (every field optional, every
  * default filled in). The per-knob metadata `/set` lists and checks itself
- * against is in ./settingKeys. Storing them is the storage module's business.
- * The key overrides (WFE-130), the saved feeds (WFE-195), the first-run
+ * against is in ./settingKeys. The key overrides (WFE-130), the saved feeds (WFE-195), the first-run
  * `stream` flag (WFE-243), the per-kind placements `openInByKind` (decision
- * 13, turned by the dotted `/set openIn.<kind>`) and the global posting
- * account `postAs` (WFE-281, turned by `/postas`) are stored and defaulted
- * like the rest but absent from the `/set` knobs. The same goes for the UI
- * `language` (WFE-310, turned by `/lang`). `openIn` is where new
- * windows open; `replyIn` is where a reply composer opens (WFE-244).
+ * 13, `/set openIn.<kind>`), the posting account `postAs` (WFE-281, `/postas`)
+ * and the UI `language` (WFE-310, `/lang`) are stored and defaulted like the
+ * rest but absent from the `/set` knobs. `openIn` is where new windows open;
+ * `replyIn` is where a reply composer opens (WFE-244).
  */
 
 import * as v from 'valibot';
@@ -73,6 +71,8 @@ export type Settings = {
   readonly postAs: string | null;
   /** Where the composer a reply opens goes unless `--in` or `openIn.composer` says otherwise (WFE-244). */
   readonly replyIn: Placement;
+  /** Whether a reply writes handles into its text, not a recipient list (WFE-477). */
+  readonly replyMentionsInBody: boolean;
   /** Whether the first-run `stream` feed has been made (WFE-243); once true it is never made again. */
   readonly streamMade: boolean;
   /** Which theme paints the shell (src/theme/tokens.css, `/theme`). */
@@ -81,7 +81,7 @@ export type Settings = {
   readonly timestamps: TimestampStyle;
 };
 
-/** A session that has changed nothing: a 24-hour clock, public posts, no effects. */
+/** A session that has changed nothing. */
 export const DEFAULT_SETTINGS: Settings = {
   avatars: true,
   bodyFont: 'mono',
@@ -101,6 +101,7 @@ export const DEFAULT_SETTINGS: Settings = {
   openInByKind: {},
   postAs: null,
   replyIn: 'float',
+  replyMentionsInBody: false,
   streamMade: false,
   theme: 'wired',
   timestamps: 'age',
@@ -153,6 +154,7 @@ export const SettingsSchema: v.GenericSchema<unknown, Settings> = v.object({
   ),
   postAs: v.optional(v.nullable(v.string()), DEFAULT_SETTINGS.postAs),
   replyIn: v.optional(v.picklist(PLACEMENTS), DEFAULT_SETTINGS.replyIn),
+  replyMentionsInBody: v.optional(v.boolean(), DEFAULT_SETTINGS.replyMentionsInBody),
   streamMade: v.optional(v.boolean(), DEFAULT_SETTINGS.streamMade),
   theme: v.optional(v.picklist(THEMES), DEFAULT_SETTINGS.theme),
   timestamps: v.optional(v.picklist(TIMESTAMP_STYLES), DEFAULT_SETTINGS.timestamps),

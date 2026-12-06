@@ -3,6 +3,7 @@
  * (WFE-465): the shapes ./draft, ./drafts and ./composerDrafts share.
  */
 
+import type { Recipients } from './recipients';
 import type { NewStatus } from '../api/endpoints/statusWrite';
 import type { Visibility } from '../api/schemas/status';
 
@@ -14,8 +15,8 @@ export type DraftFields = {
   readonly poll?: NonNullable<NewStatus['poll']>;
   /** The language picked in the box (WFE-467). */
   readonly language?: string;
-  /** The accts the post is addressed to, without a leading `@` (WFE-476). */
-  readonly recipients?: readonly string[];
+  /** Who the reply answers and who of them it is addressed to (WFE-476, WFE-477). */
+  readonly recipients?: Recipients;
 };
 
 /** What a composer remembers for its unsent draft (WFE-465, ./composerDrafts). */

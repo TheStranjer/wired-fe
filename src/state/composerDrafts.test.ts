@@ -83,18 +83,30 @@ describe('the fields of an opened box', () => {
   });
 
   it('restores the draft’s recipients, and discards them again', () => {
-    const restored = openedFields(PREFILL, savedDraft({ recipients: ['lain'] }));
+    const kept = { all: ['lain', 'bob'], addressed: ['lain'] };
+    const restored = openedFields(PREFILL, savedDraft({ recipients: kept }));
 
-    expect(restored.recipients).toStrictEqual(['lain']);
+    expect(restored.recipients).toStrictEqual(kept);
     expect(discardedFields(restored).recipients).toBeUndefined();
     expect(openedFields(PREFILL, savedDraft())).not.toHaveProperty('recipients');
   });
 
-  it('keeps recipients in a draft only when there are some', () => {
-    const restored = openedFields(PREFILL, savedDraft({ recipients: ['lain'] }));
+  it('puts the draft’s recipients over the ones the box opened with', () => {
+    const opened = { ...PREFILL, recipients: { all: ['lain', 'bob'], addressed: ['lain', 'bob'] } };
+    const kept = { all: ['lain', 'bob'], addressed: ['bob'] };
 
-    expect(draftFields(restored).recipients).toStrictEqual(['lain']);
-    expect(draftFields({ ...restored, recipients: [] })).not.toHaveProperty('recipients');
+    expect(openedFields(opened, savedDraft({ recipients: kept })).recipients).toStrictEqual(kept);
+    expect(openedFields(opened, savedDraft()).recipients).toStrictEqual(opened.recipients);
+  });
+
+  it('keeps recipients in a draft only when there are some', () => {
+    const kept = { all: ['lain'], addressed: ['lain'] };
+    const restored = openedFields(PREFILL, savedDraft({ recipients: kept }));
+
+    expect(draftFields(restored).recipients).toStrictEqual(kept);
+    expect(draftFields({ ...restored, recipients: { all: [], addressed: [] } })).not.toHaveProperty(
+      'recipients',
+    );
     expect(draftFields(PREFILL)).not.toHaveProperty('recipients');
   });
 

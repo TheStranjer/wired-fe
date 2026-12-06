@@ -92,6 +92,7 @@ describe(replyDefaults, () => {
 
     expect(replyDefaults(state, activeWindow(state.windows))).toStrictEqual({
       text: '',
+      recipients: { all: [], addressed: [] },
       spoiler: 'gone',
       visibility: 'private',
     });
@@ -102,6 +103,7 @@ describe(replyDefaults, () => {
 
     expect(replyDefaults(state, activeWindow(state.windows))).toStrictEqual({
       text: '',
+      recipients: { all: [], addressed: [] },
       spoiler: '',
       visibility: state.settings.defaultVisibility,
     });

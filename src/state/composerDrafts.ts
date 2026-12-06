@@ -54,9 +54,9 @@ export function openedFields(fields: ComposerFields, saved: SavedDraft | null): 
   }
   return {
     ...(saved.language === undefined ? {} : { language: saved.language }),
-    ...(saved.recipients === undefined ? {} : { recipients: saved.recipients }),
     // After the draft's language: one `--lang` gave on opening wins.
     ...fields,
+    ...(saved.recipients === undefined ? {} : { recipients: saved.recipients }),
     text: moved ? `${saved.text}\n${fields.text}` : saved.text,
     spoiler: saved.spoiler,
     visibility: saved.visibility,

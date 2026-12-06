@@ -46,6 +46,8 @@ describe(replyDraft, () => {
   it('answers in the language of the post, as two letters', () => {
     const post = status('7', { language: 'zh-CN' });
 
-    expect(replyDraft(post, 'lain@wired.example', 'hi').language).toBe('zh');
+    expect(replyDraft(post, { ownAcct: 'lain@wired.example', inBody: true }, 'hi').language).toBe(
+      'zh',
+    );
   });
 });

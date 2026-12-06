@@ -26,6 +26,7 @@ const LINES = [
   '  listens = on  — Show an author’s latest listen on their cards',
   '  openIn = here  — Where new windows open: here, vsplit, split, float or hidden',
   '  replyIn = float  — Where a reply composer opens: here, vsplit, split, float or hidden',
+  '  replyMentionsInBody = off  — Write the handles of the people a reply answers into its text, not a recipient list',
   '  theme = wired  — The colors the shell is painted in',
   '  timestamps = age  — What cards show for a post’s time: age or clock',
 ];
@@ -75,8 +76,9 @@ describe('/set listing', () => {
       [LINES[10]],
       [LINES[11]],
       [LINES[12]],
+      [LINES[13]],
       ['  theme = lain  — The colors the shell is painted in'],
-      [LINES[14]],
+      [LINES[15]],
     ]);
   });
 

@@ -34,6 +34,7 @@ function replying(post = POST): AppState {
   const windowId = opened.windows.activeId;
   const patch = replyFields(post, {
     ownAcct: LAIN.handle,
+    inBody: true,
     accountKey: LAIN.key,
     defaultVisibility: 'public',
   });

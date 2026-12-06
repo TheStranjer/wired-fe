@@ -33,6 +33,7 @@ describe('the setting metadata /set reads', () => {
       'listens',
       'openIn',
       'replyIn',
+      'replyMentionsInBody',
       'theme',
       'timestamps',
     ];
@@ -78,7 +79,7 @@ describe('the setting metadata /set reads', () => {
     }
   });
 
-  it('gives the six boolean knobs no values and a description', () => {
+  it('gives the seven boolean knobs no values and a description', () => {
     const booleans = SETTING_KEYS.filter((meta) => meta.kind === 'boolean');
     const keys = booleans.map((meta) => meta.key);
 
@@ -89,6 +90,7 @@ describe('the setting metadata /set reads', () => {
       'images',
       'listenSources',
       'listens',
+      'replyMentionsInBody',
     ]);
 
     for (const meta of booleans) {

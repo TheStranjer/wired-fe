@@ -137,6 +137,13 @@ export const SETTING_KEYS: readonly SettingKey[] = [
     },
   },
   {
+    key: 'replyMentionsInBody',
+    kind: 'boolean',
+    get description(): string {
+      return t('state.setting_reply_mentions_in_body');
+    },
+  },
+  {
     key: 'theme',
     kind: 'enum',
     values: THEMES,

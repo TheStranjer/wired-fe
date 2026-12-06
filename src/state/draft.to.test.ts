@@ -30,9 +30,13 @@ describe(draftToNewStatus, () => {
 });
 
 describe(fieldsToDraft, () => {
-  it('turns the recipients into `to`, leaving it out when there are none', () => {
-    expect(fieldsToDraft({ ...FIELDS, recipients: ['lain'] }).to).toStrictEqual(['lain']);
-    expect(fieldsToDraft({ ...FIELDS, recipients: [] })).not.toHaveProperty('to');
+  it('turns the addressed recipients into `to`, leaving it out when there are none', () => {
+    const recipients = { all: ['lain', 'bob'], addressed: ['lain'] };
+
+    expect(fieldsToDraft({ ...FIELDS, recipients }).to).toStrictEqual(['lain']);
+    expect(
+      fieldsToDraft({ ...FIELDS, recipients: { all: ['lain'], addressed: [] } }),
+    ).not.toHaveProperty('to');
     expect(fieldsToDraft(FIELDS)).not.toHaveProperty('to');
   });
 });

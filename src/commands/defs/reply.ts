@@ -30,8 +30,9 @@ import { composerWindowFor } from '../../state/composerWindow';
 import { draftToNewStatus } from '../../state/draft';
 import type { Placement } from '../../state/placement';
 import { withPostLanguage } from '../../state/postLanguage';
+import { replierFor } from '../../state/replier';
 import { replyDraft, replyFields } from '../../state/replyDraft';
-import { accountByKey } from '../../state/selectors';
+import { sessionHasFeature } from '../../state/selectors';
 import { windowId } from '../../windows/model';
 import { openReplyWindow, splitPlacement } from '../openWindowRun';
 import { OK, fail } from '../outcome';
@@ -41,18 +42,18 @@ import { targetLabel } from '../statusLabel';
 import { type StatusTarget, resolveStatusTarget } from '../targets';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
 
-/** The handle the {@link accountKey} account replies under; none while unknown. */
-function ownHandle(context: CommandContext, accountKey: string | null): string {
-  return accountByKey(context.state, accountKey)?.handle ?? '';
-}
-
 /** The create payload answering {@link target}'s post with {@link answer}'s text, in its language. */
 function answerWith(context: CommandContext, target: StatusTarget, answer: Languaged): NewStatus {
+  const { state } = context;
   const { rest: text, language } = answer;
-  const draft = replyDraft(target.status, ownHandle(context, target.accountKey), text);
+  const draft = replyDraft(target.status, replierFor(state, target.accountKey), text);
   const chosen = language === undefined ? draft : { ...draft, language };
-  const spoken = withPostLanguage(context.state, target.accountKey, chosen);
-  return draftToNewStatus(spoken, context.state.settings.defaultVisibility);
+  const spoken = withPostLanguage(state, target.accountKey, chosen);
+  return draftToNewStatus(
+    spoken,
+    state.settings.defaultVisibility,
+    sessionHasFeature(state, target.accountKey, 'explicitAddressing'),
+  );
 }
 
 /** Open a composer window bound to {@link target}'s post, placed and spoken as asked. */
@@ -65,7 +66,7 @@ function openComposer(
   const open = composerWindowFor(target.accountKey, context.windows.windows);
   openReplyWindow(context, open, placement);
   const fields = replyFields(target.status, {
-    ownAcct: ownHandle(context, target.accountKey),
+    ...replierFor(context.state, target.accountKey),
     accountKey: target.accountKey,
     defaultVisibility: context.state.settings.defaultVisibility,
   });

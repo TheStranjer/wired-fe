@@ -138,6 +138,7 @@ describe('/reply with no text', () => {
 
     expect(composerFields(applied, COMPOSER_ID)).toStrictEqual({
       text: '@nine@pleroma.example @alice@wired.example ',
+      recipients: { all: [], addressed: [] },
       spoiler: 'lain spoilers',
       visibility: 'unlisted',
       inReplyTo: { status: POST, accountKey: LAIN.key },
