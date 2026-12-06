@@ -13,7 +13,7 @@
  * the post's source (the plain text its author wrote, not the HTML the timeline
  * renders) and opens a composer window bound to the post (WFE-268), as the
  * line's account, holding that text and the post's content warning, where
- * `--in`, `openIn.composer` or `replyIn` (default `split`) say; the composer's
+ * `--in`, `openIn.composer` or `replyIn` (default `float`) say; the composer's
  * send saves the edit and keeps the media and the poll.
  */
 

@@ -25,7 +25,7 @@ const LINES = [
   '  listenSources = on  — Show which app a listen was played in',
   '  listens = on  — Show an author’s latest listen on their cards',
   '  openIn = here  — Where new windows open: here, vsplit, split, float or hidden',
-  '  replyIn = split  — Where a reply composer opens: here, vsplit, split, float or hidden',
+  '  replyIn = float  — Where a reply composer opens: here, vsplit, split, float or hidden',
   '  theme = wired  — The colors the shell is painted in',
   '  timestamps = age  — What cards show for a post’s time: age or clock',
 ];

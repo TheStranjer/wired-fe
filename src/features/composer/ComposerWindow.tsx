@@ -29,6 +29,7 @@ import styles from './ComposerWindow.module.css';
 import { useAccountPick } from './useAccountPick';
 import { useComposerCompletion } from './useComposerCompletion';
 import { useComposerSend } from './useComposerSend';
+import { useFocusOnReply } from './useFocusOnReply';
 import { useT } from '../../i18n/I18nProvider';
 import { composerLimits } from '../../state/composerActions';
 import { mediaIdsOf } from '../../state/composerMedia';
@@ -97,6 +98,19 @@ function WindowLanguage(props: {
   );
 }
 
+/** The client messages of window {@link windowId}, such as the confirmation after a send. */
+function Messages(props: {
+  readonly title: string | undefined;
+  readonly windowId: string;
+}): JSX.Element {
+  const logLabel = useT()('features.composer.log_label');
+  return (
+    <div className={styles['messages']}>
+      <BufferView label={props.title ?? logLabel} windowId={props.windowId} />
+    </div>
+  );
+}
+
 /** The composer window: picker, form and confirmations of window {@link windowId}. */
 export function ComposerWindow({ windowId }: { readonly windowId: string }): JSX.Element {
   const state = useAppState();
@@ -111,7 +125,7 @@ export function ComposerWindow({ windowId }: { readonly windowId: string }): JSX
   const pick = useAccountPick(windowId, media.items.length > 0);
   const editing = fields.editing !== undefined;
   const completion = useComposerCompletion(windowId, fields.text);
-  const logLabel = useT()('features.composer.log_label');
+  useFocusOnReply(completion.ref, windowId, fields.inReplyTo !== undefined);
 
   return (
     <div className={[styles['window'], dragging ? styles['dropping'] : ''].join(' ')} {...drop}>
@@ -140,9 +154,7 @@ export function ComposerWindow({ windowId }: { readonly windowId: string }): JSX
         {...(editing ? {} : { pollLimits: limits.pollLimits })}
         sending={sending}
       />
-      <div className={styles['messages']}>
-        <BufferView label={win?.title ?? logLabel} windowId={windowId} />
-      </div>
+      <Messages title={win?.title} windowId={windowId} />
     </div>
   );
 }

@@ -66,7 +66,7 @@ Replies: `/reply a3 some text` posts at once. `/reply a3` with no text, the card
 
 ### Placement
 
-Every command that opens a window takes `--in here|vsplit|split|float|hidden` at the end (`/thread a3 --in float`, `/dm @alice --in vsplit`). Without it, the setting decides: `openIn` is the default (`here`, the focused pane), `openIn.<kind>` overrides it for one kind (`/set openIn.thread vsplit`; `/set openIn.thread default` takes it back), and `replyIn` places reply composers (default `split`). The composer defaults to `float` and `/people` to a split on the right. Clicks follow the same settings: a plain click uses the configured placement, **Ctrl/Cmd+click** opens a float, **Shift+click** a side-by-side split and **middle-click** a hidden window. A link in the address bar (`/#/notice/<id>`) opens in the focused pane.
+Every command that opens a window takes `--in here|vsplit|split|float|hidden` at the end (`/thread a3 --in float`, `/dm @alice --in vsplit`). Without it, the setting decides: `openIn` is the default (`here`, the focused pane), `openIn.<kind>` overrides it for one kind (`/set openIn.thread vsplit`; `/set openIn.thread default` takes it back), and `replyIn` places reply composers (default `float`). The composer defaults to `float` and `/people` to a split on the right. Clicks follow the same settings: a plain click uses the configured placement, **Ctrl/Cmd+click** opens a float, **Shift+click** a side-by-side split and **middle-click** a hidden window. A link in the address bar (`/#/notice/<id>`) opens in the focused pane.
 
 ### Sync
 

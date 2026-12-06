@@ -74,7 +74,7 @@ describe('the settings a session starts from', () => {
       openIn: 'here',
       openInByKind: {},
       postAs: null,
-      replyIn: 'split',
+      replyIn: 'float',
       streamMade: false,
       theme: 'wired',
       timestamps: 'age',
