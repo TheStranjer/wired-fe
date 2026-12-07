@@ -17,6 +17,7 @@ import { t } from '../../i18n/translate';
 import { activeAccount } from '../../state/selectors';
 import { placedRun } from '../openWindowRun';
 import { NOT_LOGGED_IN, OK, fail, syncRun } from '../outcome';
+import { IN_FLAG } from '../placementFlag';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
 
 /** The command's grammar: /help shows it, a bare argument echoes it. */
@@ -61,4 +62,5 @@ export const command: CommandDefinition = {
     return t('commands.defs.search.summary');
   },
   run: placedRun(syncRun(handle)),
+  flags: [IN_FLAG],
 };

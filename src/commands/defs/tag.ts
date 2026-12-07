@@ -17,6 +17,7 @@ import { hashtagWindowOpen } from '../../state/hashtagWindow';
 import { activeAccount } from '../../state/selectors';
 import { placedRun } from '../openWindowRun';
 import { NOT_LOGGED_IN, OK, fail, syncRun } from '../outcome';
+import { IN_FLAG } from '../placementFlag';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
 
 /** A hashtag name once its optional `#` is off: letters, digits, underscores. */
@@ -53,4 +54,5 @@ export const command: CommandDefinition = {
     return t('commands.defs.tag.summary');
   },
   run: placedRun(syncRun(handle)),
+  flags: [IN_FLAG],
 };

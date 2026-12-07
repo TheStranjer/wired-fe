@@ -29,6 +29,7 @@ import { commandProvider } from '../commands/commandProvider';
 import type { Provider } from '../commands/complete';
 import { connectProvider } from '../commands/connectWords';
 import { feedProvider } from '../commands/feedWords';
+import { flagProvider } from '../commands/flagProvider';
 import { languageProvider } from '../commands/languageWords';
 import { listLineAccount, listProvider } from '../commands/listWords';
 import { postTargetWords } from '../commands/postTargets';
@@ -74,14 +75,16 @@ export function useCompletionProviders(searched: HandleSearch, line: string): re
     [registry, state.settings.keyOverrides],
   );
   const labels = labelProvider(state, postTargetWords(registry));
+  const choices = { capabilities, state };
   return appRegistry().ok
     ? [
+        flagProvider(registry, choices),
         labels,
         languageProvider(),
         connectProvider(buildConfig.instances),
         feedProvider(state),
         listProvider(state),
-        argumentProvider(registry, { capabilities, state }),
+        argumentProvider(registry, choices),
         commandProvider(registry, keymap),
         ...seen,
       ]

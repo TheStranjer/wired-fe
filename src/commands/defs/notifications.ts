@@ -25,7 +25,8 @@ import { notificationsWindowOpen } from '../../state/notificationsWindow';
 import { postAsAccount } from '../../state/postAsWindowAccount';
 import { filterNotifications } from '../notificationFilter';
 import { notificationChoices } from '../notificationWords';
-import { accountWindowRun, placedRun, splitPlacement } from '../openWindowRun';
+import { accountWindowRun, placedRun, splitPlacement, takesPlacement } from '../openWindowRun';
+import { IN_FLAG } from '../placementFlag';
 import type { CommandDefinition } from '../types';
 
 /** Opens the window, posting any text. */
@@ -39,7 +40,7 @@ function filterWord(args: string): NotificationFilter | FilterStep | null {
 }
 
 /** A filter word sets the filter, the window placed as `--in` says; anything else opens. */
-const run: CommandDefinition['run'] = async (args, context) => {
+const run: CommandDefinition['run'] = takesPlacement(async (args, context) => {
   const word = filterWord(args);
   if (word === null) {
     return await openRun(args, context);
@@ -48,7 +49,7 @@ const run: CommandDefinition['run'] = async (args, context) => {
     async (_rest, placed) => await Promise.resolve(filterNotifications(placed, word)),
   );
   return await filter(args, context);
-};
+});
 
 /** The `/notifications` definition. */
 export const command: CommandDefinition = {
@@ -62,4 +63,5 @@ export const command: CommandDefinition = {
   },
   run,
   choices: notificationChoices,
+  flags: [IN_FLAG],
 };

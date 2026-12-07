@@ -16,10 +16,28 @@ import { wordsOf } from '../../lib/words';
 import type { FeedSpec } from '../../state/feeds';
 import { postingLine, postingPatch, postingSetLine } from '../../state/postingDefault';
 import { activeWindow } from '../../windows/model';
+import type { FlagSpec } from '../choiceTypes';
 import { notSignedInAs } from '../notSignedInAs';
 import { NOT_LOGGED_IN, OK, fail, syncRun } from '../outcome';
 import { tmuxBindings } from '../tmuxBindings';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
+
+/** `--global`: the default of the whole client, not the active feed's. */
+const GLOBAL_FLAG: FlagSpec = {
+  flag: '--global',
+  description: 'commands.flag_choices.global.description',
+  detail: 'commands.flag_choices.global.detail',
+};
+
+/** `--clear`: forget a default instead of setting one. */
+const CLEAR_FLAG: FlagSpec = {
+  flag: '--clear',
+  description: 'commands.flag_choices.clear.description',
+  detail: 'commands.flag_choices.clear.detail',
+};
+
+/** The flags `/postas` reads. */
+const FLAGS: readonly FlagSpec[] = [GLOBAL_FLAG, CLEAR_FLAG];
 
 /** The command's grammar: /help shows it, a bad argument echoes it. */
 function usage(): string {
@@ -38,12 +56,12 @@ type Request = {
 function parseRequest(words: readonly string[]): Request | null {
   const plain = words.filter((word) => !word.startsWith('--'));
   const flags = words.filter((word) => word.startsWith('--'));
-  const known = flags.every((flag) => flag === '--global' || flag === '--clear');
-  const clear = flags.includes('--clear');
+  const known = flags.every((flag) => FLAGS.some((spec) => spec.flag === flag));
+  const clear = flags.includes(CLEAR_FLAG.flag);
   if (!known || plain.length > 1 || (clear && plain.length > 0)) {
     return null;
   }
-  return { global: flags.includes('--global'), clear, word: plain[0] ?? null };
+  return { global: flags.includes(GLOBAL_FLAG.flag), clear, word: plain[0] ?? null };
 }
 
 /** The feed the active window shows and a default would be set on; null when the global default is meant. */
@@ -138,5 +156,6 @@ export const command: CommandDefinition = {
     return t('commands.defs.postas.summary');
   },
   run: syncRun(handle),
+  flags: FLAGS,
   bindings: [...tmuxBindings('Shift+a', ''), { mode: 'navigation', chord: 'Shift+a', args: '' }],
 };

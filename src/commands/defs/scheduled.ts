@@ -5,6 +5,7 @@
  */
 
 import { t } from '../../i18n/translate';
+import { IN_FLAG } from '../placementFlag';
 import { scheduledRun } from '../scheduledRun';
 import { tmuxBindings } from '../tmuxBindings';
 import type { CommandDefinition } from '../types';
@@ -20,4 +21,5 @@ export const command: CommandDefinition = {
   },
   run: scheduledRun(),
   bindings: tmuxBindings('Shift+s', ''),
+  flags: [IN_FLAG],
 };

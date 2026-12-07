@@ -14,6 +14,7 @@ import { t } from '../../i18n/translate';
 import { mediaOpen } from '../../state/mediaWindow';
 import { placedRun } from '../openWindowRun';
 import { OK, fail, syncRun } from '../outcome';
+import { IN_FLAG } from '../placementFlag';
 import { printedLabel, targetLabel } from '../statusLabel';
 import { type StatusTarget, resolveStatusTarget } from '../targets';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
@@ -76,4 +77,5 @@ export const command: CommandDefinition = {
   },
   run: placedRun(syncRun(handle)),
   bindings: [{ mode: 'navigation', chord: 'v', args: '{label}' }],
+  flags: [IN_FLAG],
 };

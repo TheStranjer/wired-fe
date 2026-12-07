@@ -7,6 +7,7 @@
 
 import { t } from '../../i18n/translate';
 import { filtersRun } from '../filtersRun';
+import { IN_FLAG } from '../placementFlag';
 import { tmuxBindings } from '../tmuxBindings';
 import type { CommandDefinition } from '../types';
 
@@ -24,4 +25,5 @@ export const command: CommandDefinition = {
   runAs: async (account, args, context) => await filtersRun(account)(args, context),
   requires: 'filtersV1',
   bindings: [...tmuxBindings('Shift+f', ''), { mode: 'navigation', chord: 'w Shift+f', args: '' }],
+  flags: [IN_FLAG],
 };

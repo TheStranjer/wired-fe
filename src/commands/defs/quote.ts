@@ -31,9 +31,10 @@ import { draftToNewStatus } from '../../state/draft';
 import type { Placement } from '../../state/placement';
 import { withPostLanguage } from '../../state/postLanguage';
 import { windowId } from '../../windows/model';
-import { openReplyWindow, splitPlacement } from '../openWindowRun';
+import { openReplyWindow, splitPlacement, takesPlacement } from '../openWindowRun';
 import { OK, fail } from '../outcome';
 import { addToActiveWindow, wantsComposer } from '../ownStream';
+import { IN_FLAG } from '../placementFlag';
 import { targetLabel } from '../statusLabel';
 import { type StatusTarget, resolveStatusTarget } from '../targets';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
@@ -104,7 +105,8 @@ export const command: CommandDefinition = {
     return t('commands.defs.quote.summary');
   },
   requires: 'quotePosting',
-  run: handle,
+  run: takesPlacement(handle),
+  flags: [IN_FLAG],
   bindings: [
     { mode: 'navigation', chord: 'q', args: '{label}', prefill: true },
     { mode: 'navigation', chord: 'Shift+c', args: '' },

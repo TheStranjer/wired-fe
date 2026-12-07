@@ -11,6 +11,7 @@
 import { carries } from './available';
 import type { ArgumentChoice, ChoiceContext } from './choiceTypes';
 import type { Described, Provider } from './complete';
+import { withoutFlags } from './flagChoices';
 import type { CommandDefinition, Registry } from './types';
 import { compareWords, wordsOf } from '../lib/words';
 
@@ -38,7 +39,7 @@ type Called = {
  * (after `/as <account>`) and the words behind it. Null when that word is no
  * registered command, or is a `//literal`.
  */
-function calledBy(registry: Registry, words: readonly string[]): Called | null {
+export function calledBy(registry: Registry, words: readonly string[]): Called | null {
   const rest = words[0]?.toLowerCase() === AS_WORD ? words.slice(2) : words;
   const [first = '', ...given] = rest;
   if (!first.startsWith(COMMAND_PREFIX) || first.startsWith(COMMAND_PREFIX.repeat(2))) {
@@ -55,8 +56,19 @@ function choicesAfter(
   context: ChoiceContext,
 ): readonly ArgumentChoice[] {
   const called = calledBy(registry, wordsOf(before));
-  const choices = called?.definition.choices?.(called.given, context) ?? [];
+  const given = withoutFlags(called?.definition.flags ?? [], called?.given ?? []);
+  const choices = called?.definition.choices?.(given, context) ?? [];
   return choices.filter((one) => carries(one.requires, context.capabilities));
+}
+
+/** The row the suggestion list shows for {@link found}: its word, description and detail; undefined for none. */
+export function rowOf(found: ArgumentChoice | undefined): Described | undefined {
+  if (found === undefined) {
+    return undefined;
+  }
+  const { word, description, detail } = found;
+  const row = { word, label: word, description };
+  return detail === undefined ? row : { ...row, detail };
 }
 
 /**
@@ -83,13 +95,7 @@ export function argumentProvider(registry: Registry, context: ChoiceContext): Pr
         .toSorted(compareWords);
     },
     describe: (candidate, before = ''): Described | undefined => {
-      const found = choicesAfter(registry, before, context).find((one) => one.word === candidate);
-      if (found === undefined) {
-        return undefined;
-      }
-      const { word, description, detail } = found;
-      const row = { word, label: word, description };
-      return detail === undefined ? row : { ...row, detail };
+      return rowOf(choicesAfter(registry, before, context).find((one) => one.word === candidate));
     },
     bare: true,
   };

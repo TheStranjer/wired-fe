@@ -15,6 +15,7 @@ import { postingAccount } from '../../state/postingAccount';
 import { activeAccount } from '../../state/selectors';
 import { activeWindow } from '../../windows/model';
 import { accountWindowRun } from '../openWindowRun';
+import { IN_FLAG } from '../placementFlag';
 import { tmuxBindings } from '../tmuxBindings';
 import type { CommandContext, CommandDefinition } from '../types';
 
@@ -43,4 +44,5 @@ export const command: CommandDefinition = {
   run: openFor(posting),
   runAs: async (account, args, context) => await openFor(() => account)(args, context),
   bindings: tmuxBindings('Shift+b', ''),
+  flags: [IN_FLAG],
 };

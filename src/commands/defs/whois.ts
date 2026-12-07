@@ -24,6 +24,7 @@ import { activeWindow } from '../../windows/model';
 import { EDIT_WORD, openProfileEditor } from '../editProfile';
 import { placedRun } from '../openWindowRun';
 import { OK, fail } from '../outcome';
+import { IN_FLAG } from '../placementFlag';
 import { resolveAccountTarget } from '../targets';
 import { tmuxBindings } from '../tmuxBindings';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
@@ -81,4 +82,5 @@ export const command: CommandDefinition = {
     ...tmuxBindings('Shift+e', EDIT_WORD),
     { mode: 'navigation', chord: 'w e', args: EDIT_WORD },
   ],
+  flags: [IN_FLAG],
 };

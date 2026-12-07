@@ -14,6 +14,7 @@ import { t } from '../../i18n/translate';
 import { homeWindowOpen } from '../../state/homeWindow';
 import { postStatus } from '../../state/postStatus';
 import { accountWindowRun } from '../openWindowRun';
+import { IN_FLAG } from '../placementFlag';
 import type { CommandDefinition } from '../types';
 
 /** The `/home` definition. */
@@ -26,4 +27,5 @@ export const command: CommandDefinition = {
     return t('commands.defs.home.summary');
   },
   run: accountWindowRun(homeWindowOpen, { postsText: postStatus }),
+  flags: [IN_FLAG],
 };

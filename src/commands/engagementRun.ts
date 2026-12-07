@@ -6,7 +6,7 @@
  * `/as` the post is first found on that account's instance.
  */
 
-import { placedRun } from './openWindowRun';
+import { placedRun, takesPlacement } from './openWindowRun';
 import { OK, fail } from './outcome';
 import { printedLabel } from './statusLabel';
 import { type StatusTarget, resolveStatusTarget } from './targets';
@@ -124,6 +124,8 @@ export function engagementRun(as: StoredAccount | null = null): CommandDefinitio
     return await open(context, { target: target.value, tab, as });
   });
   // A step stays in its pane, so it is taken before placement applies.
-  return async (args, context) =>
-    (as === null ? stepped(args, context) : null) ?? (await placed(args, context));
+  return takesPlacement(
+    async (args, context) =>
+      (as === null ? stepped(args, context) : null) ?? (await placed(args, context)),
+  );
 }

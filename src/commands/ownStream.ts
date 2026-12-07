@@ -5,6 +5,7 @@
  * open a bound composer, rather than post, when they were given no text.
  */
 
+import { IN_FLAG } from './placementFlag';
 import type { CommandContext } from './types';
 import type { CreatedStatus } from '../api/schemas/scheduledStatus';
 import { statusesAction } from '../state/pageActions';
@@ -21,7 +22,7 @@ const FEED_KINDS: ReadonlySet<WindowKind> = new Set<WindowKind>([
 ]);
 
 /** Text that is only a `--in` flag, with or without its word: it asks for the composer, not a post. */
-const FLAG_ONLY = /^--in(?:\s+\S+)?$/u;
+const FLAG_ONLY = new RegExp(String.raw`^${IN_FLAG.flag}(?:\s+\S+)?$`, 'u');
 
 /** Whether {@link text} asks for a composer: nothing, or only a `--in` flag. */
 export function wantsComposer(text: string): boolean {

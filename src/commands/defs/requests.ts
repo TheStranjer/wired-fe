@@ -4,6 +4,8 @@
  */
 
 import { t } from '../../i18n/translate';
+import { takesPlacement } from '../openWindowRun';
+import { IN_FLAG } from '../placementFlag';
 import { requestsRun } from '../requestsRun';
 import { tmuxBindings } from '../tmuxBindings';
 import type { CommandDefinition } from '../types';
@@ -17,6 +19,7 @@ export const command: CommandDefinition = {
   get summary(): string {
     return t('commands.defs.requests.summary');
   },
-  run: async (args, context) => await requestsRun(args, context),
+  run: takesPlacement(async (args, context) => await requestsRun(args, context)),
   bindings: tmuxBindings('Shift+r', ''),
+  flags: [IN_FLAG],
 };

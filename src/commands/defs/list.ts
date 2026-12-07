@@ -7,9 +7,10 @@
  */
 import { t } from '../../i18n/translate';
 import { listUsage } from '../listContext';
-import { listDelete, listNew, listOpen, listRename } from '../listManage';
+import { REPLIES_FLAG, listDelete, listNew, listOpen, listRename } from '../listManage';
 import { listMembership } from '../listMembership';
 import { placedRun } from '../openWindowRun';
+import { IN_FLAG } from '../placementFlag';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
 import { splitFirstWord } from '../words';
 
@@ -49,6 +50,7 @@ export const command: CommandDefinition = {
     return t('commands.defs.list.summary');
   },
   run,
+  flags: [IN_FLAG, REPLIES_FLAG],
   runAs: async (account, args, context) =>
     await run(args, { ...context, asAccountKey: account.key }),
 };

@@ -27,10 +27,11 @@ import { composerWindowFor } from '../../state/composerWindow';
 import type { Placement } from '../../state/placement';
 import { windowId } from '../../windows/model';
 import { editFields } from '../editFields';
-import { openReplyWindow, splitPlacement } from '../openWindowRun';
+import { openReplyWindow, splitPlacement, takesPlacement } from '../openWindowRun';
 import { OK, fail } from '../outcome';
 import { wantsComposer } from '../ownStream';
 import { resolveOwnStatusTarget } from '../ownTarget';
+import { IN_FLAG } from '../placementFlag';
 import { printedLabel } from '../statusLabel';
 import type { StatusTarget } from '../targets';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
@@ -115,6 +116,7 @@ export const command: CommandDefinition = {
     return t('commands.defs.edit.summary');
   },
   requires: 'editing',
-  run: async (args, context) => await handle(args, context),
+  run: takesPlacement(async (args, context) => await handle(args, context)),
   bindings: [{ mode: 'navigation', chord: 'e', args: '{label}', prefill: true }],
+  flags: [IN_FLAG],
 };

@@ -26,7 +26,7 @@ import { withPostLanguage } from '../../state/postLanguage';
 import { sessionFor } from '../../state/selectors';
 import type { WindowState } from '../../windows/model';
 import { NOT_LOGGED_IN, OK, fail } from '../outcome';
-import { splitLanguage } from '../postLanguageFlag';
+import { LANG_FLAG, splitLanguage } from '../postLanguageFlag';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
 import { splitFirstWord } from '../words';
 
@@ -166,4 +166,5 @@ export const command: CommandDefinition = {
     return t('commands.defs.dm.summary');
   },
   run: handle,
+  flags: [LANG_FLAG],
 };
