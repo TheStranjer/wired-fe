@@ -3,6 +3,12 @@
  * `h:mm:ss`). A port of Wired Droid's `TrackLength`. Pure helpers only.
  */
 
+/** Lengths below this are seconds: some scrobblers send seconds, and no listen is under ten seconds long. */
+const SECONDS_BELOW = 10_000;
+
+/** The shortest length the scrobble form accepts; anything shorter would be read as seconds. */
+export const MIN_LENGTH_MS = 10_000;
+
 /** One part of a typed length: digits and nothing else. */
 const DIGITS = /^\d+$/u;
 
@@ -35,7 +41,16 @@ export function parseLength(text: string): number | null {
   return wellFormed ? parts.reduce((total, part) => total * 60 + Number(part), 0) * 1000 : null;
 }
 
-/** Whether the form accepts {@link text}: blank (unknown) or a readable length. */
+/** Whether the form accepts {@link text}: blank (unknown) or a readable length of at least {@link MIN_LENGTH_MS}. */
 export function isValidLength(text: string): boolean {
-  return text.trim() === '' || parseLength(text) !== null;
+  const ms = parseLength(text);
+  return text.trim() === '' || (ms !== null && ms >= MIN_LENGTH_MS);
+}
+
+/** A server's `length` in milliseconds: null when absent, zero or less; read as seconds below 10000. */
+export function normalizeLengthMs(length: number | null): number | null {
+  if (length === null || length <= 0) {
+    return null;
+  }
+  return length < SECONDS_BELOW ? length * 1000 : length;
 }

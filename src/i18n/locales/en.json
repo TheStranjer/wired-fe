@@ -1712,7 +1712,7 @@
       "artist_missing_spotify": "Spotify doesn't share the artist — fill it in.",
       "form_label": "Scrobble",
       "length": "Length",
-      "length_error": "Use ss, m:ss or h:mm:ss.",
+      "length_error": "Use ss, m:ss or h:mm:ss, at least 0:10.",
       "link": "Link",
       "link_error": "A link starts with http:// or https://",
       "log_label": "scrobble messages",

@@ -10,6 +10,7 @@
 import * as v from 'valibot';
 
 import { type Account, AccountSchema } from './account';
+import { normalizeLengthMs } from '../../lib/trackLength';
 
 /** One listen of an account, as WiredFE models it. */
 export type Scrobble = {
@@ -18,7 +19,10 @@ export type Scrobble = {
   readonly title: string;
   readonly artist: string | null;
   readonly album: string | null;
-  /** The track's length in milliseconds. */
+  /**
+   * The track's length in milliseconds; null when unknown. A server's `length`
+   * below 10000 is read as seconds, as some scrobblers send seconds.
+   */
   readonly lengthMs: number | null;
   readonly externalLink: string | null;
   /** The name of the app the listen was played in. */
@@ -48,7 +52,7 @@ export const ScrobbleSchema: v.GenericSchema<unknown, Scrobble> = v.pipe(
   ScrobbleWireSchema,
   v.transform(({ length, external_link, externalLink, source, created_at, ...scrobble }) => ({
     ...scrobble,
-    lengthMs: length,
+    lengthMs: normalizeLengthMs(length),
     externalLink: external_link ?? externalLink,
     source: source === null || source.trim() === '' ? null : source,
     createdAt: created_at,

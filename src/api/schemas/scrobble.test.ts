@@ -62,6 +62,14 @@ describe('the scrobble schema', () => {
   });
 
   it.each([
+    [374, 374_000],
+    [0, null],
+    [243_000, 243_000],
+  ])('reads the wire length %j as %j ms', (length, lengthMs) => {
+    expect(parse({ ...BARE, length }).lengthMs).toBe(lengthMs);
+  });
+
+  it.each([
     [{ external_link: 'https://a.example', externalLink: 'https://b.example' }, 'a'],
     [{ external_link: null, externalLink: 'https://b.example' }, 'b'],
   ])('prefers external_link when set: %o', (links, host) => {
