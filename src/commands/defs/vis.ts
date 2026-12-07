@@ -21,6 +21,7 @@ import type { Capabilities } from '../../capabilities/capabilities';
 import { requireFeature } from '../../capabilities/requireFeature';
 import { availableVisibilities } from '../../capabilities/visibilities';
 import { t } from '../../i18n/translate';
+import { visChoices } from '../audienceChoices';
 import { OK, fail, postOutcome } from '../outcome';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
 import { splitFirstWord } from '../words';
@@ -111,4 +112,5 @@ export const command: CommandDefinition = {
   },
   usageFor,
   run: handle,
+  choices: visChoices,
 };

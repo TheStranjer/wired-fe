@@ -43,16 +43,26 @@ export function choice(
  * where it needs one) are the catalog messages of {@link messages}, read with
  * {@link values} each time they are shown. A word the reader types goes in
  * {@link values} as an argument (`literals(word)`), never as message text.
+ * {@link messages}`.requires` names the backend flags the word needs (see
+ * {@link ArgumentChoice.requires}); the text stays lazy, so a language switch
+ * still redraws it.
  */
 export function messageChoice(
   word: string,
-  messages: { readonly description: MessageKey; readonly detail?: MessageKey | undefined },
+  messages: {
+    readonly description: MessageKey;
+    readonly detail?: MessageKey | undefined;
+    readonly requires?: ArgumentChoice['requires'];
+  },
   values?: MessageValues,
 ): ArgumentChoice {
-  const { description, detail } = messages;
-  return choice(
+  const { description, detail, requires } = messages;
+  const made = choice(
     word,
     () => t(description, values),
     detail === undefined ? undefined : () => t(detail, values),
   );
+  return requires === undefined
+    ? made
+    : Object.defineProperty(made, 'requires', { value: requires, enumerable: true });
 }

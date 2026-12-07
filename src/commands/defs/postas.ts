@@ -16,6 +16,7 @@ import { wordsOf } from '../../lib/words';
 import type { FeedSpec } from '../../state/feeds';
 import { postingLine, postingPatch, postingSetLine } from '../../state/postingDefault';
 import { activeWindow } from '../../windows/model';
+import { postasChoices } from '../accountChoices';
 import type { FlagSpec } from '../choiceTypes';
 import { notSignedInAs } from '../notSignedInAs';
 import { NOT_LOGGED_IN, OK, fail, syncRun } from '../outcome';
@@ -156,6 +157,7 @@ export const command: CommandDefinition = {
     return t('commands.defs.postas.summary');
   },
   run: syncRun(handle),
+  choices: postasChoices,
   flags: FLAGS,
   bindings: [...tmuxBindings('Shift+a', ''), { mode: 'navigation', chord: 'Shift+a', args: '' }],
 };

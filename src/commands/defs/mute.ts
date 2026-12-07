@@ -13,6 +13,7 @@
 
 import { t } from '../../i18n/translate';
 import { accountToggleRun } from '../accountToggle';
+import { muteChoices } from '../muteChoices';
 import type { CommandDefinition } from '../types';
 
 /** The `/mute` definition. */
@@ -25,5 +26,6 @@ export const command: CommandDefinition = {
     return t('commands.defs.mute.summary');
   },
   run: accountToggleRun('mute', 'muted'),
+  choices: muteChoices,
   bindings: [{ mode: 'navigation', chord: 'Shift+m', args: '{label}', prefill: true }],
 };

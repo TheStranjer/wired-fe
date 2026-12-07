@@ -22,6 +22,7 @@ import { wordsOf } from '../../lib/words';
 import { profileWindowOpen } from '../../state/profileWindow';
 import { activeWindow } from '../../windows/model';
 import { EDIT_WORD, openProfileEditor } from '../editProfile';
+import { whoisChoices } from '../lookupChoices';
 import { placedRun } from '../openWindowRun';
 import { OK, fail } from '../outcome';
 import { IN_FLAG } from '../placementFlag';
@@ -82,5 +83,6 @@ export const command: CommandDefinition = {
     ...tmuxBindings('Shift+e', EDIT_WORD),
     { mode: 'navigation', chord: 'w e', args: EDIT_WORD },
   ],
+  choices: whoisChoices,
   flags: [IN_FLAG],
 };
