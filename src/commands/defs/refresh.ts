@@ -9,6 +9,7 @@ import { t } from '../../i18n/translate';
 import { shownPanes } from '../../windows/desktopPanes';
 import { activeDesktop } from '../../windows/desktops';
 import { OK, fail, syncRun } from '../outcome';
+import { refreshChoices } from '../scheduledChoices';
 import { tmuxBindings } from '../tmuxBindings';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
 
@@ -47,4 +48,5 @@ export const command: CommandDefinition = {
   },
   bindings: [...tmuxBindings('r', ''), { mode: 'navigation', chord: 'w r', args: '' }],
   run: syncRun(handle),
+  choices: refreshChoices,
 };

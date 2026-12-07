@@ -80,3 +80,20 @@ export function labelProvider(state: AppState, commands: ReadonlySet<string>): C
     },
   };
 }
+
+/**
+ * {@link provider} that steps aside for the next one when the word at the end
+ * of the line has nothing to offer from it: the first provider that accepts a
+ * word is the only one asked, so a label provider that took every argument of
+ * a post command would keep `/who ` and `/mute alice ` from completing their
+ * own words. A word with text after it (the caret mid-line) is still taken.
+ */
+export function yieldingWhenEmpty(provider: CompletionProvider): CompletionProvider {
+  return {
+    ...provider,
+    accepts: (word, isFirstWord, line = '') =>
+      provider.accepts(word, isFirstWord, line) &&
+      (!line.endsWith(word) ||
+        provider.candidates(word, line.slice(0, line.length - word.length)).length > 0),
+  };
+}

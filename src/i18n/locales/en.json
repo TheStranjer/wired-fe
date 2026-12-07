@@ -157,6 +157,10 @@
     }
   },
   "commands": {
+    "account_choices": {
+      "handle": "Account {number}{active, select, true { (active)} other {}}",
+      "number": "@{handle}{active, select, true { (active)} other {}}"
+    },
     "aliases": "Aliases: {aliases}",
     "already_in_thread": "Already in this thread",
     "bad_duration": "Bad duration: {word}",
@@ -178,6 +182,22 @@
       },
       "account": {
         "active": "Active account: @{handle}",
+        "choices": {
+          "list": {
+            "description": "List the signed-in accounts"
+          },
+          "logout": {
+            "description": "Log out of an account",
+            "detail": "/account {logout} revokes the token and closes the account's windows. Name an account by its number or handle; without one it logs out the active account."
+          },
+          "next": {
+            "description": "Switch to the next account"
+          },
+          "switch": {
+            "description": "Make another account the active one",
+            "detail": "/account {switch} takes an account's number among your signed-in accounts, or its handle."
+          }
+        },
         "logged_out": "Logged out @{handle}",
         "revoke_failed": "Could not revoke the token: {reason}",
         "summary": "List, switch between and log out of accounts",
@@ -542,6 +562,10 @@
         "summary": "Load the next page of older posts"
       },
       "mute": {
+        "choices": {
+          "description": "Mute for {span}",
+          "detail": "Any whole number of minutes, hours or days works, such as 45m, 3h or 14d. Without a duration the mute lasts until you undo it."
+        },
         "summary": "Mute an account",
         "usage": "/mute [target] [duration]"
       },
@@ -676,6 +700,12 @@
         "usage": "/recipients [list | rm '<acct>' | add '<acct>']"
       },
       "refresh": {
+        "choices": {
+          "all": {
+            "description": "Catch up every window shown",
+            "detail": "/refresh {all} catches up every window in a pane or float of this desktop, not only the focused one."
+          }
+        },
         "summary": "Load what the focused window missed; /refresh {all} does every window shown",
         "usage": "/refresh [{all}]"
       },
@@ -704,6 +734,16 @@
       },
       "scheduled": {
         "cancelled": "Cancelled the post scheduled for {time}.",
+        "choices": {
+          "cancel": {
+            "description": "Cancel a scheduled post",
+            "detail": "/scheduled {cancel} '<n>' deletes the scheduled post with that row number. Nothing asks first."
+          },
+          "move": {
+            "description": "Move a scheduled post to another time",
+            "detail": "/scheduled {move} '<n>' '<time>' reschedules the post with that row number, to a date and clock such as 2026-12-05 10:00 or a wait such as +2h."
+          }
+        },
         "no_entry": "No scheduled post number {number}",
         "summary": "List, move or cancel scheduled posts",
         "usage": "/scheduled [cancel '<n>' | move '<n>' '<time>']",
@@ -860,6 +900,26 @@
         "summary": "Close the focused pane; its window stays open (unlike /close)"
       },
       "vis": {
+        "choices": {
+          "direct": {
+            "description": "Only the people mentioned"
+          },
+          "local": {
+            "description": "Only people on your own instance",
+            "detail": "Needs a server that has instance-only posts; others do not list it."
+          },
+          "private": {
+            "description": "Only your followers",
+            "detail": "What Mastodon calls followers-only. /vis {followers} means the same."
+          },
+          "public": {
+            "description": "Everyone, in public timelines too"
+          },
+          "unlisted": {
+            "description": "Everyone, but left out of public timelines",
+            "detail": "Anyone can see the post, but it does not appear in the local or federated timelines."
+          }
+        },
         "report": "New posts are {visibility} by default",
         "summary": "Show or set the default audience, or post one line with an audience",
         "usage": "/vis [public|unlisted|private|direct|local] [text]",
@@ -881,12 +941,39 @@
         "usage": "/vsplit {views}"
       },
       "who": {
+        "choices": {
+          "boosts": {
+            "description": "Who boosted the post"
+          },
+          "favs": {
+            "description": "Who favourited the post"
+          },
+          "reactions": {
+            "description": "Who reacted to the post with an emoji",
+            "detail": "Only servers with emoji reactions have this list."
+          }
+        },
         "not_found": "@{handle}'s server can't find that post",
         "summary": "See who favourited, boosted or reacted to a post",
         "usage": "/who [label] [favs|boosts|reactions]",
         "usage_error": "Usage: {usage}"
       },
       "whois": {
+        "choices": {
+          "edit": {
+            "description": "Edit your own profile",
+            "detail": "/profile {edit} opens the editor of your own profile instead of showing one."
+          },
+          "media": {
+            "description": "Their posts with media"
+          },
+          "posts": {
+            "description": "Their posts"
+          },
+          "replies": {
+            "description": "Their posts and replies"
+          }
+        },
         "summary": "Open an account's profile window; /profile {edit} changes your own",
         "usage": "/whois [label | @user@host] [posts|replies|media] | {edit}"
       },

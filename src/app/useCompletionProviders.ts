@@ -12,9 +12,12 @@
  * the argument of a command that takes a post prefers a label, and a `[` word
  * completes to one anywhere on the line. The languages after `/lang` complete
  * too (WFE-310). The arguments of every command that declares `choices`
- * (WFE-482, WFE-484: `/desktop`, `/mvd`, `/display`, `/focus`, `/swap`, the
- * split and float commands and `/notifications`) complete and are described
- * after those, from the registry the backend can do. Command rows carry their detail, with
+ * (WFE-482, WFE-484, WFE-486: `/desktop`, `/mvd`, `/display`, `/focus`,
+ * `/swap`, the split and float commands, `/notifications`, `/vis`, `/whois`,
+ * `/who`, `/refresh`, `/account`, `/postas`, `/scheduled` and `/mute`) complete
+ * and are described after those, from the registry the backend can do. The
+ * label provider steps aside when it has no label to offer, so the words that
+ * follow a post command's target complete too. Command rows carry their detail, with
  * the keys of the effective keymap (WFE-311). The rows are described when they are
  * shown and the hook follows the language, so a switch redraws them in it.
  */
@@ -44,7 +47,7 @@ import {
   handleProvider,
   tagProvider,
 } from '../views/completionProviders';
-import { labelProvider } from '../views/labelProvider';
+import { labelProvider, yieldingWhenEmpty } from '../views/labelProvider';
 import { withoutReactionWords } from '../views/reactionProviders';
 import { useCustomEmojis } from '../views/useCustomEmojis';
 import { useLists } from '../views/useLists';
@@ -74,7 +77,7 @@ export function useCompletionProviders(searched: HandleSearch, line: string): re
     () => buildKeymap(registry, state.settings.keyOverrides),
     [registry, state.settings.keyOverrides],
   );
-  const labels = labelProvider(state, postTargetWords(registry));
+  const labels = yieldingWhenEmpty(labelProvider(state, postTargetWords(registry)));
   const choices = { capabilities, state };
   return appRegistry().ok
     ? [

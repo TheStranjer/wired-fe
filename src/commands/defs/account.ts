@@ -19,6 +19,7 @@ import { type ApiError, describeApiError } from '../../api/errors';
 import { revokeToken } from '../../api/oauth';
 import { t } from '../../i18n/translate';
 import { wordsOf } from '../../lib/words';
+import { accountCommandChoices } from '../accountChoices';
 import { printAccounts } from '../accountList';
 import { notSignedInAs } from '../notSignedInAs';
 import { NOT_LOGGED_IN, OK, fail } from '../outcome';
@@ -170,6 +171,7 @@ export const command: CommandDefinition = {
     return t('commands.defs.account.summary');
   },
   run: handle,
+  choices: accountCommandChoices,
   bindings: [
     { mode: 'insert', chord: 'Alt+a', args: 'next' },
     { mode: 'navigation', chord: 'a', args: 'next' },

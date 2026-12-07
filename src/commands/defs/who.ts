@@ -8,6 +8,7 @@
 
 import { t } from '../../i18n/translate';
 import { engagementRun } from '../engagementRun';
+import { whoChoices } from '../lookupChoices';
 import { IN_FLAG } from '../placementFlag';
 import type { CommandDefinition } from '../types';
 
@@ -24,5 +25,6 @@ export const command: CommandDefinition = {
   // `/as <account> /who …` reads the lists through that account.
   runAs: async (account, args, context) => await engagementRun(account)(args, context),
   bindings: [{ mode: 'navigation', chord: 'Shift+u', args: '' }],
+  choices: whoChoices,
   flags: [IN_FLAG],
 };
