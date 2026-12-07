@@ -50,7 +50,23 @@
         "revoke_failed": "Das Token konnte nicht widerrufen werden: {reason}",
         "summary": "Konten auflisten, zwischen ihnen wechseln und sich abmelden",
         "usage": "/account [auflisten] | /account wechseln '<n|handle>' | /account weiter | /account abmelden [n|handle]",
-        "usage_error": "Verwendung: {usage}"
+        "usage_error": "Verwendung: {usage}",
+        "choices": {
+          "list": {
+            "description": "Zeige die angemeldeten Konten an"
+          },
+          "logout": {
+            "description": "Von einem Konto abmelden",
+            "detail": "/account {logout} widerruft das Token und schließt die Fenster des Kontos. Nennen Sie ein Konto anhand seiner Nummer oder seines Handles; ohne Angabe wird das aktive Konto abgemeldet."
+          },
+          "next": {
+            "description": "Zum nächsten Konto wechseln"
+          },
+          "switch": {
+            "description": "Ein anderes Konto als aktiv festlegen",
+            "detail": "/account {switch} nimmt die Nummer eines Kontos aus deinen angemeldeten Konten oder dessen Handle."
+          }
+        }
       },
       "as": {
         "posted": "veröffentlicht als @{handle}",
@@ -353,7 +369,11 @@
       },
       "mute": {
         "summary": "Konto stummschalten",
-        "usage": "/stummschalten [target] [duration]"
+        "usage": "/stummschalten [target] [duration]",
+        "choices": {
+          "description": "Stummschalten für {span}",
+          "detail": "Jede ganze Anzahl von Minuten, Stunden oder Tagen funktioniert, z. B. 45m, 3h oder 14d. Ohne Angabe einer Dauer bleibt die Stummschaltung bestehen, bis du sie aufhebst."
+        }
       },
       "mvd": {
         "already_on": "Bereits auf dem Desktop {number}",
@@ -616,7 +636,27 @@
         "summary": "Standardzielgruppe anzeigen oder festlegen, oder eine Zeile mit einer Zielgruppe posten",
         "usage": "/vis [öffentlich|nicht gelistet|privat|direkt|lokal] [text]",
         "usage_error": "Verwendung: {usage}",
-        "usage_for": "/vis [{audiences}] [text]"
+        "usage_for": "/vis [{audiences}] [text]",
+        "choices": {
+          "direct": {
+            "description": "Nur die genannten Personen"
+          },
+          "local": {
+            "description": "Nur Personen auf Ihrer eigenen Instanz",
+            "detail": "Benötigt einen Server, der instanzexklusive Beiträge hat; andere führen ihn nicht auf."
+          },
+          "private": {
+            "description": "Nur deine Follower",
+            "detail": "Was Mastodon „nur für Follower“ nennt. /vis {followers} bedeutet dasselbe."
+          },
+          "public": {
+            "description": "Alle, auch in öffentlichen Timelines"
+          },
+          "unlisted": {
+            "description": "Alle, aber aus öffentlichen Timelines ausgeschlossen",
+            "detail": "Jeder kann den Beitrag sehen, aber er erscheint nicht in den lokalen oder föderierten Timelines."
+          }
+        }
       },
       "vote": {
         "already_voted": "Sie haben bereits abgestimmt.",
@@ -634,7 +674,22 @@
       },
       "whois": {
         "summary": "Öffne das Profilfenster eines Kontos; /profile {edit} ändert dein eigenes Profil",
-        "usage": "/whois [Bezeichnung | @user@host] [Beiträge|Antworten|Medien] | {bearbeiten}"
+        "usage": "/whois [Bezeichnung | @user@host] [Beiträge|Antworten|Medien] | {bearbeiten}",
+        "choices": {
+          "edit": {
+            "description": "Eigenes Profil bearbeiten",
+            "detail": "/profile {edit} öffnet den Editor deines eigenen Profils, anstatt ein Profil anzuzeigen."
+          },
+          "media": {
+            "description": "Ihre Beiträge mit Medien"
+          },
+          "posts": {
+            "description": "Ihre Beiträge"
+          },
+          "replies": {
+            "description": "Ihre Beiträge und Antworten"
+          }
+        }
       },
       "win": {
         "cannot_move": "Dieses Fenster kann dort nicht verschoben werden.",
@@ -654,7 +709,13 @@
       },
       "refresh": {
         "summary": "Lade, was das fokussierte Fenster verpasst hat; /refresh {all} aktualisiert alle angezeigten Fenster",
-        "usage": "/aktualisieren [{all}]"
+        "usage": "/aktualisieren [{all}]",
+        "choices": {
+          "all": {
+            "description": "Alle angezeigten Fenster auf den neuesten Stand bringen",
+            "detail": "/refresh {all} bringt jedes Fenster in einem Pane oder Float dieses Desktops auf den neuesten Stand, nicht nur das fokussierte."
+          }
+        }
       },
       "accept": {
         "summary": "Folgeanfrage akzeptieren",
@@ -682,7 +743,17 @@
         "no_entry": "Kein geplanter Beitrag mit der Nummer {number} gefunden",
         "summary": "Geplante Beiträge auflisten, verschieben oder abbrechen",
         "usage": "/scheduled [abbrechen '<n>' | verschieben '<n>' '<time>']",
-        "usage_error": "Verwendung: {usage}"
+        "usage_error": "Verwendung: {usage}",
+        "choices": {
+          "cancel": {
+            "description": "Geplanten Beitrag abbrechen",
+            "detail": "/scheduled {cancel} '<n>' löscht den geplanten Beitrag mit dieser Zeilennummer. Es wird vorher nichts gefragt."
+          },
+          "move": {
+            "description": "Einen geplanten Beitrag auf eine andere Uhrzeit verschieben",
+            "detail": "/scheduled {move} '<n>' '<time>' setzt den Beitrag mit dieser Zeilennummer neu an ein Datum und eine Uhrzeit wie 2026-12-05 10:00 oder auf eine Wartezeit wie +2h."
+          }
+        }
       },
       "listens": {
         "summary": "Den Hörverlauf eines Kontos öffnen",
@@ -736,7 +807,19 @@
         "not_found": "Der Server von @{handle} kann diesen Beitrag nicht finden",
         "summary": "Ansehen, wer einen Beitrag als Favorit markiert, wer ihn geboostet hat oder wer darauf reagiert hat",
         "usage": "/who [Label] [Favoriten|Boosts|Reaktionen]",
-        "usage_error": "Verwendung: {usage}"
+        "usage_error": "Verwendung: {usage}",
+        "choices": {
+          "boosts": {
+            "description": "Wer hat den Beitrag beworben?"
+          },
+          "favs": {
+            "description": "Wer hat den Beitrag zu den Favoriten hinzugefügt?"
+          },
+          "reactions": {
+            "description": "Wer hat mit einem Emoji auf den Beitrag reagiert?",
+            "detail": "Nur Server mit Emoji-Reaktionen haben diese Liste."
+          }
+        }
       },
       "place": {
         "summary": "Prüfen Sie, ob ein neuerer Leseort vorhanden ist, oder {go} dorthin",
@@ -965,6 +1048,10 @@
         "list": "Antworten an Mitglieder der Liste",
         "none": "Keine Antworten"
       }
+    },
+    "account_choices": {
+      "handle": "Konto {number}{active, select, true { (aktiv)} other {}}",
+      "number": "@{handle}{active, select, true { (aktiv)} other {}}"
     }
   },
   "accounts": {

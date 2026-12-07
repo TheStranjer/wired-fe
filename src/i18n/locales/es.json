@@ -50,7 +50,23 @@
         "revoke_failed": "No se pudo revocar el token: {reason}",
         "summary": "Listar cuentas, cambiar entre ellas y cerrar sesión",
         "usage": "/account [lista] | /account cambiar '<n|handle>' | /account siguiente | /account cerrar_sesión [n|handle]",
-        "usage_error": "Uso: {usage}"
+        "usage_error": "Uso: {usage}",
+        "choices": {
+          "list": {
+            "description": "Enumera las cuentas que han iniciado sesión"
+          },
+          "logout": {
+            "description": "Cerrar sesión de una cuenta",
+            "detail": "/account {logout} revoca el token y cierra las ventanas de la cuenta. Especifique una cuenta por su número o identificador; si no se indica, cierra sesión en la cuenta activa."
+          },
+          "next": {
+            "description": "Cambiar a la siguiente cuenta"
+          },
+          "switch": {
+            "description": "Hacer que otra cuenta sea la activa",
+            "detail": "/account {switch} toma el número de una cuenta entre tus cuentas con sesión iniciada, o su identificador."
+          }
+        }
       },
       "as": {
         "posted": "publicado como @{handle}",
@@ -353,7 +369,11 @@
       },
       "mute": {
         "summary": "Silenciar una cuenta",
-        "usage": "/silenciar [target] [duration]"
+        "usage": "/silenciar [target] [duration]",
+        "choices": {
+          "description": "Silenciar durante {span}",
+          "detail": "Cualquier número entero de minutos, horas o días sirve, por ejemplo 45m, 3h o 14d. Si no se especifica una duración, el silencio dura hasta que lo deshagas."
+        }
       },
       "mvd": {
         "already_on": "Ya en el escritorio {number}",
@@ -616,7 +636,27 @@
         "summary": "Mostrar o establecer la audiencia predeterminada, o publicar una línea con una audiencia",
         "usage": "/vis [público|sin listar|privado|directo|local] [texto]",
         "usage_error": "Uso: {usage}",
-        "usage_for": "/vis [{audiences}] [text]"
+        "usage_for": "/vis [{audiences}] [text]",
+        "choices": {
+          "direct": {
+            "description": "Solo las personas mencionadas"
+          },
+          "local": {
+            "description": "Solo personas de tu propia instancia",
+            "detail": "Necesita un servidor que tenga publicaciones exclusivas de la instancia; otros no lo listan."
+          },
+          "private": {
+            "description": "Solo tus seguidores",
+            "detail": "Lo que Mastodon llama \"solo para seguidores\". /vis {followers} significa lo mismo."
+          },
+          "public": {
+            "description": "Todos, también en las líneas de tiempo públicas"
+          },
+          "unlisted": {
+            "description": "Todos, pero excluidos de las líneas de tiempo públicas",
+            "detail": "Cualquiera puede ver la publicación, pero no aparece en las líneas de tiempo local ni federada."
+          }
+        }
       },
       "vote": {
         "already_voted": "Ya has votado.",
@@ -634,7 +674,22 @@
       },
       "whois": {
         "summary": "Abrir la ventana de perfil de una cuenta; /profile {edit} cambia la tuya",
-        "usage": "/whois [etiqueta | @user@host] [publicaciones|respuestas|medios] | {editar}"
+        "usage": "/whois [etiqueta | @user@host] [publicaciones|respuestas|medios] | {editar}",
+        "choices": {
+          "edit": {
+            "description": "Edita tu propio perfil",
+            "detail": "/profile {edit} abre el editor de tu propio perfil en lugar de mostrar uno."
+          },
+          "media": {
+            "description": "Sus publicaciones con medios"
+          },
+          "posts": {
+            "description": "Sus publicaciones"
+          },
+          "replies": {
+            "description": "Sus publicaciones y respuestas"
+          }
+        }
       },
       "win": {
         "cannot_move": "No se puede mover esta ventana allí",
@@ -654,7 +709,13 @@
       },
       "refresh": {
         "summary": "Carga lo que la ventana enfocada no recibió; /refresh {all} actualiza todas las ventanas mostradas",
-        "usage": "/actualizar [{all}]"
+        "usage": "/actualizar [{all}]",
+        "choices": {
+          "all": {
+            "description": "Poner al día todas las ventanas mostradas",
+            "detail": "/refresh {all} actualiza todas las ventanas en un panel o ventana flotante de este escritorio, no solo la que está enfocada."
+          }
+        }
       },
       "accept": {
         "summary": "Aceptar una solicitud de seguimiento",
@@ -682,7 +743,17 @@
         "no_entry": "No existe la publicación programada número {number}",
         "summary": "Listar, mover o cancelar publicaciones programadas",
         "usage": "/scheduled [cancelar '<n>' | mover '<n>' '<time>']",
-        "usage_error": "Uso: {usage}"
+        "usage_error": "Uso: {usage}",
+        "choices": {
+          "cancel": {
+            "description": "Cancelar una publicación programada",
+            "detail": "/scheduled {cancel} '<n>' elimina la publicación programada con ese número de fila. No pregunta antes."
+          },
+          "move": {
+            "description": "Mover una publicación programada a otra hora",
+            "detail": "/scheduled {move} '<n>' '<time>' reprograma la publicación con ese número de fila, a una fecha y hora como 2026-12-05 10:00 o a una espera como +2h."
+          }
+        }
       },
       "listens": {
         "summary": "Abrir el historial de escucha de una cuenta",
@@ -736,7 +807,19 @@
         "not_found": "El servidor de @{handle} no puede encontrar esa publicación",
         "summary": "Ver quién marcó una publicación como favorita, quién la impulsó (boost) o quién reaccionó a ella",
         "usage": "/who [etiqueta] [favoritos|impulsos|reacciones]",
-        "usage_error": "Uso: {usage}"
+        "usage_error": "Uso: {usage}",
+        "choices": {
+          "boosts": {
+            "description": "¿Quién impulsó la publicación?"
+          },
+          "favs": {
+            "description": "¿Quién marcó la publicación como favorita?"
+          },
+          "reactions": {
+            "description": "¿Quién reaccionó a la publicación con un emoji?",
+            "detail": "Solo los servidores con reacciones de emoji tienen esta lista."
+          }
+        }
       },
       "place": {
         "summary": "Comprueba si hay un lugar de lectura más reciente, o {go} a él",
@@ -965,6 +1048,10 @@
         "list": "Respuestas a los miembros de la lista",
         "none": "Sin respuestas"
       }
+    },
+    "account_choices": {
+      "handle": "Cuenta {number}{active, select, true { (activa)} other {}}",
+      "number": "@{handle}{active, select, true { (activo)} other {}}"
     }
   },
   "accounts": {

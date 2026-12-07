@@ -50,7 +50,23 @@
         "revoke_failed": "トークンを取り消せませんでした: {reason}",
         "summary": "アカウントを一覧表示し、切り替え、ログアウトする",
         "usage": "/account [一覧] | /account 切り替え '<n|handle>' | /account 次へ | /account ログアウト [n|handle]",
-        "usage_error": "使用方法: {usage}"
+        "usage_error": "使用方法: {usage}",
+        "choices": {
+          "list": {
+            "description": "サインインしているアカウントを一覧表示する"
+          },
+          "logout": {
+            "description": "アカウントからログアウトする",
+            "detail": "/account {logout} はトークンを取り消し、アカウントのウィンドウを閉じます。アカウントは番号またはハンドルで指定してください。指定しない場合はアクティブなアカウントからログアウトします。"
+          },
+          "next": {
+            "description": "次のアカウントに切り替える"
+          },
+          "switch": {
+            "description": "別のアカウントをアクティブにする",
+            "detail": "/account {switch} は、サインインしているアカウントの中でのアカウントの番号、またはそのハンドルを受け取ります。"
+          }
+        }
       },
       "as": {
         "posted": "@{handle}として投稿",
@@ -353,7 +369,11 @@
       },
       "mute": {
         "summary": "アカウントをミュート",
-        "usage": "/ミュート [target] [duration]"
+        "usage": "/ミュート [target] [duration]",
+        "choices": {
+          "description": "{span}間ミュート",
+          "detail": "任意の整数の分、時間、または日を指定できます（例: 45m、3h、14d）。期間を指定しない場合、ミュートは手動で解除するまで続きます。"
+        }
       },
       "mvd": {
         "already_on": "すでにデスクトップに{number}があります",
@@ -616,7 +636,27 @@
         "summary": "既定の公開対象を表示または設定する、または公開対象を指定して一行を投稿する",
         "usage": "/vis [公開|未掲載|非公開|ダイレクト|ローカル] [テキスト]",
         "usage_error": "使用法: {usage}",
-        "usage_for": "/vis [{audiences}] [text]"
+        "usage_for": "/vis [{audiences}] [text]",
+        "choices": {
+          "direct": {
+            "description": "言及された人のみ"
+          },
+          "local": {
+            "description": "自分のインスタンスのユーザーのみ",
+            "detail": "インスタンス限定の投稿があるサーバーが必要です; 他のサーバーはそれを一覧に載せません。"
+          },
+          "private": {
+            "description": "フォロワーのみ",
+            "detail": "Mastodonが「フォロワーのみ」と呼ぶものです。/vis {followers} は同じ意味です。"
+          },
+          "public": {
+            "description": "みんな、公開タイムラインでも"
+          },
+          "unlisted": {
+            "description": "全員、ただし公開タイムラインからは除外されます",
+            "detail": "誰でも投稿を見ることができますが、ローカルタイムラインや連合タイムラインには表示されません。"
+          }
+        }
       },
       "vote": {
         "already_voted": "すでに投票済みです。",
@@ -634,7 +674,22 @@
       },
       "whois": {
         "summary": "アカウントのプロフィールウィンドウを開く; /profile {edit} は自分のプロフィールを変更します",
-        "usage": "/whois [ラベル | @user@host] [投稿|返信|メディア] | {編集}"
+        "usage": "/whois [ラベル | @user@host] [投稿|返信|メディア] | {編集}",
+        "choices": {
+          "edit": {
+            "description": "自分のプロフィールを編集する",
+            "detail": "/profile {edit} がプロフィールを表示するのではなく、自分のプロフィールの編集画面を開きます。"
+          },
+          "media": {
+            "description": "彼らのメディア付きの投稿"
+          },
+          "posts": {
+            "description": "彼らの投稿"
+          },
+          "replies": {
+            "description": "彼らの投稿と返信"
+          }
+        }
       },
       "win": {
         "cannot_move": "このウィンドウをそこに移動できません",
@@ -654,7 +709,13 @@
       },
       "refresh": {
         "summary": "フォーカスされたウィンドウが見逃したものを読み込む; /refresh {all} は表示されているすべてのウィンドウを更新します",
-        "usage": "/更新 [{all}]"
+        "usage": "/更新 [{all}]",
+        "choices": {
+          "all": {
+            "description": "表示されているすべてのウィンドウを最新の状態にする",
+            "detail": "/refresh {all} は、このデスクトップのペインまたはフロート内のすべてのウィンドウを更新し、フォーカスされたウィンドウだけでなくすべてに適用します。"
+          }
+        }
       },
       "accept": {
         "summary": "フォローリクエストを承認",
@@ -682,7 +743,17 @@
         "no_entry": "投稿番号 {number} の予定はありません",
         "summary": "スケジュールされた投稿を一覧表示、移動、またはキャンセルする",
         "usage": "/scheduled [キャンセル '<n>' | 移動 '<n>' '<time>']",
-        "usage_error": "使用法: {usage}"
+        "usage_error": "使用法: {usage}",
+        "choices": {
+          "cancel": {
+            "description": "予約投稿をキャンセルする",
+            "detail": "/scheduled {cancel} '<n>' はその行番号のスケジュール投稿を削除します。事前の確認はありません。"
+          },
+          "move": {
+            "description": "スケジュールされた投稿を別の時間に移動する",
+            "detail": "/scheduled {move} '<n>' '<time>' は、その行番号の投稿を再スケジュールします。日時指定（例: 2026-12-05 10:00）や、+2h のような待機指定が可能です。"
+          }
+        }
       },
       "listens": {
         "summary": "アカウントの再生履歴を開く",
@@ -736,7 +807,19 @@
         "not_found": "@{handle}のサーバーはその投稿を見つけられません",
         "summary": "投稿を誰がお気に入りにしたか、誰がブーストしたか、誰がリアクションしたかを確認する",
         "usage": "/who [ラベル] [お気に入り|ブースト|リアクション]",
-        "usage_error": "使用法: {usage}"
+        "usage_error": "使用法: {usage}",
+        "choices": {
+          "boosts": {
+            "description": "誰がこの投稿をブーストしましたか？"
+          },
+          "favs": {
+            "description": "誰が投稿をお気に入りにしましたか？"
+          },
+          "reactions": {
+            "description": "誰が絵文字で投稿にリアクションしましたか？",
+            "detail": "このリストがあるのは絵文字リアクションがあるサーバーのみです。"
+          }
+        }
       },
       "place": {
         "summary": "より新しい閲覧場所があるか確認するか、または{go}してそこに移動する",
@@ -965,6 +1048,10 @@
         "list": "リストのメンバーへの返信",
         "none": "返信がありません"
       }
+    },
+    "account_choices": {
+      "handle": "アカウント {number}{active, select, true { (アクティブ)} other {}}",
+      "number": "@{handle}{active, select, true { (アクティブ)} other {}}"
     }
   },
   "accounts": {
