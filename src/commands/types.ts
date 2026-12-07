@@ -11,7 +11,7 @@
  */
 
 import type { CommandBinding, Keymap } from './bindingTypes';
-import type { ArgumentChoice, ChoiceContext } from './choiceTypes';
+import type { ArgumentChoices, FlagSpec } from './choiceTypes';
 import type { CommandStores } from './storeTypes';
 import type { StoredAccount } from '../accounts/accountStore';
 import type { Capabilities, FeatureFlag } from '../capabilities/capabilities';
@@ -147,9 +147,8 @@ export type CommandDefinition = {
   readonly requires?: FeatureFlag | readonly FeatureFlag[];
   /** The {@link usage} for a backend's capabilities (null: unknown); absent: always {@link usage}. */
   readonly usageFor?: (capabilities: Capabilities | null) => string;
-  /** The words an argument may take (WFE-482), after the {@link given} ones; the provider filters them. */
-  readonly choices?: (
-    given: readonly string[],
-    context: ChoiceContext,
-  ) => readonly ArgumentChoice[];
+  /** The words an argument may take (WFE-482). */
+  readonly choices?: ArgumentChoices;
+  /** The `--flags` its parser reads (WFE-485), which completion offers; absent: none. */
+  readonly flags?: readonly FlagSpec[];
 };

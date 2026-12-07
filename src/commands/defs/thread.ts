@@ -16,6 +16,7 @@
 import { t } from '../../i18n/translate';
 import { placedRun } from '../openWindowRun';
 import { fail, syncRun } from '../outcome';
+import { IN_FLAG } from '../placementFlag';
 import { resolveStatusTarget } from '../targets';
 import { openThreadWindow } from '../threadWindow';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
@@ -37,4 +38,5 @@ export const command: CommandDefinition = {
   },
   run: placedRun(syncRun(handle)),
   bindings: [{ mode: 'navigation', chord: 't', args: '' }],
+  flags: [IN_FLAG],
 };

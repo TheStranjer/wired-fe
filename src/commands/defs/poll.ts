@@ -20,6 +20,7 @@ import { t } from '../../i18n/translate';
 import { formatDuration } from '../../lib/duration';
 import { type Result, err, ok } from '../../lib/result';
 import { capabilitiesFor } from '../../state/selectors';
+import type { FlagSpec } from '../choiceTypes';
 import { fail, postOutcome } from '../outcome';
 import { tokenize } from '../tokenize';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
@@ -33,11 +34,20 @@ const DEFAULT_HOURS = 24;
 /** The hours `--hours` counts, in the seconds the API counts in. */
 const SECONDS_PER_HOUR = 3600;
 
-/** The flag that lets a ballot pick more than one option. */
-const MULTIPLE_FLAG = '--multiple';
+/** `--multiple`: lets a ballot pick more than one option. */
+const MULTIPLE_FLAG: FlagSpec = {
+  flag: '--multiple',
+  description: 'commands.flag_choices.multiple.description',
+  detail: 'commands.flag_choices.multiple.detail',
+};
 
-/** The flag that names the poll's run in hours. */
-const HOURS_FLAG = '--hours';
+/** `--hours N`: the poll's run in hours; a count is free-form, so nothing completes after it. */
+const HOURS_FLAG: FlagSpec = {
+  flag: '--hours',
+  description: 'commands.flag_choices.hours.description',
+  detail: 'commands.flag_choices.hours.detail',
+  values: () => [],
+};
 
 /** The settled poll: the post text, its options, the run and its kind. */
 type PollPlan = {
@@ -72,9 +82,9 @@ function pickArgs(rest: readonly string[]): Result<Picked, string> {
   let hours: number | null = null;
   for (let i = 0; i < rest.length; i += 1) {
     const token = rest[i] ?? '';
-    if (token === MULTIPLE_FLAG) {
+    if (token === MULTIPLE_FLAG.flag) {
       multiple = true;
-    } else if (token === HOURS_FLAG) {
+    } else if (token === HOURS_FLAG.flag) {
       const value = parseHours(rest[i + 1]);
       if (value === null) {
         return err(t('commands.defs.poll.hours_wants'));
@@ -168,4 +178,5 @@ export const command: CommandDefinition = {
     return t('commands.defs.poll.summary');
   },
   run: handle,
+  flags: [MULTIPLE_FLAG, HOURS_FLAG],
 };

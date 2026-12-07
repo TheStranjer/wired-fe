@@ -15,6 +15,7 @@ import { t } from '../../i18n/translate';
 import { accountWindowOpen } from '../../state/accountWindow';
 import { postStatus } from '../../state/postStatus';
 import { accountWindowRun } from '../openWindowRun';
+import { IN_FLAG } from '../placementFlag';
 import type { CommandDefinition } from '../types';
 
 /** The `/local` definition. */
@@ -29,4 +30,5 @@ export const command: CommandDefinition = {
   run: accountWindowRun((account, activeKey) => accountWindowOpen('local', account, activeKey), {
     postsText: postStatus,
   }),
+  flags: [IN_FLAG],
 };

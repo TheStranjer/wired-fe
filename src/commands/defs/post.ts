@@ -8,8 +8,10 @@
  */
 
 import { t } from '../../i18n/translate';
+import { AT_FLAG } from '../atFlag';
 import { fail, postOutcome } from '../outcome';
 import { splitPostFlags } from '../postFlags';
+import { LANG_FLAG } from '../postLanguageFlag';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
 
 /** Read the flags, then post what is left. */
@@ -40,4 +42,5 @@ export const command: CommandDefinition = {
     return t('commands.defs.post.summary');
   },
   run: handle,
+  flags: [AT_FLAG, LANG_FLAG],
 };

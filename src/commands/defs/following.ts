@@ -7,6 +7,7 @@
 
 import { t } from '../../i18n/translate';
 import { followListRun } from '../followListRun';
+import { IN_FLAG } from '../placementFlag';
 import { tmuxBindings } from '../tmuxBindings';
 import type { CommandDefinition } from '../types';
 
@@ -21,4 +22,5 @@ export const command: CommandDefinition = {
   },
   run: followListRun('following'),
   bindings: [...tmuxBindings('<', ''), { mode: 'navigation', chord: 'w <', args: '' }],
+  flags: [IN_FLAG],
 };

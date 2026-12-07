@@ -34,10 +34,11 @@ import { replierFor } from '../../state/replier';
 import { replyDraft, replyFields } from '../../state/replyDraft';
 import { sessionHasFeature } from '../../state/selectors';
 import { windowId } from '../../windows/model';
-import { openReplyWindow, splitPlacement } from '../openWindowRun';
+import { openReplyWindow, splitPlacement, takesPlacement } from '../openWindowRun';
 import { OK, fail } from '../outcome';
 import { addToActiveWindow, wantsComposer } from '../ownStream';
-import { type Languaged, splitLanguage } from '../postLanguageFlag';
+import { IN_FLAG } from '../placementFlag';
+import { LANG_FLAG, type Languaged, splitLanguage } from '../postLanguageFlag';
 import { targetLabel } from '../statusLabel';
 import { type StatusTarget, resolveStatusTarget } from '../targets';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
@@ -128,7 +129,8 @@ export const command: CommandDefinition = {
   get summary(): string {
     return t('commands.defs.reply.summary');
   },
-  run: handle,
+  run: takesPlacement(handle),
+  flags: [IN_FLAG, LANG_FLAG],
   bindings: [
     { mode: 'navigation', chord: 'r', args: '{label}', prefill: true },
     { mode: 'navigation', chord: 'Shift+r', args: '' },

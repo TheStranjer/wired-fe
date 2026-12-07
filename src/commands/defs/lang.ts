@@ -17,13 +17,18 @@ import { parseLanguage } from '../../i18n/parseLanguage';
 import { resolveSource } from '../../i18n/resolveLocale';
 import { SUPPORTED_LOCALES } from '../../i18n/supportedLocales';
 import { t } from '../../i18n/translate';
+import type { FlagSpec } from '../choiceTypes';
 import { AUTO_WORD } from '../languageWords';
 import { OK, fail } from '../outcome';
 import { tmuxBindings } from '../tmuxBindings';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
 
-/** The flag that opens the list of languages instead of naming one. */
-const PICK_FLAG = '--pick';
+/** `--pick`: opens the list of languages instead of naming one. */
+const PICK_FLAG: FlagSpec = {
+  flag: '--pick',
+  description: 'commands.flag_choices.pick.description',
+  detail: 'commands.flag_choices.pick.detail',
+};
 
 /** The language in use and the source that chose it, for the setting {@link language} and this browser. */
 function resolved(language: string | null): ReturnType<typeof resolveSource> {
@@ -85,7 +90,7 @@ async function handle(args: string, context: CommandContext): Promise<CommandOut
   if (word === '') {
     return show(context);
   }
-  if (word === PICK_FLAG) {
+  if (word === PICK_FLAG.flag) {
     return pick(context);
   }
   return word.toLowerCase() === AUTO_WORD ? clear(context) : await choose(word, context);
@@ -102,8 +107,9 @@ export const command: CommandDefinition = {
     return t('commands.defs.lang.summary');
   },
   run: handle,
+  flags: [PICK_FLAG],
   bindings: [
-    ...tmuxBindings('Shift+l', PICK_FLAG),
-    { mode: 'navigation', chord: 'Shift+l', args: PICK_FLAG },
+    ...tmuxBindings('Shift+l', PICK_FLAG.flag),
+    { mode: 'navigation', chord: 'Shift+l', args: PICK_FLAG.flag },
   ],
 };

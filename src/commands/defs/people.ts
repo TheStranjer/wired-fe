@@ -17,8 +17,9 @@ import { activeDesktop } from '../../windows/desktops';
 import { activeWindow } from '../../windows/model';
 import type { WindowState } from '../../windows/model';
 import { paneShowing } from '../../windows/shownPanes';
-import { splitPlacement } from '../openWindowRun';
+import { splitPlacement, takesPlacement } from '../openWindowRun';
 import { OK, fail, syncRun } from '../outcome';
+import { IN_FLAG } from '../placementFlag';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
 
 /**
@@ -81,5 +82,6 @@ export const command: CommandDefinition = {
   get summary(): string {
     return t('commands.defs.people.summary');
   },
-  run: syncRun(handle),
+  run: takesPlacement(syncRun(handle)),
+  flags: [IN_FLAG],
 };

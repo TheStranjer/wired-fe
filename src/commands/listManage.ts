@@ -5,6 +5,8 @@
  * text after its subcommand and refuses with a message, changing nothing, when
  * it is wrong.
  */
+import { messageChoice } from './argumentChoice';
+import type { FlagSpec } from './choiceTypes';
 import {
   actingLists,
   keepLists,
@@ -24,8 +26,19 @@ import { wordsOf } from '../lib/words';
 import { unquoted } from '../state/lists';
 import { listRetitles, listWindowOpen } from '../state/listWindow';
 
+/** `--replies <followed|list|none>`: whose replies the list shows; its words are the {@link REPLIES_POLICIES}. */
+export const REPLIES_FLAG: FlagSpec = {
+  flag: '--replies',
+  description: 'commands.flag_choices.replies.description',
+  detail: 'commands.flag_choices.replies.detail',
+  values: () =>
+    REPLIES_POLICIES.map((policy) =>
+      messageChoice(policy, { description: `commands.flag_choices.replies.${policy}` }),
+    ),
+};
+
 /** A trailing `--replies` and the word after it, if there is one. */
-const TRAILING_REPLIES = /(?:^|\s)--replies(?:\s+(\S+))?\s*$/u;
+const TRAILING_REPLIES = new RegExp(String.raw`(?:^|\s)${REPLIES_FLAG.flag}(?:\s+(\S+))?\s*$`, 'u');
 
 /** The `<title> [--replies <policy>]` of `new` as what the instance is sent. */
 function newFields(text: string): Result<ListFields, CommandOutcome> {

@@ -22,11 +22,14 @@ import { composerIsEmpty } from '../../state/composerActions';
 import { composerWindowOpen } from '../../state/composerWindow';
 import { activeAccount } from '../../state/selectors';
 import { windowId } from '../../windows/model';
+import { AT_FLAG } from '../atFlag';
 import type { CommandBinding } from '../bindingTypes';
 import { placedRun } from '../openWindowRun';
 import { NOT_LOGGED_IN, OK, fail, syncRun } from '../outcome';
 import { parseInput } from '../parseInput';
+import { IN_FLAG } from '../placementFlag';
 import { type PostFlags, splitPostFlags } from '../postFlags';
+import { LANG_FLAG } from '../postLanguageFlag';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
 
 /** `Ctrl+e` while typing, `c` while navigating: both ask for the composer. */
@@ -122,5 +125,6 @@ export const command: CommandDefinition = {
     return t('commands.defs.compose.summary');
   },
   run: placedRun(syncRun(handle)),
+  flags: [IN_FLAG, AT_FLAG, LANG_FLAG],
   bindings: BINDINGS,
 };

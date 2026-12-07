@@ -8,6 +8,7 @@
 import { t } from '../../i18n/translate';
 import { draftsWindowOpen } from '../../state/draftsWindow';
 import { accountWindowRun } from '../openWindowRun';
+import { IN_FLAG } from '../placementFlag';
 import { tmuxBindings } from '../tmuxBindings';
 import type { CommandDefinition } from '../types';
 
@@ -20,4 +21,5 @@ export const command: CommandDefinition = {
   },
   run: accountWindowRun(draftsWindowOpen),
   bindings: tmuxBindings('Shift+d', ''),
+  flags: [IN_FLAG],
 };

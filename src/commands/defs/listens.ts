@@ -8,6 +8,7 @@
 
 import { t } from '../../i18n/translate';
 import { listensRun } from '../listensRun';
+import { IN_FLAG } from '../placementFlag';
 import { tmuxBindings } from '../tmuxBindings';
 import type { CommandDefinition } from '../types';
 
@@ -23,4 +24,5 @@ export const command: CommandDefinition = {
   requires: 'scrobbles',
   run: listensRun(),
   bindings: [...tmuxBindings('Shift+m', ''), { mode: 'navigation', chord: 'w Shift+m', args: '' }],
+  flags: [IN_FLAG],
 };

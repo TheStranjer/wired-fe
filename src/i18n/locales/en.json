@@ -915,6 +915,48 @@
     "feed_reads_none": "~{name} reads none of {sources}",
     "feed_renamed": "Renamed ~{old} to ~{name}",
     "feed_reserved": "\"{name}\" is a /feed word; pick another name",
+    "flag_choices": {
+      "at": {
+        "description": "Schedule the post for a time",
+        "detail": "The time is a date and clock such as 2026-12-05 10:00, or a wait such as +2h. A time that cannot be read, or is too soon, refuses the command."
+      },
+      "clear": {
+        "description": "Forget the default account",
+        "detail": "Forgets the account the active feed posts as, or the global one when the window is no feed."
+      },
+      "global": {
+        "description": "Use the global default, not the feed default",
+        "detail": "Sets, or says, the account that plain text posts as where a window has none of its own, even in a feed that has one."
+      },
+      "hours": {
+        "description": "How long the poll runs, in hours",
+        "detail": "A positive number of hours; without it the poll runs for a day."
+      },
+      "in": {
+        "description": "Where the window opens",
+        "detail": "Places the window it opens. Without it the setting for that kind of window decides, then the default placement."
+      },
+      "lang": {
+        "description": "The language of the post",
+        "detail": "A two-letter language code, or none to send no language. Without it the post takes the default language of the account.",
+        "none": "Send no language"
+      },
+      "multiple": {
+        "description": "Let a ballot pick more than one option",
+        "detail": "Without it a ballot picks exactly one option."
+      },
+      "pick": {
+        "description": "Open the list of languages",
+        "detail": "Opens the menu of languages to choose from, instead of naming one."
+      },
+      "replies": {
+        "description": "Whose replies the list shows",
+        "detail": "Chooses which replies appear in the timeline of the list.",
+        "followed": "Replies to people you follow",
+        "list": "Replies to members of the list",
+        "none": "No replies"
+      }
+    },
     "follow_list_usage": "Usage: {usage}",
     "follow_requested": "follow requested",
     "help_topics": {

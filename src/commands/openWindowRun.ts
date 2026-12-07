@@ -12,6 +12,7 @@
  */
 
 import { NOT_LOGGED_IN, OK, fail } from './outcome';
+import { IN_FLAG } from './placementFlag';
 import { type TextPoster, postIntoWindow } from './postIntoWindow';
 import type { CommandContext, CommandDefinition } from './types';
 import type { StoredAccount } from '../accounts/accountStore';
@@ -30,7 +31,7 @@ import { windowId } from '../windows/model';
 import type { WindowsAction } from '../windows/reducer';
 
 /** A trailing `--in` and the word after it, if there is one. */
-const TRAILING_IN = /(?:^|\s)--in(?:\s+(\S+))?\s*$/u;
+const TRAILING_IN = new RegExp(String.raw`(?:^|\s)${IN_FLAG.flag}(?:\s+(\S+))?\s*$`, 'u');
 
 /** The arguments without their trailing `--in`, and the placement it asked for, if any. */
 export type Placed = { readonly rest: string; readonly placement: Placement | null };
@@ -103,19 +104,37 @@ function placing(context: CommandContext, override: Placement | null): CommandCo
   };
 }
 
+/** The runs that read a trailing `--in`, so the commands that do can be told from those that do not. */
+const PLACING = new WeakSet<CommandDefinition['run']>();
+
+/**
+ * {@link run} marked as one that reads `--in <placement>` with
+ * {@link splitPlacement}, for a command that does so itself; it is returned as
+ * it is. {@link placedRun} does the same for the runs it makes.
+ */
+export function takesPlacement(run: CommandDefinition['run']): CommandDefinition['run'] {
+  PLACING.add(run);
+  return run;
+}
+
+/** Whether {@link run} reads a trailing `--in`, so its command must list {@link IN_FLAG}. */
+export function readsPlacement(run: CommandDefinition['run']): boolean {
+  return PLACING.has(run);
+}
+
 /**
  * {@link run} as a command that takes `--in <placement>` (decision 13): the
  * flag is cut off the arguments and the windows the run opens are placed as
  * it, the kind's setting or the default say.
  */
 export function placedRun(run: CommandDefinition['run']): CommandDefinition['run'] {
-  return async (args, context) => {
+  return takesPlacement(async (args, context) => {
     const placed = splitPlacement(args);
     if (!placed.ok) {
       return fail(placed.error);
     }
     return await run(placed.value.rest, placing(context, placed.value.placement));
-  };
+  });
 }
 
 /** What an account-window command does besides opening its window. */

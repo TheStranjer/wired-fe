@@ -8,6 +8,7 @@ import { accountWindowOpen } from '../../state/accountWindow';
 import { listsAccount } from '../listContext';
 import { placedRun } from '../openWindowRun';
 import { NOT_LOGGED_IN, OK, syncRun } from '../outcome';
+import { IN_FLAG } from '../placementFlag';
 import { tmuxBindings } from '../tmuxBindings';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
 
@@ -37,4 +38,5 @@ export const command: CommandDefinition = {
   runAs: async (account, args, context) =>
     await run(args, { ...context, asAccountKey: account.key }),
   bindings: tmuxBindings('l', ''),
+  flags: [IN_FLAG],
 };
