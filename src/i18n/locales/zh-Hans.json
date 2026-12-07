@@ -1649,7 +1649,7 @@
       "artist": "艺术家",
       "form_label": "记录播放",
       "length": "长度",
-      "length_error": "使用 ss、m:ss 或 h:mm:ss。",
+      "length_error": "使用 ss、m:ss 或 h:mm:ss，至少为 0:10。",
       "link": "链接",
       "link_error": "链接以 http:// 或 https:// 开头",
       "log_label": "记录消息",

@@ -1649,7 +1649,7 @@
       "artist": "アーティスト",
       "form_label": "再生を記録",
       "length": "長さ",
-      "length_error": "ss、m:ss、またはh:mm:ssを使用してください。",
+      "length_error": "ss、m:ss、または h:mm:ss を使用し、少なくとも 0:10 にしてください。",
       "link": "リンク",
       "link_error": "リンクはhttp://またはhttps://で始まります",
       "log_label": "メッセージを記録する",

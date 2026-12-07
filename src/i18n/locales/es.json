@@ -1649,7 +1649,7 @@
       "artist": "Artista",
       "form_label": "Registrar reproducción",
       "length": "Longitud",
-      "length_error": "Usa ss, m:ss o h:mm:ss.",
+      "length_error": "Use ss, m:ss o h:mm:ss, al menos 0:10.",
       "link": "Enlace",
       "link_error": "Un enlace comienza con http:// o https://",
       "log_label": "Registrar mensajes",

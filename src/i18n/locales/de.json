@@ -1649,7 +1649,7 @@
       "artist": "Künstler",
       "form_label": "Wiedergabe erfassen",
       "length": "Länge",
-      "length_error": "Verwenden Sie ss, m:ss oder h:mm:ss.",
+      "length_error": "Verwenden Sie ss, m:ss oder h:mm:ss, mindestens 0:10.",
       "link": "Link",
       "link_error": "Ein Link beginnt mit http:// oder https://",
       "log_label": "Nachrichten aufzeichnen",
