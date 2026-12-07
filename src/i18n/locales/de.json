@@ -923,6 +923,48 @@
         "description": "Ein Fenster, das bereits geöffnet ist",
         "detail": "Benötigt eine Fensternummer, wie z. B. {win} 3, und zeigt dieses Fenster an."
       }
+    },
+    "flag_choices": {
+      "at": {
+        "description": "Plane den Beitrag für eine Zeit.",
+        "detail": "Die Zeit ist ein Datum und eine Uhrzeit wie 2026-12-05 10:00 oder eine Wartezeit wie +2h. Eine Zeit, die nicht gelesen werden kann oder zu früh ist, lehnt den Befehl ab."
+      },
+      "clear": {
+        "description": "Standardkonto vergessen",
+        "detail": "Vergisst das Konto, unter dem der aktive Feed postet, oder das globale Konto, wenn im Fenster kein Feed vorhanden ist."
+      },
+      "global": {
+        "description": "Verwenden Sie die globale Standardeinstellung, nicht die Standardeinstellung des Feeds",
+        "detail": "Legt das Konto fest oder gibt an, als welches Konto Klartextbeiträge gepostet werden, wenn ein Fenster kein eigenes Konto hat, selbst in einem Feed, der eines hat."
+      },
+      "hours": {
+        "description": "Wie lange läuft die Umfrage, in Stunden?",
+        "detail": "Eine positive Anzahl von Stunden; ohne Angabe läuft die Umfrage einen Tag lang."
+      },
+      "in": {
+        "description": "Wo sich das Fenster öffnet",
+        "detail": "Bestimmt die Position des geöffneten Fensters. Ohne diese Angabe gilt die Einstellung für diesen Fenstertyp; fehlt auch diese, wird die Standardplatzierung verwendet."
+      },
+      "lang": {
+        "description": "Die Sprache des Beitrags",
+        "detail": "Ein zweibuchstabiger Sprachcode oder keiner, um keine Sprache zu senden. Wird er nicht angegeben, verwendet der Beitrag die Standardsprache des Kontos.",
+        "none": "Senden Sie keine Sprache."
+      },
+      "multiple": {
+        "description": "Erlauben, dass auf einem Stimmzettel mehrere Optionen ausgewählt werden können",
+        "detail": "Fehlt es, wählt ein Stimmzettel genau eine Option."
+      },
+      "pick": {
+        "description": "Sprachliste öffnen",
+        "detail": "Öffnet das Sprachmenü zur Auswahl, anstatt eine Sprache zu nennen."
+      },
+      "replies": {
+        "description": "Wessen Antworten zeigt die Liste an?",
+        "detail": "Wählt aus, welche Antworten in der Timeline der Liste angezeigt werden.",
+        "followed": "Antworten an Personen, denen du folgst",
+        "list": "Antworten an Mitglieder der Liste",
+        "none": "Keine Antworten"
+      }
     }
   },
   "accounts": {

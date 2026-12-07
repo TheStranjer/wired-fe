@@ -923,6 +923,48 @@
         "description": "Una ventana que ya está abierta",
         "detail": "Necesita un número de ventana, como {win} 3, y muestra esa ventana."
       }
+    },
+    "flag_choices": {
+      "at": {
+        "description": "Programa la publicación para una hora.",
+        "detail": "La hora es una fecha y hora como 2026-12-05 10:00, o una espera como +2h. Una hora que no puede leerse, o que es demasiado pronto, rechaza el comando."
+      },
+      "clear": {
+        "description": "Olvidar la cuenta predeterminada",
+        "detail": "Olvida la cuenta con la que publica el feed activo, o la cuenta global cuando la ventana no muestra ningún feed."
+      },
+      "global": {
+        "description": "Usar el predeterminado global, no el predeterminado del feed",
+        "detail": "Establece, o indica, la cuenta desde la que las publicaciones en texto sin formato aparecen cuando una ventana no tiene la suya propia, incluso en un feed que la tiene."
+      },
+      "hours": {
+        "description": "¿Cuánto tiempo dura la encuesta, en horas?",
+        "detail": "Un número positivo de horas; sin él, la encuesta se ejecuta durante un día."
+      },
+      "in": {
+        "description": "Dónde se abre la ventana",
+        "detail": "Determina la posición de la ventana que abre. Si no se especifica, se aplica la configuración para ese tipo de ventana y, en su defecto, la colocación predeterminada."
+      },
+      "lang": {
+        "description": "El idioma de la publicación",
+        "detail": "Un código de idioma de dos letras, o ninguno para no enviar idioma. Sin él, la publicación toma el idioma predeterminado de la cuenta.",
+        "none": "No envíe ningún idioma."
+      },
+      "multiple": {
+        "description": "Permitir que una boleta seleccione más de una opción",
+        "detail": "Sin esto, una boleta selecciona exactamente una opción."
+      },
+      "pick": {
+        "description": "Abrir la lista de idiomas",
+        "detail": "Abre el menú de idiomas para elegir uno, en lugar de indicar uno."
+      },
+      "replies": {
+        "description": "¿De quién son las respuestas que muestra la lista?",
+        "detail": "Elige qué respuestas aparecen en la cronología de la lista.",
+        "followed": "Respuestas a personas que sigues",
+        "list": "Respuestas a los miembros de la lista",
+        "none": "Sin respuestas"
+      }
     }
   },
   "accounts": {
