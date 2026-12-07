@@ -48,6 +48,7 @@ describe(canSend, () => {
     { title: '   ' },
     { title: 'a'.repeat(256) },
     { length: '1:60' },
+    { length: '9' },
     { length: '1:2:3:4' },
     { length: 'long' },
     { link: 'nope' },

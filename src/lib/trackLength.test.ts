@@ -4,7 +4,13 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import { formatLength, isValidLength, parseLength } from './trackLength';
+import {
+  formatLength,
+  isValidLength,
+  MIN_LENGTH_MS,
+  normalizeLengthMs,
+  parseLength,
+} from './trackLength';
 
 describe(formatLength, () => {
   it.each([
@@ -61,9 +67,33 @@ describe(isValidLength, () => {
     ['', true],
     ['   ', true],
     ['1:30', true],
+    ['3:45', true],
+    ['10', true],
+    ['0:10', true],
+    ['9', false],
+    ['0:09', false],
     ['1:60', false],
     ['soon', false],
   ])('judges "%s" as %s', (text, expected) => {
     expect(isValidLength(text)).toBe(expected);
+  });
+
+  it('accepts exactly the shortest length and nothing below it', () => {
+    expect(parseLength('0:10')).toBe(MIN_LENGTH_MS);
+    expect(normalizeLengthMs(MIN_LENGTH_MS)).toBe(MIN_LENGTH_MS);
+  });
+});
+
+describe(normalizeLengthMs, () => {
+  it.each([
+    [null, null],
+    [0, null],
+    [-5, null],
+    [374, 374_000],
+    [9999, 9_999_000],
+    [10_000, 10_000],
+    [243_000, 243_000],
+  ])('reads %j as %j ms', (length, expected) => {
+    expect(normalizeLengthMs(length)).toBe(expected);
   });
 });

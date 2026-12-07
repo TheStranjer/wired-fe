@@ -81,6 +81,7 @@ describe(ScrobbleWindow, () => {
     ['1:02:03', true],
     ['', true],
     ['3:60', false],
+    ['0:09', false],
     ['three', false],
   ])('reads the length %j', (length, valid) => {
     show();
@@ -89,7 +90,7 @@ describe(ScrobbleWindow, () => {
 
     expect(field('Length')).toHaveAttribute('placeholder', '3:45');
     expect(field('Length')).toHaveAttribute('aria-invalid', String(!valid));
-    expect(screen.queryByText('Use ss, m:ss or h:mm:ss.') === null).toBe(valid);
+    expect(screen.queryByText('Use ss, m:ss or h:mm:ss, at least 0:10.') === null).toBe(valid);
     expect(send().hasAttribute('disabled')).toBe(!valid);
   });
 
