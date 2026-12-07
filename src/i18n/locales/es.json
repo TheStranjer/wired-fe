@@ -335,7 +335,18 @@
         "no_such_command": "No existe tal comando: /{subject}",
         "summary": "Enumera comandos, o muestra ayuda para uno",
         "topics": "Temas: {topics}. Escriba /help '<topic>'.",
-        "usage": "/ayuda [comando | tema]"
+        "usage": "/ayuda [comando | tema]",
+        "choices": {
+          "feeds": {
+            "description": "Cómo funcionan los feeds y sus fuentes"
+          },
+          "layout": {
+            "description": "Paneles, ventanas flotantes, escritorios y las teclas que los mueven"
+          },
+          "sync": {
+            "description": "Cómo funciona el escritorio sincronizado"
+          }
+        }
       },
       "home": {
         "summary": "Abre tu cronología de inicio",
@@ -494,7 +505,17 @@
         "nothing_to_resize": "Nada que redimensionar",
         "summary": "Redimensionar el panel enfocado en puntos porcentuales u establecer su proporción",
         "usage": "/resize ancho|alto +N|-N|N",
-        "usage_error": "Uso: {usage}"
+        "usage_error": "Uso: {usage}",
+        "choices": {
+          "height": {
+            "description": "Redimensionar la altura del panel",
+            "detail": "/resize {height} acepta +N o -N para mover la proporción en N puntos porcentuales, o N para establecerla. Un valor flotante cambia su propia altura en N% del viewport."
+          },
+          "width": {
+            "description": "Redimensionar el ancho del panel",
+            "detail": "/resize {width} acepta +N o -N para mover la proporción en N puntos porcentuales, o N para establecerla. Un float cambia su propio ancho en N% de la ventana de visualización."
+          }
+        }
       },
       "search": {
         "summary": "Buscar cuentas, publicaciones y etiquetas",
@@ -505,7 +526,24 @@
         "no_post": "No hay publicación {label} aquí",
         "summary": "Mover o establecer la publicación seleccionada",
         "usage": "/select siguiente | anterior | primero | último | ninguno | '<label>'",
-        "usage_error": "Uso: {usage}"
+        "usage_error": "Uso: {usage}",
+        "choices": {
+          "first": {
+            "description": "Seleccionar la primera línea"
+          },
+          "last": {
+            "description": "Seleccionar la última línea"
+          },
+          "next": {
+            "description": "Seleccione la siguiente línea"
+          },
+          "none": {
+            "description": "Borrar la selección"
+          },
+          "prev": {
+            "description": "Selecciona la línea anterior"
+          }
+        }
       },
       "set": {
         "listed": "  {key} = {value}  — {description}",
@@ -569,7 +607,34 @@
         "switched_on": "Sincronización: activada",
         "syncing": "Sincronizando…",
         "usage": "/sync | /sync primary '<handle>' | /sync fallback add|rm|up '<handle>' | /sync off | /sync on | /sync now",
-        "usage_error": "Uso: {usage}"
+        "usage_error": "Uso: {usage}",
+        "choices": {
+          "add": {
+            "description": "Agregar una cuenta a las opciones de respaldo"
+          },
+          "fallback": {
+            "description": "Editar las cuentas probadas después de la cuenta principal"
+          },
+          "now": {
+            "description": "Extrae desde el primario y luego empuja de inmediato"
+          },
+          "off": {
+            "description": "Desactivar la sincronización"
+          },
+          "on": {
+            "description": "Activar sincronización"
+          },
+          "primary": {
+            "description": "Selecciona la cuenta que posee el escritorio",
+            "detail": "/sync {primary} '<handle>' convierte una cuenta con sesión iniciada en la principal y activa la sincronización."
+          },
+          "rm": {
+            "description": "Eliminar una cuenta de los fallback"
+          },
+          "up": {
+            "description": "Mover una alternativa más cerca del elemento principal"
+          }
+        }
       },
       "tag": {
         "not_a_hashtag": "No es un hashtag: {input}",
@@ -697,7 +762,22 @@
         "summary": "Cambiar, recorrer, reordenar o listar ventanas (escritorios: /desktop)",
         "unread": "({count, plural, one {{count} sin leer} other {{count} sin leer}})",
         "usage": "/win '<number>' | /win siguiente | /win anterior | /win mover '<number>' | /win lista",
-        "usage_error": "Uso: {usage}"
+        "usage_error": "Uso: {usage}",
+        "choices": {
+          "list": {
+            "description": "Imprima todas las ventanas numeradas."
+          },
+          "move": {
+            "description": "Mover esta ventana a otro número",
+            "detail": "/win {move} '<number>' coloca la ventana enfocada en ese espacio. La ventana 1 es la de estado: nunca se mueve, y nada ocupa su lugar."
+          },
+          "next": {
+            "description": "Ir a la siguiente ventana"
+          },
+          "prev": {
+            "description": "Ir a la ventana anterior"
+          }
+        }
       },
       "followers": {
         "summary": "Lista quién sigue una cuenta",
@@ -771,7 +851,15 @@
       "tab": {
         "no_tabs": "Esta ventana no tiene pestañas",
         "summary": "Recorrer las pestañas de la ventana enfocada",
-        "which": "Di qué camino tomar"
+        "which": "Di qué camino tomar",
+        "choices": {
+          "next": {
+            "description": "Mostrar la siguiente pestaña"
+          },
+          "prev": {
+            "description": "Mostrar la pestaña anterior"
+          }
+        }
       },
       "drafts": {
         "summary": "Enumera tus borradores no enviados"
@@ -796,12 +884,27 @@
         "several": "Varios filtros coinciden con “{phrase}”. Utilice /filters {remove} #'<n>'",
         "summary": "Listar, añadir y eliminar filtros de palabras clave",
         "usage": "/filters [añadir '<phrase>' [--context '<list>'] [--whole] [--expires '<time>'] | eliminar '<phrase>'|#'<n>'] [--in '<placement>']",
-        "usage_error": "Uso: {usage}"
+        "usage_error": "Uso: {usage}",
+        "choices": {
+          "add": {
+            "description": "Agregar un filtro de palabras clave"
+          },
+          "remove": {
+            "description": "Eliminar un filtro por su frase o número",
+            "detail": "/filters {remove} '<phrase>' o #'<n>' lo elimina. El número es el que enumera /filters."
+          }
+        }
       },
       "jump": {
         "nothing": "No hay nada nuevo a lo que saltar",
         "summary": "Desplazar la ventana enfocada hasta su primer mensaje nuevo",
-        "usage": "/saltar {new}"
+        "usage": "/saltar {new}",
+        "choices": {
+          "new": {
+            "description": "Ir a la primera publicación nueva",
+            "detail": "/jump {new} desplaza la ventana enfocada hasta la primera publicación que llegó debajo de ti."
+          }
+        }
       },
       "who": {
         "not_found": "El servidor de @{handle} no puede encontrar esa publicación",
@@ -823,7 +926,13 @@
       },
       "place": {
         "summary": "Comprueba si hay un lugar de lectura más reciente, o {go} a él",
-        "usage": "/place [{go} [@account]]"
+        "usage": "/place [{go} [@account]]",
+        "choices": {
+          "go": {
+            "description": "Ve directamente a tu lugar de lectura.",
+            "detail": "/place {go} @account va al lugar que el servidor guarda para esa cuenta; por defecto, el de la ventana enfocada."
+          }
+        }
       },
       "list": {
         "summary": "Abrir la cronología de una lista y crear, renombrar, eliminar y rellenar listas",
@@ -851,7 +960,18 @@
         "summary": "Elija a quién va dirigida una respuesta",
         "unknown": "No hay destinatario {acct} en esta respuesta",
         "unsupported": "Este servidor solo puede dirigir una respuesta a través de las @menciones en su texto.",
-        "usage": "/recipients [listar | rm '<acct>' | agregar '<acct>']"
+        "usage": "/recipients [listar | rm '<acct>' | agregar '<acct>']",
+        "choices": {
+          "add": {
+            "description": "Dirige la respuesta a alguien de nuevo"
+          },
+          "list": {
+            "description": "Muestra a todos a dónde puede ir la respuesta"
+          },
+          "rm": {
+            "description": "Dejar a alguien fuera de la respuesta"
+          }
+        }
       }
     },
     "desktop_line": "{label}: {count, plural, one {# panel} other {# paneles}}",
@@ -1052,6 +1172,16 @@
     "account_choices": {
       "handle": "Cuenta {number}{active, select, true { (activa)} other {}}",
       "number": "@{handle}{active, select, true { (activo)} other {}}"
+    },
+    "mode_choices": {
+      "insert": {
+        "description": "Teclas que funcionan mientras escribes",
+        "detail": "El modo Insertar es el modo para escribir. Una tecla vinculada aquí no debe consumir lo que escribes."
+      },
+      "navigation": {
+        "description": "Teclas que funcionan cuando no estás escribiendo",
+        "detail": "El modo de navegación es el que sirve para moverse: una tecla sola puede ejecutar un comando, como hacen j y k."
+      }
     }
   },
   "accounts": {

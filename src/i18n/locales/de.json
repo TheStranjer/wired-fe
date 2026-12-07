@@ -335,7 +335,18 @@
         "no_such_command": "Kein solcher Befehl: /{subject}",
         "summary": "Befehle auflisten oder die Hilfe für einen Befehl anzeigen",
         "topics": "Themen: {topics}. Geben Sie /help '<topic>' ein.",
-        "usage": "/hilfe [Befehl | Thema]"
+        "usage": "/hilfe [Befehl | Thema]",
+        "choices": {
+          "feeds": {
+            "description": "Wie Feeds und ihre Quellen funktionieren"
+          },
+          "layout": {
+            "description": "Bereiche, schwebende Fenster, Desktops und die Tasten, die sie verschieben"
+          },
+          "sync": {
+            "description": "Wie der synchronisierte Schreibtisch funktioniert"
+          }
+        }
       },
       "home": {
         "summary": "Öffne deine Start-Timeline",
@@ -494,7 +505,17 @@
         "nothing_to_resize": "Nichts zum Ändern der Größe",
         "summary": "Die Größe des fokussierten Bereichs um Prozentpunkte ändern oder dessen Anteil festlegen",
         "usage": "/resize Breite|Höhe +N|-N|N",
-        "usage_error": "Verwendung: {usage}"
+        "usage_error": "Verwendung: {usage}",
+        "choices": {
+          "height": {
+            "description": "Die Höhe des Panels ändern",
+            "detail": "/resize {height} akzeptiert +N oder -N, um den Anteil um N Prozentpunkte zu verschieben, oder N, um ihn zu setzen. Eine Fließkommazahl ändert ihre eigene Höhe um N% des Ansichtsfensters."
+          },
+          "width": {
+            "description": "Die Breite des Panels ändern",
+            "detail": "/resize {width} nimmt +N oder -N, um den Anteil um N Prozentpunkte zu verschieben, oder N, um ihn zu setzen. Ein Float ändert seine eigene Breite um N% des Ansichtsbereichs."
+          }
+        }
       },
       "search": {
         "summary": "Konten, Beiträge und Tags durchsuchen",
@@ -505,7 +526,24 @@
         "no_post": "Hier gibt es keinen Beitrag {label}",
         "summary": "Verschiebe oder setze den ausgewählten Beitrag",
         "usage": "/select nächste | vorige | erste | letzte | keine | '<label>'",
-        "usage_error": "Verwendung: {usage}"
+        "usage_error": "Verwendung: {usage}",
+        "choices": {
+          "first": {
+            "description": "Erste Zeile auswählen"
+          },
+          "last": {
+            "description": "Letzte Zeile auswählen"
+          },
+          "next": {
+            "description": "Wählen Sie die nächste Zeile aus"
+          },
+          "none": {
+            "description": "Auswahl löschen"
+          },
+          "prev": {
+            "description": "Vorherige Zeile auswählen"
+          }
+        }
       },
       "set": {
         "listed": "  {key} = {value}  — {description}",
@@ -569,7 +607,34 @@
         "switched_on": "Synchronisierung: aktiviert",
         "syncing": "Wird synchronisiert…",
         "usage": "/sync | /sync primary '<handle>' | /sync fallback add|rm|up '<handle>' | /sync off | /sync on | /sync now",
-        "usage_error": "Verwendung: {usage}"
+        "usage_error": "Verwendung: {usage}",
+        "choices": {
+          "add": {
+            "description": "Ein Konto zu den Fallbacks hinzufügen"
+          },
+          "fallback": {
+            "description": "Bearbeite die nach dem primären Konto versuchten Konten"
+          },
+          "now": {
+            "description": "Vom Primary pullen, dann sofort pushen"
+          },
+          "off": {
+            "description": "Synchronisierung deaktivieren"
+          },
+          "on": {
+            "description": "Synchronisierung einschalten"
+          },
+          "primary": {
+            "description": "Wählen Sie das Konto, das den Schreibtisch besitzt",
+            "detail": "/sync {primary} '<handle>' macht ein angemeldetes Konto zum primären Konto und schaltet die Synchronisierung ein."
+          },
+          "rm": {
+            "description": "Ein Konto aus den Fallbacks entfernen"
+          },
+          "up": {
+            "description": "Fallback näher an die primäre Option verschieben"
+          }
+        }
       },
       "tag": {
         "not_a_hashtag": "Kein Hashtag: {input}",
@@ -697,7 +762,22 @@
         "summary": "Fenster wechseln, durchschalten, neu anordnen oder auflisten (Desktops: /desktop)",
         "unread": "({count, plural, one {{count} ungelesen} other {{count} ungelesen}})",
         "usage": "/win '<number>' | /win nächste | /win vorherige | /win verschiebe '<number>' | /win liste",
-        "usage_error": "Nutzung: {usage}"
+        "usage_error": "Nutzung: {usage}",
+        "choices": {
+          "list": {
+            "description": "Drucken Sie alle Fenster nummeriert."
+          },
+          "move": {
+            "description": "Dieses Fenster auf eine andere Nummer verschieben",
+            "detail": "/win {move} '<number>' setzt das fokussierte Fenster in diesen Slot. Fenster 1 ist das Statusfenster: es bewegt sich nie, und nichts bewegt sich an seine Stelle."
+          },
+          "next": {
+            "description": "Zum nächsten Fenster wechseln"
+          },
+          "prev": {
+            "description": "Zum vorherigen Fenster wechseln"
+          }
+        }
       },
       "followers": {
         "summary": "Auflisten, wer einem Konto folgt",
@@ -771,7 +851,15 @@
       "tab": {
         "no_tabs": "Dieses Fenster hat keine Registerkarten",
         "summary": "Die Tabs des fokussierten Fensters zyklisch durchschalten",
-        "which": "Sag mir, welchen Weg ich nehmen soll"
+        "which": "Sag mir, welchen Weg ich nehmen soll",
+        "choices": {
+          "next": {
+            "description": "Nächsten Tab anzeigen"
+          },
+          "prev": {
+            "description": "Vorherige Registerkarte anzeigen"
+          }
+        }
       },
       "drafts": {
         "summary": "Liste deine nicht gesendeten Entwürfe auf"
@@ -796,12 +884,27 @@
         "several": "Mehrere Filter stimmen mit “{phrase}” überein. Verwenden Sie /filters {remove} #'<n>'",
         "summary": "Schlüsselwortfilter auflisten, hinzufügen und entfernen",
         "usage": "/filters [hinzufügen '<phrase>' [--context '<list>'] [--whole] [--expires '<time>'] | entfernen '<phrase>'|#'<n>'] [--in '<placement>']",
-        "usage_error": "Verwendung: {usage}"
+        "usage_error": "Verwendung: {usage}",
+        "choices": {
+          "add": {
+            "description": "Schlüsselwortfilter hinzufügen"
+          },
+          "remove": {
+            "description": "Einen Filter nach Phrase oder Nummer entfernen",
+            "detail": "/filters {remove} '<phrase>' oder #'<n>' löscht es. Die Nummer ist die, die /filters auflistet."
+          }
+        }
       },
       "jump": {
         "nothing": "Keine neuen Sprungziele vorhanden",
         "summary": "Das fokussierte Fenster zum ersten neuen Beitrag scrollen",
-        "usage": "/springen {new}"
+        "usage": "/springen {new}",
+        "choices": {
+          "new": {
+            "description": "Zum ersten neuen Beitrag scrollen",
+            "detail": "/jump {new} scrollt das fokussierte Fenster zum ersten Beitrag, der unter dir angekommen ist。"
+          }
+        }
       },
       "who": {
         "not_found": "Der Server von @{handle} kann diesen Beitrag nicht finden",
@@ -823,7 +926,13 @@
       },
       "place": {
         "summary": "Prüfen Sie, ob ein neuerer Leseort vorhanden ist, oder {go} dorthin",
-        "usage": "/place [{go} [@account]]"
+        "usage": "/place [{go} [@account]]",
+        "choices": {
+          "go": {
+            "description": "Geh direkt zu deinem Leseplatz.",
+            "detail": "/place {go} @account geht an den Ort, den der Server für dieses Konto speichert; standardmäßig ist es der Ort des fokussierten Fensters."
+          }
+        }
       },
       "list": {
         "summary": "Die Timeline einer Liste öffnen und Listen erstellen, umbenennen, löschen und füllen",
@@ -851,7 +960,18 @@
         "summary": "Wählen Sie, an wen eine Antwort gerichtet ist",
         "unknown": "Kein Empfänger {acct} in dieser Antwort",
         "unsupported": "Dieser Server kann eine Antwort nur über die @Erwähnungen in seinem Text adressieren.",
-        "usage": "/recipients [auflisten | entfernen '<acct>' | hinzufügen '<acct>']"
+        "usage": "/recipients [auflisten | entfernen '<acct>' | hinzufügen '<acct>']",
+        "choices": {
+          "add": {
+            "description": "Adressiere die Antwort noch einmal an jemanden"
+          },
+          "list": {
+            "description": "Zeigen Sie allen, wohin die Antwort gehen kann"
+          },
+          "rm": {
+            "description": "Jemanden aus der Antwort ausschließen"
+          }
+        }
       }
     },
     "desktop_line": "{label}: {count, plural, one {# Bereich} other {# Bereiche}}",
@@ -1052,6 +1172,16 @@
     "account_choices": {
       "handle": "Konto {number}{active, select, true { (aktiv)} other {}}",
       "number": "@{handle}{active, select, true { (aktiv)} other {}}"
+    },
+    "mode_choices": {
+      "insert": {
+        "description": "Tasten, die während der Eingabe funktionieren",
+        "detail": "Der Insert-Modus ist der Modus zum Tippen. Eine hier gebundene Taste darf nicht verschlucken, was du tippst."
+      },
+      "navigation": {
+        "description": "Tasten, die funktionieren, wenn Sie nicht tippen",
+        "detail": "Der Navigationsmodus dient zum Bewegen: Eine einzelne Taste kann einen Befehl ausführen, wie es j und k tun."
+      }
     }
   },
   "accounts": {

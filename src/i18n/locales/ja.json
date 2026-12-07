@@ -335,7 +335,18 @@
         "no_such_command": "そのようなコマンドはありません: /{subject}",
         "summary": "コマンドを一覧表示する、または特定のコマンドのヘルプを表示する",
         "topics": "トピック: {topics}. /help '<topic>' と入力してください.",
-        "usage": "/ヘルプ [コマンド | トピック]"
+        "usage": "/ヘルプ [コマンド | トピック]",
+        "choices": {
+          "feeds": {
+            "description": "フィードとそのソースの仕組み"
+          },
+          "layout": {
+            "description": "ペイン、フロート、デスクトップとそれらを移動させるキー"
+          },
+          "sync": {
+            "description": "同期されたデスクの仕組み"
+          }
+        }
       },
       "home": {
         "summary": "ホームタイムラインを開く",
@@ -494,7 +505,17 @@
         "nothing_to_resize": "サイズを変更するものがありません",
         "summary": "フォーカスされているペインのサイズをパーセンテージポイント単位で変更するか、その比率を設定する",
         "usage": "/resize 幅|高さ +N|-N|N",
-        "usage_error": "使用法: {usage}"
+        "usage_error": "使用法: {usage}",
+        "choices": {
+          "height": {
+            "description": "ペインの高さを変更する",
+            "detail": "/resize {height} は +N または -N を受け取り、割合を N パーセンテージポイント移動させるか、N を指定して設定します。浮動小数点数は自身の高さをビューポートのN%だけ変更します。"
+          },
+          "width": {
+            "description": "ペインの幅を変更する",
+            "detail": "/resize {width} は +N または -N を取り、シェアを N パーセンテージポイント移動させるか、N を指定して設定します。浮動小数点数 (float) は自身の幅をビューポートの N% だけ変更します。"
+          }
+        }
       },
       "search": {
         "summary": "アカウント、投稿、タグを検索",
@@ -505,7 +526,24 @@
         "no_post": "ここに{label}の投稿はありません",
         "summary": "選択した投稿を移動または設定する",
         "usage": "/select 次 | 前 | 先頭 | 末尾 | なし | '<label>'",
-        "usage_error": "使用法: {usage}"
+        "usage_error": "使用法: {usage}",
+        "choices": {
+          "first": {
+            "description": "最初の行を選択"
+          },
+          "last": {
+            "description": "最後の行を選択"
+          },
+          "next": {
+            "description": "次の行を選択してください"
+          },
+          "none": {
+            "description": "選択をクリア"
+          },
+          "prev": {
+            "description": "前の行を選択"
+          }
+        }
       },
       "set": {
         "listed": "  {key} = {value}  — {description}",
@@ -569,7 +607,34 @@
         "switched_on": "同期: オン",
         "syncing": "同期中…",
         "usage": "/sync | /sync primary '<handle>' | /sync fallback add|rm|up '<handle>' | /sync off | /sync on | /sync now",
-        "usage_error": "使用量: {usage}"
+        "usage_error": "使用量: {usage}",
+        "choices": {
+          "add": {
+            "description": "フォールバック用のアカウントを追加する"
+          },
+          "fallback": {
+            "description": "プライマリの後に試されたアカウントを編集する"
+          },
+          "now": {
+            "description": "プライマリからプルして、ただちにプッシュしてください"
+          },
+          "off": {
+            "description": "同期をオフにする"
+          },
+          "on": {
+            "description": "同期をオンにする"
+          },
+          "primary": {
+            "description": "机を持っているアカウントを選択してください",
+            "detail": "/sync {primary} '<handle>' は、サインインしているアカウントをプライマリにして、同期をオンにします。"
+          },
+          "rm": {
+            "description": "フォールバックからアカウントを削除する"
+          },
+          "up": {
+            "description": "フォールバックをプライマリに近づける"
+          }
+        }
       },
       "tag": {
         "not_a_hashtag": "ハッシュタグではありません: {input}",
@@ -697,7 +762,22 @@
         "summary": "ウィンドウを切り替え、順に移動、並べ替える、または一覧表示する（デスクトップ: /desktop）",
         "unread": "({count, plural, one {{count} 未読} other {{count} 未読}})",
         "usage": "/win '<number>' | /win 次へ | /win 前へ | /win 移動 '<number>' | /win 一覧",
-        "usage_error": "使用量: {usage}"
+        "usage_error": "使用量: {usage}",
+        "choices": {
+          "list": {
+            "description": "すべてのウィンドウを番号付きで印刷してください。"
+          },
+          "move": {
+            "description": "このウィンドウを別の番号に移動する",
+            "detail": "/win {move} '<number>' はフォーカスのあるウィンドウをそのスロットに移動します。ウィンドウ1はステータスウィンドウです: それは決して移動せず、その場所に何も移動してきません。"
+          },
+          "next": {
+            "description": "次のウィンドウに移動"
+          },
+          "prev": {
+            "description": "前のウィンドウに移動"
+          }
+        }
       },
       "followers": {
         "summary": "アカウントをフォローしているユーザーを一覧表示する",
@@ -771,7 +851,15 @@
       "tab": {
         "no_tabs": "このウィンドウにはタブがありません",
         "summary": "フォーカス中のウィンドウのタブを切り替える",
-        "which": "どちらに行けばいいか教えてください"
+        "which": "どちらに行けばいいか教えてください",
+        "choices": {
+          "next": {
+            "description": "次のタブを表示"
+          },
+          "prev": {
+            "description": "前のタブを表示"
+          }
+        }
       },
       "drafts": {
         "summary": "未送信の下書きを一覧で表示してください"
@@ -796,12 +884,27 @@
         "several": "いくつかのフィルターが “{phrase}” と一致します。/filters {remove} #'<n>' を使用してください",
         "summary": "キーワードフィルターの一覧表示、追加、削除",
         "usage": "/filters [追加 '<phrase>' [--context '<list>'] [--whole] [--expires '<time>'] | 削除 '<phrase>'|#'<n>'] [--in '<placement>']",
-        "usage_error": "使用法: {usage}"
+        "usage_error": "使用法: {usage}",
+        "choices": {
+          "add": {
+            "description": "キーワードフィルターを追加"
+          },
+          "remove": {
+            "description": "フレーズまたは番号でフィルターを削除する",
+            "detail": "/filters {remove} '<phrase>' または #'<n>' で削除します。番号は /filters が一覧表示するものです。"
+          }
+        }
       },
       "jump": {
         "nothing": "移動できる新しい項目はありません",
         "summary": "フォーカスされているウィンドウを最初の新しい投稿までスクロールする",
-        "usage": "/ジャンプ {new}"
+        "usage": "/ジャンプ {new}",
+        "choices": {
+          "new": {
+            "description": "最初の新しい投稿へスクロール",
+            "detail": "/jump {new} はフォーカスされたウィンドウを、あなたの下に届いた最初の投稿までスクロールします。"
+          }
+        }
       },
       "who": {
         "not_found": "@{handle}のサーバーはその投稿を見つけられません",
@@ -823,7 +926,13 @@
       },
       "place": {
         "summary": "より新しい閲覧場所があるか確認するか、または{go}してそこに移動する",
-        "usage": "/place [{go} [@account]]"
+        "usage": "/place [{go} [@account]]",
+        "choices": {
+          "go": {
+            "description": "まっすぐ読書する場所へ行ってください。",
+            "detail": "/place {go} @account はサーバーがそのアカウントのために保持している場所に移動します。既定ではフォーカスされているウィンドウの場所です。"
+          }
+        }
       },
       "list": {
         "summary": "リストのタイムラインを開き、リストを作成、名前を変更、削除し、リストに項目を追加する",
@@ -851,7 +960,18 @@
         "summary": "返信の宛先を選択してください",
         "unknown": "この返信には受信者 {acct} がいません",
         "unsupported": "このサーバーはテキスト内の@メンションを通じてしか返信を指定できません。",
-        "usage": "/recipients [一覧 | 削除 '<acct>' | 追加 '<acct>']"
+        "usage": "/recipients [一覧 | 削除 '<acct>' | 追加 '<acct>']",
+        "choices": {
+          "add": {
+            "description": "返信をもう一度誰かに宛ててください"
+          },
+          "list": {
+            "description": "返信が送信される先を全員に示してください"
+          },
+          "rm": {
+            "description": "返信から誰かを除外する"
+          }
+        }
       }
     },
     "desktop_line": "{label}: {count, plural, one {# ペイン} other {# ペイン}}",
@@ -1052,6 +1172,16 @@
     "account_choices": {
       "handle": "アカウント {number}{active, select, true { (アクティブ)} other {}}",
       "number": "@{handle}{active, select, true { (アクティブ)} other {}}"
+    },
+    "mode_choices": {
+      "insert": {
+        "description": "入力中に使えるキー",
+        "detail": "Insertモードは文字を入力するためのモードです。ここで割り当てられたキーは、入力した内容を無視してはいけません。"
+      },
+      "navigation": {
+        "description": "入力していないときに動作するキー",
+        "detail": "ナビゲーションモードは移動のためのモードです：単独のキーでコマンドを実行できます。j や k がそのように動作します。"
+      }
     }
   },
   "accounts": {

@@ -335,7 +335,18 @@
         "no_such_command": "没有这样的命令: /{subject}",
         "summary": "列出命令，或显示某个命令的帮助",
         "topics": "主题: {topics}. 输入 /help '<topic>'.",
-        "usage": "/帮助 [命令 | 主题]"
+        "usage": "/帮助 [命令 | 主题]",
+        "choices": {
+          "feeds": {
+            "description": "订阅源及其来源的工作原理"
+          },
+          "layout": {
+            "description": "窗格、浮动窗口、桌面，以及移动它们的按键"
+          },
+          "sync": {
+            "description": "同步桌面如何工作"
+          }
+        }
       },
       "home": {
         "summary": "打开你的首页时间线",
@@ -494,7 +505,17 @@
         "nothing_to_resize": "没有可调整大小的内容",
         "summary": "按百分点调整焦点窗格的大小，或设置其占比",
         "usage": "/resize 宽度|高度 +N|-N|N",
-        "usage_error": "用法: {usage}"
+        "usage_error": "用法: {usage}",
+        "choices": {
+          "height": {
+            "description": "调整窗格的高度",
+            "detail": "/resize {height} 接受 +N 或 -N 将该份额移动 N 个百分点，或接受 N 来设置它。浮点数将自身的高度改变为视口的 N%。"
+          },
+          "width": {
+            "description": "调整面板的宽度",
+            "detail": "/resize {width} 接受 +N 或 -N 来将份额移动 N 个百分点，或接受 N 来设置其值。浮点数 (float) 会将其自身的宽度改变为视口的 N%。"
+          }
+        }
       },
       "search": {
         "summary": "搜索帐户、帖子和标签",
@@ -505,7 +526,24 @@
         "no_post": "这里没有{label}的帖子",
         "summary": "移动或设置所选帖子",
         "usage": "/select 下一个 | 上一个 | 第一个 | 最后一个 | 无 | '<label>'",
-        "usage_error": "用法: {usage}"
+        "usage_error": "用法: {usage}",
+        "choices": {
+          "first": {
+            "description": "选择第一行"
+          },
+          "last": {
+            "description": "选择最后一行"
+          },
+          "next": {
+            "description": "请选择下一行"
+          },
+          "none": {
+            "description": "清除选择"
+          },
+          "prev": {
+            "description": "选择上一行"
+          }
+        }
       },
       "set": {
         "listed": "  {key} = {value}  — {description}",
@@ -569,7 +607,34 @@
         "switched_on": "同步: 已开启",
         "syncing": "正在同步…",
         "usage": "/sync | /sync primary '<handle>' | /sync fallback add|rm|up '<handle>' | /sync off | /sync on | /sync now",
-        "usage_error": "使用: {usage}"
+        "usage_error": "使用: {usage}",
+        "choices": {
+          "add": {
+            "description": "将账户添加到回退列表"
+          },
+          "fallback": {
+            "description": "编辑在主账户之后尝试的账户"
+          },
+          "now": {
+            "description": "从主服务器拉取，然后立即推送"
+          },
+          "off": {
+            "description": "关闭同步"
+          },
+          "on": {
+            "description": "开启同步"
+          },
+          "primary": {
+            "description": "选择拥有该桌子的账户",
+            "detail": "/sync {primary} '<handle>' 将已登录的账户设为主账户并开启同步。"
+          },
+          "rm": {
+            "description": "从回退（fallback）中移除账户"
+          },
+          "up": {
+            "description": "将回退项移近主项"
+          }
+        }
       },
       "tag": {
         "not_a_hashtag": "不是话题标签: {input}",
@@ -697,7 +762,22 @@
         "summary": "切换、循环、重新排列或列出窗口（桌面：/desktop）",
         "unread": "({count, plural, one {{count} 未读} other {{count} 未读}})",
         "usage": "/win '<number>' | /win 下一个 | /win 上一个 | /win 移动 '<number>' | /win 列表",
-        "usage_error": "使用量: {usage}"
+        "usage_error": "使用量: {usage}",
+        "choices": {
+          "list": {
+            "description": "请打印所有窗口并编号。"
+          },
+          "move": {
+            "description": "将此窗口移动到另一个编号",
+            "detail": "/win {move} '<number>' 将焦点窗口放到该槽位。窗口1是状态窗口：它永远不会移动，也不会有任何窗口移动到它的位置。"
+          },
+          "next": {
+            "description": "转到下一个窗口"
+          },
+          "prev": {
+            "description": "转到上一个窗口"
+          }
+        }
       },
       "followers": {
         "summary": "列出关注该账户的人",
@@ -771,7 +851,15 @@
       "tab": {
         "no_tabs": "此窗口没有标签页",
         "summary": "循环切换已聚焦窗口的标签页",
-        "which": "告诉我该往哪走"
+        "which": "告诉我该往哪走",
+        "choices": {
+          "next": {
+            "description": "显示下一个选项卡"
+          },
+          "prev": {
+            "description": "显示上一个标签页"
+          }
+        }
       },
       "drafts": {
         "summary": "列出您未发送的草稿"
@@ -796,12 +884,27 @@
         "several": "有多个过滤器与“{phrase}”匹配。使用 /filters {remove} #'<n>'",
         "summary": "列出、添加和删除关键字过滤器",
         "usage": "/filters [添加 '<phrase>' [--context '<list>'] [--whole] [--expires '<time>'] | 删除 '<phrase>'|#'<n>'] [--in '<placement>']",
-        "usage_error": "用法: {usage}"
+        "usage_error": "用法: {usage}",
+        "choices": {
+          "add": {
+            "description": "添加关键词过滤器"
+          },
+          "remove": {
+            "description": "按短语或编号删除筛选器",
+            "detail": "/filters {remove} '<phrase>' 或 #'<n>' 会删除它。数字是 /filters 列表中显示的那个。"
+          }
+        }
       },
       "jump": {
         "nothing": "没有新的可跳转项",
         "summary": "将焦点窗口滚动到第一个新帖子",
-        "usage": "/跳转 {new}"
+        "usage": "/跳转 {new}",
+        "choices": {
+          "new": {
+            "description": "滚动到第一个新帖子",
+            "detail": "/jump {new} 将焦点窗口滚动到到达你下面的第一条帖子。"
+          }
+        }
       },
       "who": {
         "not_found": "@{handle}的服务器找不到该帖子",
@@ -823,7 +926,13 @@
       },
       "place": {
         "summary": "检查是否有更新的阅读位置，或{go}前往它",
-        "usage": "/place [{go} [@account]]"
+        "usage": "/place [{go} [@account]]",
+        "choices": {
+          "go": {
+            "description": "直接去你的阅读地点。",
+            "detail": "/place {go} @account 转到服务器为该帐户保存的位置，默认是当前有焦点的窗口的位置。"
+          }
+        }
       },
       "list": {
         "summary": "打开列表的时间线，并创建、重命名、删除和填充列表",
@@ -851,7 +960,18 @@
         "summary": "选择回复的收件人",
         "unknown": "此回复中没有收件人 {acct}",
         "unsupported": "该服务器只能通过文本中的@提及来发送回复。",
-        "usage": "/recipients [列出 | 删除 '<acct>' | 添加 '<acct>']"
+        "usage": "/recipients [列出 | 删除 '<acct>' | 添加 '<acct>']",
+        "choices": {
+          "add": {
+            "description": "请再次将回复发给某人"
+          },
+          "list": {
+            "description": "向所有人显示回复可以发送到哪里"
+          },
+          "rm": {
+            "description": "在回复中排除某人"
+          }
+        }
       }
     },
     "desktop_line": "{label}: {count, plural, one {# 窗格} other {# 窗格}}",
@@ -1052,6 +1172,16 @@
     "account_choices": {
       "handle": "账户 {number}{active, select, true { (活跃)} other {}}",
       "number": "@{handle}{active, select, true { (活跃)} other {}}"
+    },
+    "mode_choices": {
+      "insert": {
+        "description": "输入时可用的按键",
+        "detail": "Insert 模式是用于输入的模式。在此绑定的按键不应吞掉你输入的内容。"
+      },
+      "navigation": {
+        "description": "在您未输入时仍可使用的按键",
+        "detail": "导航模式是用于移动的模式：按下单个键就可以运行命令，就像 j 和 k 那样。"
+      }
     }
   },
   "accounts": {
