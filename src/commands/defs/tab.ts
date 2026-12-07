@@ -16,6 +16,7 @@ import { type WindowState, activeWindow } from '../../windows/model';
 import { filterNotifications } from '../notificationFilter';
 import { OK, fail } from '../outcome';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
+import { tabChoices } from '../windowChoices';
 
 /** How to call it: command syntax only, so it is not translated. */
 const USAGE = '/tab next|prev';
@@ -73,4 +74,5 @@ export const command: CommandDefinition = {
     { mode: 'navigation', chord: '[', args: 'prev' },
     { mode: 'navigation', chord: ']', args: 'next' },
   ],
+  choices: tabChoices,
 };

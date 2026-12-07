@@ -17,6 +17,7 @@ import { activeWindow } from '../../windows/model';
 import type { CommandBinding } from '../bindingTypes';
 import { OK, fail, syncRun } from '../outcome';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
+import { selectChoices } from '../windowChoices';
 
 /** Every form of the command: /help shows it, a bad argument echoes it. */
 function usage(): string {
@@ -110,4 +111,5 @@ export const command: CommandDefinition = {
   },
   run: syncRun(handle),
   bindings: BINDINGS,
+  choices: selectChoices,
 };

@@ -6,6 +6,7 @@
  */
 
 import { t } from '../../i18n/translate';
+import { filtersChoices } from '../editingChoices';
 import { filtersRun } from '../filtersRun';
 import { IN_FLAG } from '../placementFlag';
 import { tmuxBindings } from '../tmuxBindings';
@@ -26,4 +27,5 @@ export const command: CommandDefinition = {
   requires: 'filtersV1',
   bindings: [...tmuxBindings('Shift+f', ''), { mode: 'navigation', chord: 'w Shift+f', args: '' }],
   flags: [IN_FLAG],
+  choices: filtersChoices,
 };

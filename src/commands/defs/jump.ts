@@ -11,6 +11,7 @@ import { bufferFor } from '../../state/selectors';
 import { OK, fail, syncRun } from '../outcome';
 import { tmuxBindings } from '../tmuxBindings';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
+import { jumpChoices } from '../windowChoices';
 
 /** The one argument form: `/jump new`. */
 function usage(): string {
@@ -42,4 +43,5 @@ export const command: CommandDefinition = {
   },
   bindings: [...tmuxBindings('j', 'new'), { mode: 'navigation', chord: 'n', args: 'new' }],
   run: syncRun(handle),
+  choices: jumpChoices,
 };

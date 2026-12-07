@@ -4,7 +4,11 @@
  * the list argument of `open`, `rename`, `delete`, `add` and `remove` to a
  * list title. A title of several words completes from whatever of it is typed.
  * The titles are the ones the app has read for the account the line acts as.
+ * The subcommands are also the `choices` of `/list` (WFE-487), which the
+ * provider reads its rows from, so the two cannot disagree.
  */
+import { firstChoices, rowChoices } from './choiceRows';
+import type { ArgumentChoice } from './choiceTypes';
 import type { Described, Provider } from './complete';
 import { LIST_SUBCOMMANDS } from './listContext';
 import { findAccount } from '../accounts/findAccount';
@@ -55,8 +59,8 @@ function wordsFor(word: string, done: string, lists: readonly string[]): readonl
   return [...subs, ...titles(word, typed, lists)];
 }
 
-/** What each subcommand does, as the row of the suggestion list says it. */
-const SUBCOMMAND_ROWS: ReadonlyMap<string, MessageKey> = new Map([
+/** The subcommands, each with what it does as the row of the suggestion list says it. */
+const SUBCOMMAND_CHOICES: readonly ArgumentChoice[] = rowChoices([
   ['open', 'commands.defs.list.choices.open'],
   ['new', 'commands.defs.list.choices.new'],
   ['rename', 'commands.defs.list.choices.rename'],
@@ -65,11 +69,17 @@ const SUBCOMMAND_ROWS: ReadonlyMap<string, MessageKey> = new Map([
   ['remove', 'commands.defs.list.choices.remove'],
 ]);
 
+/** What `/list` takes once the arguments {@link given} are typed: a subcommand first; the titles after it are the provider's. */
+export const listChoices = firstChoices(SUBCOMMAND_CHOICES);
+
+/** The row of a list's title. */
+const TITLE_ROW: MessageKey = 'commands.defs.list.choices.title';
+
 /** The row of {@link word}: a subcommand right after `/list`, otherwise a list's title. */
 function rowOf(word: string, before: string): Described {
   const first = LIST_LINE.exec(before)?.[2] === '';
-  const key = (first ? SUBCOMMAND_ROWS.get(word) : undefined) ?? 'commands.defs.list.choices.title';
-  return { word, label: word, description: t(key) };
+  const subcommand = first ? SUBCOMMAND_CHOICES.find((one) => one.word === word) : undefined;
+  return { word, label: word, description: subcommand?.description ?? t(TITLE_ROW) };
 }
 
 /**

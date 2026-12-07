@@ -19,6 +19,7 @@ import { wordsOf } from '../../lib/words';
 import { pickSyncAccount } from '../../state/syncAccount';
 import { notSignedInAs } from '../notSignedInAs';
 import { OK, fail, syncRun } from '../outcome';
+import { syncChoices } from '../syncChoices';
 import { accountLabel, syncReport } from '../syncReport';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
 
@@ -164,4 +165,5 @@ export const command: CommandDefinition = {
     return t('commands.defs.sync.summary');
   },
   run: syncRun(handle),
+  choices: syncChoices,
 };

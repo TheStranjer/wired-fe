@@ -18,7 +18,7 @@ import { resolveSource } from '../../i18n/resolveLocale';
 import { SUPPORTED_LOCALES } from '../../i18n/supportedLocales';
 import { t } from '../../i18n/translate';
 import type { FlagSpec } from '../choiceTypes';
-import { AUTO_WORD } from '../languageWords';
+import { AUTO_WORD, languageChoices } from '../languageWords';
 import { OK, fail } from '../outcome';
 import { tmuxBindings } from '../tmuxBindings';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
@@ -112,4 +112,5 @@ export const command: CommandDefinition = {
     ...tmuxBindings('Shift+l', PICK_FLAG.flag),
     { mode: 'navigation', chord: 'Shift+l', args: PICK_FLAG.flag },
   ],
+  choices: languageChoices,
 };

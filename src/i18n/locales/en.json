@@ -423,6 +423,15 @@
       },
       "filters": {
         "added": "Added a filter for “{phrase}”.",
+        "choices": {
+          "add": {
+            "description": "Add a keyword filter"
+          },
+          "remove": {
+            "description": "Remove a filter by its phrase or number",
+            "detail": "/filters {remove} '<phrase>' or #'<n>' deletes it. The number is the one /filters lists."
+          }
+        },
         "context_takes": "--context takes {words}",
         "expires_takes": "--expires takes {words}",
         "match": "#{number} {phrase} — {contexts}",
@@ -498,6 +507,17 @@
         "usage_error": "Usage: /forgot '<email|nick>'"
       },
       "help": {
+        "choices": {
+          "feeds": {
+            "description": "How feeds and their sources work"
+          },
+          "layout": {
+            "description": "Panes, floats, desktops and the keys that move them"
+          },
+          "sync": {
+            "description": "How the synced desk works"
+          }
+        },
         "footer": "Type /help '<command>' for details.",
         "header": "Commands:",
         "no_such_command": "No such command: /{subject}",
@@ -510,6 +530,12 @@
         "usage": "/home [text] [--in '<placement>']"
       },
       "jump": {
+        "choices": {
+          "new": {
+            "description": "Scroll to the first new post",
+            "detail": "/jump {new} scrolls the focused window to the first post that arrived below you."
+          }
+        },
         "nothing": "Nothing new to jump to",
         "summary": "Scroll the focused window to its first new post",
         "usage": "/jump {new}"
@@ -637,6 +663,12 @@
         "usage": "/pin [label]"
       },
       "place": {
+        "choices": {
+          "go": {
+            "description": "Go straight to your reading place",
+            "detail": "/place {go} @account goes to the place the server keeps for that account, the focused window's by default."
+          }
+        },
         "summary": "Check for a newer reading place, or {go} to it",
         "usage": "/place [{go} [@account]]"
       },
@@ -690,6 +722,17 @@
       },
       "recipients": {
         "added": "Addressed to {acct}",
+        "choices": {
+          "add": {
+            "description": "Address the reply to someone again"
+          },
+          "list": {
+            "description": "Show everyone the reply can go to"
+          },
+          "rm": {
+            "description": "Leave someone out of the reply"
+          }
+        },
         "line": "{mark} {acct}",
         "no_composer": "Focus a reply composer first (/reply)",
         "no_recipients": "This reply has no recipients to choose from",
@@ -727,6 +770,16 @@
         "usage": "/requests [--in '<placement>']"
       },
       "resize": {
+        "choices": {
+          "height": {
+            "description": "Resize the pane's height",
+            "detail": "/resize {height} takes +N or -N to move the share by N percentage points, or N to set it. A float changes its own height by N% of the viewport."
+          },
+          "width": {
+            "description": "Resize the pane's width",
+            "detail": "/resize {width} takes +N or -N to move the share by N percentage points, or N to set it. A float changes its own width by N% of the viewport."
+          }
+        },
         "nothing_to_resize": "Nothing to resize",
         "summary": "Resize the focused pane by percentage points, or set its share",
         "usage": "/resize width|height +N|-N|N",
@@ -760,6 +813,23 @@
         "usage_error": "Usage: {usage}"
       },
       "select": {
+        "choices": {
+          "first": {
+            "description": "Select the first line"
+          },
+          "last": {
+            "description": "Select the last line"
+          },
+          "next": {
+            "description": "Select the next line"
+          },
+          "none": {
+            "description": "Clear the selection"
+          },
+          "prev": {
+            "description": "Select the previous line"
+          }
+        },
         "no_post": "No post {label} here",
         "summary": "Move or set the selected post",
         "usage": "/select next | prev | first | last | none | '<label>'",
@@ -824,6 +894,33 @@
         "accounts": "Sync accounts: {accounts}",
         "already_listed": "Already in the sync list",
         "already_primary": "Already the primary",
+        "choices": {
+          "add": {
+            "description": "Add an account to the fallbacks"
+          },
+          "fallback": {
+            "description": "Edit the accounts tried after the primary"
+          },
+          "now": {
+            "description": "Pull from the primary, then push, at once"
+          },
+          "off": {
+            "description": "Switch sync off"
+          },
+          "on": {
+            "description": "Switch sync on"
+          },
+          "primary": {
+            "description": "Choose the account that holds the desk",
+            "detail": "/sync {primary} '<handle>' makes a signed-in account the primary and switches sync on."
+          },
+          "rm": {
+            "description": "Remove an account from the fallbacks"
+          },
+          "up": {
+            "description": "Move a fallback closer to the primary"
+          }
+        },
         "no_holder": "No account can hold the synced desk. Type /sync to see why",
         "no_primary": "No primary yet. Type /sync {primary} '<handle>' first",
         "not_listed": "Not in the sync list",
@@ -835,6 +932,14 @@
         "usage_error": "Usage: {usage}"
       },
       "tab": {
+        "choices": {
+          "next": {
+            "description": "Show the next tab"
+          },
+          "prev": {
+            "description": "Show the previous tab"
+          }
+        },
         "no_tabs": "This window has no tabs",
         "summary": "Cycle the focused window's tabs",
         "which": "Say which way to go"
@@ -979,6 +1084,21 @@
       },
       "win": {
         "cannot_move": "Can't move this window there",
+        "choices": {
+          "list": {
+            "description": "Print every window, numbered"
+          },
+          "move": {
+            "description": "Move this window to another number",
+            "detail": "/win {move} '<number>' puts the focused window in that slot. Window 1 is the status window's: it never moves, and nothing moves into its place."
+          },
+          "next": {
+            "description": "Go to the next window"
+          },
+          "prev": {
+            "description": "Go to the previous window"
+          }
+        },
         "no_window": "No window {number}",
         "summary": "Switch, cycle, reorder or list windows (desktops: /desktop)",
         "unread": " ({count, plural, one {{count} unread} other {{count} unread}})",
@@ -1087,6 +1207,16 @@
     "list_renamed": "renamed the list {old} to {title}",
     "list_replies": "--replies takes {words}",
     "missing_name": "Missing command name after /",
+    "mode_choices": {
+      "insert": {
+        "description": "Keys that work while you type",
+        "detail": "Insert mode is the one for typing. A key bound here must not swallow what you type."
+      },
+      "navigation": {
+        "description": "Keys that work when you are not typing",
+        "detail": "Navigation mode is the one for moving about: a bare key can run a command, as j and k do."
+      }
+    },
     "no_account_lookup": "No account {handle}: {error}",
     "no_pending_request": "No pending follow request from @{acct}",
     "no_post_here": "No post {label} here",

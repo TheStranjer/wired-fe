@@ -13,6 +13,7 @@ import { STATUS_WINDOW_ID, activeWindow, type WindowState } from '../../windows/
 import type { CommandBinding } from '../bindingTypes';
 import { OK, fail, syncRun } from '../outcome';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
+import { winChoices } from '../windowChoices';
 
 /** Every form of the command: /help shows it, a bad argument echoes it. */
 function usage(): string {
@@ -137,4 +138,5 @@ export const command: CommandDefinition = {
   },
   run: syncRun(handle),
   bindings: BINDINGS,
+  choices: winChoices,
 };

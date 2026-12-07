@@ -17,6 +17,7 @@ import { notSignedInAs } from '../notSignedInAs';
 import { NOT_LOGGED_IN, OK, fail, syncRun } from '../outcome';
 import { tmuxBindings } from '../tmuxBindings';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
+import { placeChoices } from '../windowChoices';
 
 /** The forms of the command. */
 function usage(): string {
@@ -85,4 +86,5 @@ export const command: CommandDefinition = {
   },
   bindings: [...tmuxBindings('Shift+p', 'go'), { mode: 'navigation', chord: 'w p', args: 'go' }],
   run: syncRun(handle),
+  choices: placeChoices,
 };

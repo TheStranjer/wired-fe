@@ -11,6 +11,7 @@
 import { t } from '../../i18n/translate';
 import { wordsOf } from '../../lib/words';
 import { modeOf } from '../bindingArgs';
+import { modeChoices } from '../bindingChoices';
 import type { BindingMode } from '../bindingTypes';
 import { OK, fail, syncRun } from '../outcome';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
@@ -60,4 +61,5 @@ export const command: CommandDefinition = {
     return t('commands.defs.binds.summary');
   },
   run: syncRun(handle),
+  choices: modeChoices,
 };

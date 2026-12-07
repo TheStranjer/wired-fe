@@ -9,6 +9,7 @@ import { t } from '../../i18n/translate';
 import { listUsage } from '../listContext';
 import { REPLIES_FLAG, listDelete, listNew, listOpen, listRename } from '../listManage';
 import { listMembership } from '../listMembership';
+import { listChoices } from '../listWords';
 import { placedRun } from '../openWindowRun';
 import { IN_FLAG } from '../placementFlag';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
@@ -53,4 +54,5 @@ export const command: CommandDefinition = {
   flags: [IN_FLAG, REPLIES_FLAG],
   runAs: async (account, args, context) =>
     await run(args, { ...context, asAccountKey: account.key }),
+  choices: listChoices,
 };

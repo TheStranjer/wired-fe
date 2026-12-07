@@ -14,6 +14,7 @@
 import { t } from '../../i18n/translate';
 import { unavailableRefusal } from '../available';
 import { commandDetailLines } from '../commandDetail';
+import { helpChoices } from '../helpChoices';
 import { HELP_TOPICS, type HelpTopic, lookupTopic } from '../helpTopics';
 import { OK, fail, syncRun } from '../outcome';
 import { lookupCommand } from '../registry';
@@ -93,4 +94,5 @@ export const command: CommandDefinition = {
   },
   run: syncRun(handle),
   bindings: [{ mode: 'navigation', chord: '?', args: '' }],
+  choices: helpChoices,
 };

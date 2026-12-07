@@ -14,8 +14,10 @@
  * too (WFE-310). The arguments of every command that declares `choices`
  * (WFE-482, WFE-484, WFE-486: `/desktop`, `/mvd`, `/display`, `/focus`,
  * `/swap`, the split and float commands, `/notifications`, `/vis`, `/whois`,
- * `/who`, `/refresh`, `/account`, `/postas`, `/scheduled` and `/mute`) complete
- * and are described after those, from the registry the backend can do. The
+ * `/who`, `/refresh`, `/account`, `/postas`, `/scheduled` and `/mute`, then
+ * WFE-487: the window, binding, sync, help, filter, recipient and theme
+ * commands, and `/feed`, `/list` and `/lang` behind their own providers)
+ * complete and are described after those, from the registry the backend can do. The
  * label provider steps aside when it has no label to offer, so the words that
  * follow a post command's target complete too. Command rows carry their detail, with
  * the keys of the effective keymap (WFE-311). The rows are described when they are
