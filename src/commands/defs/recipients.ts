@@ -19,6 +19,7 @@ import type { Recipients } from '../../state/recipients';
 import { findRecipient, isAddressed, setAddressed } from '../../state/recipientToggle';
 import { sessionHasFeature } from '../../state/selectors';
 import { activeWindow } from '../../windows/model';
+import { recipientsChoices } from '../editingChoices';
 import { OK, fail, syncRun } from '../outcome';
 import { tmuxBindings } from '../tmuxBindings';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
@@ -143,4 +144,5 @@ export const command: CommandDefinition = {
   },
   run: syncRun(handle),
   bindings: [...tmuxBindings('Shift+t', ''), { mode: 'navigation', chord: 'Shift+t', args: '' }],
+  choices: recipientsChoices,
 };

@@ -4,9 +4,13 @@
  * of `open`, `add`, `rm`, `rename` and `delete` to a feed name, and the source
  * words of `new`, `add` and `rm` to `<who>:<kind>` — `*` or a signed-in
  * account's `@handle`, then one of the source kinds. The new name of `new` and
- * `rename` is the reader's to make up, so it completes to nothing.
+ * `rename` is the reader's to make up, so it completes to nothing. The
+ * subcommands are also the `choices` of `/feed` (WFE-487), which the provider
+ * reads its rows from, so the two cannot disagree.
  */
 
+import { firstChoices, rowChoices } from './choiceRows';
+import type { ArgumentChoice } from './choiceTypes';
 import type { Described, Provider } from './complete';
 import { FEED_SUBCOMMANDS } from './feedArgs';
 import type { MessageKey } from '../i18n/messages';
@@ -62,8 +66,8 @@ function wordsFor(word: string, before: string, state: AppState): readonly strin
   return position >= 3 && SOURCE_ARGUMENT.includes(sub) ? sourceWords(word, state) : [];
 }
 
-/** What each subcommand does, as the row of the suggestion list says it. */
-const SUBCOMMAND_ROWS: ReadonlyMap<string, MessageKey> = new Map([
+/** The subcommands, each with what it does as the row of the suggestion list says it, in the order {@link FEED_SUBCOMMANDS} lists them. */
+const SUBCOMMAND_CHOICES: readonly ArgumentChoice[] = rowChoices([
   ['list', 'commands.defs.feed.choices.list'],
   ['new', 'commands.defs.feed.choices.new'],
   ['add', 'commands.defs.feed.choices.add'],
@@ -74,6 +78,9 @@ const SUBCOMMAND_ROWS: ReadonlyMap<string, MessageKey> = new Map([
   ['edit', 'commands.defs.feed.choices.edit'],
 ]);
 
+/** What `/feed` takes once the arguments {@link given} are typed: a subcommand first; the names and sources after it are the provider's. */
+export const feedChoices = firstChoices(SUBCOMMAND_CHOICES);
+
 /** The rows of a source word (`@lain:home`) and of a saved feed's name. */
 const SOURCE_ROW: MessageKey = 'commands.defs.feed.choices.source';
 const SAVED_ROW: MessageKey = 'commands.defs.feed.choices.saved';
@@ -82,10 +89,13 @@ const SAVED_ROW: MessageKey = 'commands.defs.feed.choices.saved';
 function rowOf(word: string, before: string): Described {
   const done = wordsOf(before);
   const sub = (done[1] ?? '').toLowerCase();
-  const subcommand = done.length === 1 ? SUBCOMMAND_ROWS.get(word) : undefined;
+  const subcommand =
+    done.length === 1
+      ? SUBCOMMAND_CHOICES.find((one) => one.word === word)?.description
+      : undefined;
   const isSource = done.length >= 3 && SOURCE_ARGUMENT.includes(sub);
   const kind = isSource ? SOURCE_ROW : SAVED_ROW;
-  return { word, label: word, description: t(subcommand ?? kind) };
+  return { word, label: word, description: subcommand ?? t(kind) };
 }
 
 /**

@@ -13,6 +13,7 @@ import { t } from '../../i18n/translate';
 import { wordsOf } from '../../lib/words';
 import { type Theme, THEMES } from '../../state/settings';
 import { OK, fail, syncRun } from '../outcome';
+import { themeChoices } from '../themeChoices';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
 
 /** The setting the command turns, as the line it prints back names it. */
@@ -68,4 +69,5 @@ export const command: CommandDefinition = {
     return t('commands.defs.theme.summary');
   },
   run: syncRun(handle),
+  choices: themeChoices,
 };

@@ -17,6 +17,7 @@ import { paneShare } from '../../windows/splitRatio';
 import type { SplitDir } from '../../windows/splitTree';
 import { OK, fail, syncRun } from '../outcome';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
+import { resizeChoices } from '../windowChoices';
 
 /** Every form of the command: /help shows it, a bad argument echoes it. */
 function usage(): string {
@@ -111,4 +112,5 @@ export const command: CommandDefinition = {
     return t('commands.defs.resize.summary');
   },
   run: syncRun(handle),
+  choices: resizeChoices,
 };

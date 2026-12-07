@@ -17,6 +17,7 @@ import { wordsOf } from '../../lib/words';
 import { FEED_SUBCOMMANDS } from '../feedArgs';
 import { feedAdd, feedNew, feedRemove } from '../feedChange';
 import { feedDelete, feedEdit, feedList, feedOpen, feedRename } from '../feedManage';
+import { feedChoices } from '../feedWords';
 import { syncRun } from '../outcome';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
 import { splitFirstWord } from '../words';
@@ -56,4 +57,5 @@ export const command: CommandDefinition = {
     return t('commands.defs.feed.summary', { subcommands: FEED_SUBCOMMANDS.join(', ') });
   },
   run: syncRun(handle),
+  choices: feedChoices,
 };
