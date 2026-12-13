@@ -1469,6 +1469,19 @@
     },
     "connected": {
       "log_label": "connected",
+      "reason": {
+        "affinity": "you often interact with them",
+        "exploration": "something new to explore",
+        "followed": "you follow them",
+        "new_author": "a new voice",
+        "similar": "similar to what you like",
+        "social_proof": "{count, plural, one {# person you follow interacted} other {# people you follow interacted}}",
+        "tag": "tagged #{tag}",
+        "trending_here": "trending here",
+        "trending_on": "trending on {domain}"
+      },
+      "reason_one": "> {first}",
+      "reason_two": "> {first} · {second}",
       "topic": "ranked for you from who you follow, what they share and a little exploration"
     },
     "dm": {

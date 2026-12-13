@@ -121,9 +121,17 @@ export function addStatusesAs(
 /** {@link addStatusesAs} for lines whose fetching account is unknown (`accountKey` null). */
 export const addStatuses = addStatusesAs(null);
 
+/** {@link next}, keeping the Connected reasons {@link old} arrived with when {@link next} has none. */
+function withReasonsOf(old: Status, next: Status): Status {
+  return old.connected_reasons === undefined || next.connected_reasons !== undefined
+    ? next
+    : { ...next, connected_reasons: old.connected_reasons };
+}
+
 /**
  * Report a changed status to the scrollback: every line showing it directly
- * gets the new status, every line boosting it keeps boosting it, now the new
+ * gets the new status (keeping the Connected reasons it arrived with, which an
+ * update doesn't carry), every line boosting it keeps boosting it, now the new
  * one. Lines of other kinds pass through untouched, and the same buffer comes
  * back when no line shows this id.
  */
@@ -134,7 +142,7 @@ export function replaceStatus(buffer: Buffer, status: Status): Buffer {
   }
   const lines = buffer.lines.map((line): LineData => {
     if (line.kind === 'post' && line.status.id === status.id) {
-      return { ...line, status };
+      return { ...line, status: withReasonsOf(line.status, status) };
     }
     if (line.kind === 'post' && line.status.reblog?.id === status.id) {
       return { ...line, status: { ...line.status, reblog: status } };

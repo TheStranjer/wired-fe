@@ -8,7 +8,7 @@ import type { ChatMark, DmRecipient } from './cardDm';
 import type { EmojiRef } from './emojify';
 import type { LinkCardData } from './LinkCard';
 import type { PostActionLine, PostActionLines, ReactPicker } from './postActionTypes';
-import type { PostRowProps } from './PostRow';
+import type { PostRowProps } from './postRowTypes';
 import type { TimestampStyle } from '../lib/time';
 
 /** An account's picture URLs: the (maybe animated) image and its still. */

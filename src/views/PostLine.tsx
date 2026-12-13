@@ -17,7 +17,8 @@
  * own account and choosing through the same line runner as the command line.
  * A plain click on an attachment runs `/media <label> <n>` the same way
  * (WFE-264), so it opens in the media window rather than a browser tab. The
- * reader's filters wrap the whole entry (./FilteredPost).
+ * reader's filters wrap the whole entry (./FilteredPost). A `connected` window
+ * says why each post is there (./reasonLineFor).
  */
 import type { JSX } from 'react';
 
@@ -33,17 +34,18 @@ import {
   type PostLineTarget,
 } from './postLineProps';
 import { postView } from './postView';
+import { reasonLineFor } from './reasonLineFor';
 import { usePostConfirm } from './usePostConfirm';
 import { usePostPicker } from './usePostPicker';
 import { useRowRef } from './useRowRef';
-import { useLocale } from '../i18n/I18nProvider';
+import { useT } from '../i18n/I18nProvider';
 import { isAnonKey } from '../state/anonAccount';
 import { labelForStatus } from '../state/bufferSelection';
 import { bufferFor, displayFor, windowAccountKey } from '../state/selectors';
 import { useAppDispatch, useAppState } from '../state/StateContext';
 import type { PostActionLine } from '../ui/postActionTypes';
 import { PostCard } from '../ui/PostCard';
-import { PostRow } from '../ui/PostRow';
+import { PostRow, type PostRowProps } from '../ui/PostRow';
 
 /** The handler of a double-click on the post labelled {@link label}: run `/pop` on it. */
 function popOf(actions: PostActions, label: string): () => void {
@@ -64,6 +66,14 @@ function openMediaOf(actions: PostActions, label: string): ((index: number) => v
   return (index) => {
     actions.run({ line: `/media ${label} ${String(index + 1)}`, prefill: false });
   };
+}
+
+/** What both renderings do with the post labelled {@link label}: open an attachment, or pop it. */
+function handlersOf(
+  actions: PostActions,
+  label: string,
+): Pick<PostRowProps, 'onOpenMedia' | 'onPop'> {
+  return { onOpenMedia: openMediaOf(actions, label), onPop: popOf(actions, label) };
 }
 
 /**
@@ -96,12 +106,15 @@ function listenOf({ windowId, lineKey, status }: PostLineTarget): JSX.Element {
 
 /** The post itself, its media covered when a `blur` filter says so. */
 function OpenPost(props: PostLineTarget & { readonly blur: boolean }): JSX.Element {
-  useLocale();
+  const t = useT();
   const { windowId, status } = props;
   const state = useAppState();
   const buffer = bufferFor(state, windowId);
   const view = postView(status, viewerFor(state, windowId), (id) => labelForStatus(buffer, id));
-  const shared = covered(sharedPostProps({ state, go: useAppDispatch() }, props, view), props.blur);
+  const shared = {
+    ...covered(sharedPostProps({ state, go: useAppDispatch() }, props, view), props.blur),
+    reason: reasonLineFor(state, props, t),
+  };
   const actions = usePostActions();
   const rowRef = useRowRef(shared.selected);
   const picker = usePostPicker(windowAccountKey(state, windowId), shared.label, actions.run);
@@ -114,8 +127,7 @@ function OpenPost(props: PostLineTarget & { readonly blur: boolean }): JSX.Eleme
         {...shared}
         author={view.author}
         boostedBy={view.boostedBy}
-        onOpenMedia={openMediaOf(actions, shared.label)}
-        onPop={popOf(actions, shared.label)}
+        {...handlersOf(actions, shared.label)}
         ref={rowRef}
       />
     );
@@ -126,8 +138,7 @@ function OpenPost(props: PostLineTarget & { readonly blur: boolean }): JSX.Eleme
         {...shared}
         author={{ ...view.author, ...cardName(status) }}
         boostedBy={view.boostedBy}
-        onOpenMedia={openMediaOf(actions, shared.label)}
-        onPop={popOf(actions, shared.label)}
+        {...handlersOf(actions, shared.label)}
         preview={previewOf(status)}
         ref={rowRef}
         actionLines={actions.linesFor(shared.label)}
