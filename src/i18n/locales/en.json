@@ -337,6 +337,43 @@
         "cleared": "attachments cleared",
         "summary": "Drop every attachment waiting for the next post"
       },
+      "discover": {
+        "bad_code": "{code} is not a language code like en or deu.",
+        "bad_consent": "Choose {off}, {connected} or {learning}.",
+        "choices": {
+          "connected": {
+            "description": "Rank by your weights; nothing is logged"
+          },
+          "consent": {
+            "description": "Choose how much Connected uses about you"
+          },
+          "filter": {
+            "description": "Switch the language filter"
+          },
+          "filter_off": {
+            "description": "Show posts in every language"
+          },
+          "languages": {
+            "description": "Set the languages the filter keeps"
+          },
+          "learning": {
+            "description": "Also learn from what you read"
+          },
+          "off": {
+            "description": "Hide Connected and use nothing about you"
+          },
+          "on": {
+            "description": "Keep only posts in your languages"
+          }
+        },
+        "consent_line": "{consent, select, none {Connected: you haven't chosen yet; it works as connected until you do.} off {Connected: off. It is hidden and nothing about you is used for it.} connected {Connected: on, ranked by your weights; nothing is logged.} learning {Connected: on and learning from what you read; kept 30 days, deletable any time by switching away.} device {Connected: ranked on your phone by Wired Droid.} other {Connected: ranked on your phone by Wired Droid.}}",
+        "failed": "Couldn't read or change your Connected preferences: {error}",
+        "filter_line": "Language filter: {enabled, select, on {on, keeping {languages} and posts with no language} other {off}}",
+        "no_languages": "Name at least one language, like en,de.",
+        "summary": "Show or change how Connected uses what you read",
+        "too_many": "At most 20 languages.",
+        "usage": "/discover [consent off|connected|learning | filter on|off | languages '<codes>']"
+      },
       "display": {
         "choices": {
           "avatars": {
