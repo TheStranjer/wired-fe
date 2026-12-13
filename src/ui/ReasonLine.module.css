@@ -1,0 +1,9 @@
+/* Why the Connected timeline shows a post (decision 28): one dim monospace
+   line above it, wrapping a long tag or domain. */
+
+.reason {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono);
+  color: var(--color-dim);
+}
