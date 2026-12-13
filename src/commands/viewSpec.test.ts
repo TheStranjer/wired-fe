@@ -12,6 +12,7 @@ describe(parseViewSpec, () => {
     ['home', 'home', ''],
     ['local', 'local', ''],
     ['federated', 'federated', ''],
+    ['connected', 'connected', ''],
     ['notifications', 'notifications', ''],
     ['composer', 'compose', ''],
     ['scheduled', 'scheduled', ''],

@@ -47,6 +47,7 @@ describe(concerns, () => {
   it.each([
     'local',
     'federated',
+    'connected',
     'notifications',
     'thread',
     'hashtag',

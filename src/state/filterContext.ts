@@ -23,6 +23,7 @@ const KIND_CONTEXTS: Partial<Record<WindowKind, FilterContext>> = {
   notifications: 'notifications',
   local: 'public',
   federated: 'public',
+  connected: 'home', // wired-be filters this feed with the home context
   hashtag: 'public',
   thread: 'thread',
   profile: 'account',

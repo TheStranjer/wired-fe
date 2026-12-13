@@ -11,7 +11,11 @@ import type { CreatedStatus } from '../api/schemas/scheduledStatus';
 import { statusesAction } from '../state/pageActions';
 import { type WindowKind, activeWindow } from '../windows/model';
 
-/** The window kinds that show one account's conversation and take posts. */
+/**
+ * The window kinds that show one account's conversation and take posts.
+ * `connected` is left out: a new post of yours shouldn't be dropped into a
+ * ranked feed.
+ */
 const FEED_KINDS: ReadonlySet<WindowKind> = new Set<WindowKind>([
   'home',
   'local',
