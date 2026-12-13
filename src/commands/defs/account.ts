@@ -16,7 +16,7 @@ import { getOrRegisterApp } from '../../accounts/appCache';
 import { redirectUriFor } from '../../accounts/callback';
 import { findAccount } from '../../accounts/findAccount';
 import { type ApiError, describeApiError } from '../../api/errors';
-import { revokeToken } from '../../api/oauth';
+import { revokeToken } from '../../api/oauthGrants';
 import { t } from '../../i18n/translate';
 import { wordsOf } from '../../lib/words';
 import { accountCommandChoices } from '../accountChoices';

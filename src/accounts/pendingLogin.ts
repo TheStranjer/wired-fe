@@ -23,6 +23,8 @@ export type PendingLogin = {
   readonly redirectUri: string;
   /** When the login started, as milliseconds since the epoch. */
   readonly createdAt: number;
+  /** The scopes asked for, when wider than the usual {@link OAUTH_SCOPES}. */
+  readonly scopes?: string;
 };
 
 /** How long a pending login may still be completed: 10 minutes. */
@@ -31,12 +33,13 @@ export const PENDING_LOGIN_TTL_MS = 600_000;
 /** The single key this module owns inside its {@link Store}. */
 const PENDING_KEY = 'pending';
 
-/** A pending login: all four fields, with a finite `createdAt`. */
+/** A pending login: the four required fields, with a finite `createdAt`, and any scopes. */
 const PendingLoginSchema: v.GenericSchema<unknown, PendingLogin> = v.object({
   origin: v.string(),
   state: v.string(),
   redirectUri: v.string(),
   createdAt: v.pipe(v.number(), v.finite()),
+  scopes: v.exactOptional(v.string()),
 });
 
 /** Stores the login currently awaiting its callback, replacing any older one. */

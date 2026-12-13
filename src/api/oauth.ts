@@ -1,8 +1,8 @@
 /**
  * The OAuth endpoints of an instance (decision 8): WiredFE registers itself as
  * an app at runtime, exchanges the authorization code of the login redirect
- * for an access token (or a password, WFE-168), trades a refresh token for a
- * new pair, asks for an app token, and revokes a token again. All are anonymous
+ * for an access token, and trades a refresh token for a new pair; the other
+ * grants and revocation are in ./oauthGrants. All are anonymous
  * calls — the app credentials travel in the JSON body, never a bearer token —
  * and go through `apiRequest` (./http) like every other call, so failures
  * arrive as the shared {@link ApiError} values.
@@ -11,11 +11,13 @@ import * as v from 'valibot';
 
 import type { ApiError } from './errors';
 import { requestData } from './http';
-import { NothingSchema } from './response';
 import type { Result } from '../lib/result';
 
-/** The scopes every app registration and token exchange asks for. */
+/** The scopes an app registration and token grant ask for unless told to ask for more. */
 export const OAUTH_SCOPES = 'read write follow push';
+
+/** The scopes an admin sign-in asks for: the usual ones plus admin read and write. */
+export const ADMIN_SCOPES = `${OAUTH_SCOPES} admin:read admin:write`;
 
 /** The credentials an instance hands back for a registered app. */
 export type AppCredentials = {
@@ -51,19 +53,19 @@ export const TOKEN_EXTRAS = {
 };
 
 /** A token answer: only `access_token` is required; the rest falls back. */
-const TokenSchema: v.GenericSchema<unknown, Token> = v.object({
+export const TokenSchema: v.GenericSchema<unknown, Token> = v.object({
   access_token: v.string(),
   ...TOKEN_EXTRAS,
 });
 
 /**
  * Registers WiredFE as an OAuth app on the instance at {@link origin}
- * (decision 8), asking for {@link OAUTH_SCOPES} and the login
- * {@link params.redirectUri}.
+ * (decision 8), asking for {@link params.scopes} ({@link OAUTH_SCOPES} when
+ * none are given) and the login {@link params.redirectUri}.
  */
 export async function registerApp(
   origin: string,
-  params: { readonly appName: string; readonly redirectUri: string },
+  params: { readonly appName: string; readonly redirectUri: string; readonly scopes?: string },
 ): Promise<Result<AppCredentials, ApiError>> {
   return requestData({
     origin,
@@ -72,7 +74,7 @@ export async function registerApp(
     json: {
       client_name: params.appName,
       redirect_uris: params.redirectUri,
-      scopes: OAUTH_SCOPES,
+      scopes: params.scopes ?? OAUTH_SCOPES,
     },
     schema: AppCredentialsSchema,
   });
@@ -80,7 +82,8 @@ export async function registerApp(
 
 /**
  * Exchanges the authorization code the login redirect brought back for an
- * access token, on behalf of the registered {@link params.app}.
+ * access token, on behalf of the registered {@link params.app}, naming the
+ * {@link params.scopes} the authorize page was asked for.
  */
 export async function exchangeCode(
   origin: string,
@@ -88,6 +91,7 @@ export async function exchangeCode(
     readonly app: AppCredentials;
     readonly code: string;
     readonly redirectUri: string;
+    readonly scopes?: string;
   },
 ): Promise<Result<Token, ApiError>> {
   return requestData({
@@ -100,7 +104,7 @@ export async function exchangeCode(
       client_id: params.app.client_id,
       client_secret: params.app.client_secret,
       redirect_uri: params.redirectUri,
-      scope: OAUTH_SCOPES,
+      scope: params.scopes ?? OAUTH_SCOPES,
     },
     schema: TokenSchema,
   });
@@ -123,76 +127,6 @@ export async function refreshAccessToken(
       refresh_token: params.refreshToken,
       client_id: params.app.client_id,
       client_secret: params.app.client_secret,
-    },
-    schema: TokenSchema,
-  });
-}
-
-/**
- * Asks for an app token (the `client_credentials` grant) on behalf of the
- * registered {@link params.app}: a token for the app itself, with no user
- * behind it, which is what creating an account is authorised with.
- */
-export async function requestAppToken(
-  origin: string,
-  params: { readonly app: AppCredentials },
-): Promise<Result<Token, ApiError>> {
-  return requestData({
-    origin,
-    path: '/oauth/token',
-    method: 'POST',
-    json: {
-      grant_type: 'client_credentials',
-      client_id: params.app.client_id,
-      client_secret: params.app.client_secret,
-      scope: OAUTH_SCOPES,
-    },
-    schema: TokenSchema,
-  });
-}
-
-/** Revokes {@link params.token} on the instance at {@link origin}, logging the account out. */
-export async function revokeToken(
-  origin: string,
-  params: { readonly app: AppCredentials; readonly token: string },
-): Promise<Result<null, ApiError>> {
-  return requestData({
-    origin,
-    path: '/oauth/revoke',
-    method: 'POST',
-    json: {
-      client_id: params.app.client_id,
-      client_secret: params.app.client_secret,
-      token: params.token,
-    },
-    schema: NothingSchema,
-  });
-}
-
-/**
- * Trades a username and password for an access token (the `password` grant)
- * on behalf of the registered {@link params.app}. The password goes into this
- * one request body and nowhere else.
- */
-export async function requestPasswordToken(
-  origin: string,
-  params: {
-    readonly app: AppCredentials;
-    readonly username: string;
-    readonly password: string;
-  },
-): Promise<Result<Token, ApiError>> {
-  return requestData({
-    origin,
-    path: '/oauth/token',
-    method: 'POST',
-    json: {
-      grant_type: 'password',
-      username: params.username,
-      password: params.password,
-      client_id: params.app.client_id,
-      client_secret: params.app.client_secret,
-      scope: OAUTH_SCOPES,
     },
     schema: TokenSchema,
   });

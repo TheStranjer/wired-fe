@@ -79,6 +79,30 @@ describe(readPendingLogin, () => {
     expect(readPendingLogin(store, CREATED_AT)).toStrictEqual(PENDING);
   });
 
+  it('reads a record stored before scopes were kept, without any', () => {
+    const backend = createFakeBackend();
+    backend.entries.set(
+      STORED_KEY,
+      JSON.stringify({
+        origin: ORIGIN,
+        state: STATE,
+        redirectUri: REDIRECT_URI,
+        createdAt: CREATED_AT,
+      }),
+    );
+
+    expect(readPendingLogin(createStore('login', backend), CREATED_AT)).toStrictEqual(PENDING);
+  });
+
+  it('reads back the scopes that were asked for', () => {
+    const store = createStore('login', createFakeBackend());
+    const wider: PendingLogin = { ...PENDING, scopes: 'read admin:read' };
+
+    savePendingLogin(store, wider);
+
+    expect(readPendingLogin(store, CREATED_AT)).toStrictEqual(wider);
+  });
+
   it('returns null when nothing was ever saved', () => {
     const store = createStore('login', createFakeBackend());
 

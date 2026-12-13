@@ -21,7 +21,7 @@ export type Verification = { readonly account: Account; readonly token: Token };
  * lifetime gives, or null when the instance names no lifetime.
  */
 export function toAdd(
-  pending: Pick<PendingLogin, 'origin'>,
+  pending: Pick<PendingLogin, 'origin' | 'scopes'>,
   verified: Verification,
   now: number,
 ): Omit<StoredAccount, 'key'> {
@@ -35,6 +35,6 @@ export function toAdd(
     expiresAt: token.expires_in === null ? null : now + token.expires_in * 1000,
     isAdmin: account.pleroma?.is_admin ?? false,
     isModerator: account.pleroma?.is_moderator ?? false,
-    scopes: grantedScopes(token.scope, OAUTH_SCOPES),
+    scopes: grantedScopes(token.scope, pending.scopes ?? OAUTH_SCOPES),
   };
 }
