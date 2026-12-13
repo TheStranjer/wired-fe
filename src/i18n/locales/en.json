@@ -140,6 +140,8 @@
   },
   "capabilities": {
     "cannot": {
+      "connected_settings": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} has no Connected settings",
+      "connected_timeline": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} has no Connected timeline",
       "custom_emoji_reactions": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} can't react with custom emoji",
       "editing": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} can't edit posts",
       "emoji_reactions": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} can't react to posts with emoji",
@@ -153,6 +155,7 @@
       "quote_posting": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} can't quote posts",
       "scrobbles": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} can't share listens",
       "settings_store": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} can't sync settings",
+      "trends": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} can't show trending posts",
       "unread_count": "{owner, select, handle {@{handle}'s server} other {This server}}{brand} can't count unread notifications"
     }
   },

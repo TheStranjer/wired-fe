@@ -24,6 +24,9 @@ const ALL_FLAGS: readonly FeatureFlag[] = [
   'filtersV1',
   'unreadCount',
   'explicitAddressing',
+  'connectedTimeline',
+  'trends',
+  'connectedSettings',
 ];
 
 describe(hasFeature, () => {

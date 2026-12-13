@@ -46,6 +46,9 @@ const FEATURE_MESSAGES: Readonly<Record<FeatureFlag, MessageKey>> = {
   filtersV1: 'capabilities.cannot.filters_v1',
   unreadCount: 'capabilities.cannot.unread_count',
   explicitAddressing: 'capabilities.cannot.explicit_addressing',
+  connectedTimeline: 'capabilities.cannot.connected_timeline',
+  trends: 'capabilities.cannot.trends',
+  connectedSettings: 'capabilities.cannot.connected_settings',
 };
 
 /** How a backend family is named on screen; null where the family says nothing. */
