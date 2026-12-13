@@ -24,6 +24,7 @@ const KIND_CONTEXTS: Partial<Record<WindowKind, FilterContext>> = {
   local: 'public',
   federated: 'public',
   connected: 'home', // wired-be filters this feed with the home context
+  trending: 'public', // and trends with the public one
   hashtag: 'public',
   thread: 'thread',
   profile: 'account',

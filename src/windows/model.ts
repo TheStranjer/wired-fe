@@ -17,6 +17,7 @@ export type WindowKind =
   | 'local'
   | 'federated'
   | 'connected'
+  | 'trending'
   | 'notifications'
   | 'bookmarks'
   | 'thread'

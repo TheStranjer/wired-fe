@@ -13,8 +13,8 @@ import { type WindowKind, activeWindow } from '../windows/model';
 
 /**
  * The window kinds that show one account's conversation and take posts.
- * `connected` is left out: a new post of yours shouldn't be dropped into a
- * ranked feed.
+ * `connected` and `trending` are left out: a new post of yours shouldn't be
+ * dropped into a ranked feed.
  */
 const FEED_KINDS: ReadonlySet<WindowKind> = new Set<WindowKind>([
   'home',

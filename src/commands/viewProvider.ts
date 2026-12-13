@@ -21,6 +21,7 @@ const ROWS: readonly Row[] = [
   ['local', 'commands.view_choices.local.description'],
   ['federated', 'commands.view_choices.federated.description'],
   ['connected', 'commands.view_choices.connected.description'],
+  ['trending', 'commands.view_choices.trending.description'],
   ['notifications', 'commands.view_choices.notifications.description'],
   ['bookmarks', 'commands.view_choices.bookmarks.description'],
   ['composer', 'commands.view_choices.composer.description'],

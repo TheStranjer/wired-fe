@@ -38,7 +38,7 @@ function candidates(text: string): readonly string[] {
 describe('view choices', () => {
   it('offers the views starting with the typed letters after either split command', () => {
     expect(candidates('/vsplit s')).toStrictEqual(['scheduled', 'search']);
-    expect(candidates('/split t')).toStrictEqual(['tag', 'thread']);
+    expect(candidates('/split t')).toStrictEqual(['tag', 'thread', 'trending']);
     expect(candidates('/vs w')).toStrictEqual(['whois', 'win']);
     expect(candidates('/sp n')).toStrictEqual(['notifications']);
   });

@@ -92,6 +92,7 @@
     "menu_scheduled": "Scheduled posts",
     "menu_scrobble": "Scrobble",
     "menu_search": "Search…",
+    "menu_trending": "Trending",
     "no_view": "No view for this window",
     "open_view": "Open a view",
     "open_view_float": "Open a view as a float",
@@ -1015,6 +1016,10 @@
         "summary": "Open a post's thread window",
         "usage": "/thread [label]"
       },
+      "trending": {
+        "summary": "Open the posts trending on your server",
+        "usage": "/trending [text] [--in '<placement>']"
+      },
       "unbind": {
         "not_a_key": "Not a key: {chord}",
         "summary": "Unbind a key",
@@ -1383,6 +1388,9 @@
       "thread": {
         "description": "A post and its replies",
         "detail": "Takes a post label, as in {thread} a3. Without one it shows the thread of the focused post."
+      },
+      "trending": {
+        "description": "Posts trending on your server"
       },
       "whois": {
         "description": "An account's profile",
@@ -1806,6 +1814,10 @@
       "log_label": "thread",
       "nothing_to_answer": "Nothing to reply to in this window",
       "sign_in_to_reply": "Sign in to reply. Type /connect to log in."
+    },
+    "trending": {
+      "log_label": "trending",
+      "topic": "what is trending on this server right now"
     }
   },
   "format": {
