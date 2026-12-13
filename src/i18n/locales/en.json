@@ -211,6 +211,15 @@
         "no_group": "No grouped notifications about {label} here",
         "summary": "Show or hide everyone in a grouped notification"
       },
+      "admin": {
+        "authorize_failed": "Couldn't start the admin sign-in: {error}",
+        "authorizing": "Signing in again on {origin} to ask for admin access…",
+        "check_failed": "Couldn't check whether you are an admin: {error}",
+        "not_admin": "{handle} isn't an admin on this server.",
+        "ready": "You have admin access on this server.",
+        "summary": "Administer Connected on this server (admins only)",
+        "usage": "/admin"
+      },
       "as": {
         "posted": "posted as @{handle}",
         "summary": "Post one line as another account",

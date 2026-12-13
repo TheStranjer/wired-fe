@@ -14,6 +14,7 @@ import { server } from '../test/server';
 
 const ORIGIN = 'https://refresh.example';
 const APP = { client_id: 'cid', client_secret: 'csecret' };
+const ADMIN_SCOPES = 'read write follow push admin:read admin:write';
 
 describe(appRefresher, () => {
   it('shares the application accounts store and the real clock', () => {
@@ -46,5 +47,16 @@ describe(appRefresher, () => {
     expect(first).toStrictEqual(ok(APP));
     expect(second).toStrictEqual(ok(APP));
     expect(registrations).toBe(1);
+  });
+
+  it('looks up the admin app under its own cache entry for the admin scopes', async () => {
+    const admin = { client_id: 'admin-cid', client_secret: 'admin-csecret' };
+    const redirectUri = `${window.location.origin}${window.location.pathname}`;
+    appStores().apps.set(`${ORIGIN} ${redirectUri} ${ADMIN_SCOPES}`, admin);
+    const { getApp } = appRefresher();
+
+    const found = await getApp(ORIGIN, ADMIN_SCOPES);
+
+    expect(found).toStrictEqual(ok(admin));
   });
 });
