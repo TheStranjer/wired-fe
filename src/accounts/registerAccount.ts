@@ -18,7 +18,7 @@ import { toAdd } from './loginRecord';
 import { verifyCredentials } from '../api/endpoints/accountRead';
 import { type NewAccount, type Registration, createAccount } from '../api/endpoints/registration';
 import { type ApiError, type FieldErrors, describeApiError } from '../api/errors';
-import { requestAppToken } from '../api/oauth';
+import { requestAppToken } from '../api/oauthGrants';
 import { t } from '../i18n/translate';
 import { type Result, err, ok } from '../lib/result';
 import type { Store } from '../storage/store';

@@ -109,10 +109,12 @@ async function exchange(input: {
   readonly code: string;
   readonly appName: string;
 }): Promise<Result<Verification, ApiError>> {
+  const asked = input.pending.scopes === undefined ? {} : { scopes: input.pending.scopes };
   const app = await getOrRegisterApp(input.apps, {
     origin: input.pending.origin,
     redirectUri: input.pending.redirectUri,
     appName: input.appName,
+    ...asked,
   });
   if (!app.ok) {
     return app;
@@ -122,6 +124,7 @@ async function exchange(input: {
     app: app.value,
     code: input.code,
     redirectUri: input.pending.redirectUri,
+    ...asked,
   });
   if (!token.ok) {
     return token;

@@ -48,12 +48,13 @@ export function authorizeUrl(params: {
   readonly clientId: string;
   readonly redirectUri: string;
   readonly state: string;
+  readonly scopes?: string;
 }): string {
   const url = new URL('/oauth/authorize', params.origin);
   url.searchParams.set('response_type', 'code');
   url.searchParams.set('client_id', params.clientId);
   url.searchParams.set('redirect_uri', params.redirectUri);
-  url.searchParams.set('scope', OAUTH_SCOPES);
+  url.searchParams.set('scope', params.scopes ?? OAUTH_SCOPES);
   url.searchParams.set('state', params.state);
   return url.toString();
 }
@@ -62,7 +63,8 @@ export function authorizeUrl(params: {
  * Start a login on the instance at `origin`: reuse or register its app in
  * `stores.apps` (a registration failure is returned as-is, saving nothing),
  * create a state, store it in `stores.login` as the pending login created at
- * `now`, and return the authorize URL for the caller to navigate to.
+ * `now`, and return the authorize URL for the caller to navigate to. Any
+ * `scopes` pick the app, go into the URL and stay on the pending login.
  */
 export async function beginLogin(
   stores: { readonly apps: Store; readonly login: Store },
@@ -71,6 +73,7 @@ export async function beginLogin(
     readonly redirectUri: string;
     readonly appName: string;
     readonly now: number;
+    readonly scopes?: string;
   },
 ): Promise<Result<string, ApiError>> {
   const registered = await getOrRegisterApp(stores.apps, params);
@@ -78,11 +81,13 @@ export async function beginLogin(
     return registered;
   }
 
+  const asked = params.scopes === undefined ? {} : { scopes: params.scopes };
   const pending: PendingLogin = {
     origin: params.origin,
     state: createState(),
     redirectUri: params.redirectUri,
     createdAt: params.now,
+    ...asked,
   };
   savePendingLogin(stores.login, pending);
   return ok(
@@ -91,6 +96,7 @@ export async function beginLogin(
       clientId: registered.value.client_id,
       redirectUri: params.redirectUri,
       state: pending.state,
+      ...asked,
     }),
   );
 }

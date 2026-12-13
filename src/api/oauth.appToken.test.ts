@@ -6,7 +6,8 @@
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
 
-import { OAUTH_SCOPES, requestAppToken } from './oauth';
+import { OAUTH_SCOPES } from './oauth';
+import { requestAppToken } from './oauthGrants';
 import { server } from '../test/server';
 
 const ORIGIN = 'https://wired.example';

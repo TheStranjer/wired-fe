@@ -1,8 +1,8 @@
 /**
  * Tests for the OAuth endpoints over the shared MSW server: every call's
  * method, path and JSON body, the credentials and token the schemas keep, the
- * token defaults, the `{}` answer of a revocation, and the http errors of a
- * rejected registration and of a refused grant.
+ * token defaults, and the http errors of a rejected registration and of a
+ * refused grant.
  */
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
@@ -15,7 +15,6 @@ import {
   exchangeCode,
   refreshAccessToken,
   registerApp,
-  revokeToken,
 } from './oauth';
 import { type Result, ok } from '../lib/result';
 import { server } from '../test/server';
@@ -259,29 +258,5 @@ describe(refreshAccessToken, () => {
       status: 400,
       message: 'invalid_grant',
     });
-  });
-});
-
-describe(revokeToken, () => {
-  it('posts the token and accepts an empty object answer as null', async () => {
-    server.use(
-      http.post(`${ORIGIN}/oauth/revoke`, async ({ request }) => {
-        expect(request.method).toBe('POST');
-
-        const payload: unknown = await request.json();
-
-        expect(payload).toStrictEqual({
-          client_id: APP.client_id,
-          client_secret: APP.client_secret,
-          token: TOKEN.access_token,
-        });
-
-        return HttpResponse.json({});
-      }),
-    );
-
-    const result = await revokeToken(ORIGIN, { app: APP, token: TOKEN.access_token });
-
-    expect(result).toStrictEqual(ok(null));
   });
 });
