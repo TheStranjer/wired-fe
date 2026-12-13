@@ -18,7 +18,7 @@ import type { ApiSession } from '../api/session';
 import { type Result, ok } from '../lib/result';
 import { initialAppState } from '../state/appState';
 import { type AppAction, appReducer } from '../state/reducer';
-import type { RefreshDeps } from '../state/refreshSession';
+import type { RefreshDeps, Refresher } from '../state/refreshSession';
 import { STATUS_WINDOW_ID } from '../windows/model';
 
 export const ORIGIN = 'https://wired.example';
@@ -29,7 +29,7 @@ const TOKEN_URL = `${ORIGIN}/oauth/token`;
 const APP: AppCredentials = { client_id: 'cid', client_secret: 'csecret' };
 
 /** Looks up the OAuth app of an instance. */
-type GetApp = (origin: string) => Promise<Result<AppCredentials, ApiError>>;
+type GetApp = Refresher['getApp'];
 
 /** The call under test: the one status, read with whatever session it is given. */
 export async function readStatus(session: ApiSession): Promise<Result<unknown, ApiError>> {

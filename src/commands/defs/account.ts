@@ -11,6 +11,7 @@
  * to the reducer in an `accounts` action.
  */
 
+import { appScopes } from '../../accounts/accountRole';
 import type { StoredAccount } from '../../accounts/accountStore';
 import { getOrRegisterApp } from '../../accounts/appCache';
 import { redirectUriFor } from '../../accounts/callback';
@@ -100,10 +101,12 @@ function revokeFailed(error: ApiError): string {
 
 /** Revoke {@link account}'s token as well as the instance will allow. */
 async function revokeQuietly(account: StoredAccount, context: CommandContext): Promise<void> {
+  const scopes = appScopes(account);
   const app = await getOrRegisterApp(context.stores.apps, {
     origin: account.origin,
     redirectUri: redirectUriFor(context.page),
     appName: context.config.appName,
+    ...(scopes === undefined ? {} : { scopes }),
   });
   if (!app.ok) {
     context.print(revokeFailed(app.error), 'warn');

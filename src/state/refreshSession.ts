@@ -12,6 +12,7 @@ import { anonSession, isRefusedAnon } from './anonAccount';
 import { type AppState, printAction } from './appState';
 import type { AppAction } from './reducer';
 import { accountByKey } from './selectors';
+import { appScopes } from '../accounts/accountRole';
 import type { AccountStore, StoredAccount } from '../accounts/accountStore';
 import type { ApiError } from '../api/errors';
 import { type AppCredentials, refreshAccessToken } from '../api/oauth';
@@ -23,8 +24,8 @@ import { STATUS_WINDOW_ID } from '../windows/model';
 /** What the app layer supplies so a token can be traded: persistence, the OAuth app and the clock. */
 export type Refresher = {
   readonly accounts: AccountStore;
-  /** The cached OAuth app of an instance, registered when missing. */
-  readonly getApp: (origin: string) => Promise<Result<AppCredentials, ApiError>>;
+  /** The cached OAuth app of an instance for {@link scopes} (absent: the usual ones), registered when missing. */
+  readonly getApp: (origin: string, scopes?: string) => Promise<Result<AppCredentials, ApiError>>;
   readonly now: () => number;
 };
 
@@ -68,7 +69,7 @@ async function trade(deps: RefreshDeps, account: StoredAccount): Promise<ApiSess
   if (refresher === null || account.refreshToken === null) {
     return null;
   }
-  const app = await refresher.getApp(account.origin);
+  const app = await refresher.getApp(account.origin, appScopes(account));
   if (!app.ok) {
     return null;
   }

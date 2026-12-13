@@ -4,6 +4,7 @@
  */
 
 import type { StoredAccount } from './accountStore';
+import { ADMIN_SCOPES } from '../api/oauth';
 
 /** The space-separated words of {@link text}. */
 function words(text: string): readonly string[] {
@@ -25,4 +26,9 @@ export function isAdmin(account: StoredAccount): boolean {
 export function hasAdminScopes(account: StoredAccount): boolean {
   const scopes = new Set(account.scopes);
   return scopes.has('admin') || (scopes.has('admin:read') && scopes.has('admin:write'));
+}
+
+/** The scopes of the OAuth app that issued {@link account}'s token, the only one that can refresh or revoke it; undefined for the usual app. */
+export function appScopes(account: StoredAccount): string | undefined {
+  return hasAdminScopes(account) ? ADMIN_SCOPES : undefined;
 }

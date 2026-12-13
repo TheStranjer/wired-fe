@@ -15,11 +15,12 @@ export function appRefresher(): Refresher {
   const stores = appStores();
   return {
     accounts: stores.accounts,
-    getApp: async (origin) =>
+    getApp: async (origin, scopes) =>
       await getOrRegisterApp(stores.apps, {
         origin,
         redirectUri: redirectUriFor(window.location),
         appName: buildConfig.appName,
+        ...(scopes === undefined ? {} : { scopes }),
       }),
     now: Date.now,
   };
