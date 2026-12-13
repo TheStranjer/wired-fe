@@ -87,6 +87,7 @@ const FEEDS: HelpTopic = {
     'local',
     'federated',
     'connected',
+    'trending',
     'notifications',
     'bookmarks',
     'tag',

@@ -48,6 +48,7 @@ describe(concerns, () => {
     'local',
     'federated',
     'connected',
+    'trending',
     'notifications',
     'thread',
     'hashtag',

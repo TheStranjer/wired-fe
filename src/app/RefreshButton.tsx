@@ -13,6 +13,7 @@ import type { WindowKind, WindowState } from '../windows/model';
 /** The window kinds whose loader answers a catch-up. */
 const CATCH_UP_KINDS: ReadonlySet<WindowKind> = new Set<WindowKind>([
   'connected',
+  'trending',
   'dm',
   'federated',
   'feed',
