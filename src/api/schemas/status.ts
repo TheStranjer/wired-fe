@@ -14,8 +14,9 @@
  * `visibility === 'local'`, never from `pleroma.local`, which means "authored
  * here", not "seen only here". `card`, the link preview, is parsed by
  * ./previewCard, where a broken one is null too. `filtered` (./filter) is kept
- * only when it holds something. Unknown keys — `quote_id`, `application` and
- * the rest — are dropped: WiredFE renders posts, it does not re-serialize them.
+ * only when it holds something, as are the `wired` block's Connected reasons
+ * (./connectedReason). Unknown keys — `quote_id`, `application` and the rest —
+ * are dropped: WiredFE renders posts, it does not re-serialize them.
  */
 
 import * as v from 'valibot';
@@ -23,6 +24,7 @@ import * as v from 'valibot';
 import type { Account } from './account';
 import { AccountSchema } from './account';
 import { CountSchema } from './common';
+import { type ConnectedReason, reasonsPart } from './connectedReason';
 import type { CustomEmoji } from './customEmoji';
 import { CustomEmojiSchema } from './customEmoji';
 import { type FilterResult, FilterResultListSchema } from './filter';
@@ -79,6 +81,8 @@ export type Status = {
   readonly conversation_id: string | null;
   /** The filters the server matched (Mastodon 4.0+); absent when it matched none. */
   readonly filtered?: readonly FilterResult[];
+  /** Why the Connected timeline shows the post; absent everywhere else. */
+  readonly connected_reasons?: readonly ConnectedReason[];
 };
 
 /** The five audiences WiredFE models. */
@@ -127,6 +131,7 @@ const StatusWireSchema = v.object({
   muted: v.optional(v.boolean(), false),
   pleroma: v.optional(v.nullable(StatusPleromaSchema), null),
   filtered: v.optional(v.nullable(FilterResultListSchema), null),
+  wired: v.optional(v.unknown(), null),
 });
 
 /** Validates a raw quoted status; null, junk and partial statuses all mean "no quote". */
@@ -139,9 +144,10 @@ function parseQuote(raw: unknown): Status | null {
  * null `pleroma` block falls back to that schema's own defaults. */
 export const StatusSchema: v.GenericSchema<unknown, Status> = v.pipe(
   StatusWireSchema,
-  v.transform(({ quote, pleroma, filtered, ...status }) => ({
+  v.transform(({ quote, pleroma, filtered, wired, ...status }) => ({
     ...status,
     ...(filtered !== null && filtered.length > 0 ? { filtered } : {}),
+    ...reasonsPart(wired),
     quote: parseQuote(rawQuote({ quote, pleroma })),
     emoji_reactions: pleroma?.emoji_reactions ?? [],
     conversation_id: pleroma?.conversation_id ?? null,

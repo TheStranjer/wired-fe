@@ -1,0 +1,109 @@
+{
+  "page": [
+    {
+      "id": "115300000000000001",
+      "uri": "https://wired.example/objects/1",
+      "url": "https://wired.example/@lain/115300000000000001",
+      "created_at": "2026-12-13T10:00:00.000Z",
+      "content": "<p>present day</p>",
+      "visibility": "public",
+      "replies_count": 0,
+      "reblogs_count": 1,
+      "favourites_count": 2,
+      "account": {
+        "id": "109",
+        "username": "lain",
+        "acct": "lain",
+        "fqn": "lain@wired.example",
+        "display_name": "Lain Iwakura",
+        "created_at": "2024-03-01T00:00:00.000Z",
+        "note": "<p>Close the world. Open the nExt.</p>",
+        "url": "https://wired.example/users/lain",
+        "avatar": "https://wired.example/avatars/lain.png",
+        "header": "https://wired.example/headers/lain.jpg",
+        "followers_count": 42,
+        "following_count": 17,
+        "statuses_count": 12
+      },
+      "wired": {
+        "connected": {
+          "reasons": [{ "kind": "followed" }, { "kind": "social_proof", "count": 3 }]
+        }
+      }
+    },
+    {
+      "id": "115300000000000002",
+      "uri": "https://wired.example/objects/2",
+      "url": "https://wired.example/@lain/115300000000000002",
+      "created_at": "2026-12-13T10:00:00.000Z",
+      "content": "<p>present time</p>",
+      "visibility": "public",
+      "replies_count": 0,
+      "reblogs_count": 1,
+      "favourites_count": 2,
+      "account": {
+        "id": "109",
+        "username": "lain",
+        "acct": "lain",
+        "fqn": "lain@wired.example",
+        "display_name": "Lain Iwakura",
+        "created_at": "2024-03-01T00:00:00.000Z",
+        "note": "<p>Close the world. Open the nExt.</p>",
+        "url": "https://wired.example/users/lain",
+        "avatar": "https://wired.example/avatars/lain.png",
+        "header": "https://wired.example/headers/lain.jpg",
+        "followers_count": 42,
+        "following_count": 17,
+        "statuses_count": 12
+      },
+      "wired": {
+        "connected": {
+          "reasons": [
+            { "kind": "tag", "tag": "lain" },
+            { "kind": "trending", "domain": null },
+            { "kind": "trending", "domain": "mastodon.example" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "115300000000000003",
+      "uri": "https://wired.example/objects/3",
+      "url": "https://wired.example/@lain/115300000000000003",
+      "created_at": "2026-12-13T10:00:00.000Z",
+      "content": "<p>and you don't seem to understand</p>",
+      "visibility": "public",
+      "replies_count": 0,
+      "reblogs_count": 1,
+      "favourites_count": 2,
+      "account": {
+        "id": "109",
+        "username": "lain",
+        "acct": "lain",
+        "fqn": "lain@wired.example",
+        "display_name": "Lain Iwakura",
+        "created_at": "2024-03-01T00:00:00.000Z",
+        "note": "<p>Close the world. Open the nExt.</p>",
+        "url": "https://wired.example/users/lain",
+        "avatar": "https://wired.example/avatars/lain.png",
+        "header": "https://wired.example/headers/lain.jpg",
+        "followers_count": 42,
+        "following_count": 17,
+        "statuses_count": 12
+      },
+      "wired": {
+        "connected": {
+          "reasons": [
+            { "kind": "affinity" },
+            { "kind": "exploration" },
+            { "kind": "new_author" },
+            { "kind": "similar" },
+            { "kind": "from_the_future" },
+            { "kind": "tag" }
+          ]
+        }
+      }
+    }
+  ],
+  "link": "<https://wired.example/api/v1/wired/timelines/connected?page=0190c1a2-7b3e-7cc1-9a51-3f7d2b1e9a00&offset=20&limit=20>; rel=\"next\""
+}
