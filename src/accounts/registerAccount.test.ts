@@ -69,6 +69,9 @@ describe(registerAccount, () => {
       token: 'user-token',
       refreshToken: 'r-1',
       expiresAt: NOW + 60_000,
+      isAdmin: false,
+      isModerator: false,
+      scopes: ['read', 'write', 'follow', 'push'],
     };
 
     expect(outcome).toStrictEqual({ kind: 'ok', account: stored });

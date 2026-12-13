@@ -15,7 +15,8 @@ import {
   savePendingLogin,
 } from './pendingLogin';
 import type { AppCredentials } from '../api/oauth';
-import { type StorageBackend, type Store, createStore } from '../storage/store';
+import { type Store, createStore } from '../storage/store';
+import { memoryBackend } from '../test/memoryBackend';
 import { server } from '../test/server';
 
 const ORIGIN = 'https://wired.example';
@@ -62,22 +63,10 @@ const STORED_LAIN: StoredAccount = {
   token: ACCESS_TOKEN,
   refreshToken: REFRESH_TOKEN,
   expiresAt: NOW + EXPIRES_IN * 1000,
+  isAdmin: false,
+  isModerator: false,
+  scopes: ['read', 'write', 'follow', 'push'],
 };
-
-/** An in-memory storage backend. */
-function createFakeBackend(): StorageBackend {
-  const entries = new Map<string, string>();
-
-  return {
-    getItem: (key) => entries.get(key) ?? null,
-    removeItem: (key) => {
-      entries.delete(key);
-    },
-    setItem: (key, value) => {
-      entries.set(key, value);
-    },
-  };
-}
 
 /** The three stores the flow reads. */
 type Stores = {
@@ -89,9 +78,9 @@ type Stores = {
 /** Fresh stores: the pending login always, the cached app on ask. */
 function makeStores(options?: { readonly app?: boolean; readonly pending?: boolean }): Stores {
   const stores: Stores = {
-    apps: createStore('apps', createFakeBackend()),
-    login: createStore('login', createFakeBackend()),
-    accounts: createAccountStore(createStore('accounts', createFakeBackend())),
+    apps: createStore('apps', memoryBackend()),
+    login: createStore('login', memoryBackend()),
+    accounts: createAccountStore(createStore('accounts', memoryBackend())),
   };
   if (options?.app === true) {
     stores.apps.set(`${ORIGIN} ${REDIRECT_URI}`, APP);

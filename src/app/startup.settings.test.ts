@@ -75,6 +75,7 @@ function storesFor(backend: StorageBackend | null): AppStores {
       get: () => undefined,
       add: (input) => ({ ...input, key: `${input.origin}#x` }),
       updateTokens: () => undefined,
+      updateRole: () => undefined,
       remove: () => undefined,
       activeKey: () => null,
       setActive: () => undefined,
