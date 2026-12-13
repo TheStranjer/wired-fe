@@ -4,9 +4,11 @@
  * strings the backend advertises in its NodeInfo metadata and, on the Pleroma
  * dialect, in `pleroma.metadata.features` of v1. Everything above this layer
  * checks these flags and never the backend's name; a flag whose endpoint later
- * answers 404/501 is dropped by its caller with {@link withoutFeature}.
+ * answers 404/501 is dropped by its caller with {@link withoutFeature}. The
+ * flag names and the feature-string table live in ./featureFlags.
  */
 import { type Backend, identifyBackend, speaksPleromaDialect } from './backend';
+import { type FeatureFlag, advertisedFlags } from './featureFlags';
 import { derivedProfileLimits } from './profileLimits';
 import {
   type AnonymousReads,
@@ -22,26 +24,7 @@ import type { ProfileLimits } from '../api/schemas/profileLimits';
 /** Nothing published about signed-out reads: what a Capabilities built by hand holds. */
 export { NO_ANONYMOUS_READS };
 
-/** Every UI feature WiredFE can switch on, for code that has to check a stored flag. */
-export const FEATURE_FLAGS = [
-  'emojiReactions',
-  'customEmojiReactions',
-  'quotePosting',
-  'editing',
-  'localOnlyPosts',
-  'markdown',
-  'passwordResetApi',
-  'settingsStore',
-  'scrobbles',
-  'homeMarker',
-  'notificationsMarker',
-  'filtersV1',
-  'unreadCount',
-  'explicitAddressing',
-] as const;
-
-/** A UI feature WiredFE can switch on (decision 5); never a raw feature string. */
-export type FeatureFlag = (typeof FEATURE_FLAGS)[number];
+export { FEATURE_FLAGS, type FeatureFlag } from './featureFlags';
 
 /** What the connected instance can do and how far it lets posts reach. */
 export type Capabilities = {
@@ -72,15 +55,6 @@ const DEFAULT_MAX_CHARACTERS = 500;
 
 /** The attachment count of an instance that advertises none; the shell's fallback too (WFE-126). */
 export const DEFAULT_MAX_MEDIA_ATTACHMENTS = 4;
-
-/** Feature strings of the Pleroma dialect that turn on a flag when advertised. */
-const PLEROMA_FEATURE_FLAGS: readonly (readonly [string, FeatureFlag])[] = [
-  ['pleroma_emoji_reactions', 'emojiReactions'],
-  ['pleroma_custom_emoji_reactions', 'customEmojiReactions'],
-  ['quote_posting', 'quotePosting'],
-  ['editing', 'editing'],
-  ['pleroma_explicit_addressing', 'explicitAddressing'],
-];
 
 /** The first Mastodon API version (4.5) that accepts `quoted_status_id` (FEP-044f). */
 const MASTODON_QUOTE_API_VERSION = 7;
@@ -115,14 +89,13 @@ function mastodonFlags(v2: InstanceV2 | null): readonly FeatureFlag[] {
  * `scrobbles` (decision 23), `notificationsMarker` (decision 22) and
  * `filtersV1`: nothing advertises them and all three servers serve their
  * endpoints. `homeMarker` and `unreadCount` are not the dialect's (see {@link flagsFor}).
+ * Only this dialect reads the feature-string table of ./featureFlags, so a
+ * Mastodon never gets its flags, even one that advertises the strings.
  */
 function pleromaFlags(
   advertised: ReadonlySet<string>,
   v1: InstanceV1 | null,
 ): readonly FeatureFlag[] {
-  const advertisedFlags = PLEROMA_FEATURE_FLAGS.filter(([feature]) => advertised.has(feature)).map(
-    ([, flag]) => flag,
-  );
   const markdown: readonly FeatureFlag[] =
     v1?.postFormats.includes(MARKDOWN_FORMAT) === true ? ['markdown'] : [];
   const always: readonly FeatureFlag[] = [
@@ -133,7 +106,7 @@ function pleromaFlags(
     'notificationsMarker',
     'filtersV1',
   ];
-  return [...advertisedFlags, ...always, ...markdown];
+  return [...advertisedFlags(advertised), ...always, ...markdown];
 }
 
 /** The flags a backend of {@link family} has, from the documents it answered. */

@@ -32,6 +32,9 @@ const ALL_FLAGS: Readonly<Record<FeatureFlag, true>> = {
   filtersV1: true,
   unreadCount: true,
   explicitAddressing: true,
+  connectedTimeline: true,
+  trends: true,
+  connectedSettings: true,
 };
 
 const FLAGS = Object.keys(ALL_FLAGS) as FeatureFlag[];
@@ -120,7 +123,9 @@ describe(requireFeature, () => {
     const message = result.ok ? '' : result.error;
 
     expect(result.ok).toBe(false);
-    expect(message).toMatch(/^@alice@mastodon\.test's server \(Mastodon\) can't [A-Za-z -]+$/u);
+    expect(message).toMatch(
+      /^@alice@mastodon\.test's server \(Mastodon\) (?:can't|has no) [A-Za-z -]+$/u,
+    );
     expect(message).not.toContain(flag);
   });
 });

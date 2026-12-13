@@ -17,6 +17,9 @@ export const WIRED_FEATURES: readonly string[] = [
   'pleroma_explicit_addressing',
   'editing',
   'quote_posting',
+  'wired:connected_timeline',
+  'wired:trends',
+  'wired:connected_settings',
 ];
 
 /** The post formats a Wired instance lists in `pleroma.metadata.post_formats`. */
