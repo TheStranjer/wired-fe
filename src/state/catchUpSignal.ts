@@ -37,6 +37,7 @@ const CATCHES_UP: Record<WindowKind, boolean> = {
   home: true,
   local: true,
   federated: true,
+  connected: true,
   notifications: true,
   bookmarks: true,
   thread: true,

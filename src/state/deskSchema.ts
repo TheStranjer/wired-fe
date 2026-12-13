@@ -21,6 +21,7 @@ const KindSchema = v.picklist([
   'home',
   'local',
   'federated',
+  'connected',
   'notifications',
   'bookmarks',
   'thread',

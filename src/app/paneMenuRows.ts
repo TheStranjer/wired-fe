@@ -94,6 +94,7 @@ export function tailRows(t: Translate): readonly Row[] {
     plain('bookmarks', t('app.menu_bookmarks')),
     plain('local', t('app.menu_local')),
     plain('federated', t('app.menu_federated')),
+    plain('connected', t('app.menu_connected')),
     plain('dms', t('app.menu_dms')),
     plain('scheduled', t('app.menu_scheduled')),
     plain('filters', t('app.menu_filters')),

@@ -42,6 +42,7 @@ const NEEDS: Record<WindowKind, Needs> = {
   home: NOTHING,
   local: () => ({ stream: 'public:local' }),
   federated: () => ({ stream: 'public' }),
+  connected: NOTHING, // no stream carries the ranked feed
   hashtag: (ref) => (ref.target === null ? null : { stream: 'hashtag', tag: ref.target }),
   bookmarks: NOTHING,
   dm: NOTHING,

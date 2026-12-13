@@ -154,6 +154,7 @@ const TAKES_UPDATE: Record<WindowKind, TakesUpdate> = {
   home: forUser,
   local: (_win, update) => streamFamilies(update.stream).publicLocal,
   federated: (_win, update) => streamFamilies(update.stream).public,
+  connected: TAKES_NOTHING,
   hashtag: takesTag,
   dm: takesDm,
   bookmarks: TAKES_NOTHING,

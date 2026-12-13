@@ -100,6 +100,18 @@ describe('the desk snapshot schema', () => {
     expect(v.parse(DeskSnapshotSchema, snapshot).windows).toStrictEqual([...before, window]);
   });
 
+  it('restores a saved connected window', () => {
+    const window = {
+      id: 'connected:k:-',
+      title: 'connected',
+      ref: { kind: 'connected', accountKey: 'k', target: null },
+      display: {},
+    };
+    const snapshot = { ...stored(), windows: [window] };
+
+    expect(v.parse(DeskSnapshotSchema, snapshot).windows).toStrictEqual([window]);
+  });
+
   it('refuses a layout with no desktops or a bad active index', () => {
     const layout = { desktops: [], active: 0, nextPaneSeq: 1 };
 
