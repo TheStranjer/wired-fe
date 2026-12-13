@@ -56,6 +56,7 @@ function fakeStores(accounts: readonly StoredAccount[]): AppStores {
       get: (key) => accounts.find((account) => account.key === key),
       add: (input) => ({ ...input, key: accountKey(input.origin, input.accountId) }),
       updateTokens: () => undefined,
+      updateRole: () => undefined,
       remove: () => undefined,
       activeKey: () => accounts[0]?.key ?? null,
       setActive: () => undefined,

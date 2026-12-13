@@ -34,6 +34,7 @@ function fakeStores(): AppStores {
       get: (key) => accounts.find((account) => account.key === key),
       add: (input) => ({ ...input, key: `${input.origin}#${input.accountId}` }),
       updateTokens: () => undefined,
+      updateRole: () => undefined,
       remove: () => undefined,
       activeKey: () => LAIN.key,
       setActive: () => undefined,

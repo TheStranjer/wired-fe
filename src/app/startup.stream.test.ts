@@ -38,6 +38,7 @@ function fakeStores(accounts: readonly StoredAccount[], settings: unknown): AppS
       get: (key) => accounts.find((account) => account.key === key),
       add: (input) => ({ ...input, key: `${input.origin}#${input.accountId}` }),
       updateTokens: () => undefined,
+      updateRole: () => undefined,
       remove: () => undefined,
       activeKey: () => (accounts.length === 0 ? null : LAIN.key),
       setActive: () => undefined,

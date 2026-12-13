@@ -1,7 +1,8 @@
 /**
  * Startup opening a home window and a notifications window for every restored
- * account of a reader who already has feeds (a first run opens the stream feed
- * instead, startup.stream.test): the asks come after the accounts are in the state, each account's
+ * account of a reader who already has feeds (first run:
+ * startup.stream.test): the asks come after the accounts are in the state,
+ * each account's
  * notifications right after its home, every window titled the way its command
  * titles it — plain `home` and `notifs` for the active account,
  * `home/<username>` and `notifs/<username>` for the others — and the active
@@ -106,6 +107,7 @@ function fakeStores(accounts: readonly StoredAccount[], activeKey: string | null
       get: (key) => accounts.find((account) => account.key === key),
       add: (input) => ({ ...input, key: accountKey(input.origin, input.accountId) }),
       updateTokens: () => undefined,
+      updateRole: () => undefined,
       remove: () => undefined,
       activeKey: () => activeKey,
       setActive: () => undefined,
