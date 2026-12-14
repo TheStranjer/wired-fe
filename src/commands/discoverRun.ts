@@ -3,7 +3,8 @@
  * 28): with no word it prints the account's Connected preferences; `consent`,
  * `filter` and `languages` change one of them and print the result. It acts
  * as the posting account, whose instance must carry `connectedSettings`. A
- * word it cannot send is refused without a request.
+ * word it cannot send is refused without a request. Every answer puts the
+ * account's consent into the app state.
  */
 
 import { NOT_LOGGED_IN, OK, fail } from './outcome';
@@ -31,8 +32,12 @@ import { postingAccount } from '../state/postingAccount';
 import { activeAccount } from '../state/selectors';
 import { activeWindow } from '../windows/model';
 
-/** The session the command acts with, and where it prints. */
-type Acting = { readonly session: ApiSession; readonly context: CommandContext };
+/** The account the command acts as, its session, and where it prints. */
+type Acting = {
+  readonly accountKey: string;
+  readonly session: ApiSession;
+  readonly context: CommandContext;
+};
 
 /** One line about the preferences. */
 type Line = (preferences: ConnectedPreferences) => string;
@@ -55,16 +60,17 @@ function filterLine({ languageFilter }: ConnectedPreferences): string {
   });
 }
 
-/** Print {@link lines} of the preferences in {@link answer}, or fail with why there are none. */
+/** Keep the consent of {@link answer} and print {@link lines} of it, or fail with why there are none. */
 function report(
   answer: Result<ConnectedPreferences, ApiError>,
-  context: CommandContext,
+  { accountKey, context }: Acting,
   lines: readonly Line[],
 ): CommandOutcome {
   if (!answer.ok) {
     const error = describeApiError(answer.error);
     return fail(t('commands.defs.discover.failed', { error }));
   }
+  context.dispatch({ type: 'connectedConsent', accountKey, consent: answer.value.consent });
   for (const line of lines) {
     context.print(line(answer.value));
   }
@@ -74,10 +80,10 @@ function report(
 /** Send {@link patch} and print the line it changed. */
 async function change(
   patch: PreferencesPatch,
-  { session, context }: Acting,
+  acting: Acting,
   line: Line,
 ): Promise<CommandOutcome> {
-  return report(await putPreferences(session, patch), context, [line]);
+  return report(await putPreferences(acting.session, patch), acting, [line]);
 }
 
 /** The words matched none of the command's forms. */
@@ -131,10 +137,7 @@ async function dispatchWord(args: string, acting: Acting): Promise<CommandOutcom
   const [word, rest] = splitFirstWord(args);
   switch (word.toLowerCase()) {
     case '':
-      return report(await getPreferences(acting.session), acting.context, [
-        consentLine,
-        filterLine,
-      ]);
+      return report(await getPreferences(acting.session), acting, [consentLine, filterLine]);
     case 'consent':
       return await setConsent(rest, acting);
     case 'filter':
@@ -164,6 +167,6 @@ export function discoverRun(as: StoredAccount | null = null): CommandDefinition[
       return fail(gate.error);
     }
     const session = { origin: account.origin, token: account.token };
-    return await dispatchWord(args, { session, context });
+    return await dispatchWord(args, { accountKey: account.key, session, context });
   };
 }

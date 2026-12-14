@@ -284,6 +284,7 @@
         "usage": "/connect [instance]"
       },
       "connected": {
+        "off": "Connected is off for this account. Turn it on with /discover {consent} {connected}.",
         "summary": "Open your Connected timeline",
         "usage": "/connected [text] [--in '<placement>']"
       },

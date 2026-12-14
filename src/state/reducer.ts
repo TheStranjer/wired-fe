@@ -17,6 +17,7 @@ import { type AppState, type CoreAction, coreReducer } from './appState';
 import { type FreshAction, freshReducer, isFreshAction, withAttendedRead } from './attention';
 import { bufferReducer, type BufferAction } from './bufferActions';
 import { sweptComposers } from './composerActions';
+import { type ConnectedConsentAction, connectedConsentReducer } from './connectedConsent';
 import { type RestoreAction, restoreReducer } from './deskRestore';
 import { type DraftAction, draftReducer, isDraftAction } from './draftActions';
 import { withoutHidden } from './filterHide';
@@ -42,6 +43,7 @@ export type AppAction =
   | FollowAction
   | ScheduledAction
   | ReactionAccountsAction
+  | ConnectedConsentAction
   | DraftAction
   | FreshAction;
 
@@ -116,6 +118,9 @@ function routeAction(state: AppState, action: Exclude<AppAction, FreshAction>): 
   }
   if (isSmallAction(action)) {
     return smallReducer(state, action);
+  }
+  if (action.type === 'connectedConsent') {
+    return connectedConsentReducer(state, action);
   }
   if (action.type === 'openPlaced') {
     return sweptComposers(state, placeReducer(state, action));
