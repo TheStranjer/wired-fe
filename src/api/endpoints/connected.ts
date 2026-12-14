@@ -8,8 +8,9 @@
 import type { Result } from '../../lib/result';
 import type { ApiError } from '../errors';
 import { type Page, type PageRequest, pageQuery } from '../page';
+import { NothingSchema } from '../response';
 import { type Status, StatusListSchema } from '../schemas/status';
-import { type ApiSession, sessionRequestPage } from '../session';
+import { type ApiSession, sessionRequestData, sessionRequestPage } from '../session';
 
 /** One page of {@link session}'s Connected timeline, ranked best first. */
 export async function connectedTimeline(
@@ -22,6 +23,19 @@ export async function connectedTimeline(
     query: pageQuery(page),
     schema: StatusListSchema,
     signal,
+  });
+}
+
+/** Tells the Connected ranking to show {@link session}'s reader fewer posts like {@link statusId}. */
+export async function showLess(
+  session: ApiSession,
+  statusId: string,
+): Promise<Result<null, ApiError>> {
+  return sessionRequestData(session, {
+    path: '/api/v1/wired/timelines/connected/show_less',
+    method: 'POST',
+    json: { status_id: statusId },
+    schema: NothingSchema,
   });
 }
 

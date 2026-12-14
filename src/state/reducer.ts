@@ -29,6 +29,7 @@ import {
 import { type PlaceAction, placeReducer } from './placeAction';
 import { type ReactionAccountsAction, applyReactionAccounts } from './reactionActions';
 import { type ScheduledAction, applyListAction } from './scheduledActions';
+import { type ShowLessAction, showLessReducer } from './showLess';
 import { type SmallAction, isSmallAction, smallReducer } from './smallActions';
 
 /** One thing that can happen to the application as a whole. */
@@ -42,6 +43,7 @@ export type AppAction =
   | FollowAction
   | ScheduledAction
   | ReactionAccountsAction
+  | ShowLessAction
   | DraftAction
   | FreshAction;
 
@@ -119,6 +121,9 @@ function routeAction(state: AppState, action: Exclude<AppAction, FreshAction>): 
   }
   if (action.type === 'openPlaced') {
     return sweptComposers(state, placeReducer(state, action));
+  }
+  if (action.type === 'showLess') {
+    return showLessReducer(state, action);
   }
   return sweptComposers(state, coreReducer(state, action));
 }

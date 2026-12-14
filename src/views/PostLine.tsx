@@ -18,7 +18,7 @@
  * A plain click on an attachment runs `/media <label> <n>` the same way
  * (WFE-264), so it opens in the media window rather than a browser tab. The
  * reader's filters wrap the whole entry (./FilteredPost). A `connected` window
- * says why each post is there (./reasonLineFor).
+ * says why each post is there and offers `/less` on it (./reasonLineFor).
  */
 import type { JSX } from 'react';
 
@@ -34,7 +34,7 @@ import {
   type PostLineTarget,
 } from './postLineProps';
 import { postView } from './postView';
-import { reasonLineFor } from './reasonLineFor';
+import { actionLinesFor, reasonLineFor } from './reasonLineFor';
 import { usePostConfirm } from './usePostConfirm';
 import { usePostPicker } from './usePostPicker';
 import { useRowRef } from './useRowRef';
@@ -141,7 +141,7 @@ function OpenPost(props: PostLineTarget & { readonly blur: boolean }): JSX.Eleme
         {...handlersOf(actions, shared.label)}
         preview={previewOf(status)}
         ref={rowRef}
-        actionLines={actions.linesFor(shared.label)}
+        actionLines={actionLinesFor(state, windowId, actions.linesFor(shared.label))}
         listen={listenOf(props)}
         onAction={pressOf(signedOut, confirm.onAction, actions)}
         reactPicker={picker}
