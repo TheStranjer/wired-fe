@@ -47,6 +47,7 @@ const POST_ACTION_NAMES = [
   'mute',
   'block',
   'report',
+  'less',
 ] as const;
 
 /** The name of one command a card can run. */

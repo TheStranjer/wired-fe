@@ -606,6 +606,12 @@
         "unknown": "No language {input}. Choose auto or one of: {choices}",
         "usage": "/lang [code|name|auto]"
       },
+      "less": {
+        "done": "Connected will show you fewer posts like that one.",
+        "failed": "Couldn't tell Connected to show less: {error}",
+        "summary": "Show fewer posts like this one in your Connected timeline",
+        "usage": "/less [label]"
+      },
       "list": {
         "choices": {
           "add": "Add an account to a list",
@@ -2182,6 +2188,7 @@
       "copy": "Copy link",
       "delete": "Delete",
       "edit": "Edit",
+      "less": "Show less like this",
       "menu": "More actions for post {label}",
       "mute": "Mute author",
       "open": "Open in browser",

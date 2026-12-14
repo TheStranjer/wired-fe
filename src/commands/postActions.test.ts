@@ -86,7 +86,11 @@ describe(postActionLines, () => {
       capabilities: WIRED_CAPABILITIES,
     });
 
-    expect(Object.keys(postActionLines(registry, 'a3'))).toHaveLength(23);
+    expect(Object.keys(postActionLines(registry, 'a3'))).toHaveLength(24);
+    expect(postActionLines(registry, 'a3').less).toStrictEqual({
+      line: '/less a3',
+      prefill: false,
+    });
   });
 
   it('leaves out what the backend cannot do', () => {
@@ -98,6 +102,7 @@ describe(postActionLines, () => {
     const lines = postActionLines(registry, 'a3');
 
     expect(lines.react).toBeUndefined();
+    expect(lines.less).toBeUndefined();
     expect(lines.quote).toStrictEqual({ line: '/quote a3', prefill: false });
   });
 

@@ -3,7 +3,7 @@
  * frequent commands on one post — copy link, open in browser, thread, who
  * favourited, boosted or reacted —
  * and, depending on whose post it is, pin, unpin, edit and delete (your own) or
- * mute, block and report (someone else's). A row exists only for a command the
+ * mute, block, report and show less like this (someone else's). A row exists only for a command the
  * registry carries a line for, and the menu itself only when it has a row.
  * Choosing a row hands that command's line on; a line marked `confirm`
  * (Delete, Block author, Mute author; WFE-266, WFE-267) is for the caller to
@@ -41,6 +41,7 @@ const ENTRIES: readonly Entry[] = [
   { id: 'mute', text: 'ui.post_actions_more.mute', scope: 'others' },
   { id: 'block', text: 'ui.post_actions_more.block', scope: 'others' },
   { id: 'report', text: 'ui.post_actions_more.report', scope: 'others' },
+  { id: 'less', text: 'ui.post_actions_more.less', scope: 'others' },
 ];
 
 /** A row with the line choosing it runs. */
