@@ -75,6 +75,8 @@ function discoverState(capabilities: Detected): AppState {
 type DiscoverSession = {
   /** Every line printed so far. */
   readonly printed: () => readonly string[];
+  /** Every action dispatched so far. */
+  readonly dispatched: () => readonly AppAction[];
   /** Run `/discover` with {@link args}; the failure message, empty for a success. */
   readonly run: (args: string) => Promise<string>;
   /** Run `/as` with {@link args}; the failure message, empty for a success. */
@@ -92,12 +94,14 @@ export function discoverSession(
   state: AppState = discoverState(capabilities),
 ): DiscoverSession {
   const print = vi.fn<CommandContext['print']>();
+  const dispatch = vi.fn<CommandContext['dispatch']>();
   const context = (): CommandContext => {
     const base = fakeCommandContext({
       registry: discoverRegistry(),
       state,
       windows: state.windows,
       print,
+      dispatch,
     });
     base.stores.accounts.add(LAIN);
     base.stores.accounts.add(BOB);
@@ -105,6 +109,7 @@ export function discoverSession(
   };
   return {
     printed: () => print.mock.calls.map(([text]) => text),
+    dispatched: () => dispatch.mock.calls.map(([action]) => action),
     run: async (args) => failureOf(await discover.run(args, context())),
     as: async (args) => failureOf(await as.run(args, context())),
   };

@@ -6,6 +6,7 @@
 import type { AccountPick } from './accountPick';
 import type { Alert } from './alerts';
 import type { Buffer } from './buffer';
+import type { ConnectedConsentState } from './connectedConsent';
 import type { DraftSlices } from './draftSlices';
 import type { FilterSlice } from './filterState';
 import type { FollowOutcomes } from './followRequests';
@@ -77,4 +78,6 @@ export type AppState = DraftSlices &
     readonly report: ReportRequest | null;
     /** Each account's posting language, in memory (./postLanguage). */
     readonly postLanguage: PostLanguages;
+    /** Each account's Connected consent, in memory (./connectedConsent). */
+    readonly connectedConsent: ConnectedConsentState;
   };

@@ -7,13 +7,15 @@
  * command is posted as that account; `--in` places the window. It exists only
  * where the instance has `connectedTimeline` (decision 5), and the account it
  * would open is checked too, since it may live on another server than the
- * active one.
+ * active one; it is refused as well when that account's consent is `off`.
  */
 
 import type { StoredAccount } from '../../accounts/accountStore';
 import { requireFeature } from '../../capabilities/requireFeature';
+import { literals } from '../../i18n/messages';
 import { t } from '../../i18n/translate';
 import { accountWindowOpen } from '../../state/accountWindow';
+import { consentOf } from '../../state/connectedConsent';
 import { postAsAccount } from '../../state/postAsWindowAccount';
 import { postingAccount } from '../../state/postingAccount';
 import { activeAccount } from '../../state/selectors';
@@ -45,6 +47,9 @@ function openFor(
       const gate = requireFeature(context, reader.key, 'connectedTimeline');
       if (!gate.ok) {
         return fail(gate.error);
+      }
+      if (consentOf(context.state, reader.key) === 'off') {
+        return fail(t('commands.defs.connected.off', literals('consent', 'connected')));
       }
     }
     return await open(args, context);
