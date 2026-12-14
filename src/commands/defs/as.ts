@@ -78,7 +78,10 @@ async function sayAs(
 ): Promise<CommandOutcome> {
   const parsed = parseInput(text);
   if (parsed.kind === 'command') {
-    const runAs = lookupCommand(context.registry, parsed.name)?.runAs;
+    // One hidden from the active account still runs as the other, never posted.
+    const known =
+      lookupCommand(context.registry, parsed.name) ?? context.registry.hidden?.get(parsed.name);
+    const runAs = known?.runAs;
     if (runAs !== undefined) {
       return await runAs(account, parsed.rest, context);
     }

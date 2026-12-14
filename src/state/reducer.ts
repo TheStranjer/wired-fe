@@ -17,6 +17,7 @@ import { type AppState, type CoreAction, coreReducer } from './appState';
 import { type FreshAction, freshReducer, isFreshAction, withAttendedRead } from './attention';
 import { bufferReducer, type BufferAction } from './bufferActions';
 import { sweptComposers } from './composerActions';
+import { type ConnectedConsentAction, connectedConsentReducer } from './connectedConsent';
 import { type RestoreAction, restoreReducer } from './deskRestore';
 import { type DraftAction, draftReducer, isDraftAction } from './draftActions';
 import { withoutHidden } from './filterHide';
@@ -32,6 +33,9 @@ import { type ScheduledAction, applyListAction } from './scheduledActions';
 import { type ShowLessAction, showLessReducer } from './showLess';
 import { type SmallAction, isSmallAction, smallReducer } from './smallActions';
 
+/** What the Connected slices take: the accounts' consent, and posts asked to be shown less. */
+type ConnectedAction = ConnectedConsentAction | ShowLessAction;
+
 /** One thing that can happen to the application as a whole. */
 export type AppAction =
   | CoreAction
@@ -43,7 +47,7 @@ export type AppAction =
   | FollowAction
   | ScheduledAction
   | ReactionAccountsAction
-  | ShowLessAction
+  | ConnectedAction
   | DraftAction
   | FreshAction;
 
@@ -92,6 +96,18 @@ function listReducer(state: AppState, action: ListAction): AppState {
     : applyListAction(state, action);
 }
 
+/** Whether this action belongs to one of the Connected slices. */
+function isConnectedAction(action: AppAction): action is ConnectedAction {
+  return action.type === 'connectedConsent' || action.type === 'showLess';
+}
+
+/** What those slices take. */
+function connectedReducer(state: AppState, action: ConnectedAction): AppState {
+  return action.type === 'showLess'
+    ? showLessReducer(state, action)
+    : connectedConsentReducer(state, action);
+}
+
 /**
  * Move the app state along by one action; the same state when nothing changes.
  * Whatever moved, the window now attended loses its "new" divider (./attention).
@@ -119,11 +135,11 @@ function routeAction(state: AppState, action: Exclude<AppAction, FreshAction>): 
   if (isSmallAction(action)) {
     return smallReducer(state, action);
   }
+  if (isConnectedAction(action)) {
+    return connectedReducer(state, action);
+  }
   if (action.type === 'openPlaced') {
     return sweptComposers(state, placeReducer(state, action));
-  }
-  if (action.type === 'showLess') {
-    return showLessReducer(state, action);
   }
   return sweptComposers(state, coreReducer(state, action));
 }

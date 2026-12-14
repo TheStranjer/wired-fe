@@ -33,6 +33,7 @@ import { appStores } from './stores';
 import { UndrawnCatchUps } from './UndrawnCatchUps';
 import { useAttachments } from './useAttachments';
 import { useCatchUpSignals } from './useCatchUpSignals';
+import { useConnectedConsent } from './useConnectedConsent';
 import { useDeskPersistence } from './useDeskPersistence';
 import { useDeskSync } from './useDeskSync';
 import { useDocumentTitle } from './useDocumentTitle';
@@ -92,7 +93,7 @@ function useLoadFailures(): void {
   }, [dispatch]);
 }
 
-/** Mirrors the state out, watches the tab, keeps drafts, streams, capabilities, filters and posting languages, and catches windows up. */
+/** Mirrors the state out, watches the tab, keeps drafts, streams, capabilities, filters, posting languages and Connected consent, and catches windows up. */
 function useBackgroundWork(state: AppState, ready: boolean): void {
   useStateMirrors(state, ready);
   useTabAttention();
@@ -101,6 +102,7 @@ function useBackgroundWork(state: AppState, ready: boolean): void {
   useRedetect(ready);
   useFilters(ready, appStores().profiles);
   usePostLanguagePreferences(ready);
+  useConnectedConsent(ready);
   useCatchUpSignals();
 }
 

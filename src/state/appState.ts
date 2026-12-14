@@ -22,6 +22,7 @@ import {
 } from './appReducer';
 import { applyLayout, applyWindows } from './appWindows';
 import type { Buffer } from './buffer';
+import { keptConsent } from './connectedConsent';
 import type { CoreAction } from './coreActions';
 import { emptyDrafts } from './draftSlices';
 import { NO_FILTERS } from './filterState';
@@ -32,6 +33,7 @@ import { dropSignedOut } from './signedOut';
 import { INITIAL_SYNC } from './syncStatus';
 import { keptUnread, noUnread } from './unreadCounts';
 import type { Account } from '../api/schemas/account';
+import type { ConnectedConsent } from '../api/schemas/connectedPreferences';
 import type { InstanceProfile } from '../capabilities/detect';
 import { initialDesktops } from '../windows/desktops';
 import { STATUS_WINDOW_ID, initialWindowsState } from '../windows/model';
@@ -68,6 +70,7 @@ export function initialAppState(settings: Settings = DEFAULT_SETTINGS): AppState
     ...noUnread(),
     report: null,
     postLanguage: NO_POST_LANGUAGES,
+    connectedConsent: new Map<string, ConnectedConsent | null>(),
     placeRequest: null,
     recipientList: null,
     ...initialLists(),
@@ -86,9 +89,11 @@ export function coreReducer(state: AppState, action: CoreAction): AppState {
     case 'clear':
       return applyClear(state, action.windowId);
     case 'accounts':
-      return keptUnread(
-        withoutLonelyPick(
-          dropSignedOut(state, withAccounts(state, action.accounts, action.activeKey)),
+      return keptConsent(
+        keptUnread(
+          withoutLonelyPick(
+            dropSignedOut(state, withAccounts(state, action.accounts, action.activeKey)),
+          ),
         ),
       );
     case 'accountExpired':
