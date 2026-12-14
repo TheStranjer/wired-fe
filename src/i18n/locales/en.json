@@ -1104,6 +1104,49 @@
         "summary": "Split the focused pane side by side",
         "usage": "/vsplit {views}"
       },
+      "weights": {
+        "choices": {
+          "affinity": {
+            "description": "How much authors you interact with count"
+          },
+          "content": {
+            "description": "How much text similar to what you like counts"
+          },
+          "exploration": {
+            "description": "Share of slots given to accounts outside your network"
+          },
+          "out_of_network": {
+            "description": "How much posts from outside your network count"
+          },
+          "replies": {
+            "description": "How much conversation in the replies counts"
+          },
+          "reset": {
+            "description": "Put every weight back to its default"
+          },
+          "social_proof": {
+            "description": "How much people you follow engaging counts"
+          },
+          "tag_affinity": {
+            "description": "How much hashtags you use count"
+          },
+          "velocity": {
+            "description": "How much fast-rising posts count"
+          },
+          "visual": {
+            "description": "How much images similar to what you like count"
+          }
+        },
+        "failed": "Couldn't read or change the weights: {error}",
+        "line": "{name} {value} ({min}–{max})",
+        "not_a_number": "{value} is not a number.",
+        "out_of_range": "{name} goes from {min} to {max}.",
+        "reset_done": "Every Connected weight is back to its default.",
+        "set": "{name} is now {value}.",
+        "summary": "Read or change what ranks your Connected timeline",
+        "unknown_name": "There is no weight called {name}.",
+        "usage": "/weights [reset | '<name>' '<value>']"
+      },
       "who": {
         "choices": {
           "boosts": {
