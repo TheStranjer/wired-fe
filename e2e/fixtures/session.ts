@@ -134,7 +134,7 @@ export async function showWindow(page: Page, title: string, log = title): Promis
 }
 
 /** Boots to a logged-out shell and runs `/connect` through the OAuth redirect. */
-async function connect(page: Page): Promise<void> {
+export async function connect(page: Page): Promise<void> {
   await page.goto('/');
   await expect(logRegion(page, 'status')).toContainText(NOT_CONNECTED);
   await submit(page, '/connect');

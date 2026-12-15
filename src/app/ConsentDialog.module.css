@@ -1,0 +1,60 @@
+/* The Connected question's words and its two buttons; the box itself is Overlay's. */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space);
+}
+
+.title {
+  margin: 0;
+  font: inherit;
+  font-weight: bold;
+}
+
+.help {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.error {
+  margin: 0;
+  color: var(--color-error);
+  overflow-wrap: anywhere;
+}
+
+.buttons {
+  display: flex;
+  gap: var(--space);
+  justify-content: flex-end;
+}
+
+.button,
+.primary {
+  padding: 0 calc(var(--space) * 2);
+  border: var(--border-width) solid var(--color-dim);
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font: inherit;
+  cursor: pointer;
+}
+
+.primary {
+  border-color: var(--color-accent);
+}
+
+.button:hover,
+.primary:hover {
+  border-color: var(--color-border-focus);
+}
+
+.button:focus-visible,
+.primary:focus-visible {
+  outline: var(--border-width-focus) solid var(--color-accent);
+}
+
+.primary:disabled {
+  border-color: var(--color-dim);
+  color: var(--color-dim);
+  cursor: default;
+}

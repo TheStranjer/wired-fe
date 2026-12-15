@@ -8,7 +8,7 @@
  * It is attached in a layout effect, so it is listening from the commit that
  * shows the box: a digit pressed at once is never lost to a passive effect
  * that has not run yet.
- * {@link useChosenFocus}: focus the checked account radio as the form mounts.
+ * {@link useChosenFocus}: focus a group's checked radio as the form mounts.
  */
 import { type RefObject, useLayoutEffect } from 'react';
 
@@ -55,18 +55,23 @@ export function useDigitSelect(
 }
 
 /**
- * Give focus to the checked account radio of {@link form} as it mounts. Call
- * it from the component that renders the Overlay: an ancestor's layout effect
- * runs after the Overlay's own, which focuses the first field, so this wins.
+ * Give focus to the checked radio of the group {@link name} in {@link form} as
+ * it mounts, and again whenever {@link again} changes. Call it from the
+ * component that renders the Overlay: an ancestor's layout effect runs after
+ * the Overlay's own, which focuses the first field, so this wins.
  */
-export function useChosenFocus(form: RefObject<HTMLFormElement | null>): void {
+export function useChosenFocus(
+  form: RefObject<HTMLFormElement | null>,
+  name = 'account',
+  again: string | null = null,
+): void {
   useLayoutEffect(() => {
     const box = form.current;
     if (box === null) {
       return;
     }
-    for (const radio of box.querySelectorAll<HTMLInputElement>(`${ACCOUNT_RADIOS}:checked`)) {
+    for (const radio of box.querySelectorAll<HTMLInputElement>(`input[name="${name}"]:checked`)) {
       radio.focus();
     }
-  }, [form]);
+  }, [form, name, again]);
 }
