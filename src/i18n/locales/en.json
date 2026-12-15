@@ -305,6 +305,36 @@
         "usage": "/cw '<warning> <text>'",
         "usage_error": "Usage: /cw \"warning\" text"
       },
+      "default": {
+        "choices": {
+          "connected": {
+            "description": "Your Connected timeline, ranked for you"
+          },
+          "federated": {
+            "description": "Posts from every server yours knows"
+          },
+          "home": {
+            "description": "Posts from who you follow"
+          },
+          "local": {
+            "description": "Posts from your server"
+          },
+          "trending": {
+            "description": "Posts trending on your server"
+          }
+        },
+        "current": "This account starts on {timeline}.",
+        "failed": "Couldn't read or save the default timeline: {error}",
+        "falls_back": "{timeline} is chosen but not available here, so home is used.",
+        "forbidden": "this login may not use the settings store. Log in again to grant access",
+        "not_ready": "This account's server hasn't answered yet. Try again in a moment.",
+        "set": "This account will start on {timeline}.",
+        "summary": "Show or choose the timeline this account starts on",
+        "too_large": "the server says its settings are too large to store",
+        "unavailable": "{timeline} isn't available for this account.",
+        "unsupported": "the server has no settings store",
+        "usage": "/default [home|local|federated|connected|trending]"
+      },
       "delete": {
         "deleted": "✗ deleted [{label}]",
         "summary": "Delete one of your own posts",
