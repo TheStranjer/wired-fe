@@ -179,6 +179,7 @@ const TAKES_UPDATE: Record<WindowKind, TakesUpdate> = {
   engagement: TAKES_NOTHING,
   list: (win, update) => streamFamilies(update.stream).lists.some((id) => id === win.ref.target),
   lists: TAKES_NOTHING,
+  admin: TAKES_NOTHING,
 };
 
 /**

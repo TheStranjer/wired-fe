@@ -101,6 +101,8 @@ export function tailRows(t: Translate): readonly Row[] {
     plain('filters', t('app.menu_filters')),
     plain('people', t('app.menu_people'), '/people'),
     ...askingRows(t),
+    // Admin is no view word, so the row runs the command itself, placed as `/admin` places it.
+    plain('admin', t('app.menu_admin'), '/admin'),
     {
       id: 'win',
       label: t('app.menu_existing_window'),

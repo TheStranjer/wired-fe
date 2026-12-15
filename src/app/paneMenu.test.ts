@@ -113,6 +113,21 @@ describe(paneMenuEntries, () => {
   });
 });
 
+describe('the Admin row', () => {
+  it('shows only with /admin, before Existing window…, and runs /admin whole', () => {
+    const withAdmin = paneMenuEntries(registryOf('home', 'admin', 'win'), []);
+
+    expect(withAdmin.map((item) => item.label)).toStrictEqual([
+      'Same window',
+      'Home',
+      'Admin',
+      'Existing window…',
+    ]);
+    expect(entryLine(entry(withAdmin, 'admin'), 'float')).toBe('/admin');
+    expect(paneMenuEntries(ALL, FEEDS).map((item) => item.id)).not.toContain('admin');
+  });
+});
+
 describe('the Attach media… row', () => {
   const withAttach = registryOf('home', 'attach');
 

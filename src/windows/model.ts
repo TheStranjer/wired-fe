@@ -40,7 +40,8 @@ export type WindowKind =
   | 'filters'
   | 'engagement'
   | 'list'
-  | 'lists';
+  | 'lists'
+  | 'admin';
 
 /** What a window shows. */
 export type WindowRef = {

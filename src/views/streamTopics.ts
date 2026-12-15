@@ -67,6 +67,7 @@ const NEEDS: Record<WindowKind, Needs> = {
   engagement: NOTHING,
   list: (ref) => (ref.target === null ? null : { stream: 'list', list: ref.target }),
   lists: NOTHING,
+  admin: NOTHING,
 };
 
 /** The sources that take no argument, each with the stream that carries it; null when none does. */

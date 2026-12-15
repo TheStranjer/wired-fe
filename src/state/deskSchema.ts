@@ -45,6 +45,7 @@ const KindSchema = v.picklist([
   'engagement',
   'list',
   'lists',
+  'admin',
 ]);
 
 /** What a window shows. */

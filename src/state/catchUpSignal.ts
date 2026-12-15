@@ -62,6 +62,7 @@ const CATCHES_UP: Record<WindowKind, boolean> = {
   engagement: false,
   list: true,
   lists: false,
+  admin: false,
 };
 
 /** The sources of a feed that {@link signal} asks to catch up. */

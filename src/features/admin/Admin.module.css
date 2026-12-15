@@ -1,0 +1,64 @@
+/* The admin window: a heading in the chrome face, then its sections. Tokens only. */
+
+.window {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space);
+  height: 100%;
+  min-height: 0;
+  padding: var(--space);
+  overflow-y: auto;
+}
+
+.title {
+  margin: 0;
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  font-size: inherit;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  padding: 0;
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+}
+
+.choice {
+  display: flex;
+  gap: var(--space);
+  align-items: center;
+  cursor: pointer;
+}
+
+.choice input {
+  accent-color: var(--color-accent);
+}
+
+.choice input:focus-visible {
+  outline: var(--border-width-focus) solid var(--color-accent);
+}
+
+.help {
+  padding-left: calc(var(--space) * 4);
+  color: var(--color-dim);
+  overflow-wrap: anywhere;
+}
+
+.notice {
+  margin: 0;
+  color: var(--color-dim);
+}
+
+.error {
+  margin: 0;
+  color: var(--color-error);
+}

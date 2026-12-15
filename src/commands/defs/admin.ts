@@ -3,8 +3,8 @@
  * server. It acts for the active account, never the posting one, because
  * administration is per instance. A role that is unknown or false is asked for
  * again; an admin whose token lacks the admin scopes signs in once more to get
- * them, which navigates away. It exists only where the server has
- * `connectedSettings` (decision 5).
+ * them, which navigates away; one with them gets the admin window. It exists
+ * only where the server has `connectedSettings` (decision 5).
  */
 
 import { hasAdminScopes, isAdmin } from '../../accounts/accountRole';
@@ -13,9 +13,12 @@ import { verifyCredentials } from '../../api/endpoints/accountRead';
 import { type ApiError, describeApiError } from '../../api/errors';
 import { t } from '../../i18n/translate';
 import { type Result, ok } from '../../lib/result';
+import { accountWindowOpen } from '../../state/accountWindow';
 import { activeAccount } from '../../state/selectors';
 import { startAdminLogin } from '../connectLogin';
+import { placedRun } from '../openWindowRun';
 import { NOT_LOGGED_IN, OK, fail } from '../outcome';
+import { IN_FLAG } from '../placementFlag';
 import type { CommandContext, CommandDefinition, CommandOutcome } from '../types';
 
 /** Whether the server says {@link account} is an admin now; its answer is stored and announced. */
@@ -60,12 +63,15 @@ async function administer(
   if (!hasAdminScopes(account)) {
     return await authorize(account, context);
   }
-  context.print(t('commands.defs.admin.ready'));
+  context.dispatchWindows(accountWindowOpen('admin', account, context.state.activeAccountKey));
   return OK;
 }
 
-/** Check that the active account is an admin, then administer. Arguments are ignored. */
-async function run(_args: string, context: CommandContext): Promise<CommandOutcome> {
+/**
+ * Check that the active account is an admin, then administer: open the admin
+ * window, placed by `--in`. Other arguments are ignored.
+ */
+const run = placedRun(async (_args: string, context: CommandContext): Promise<CommandOutcome> => {
   const account = activeAccount(context.state);
   if (account === null) {
     return NOT_LOGGED_IN;
@@ -79,7 +85,7 @@ async function run(_args: string, context: CommandContext): Promise<CommandOutco
     return fail(t('commands.defs.admin.not_admin', { handle: `@${account.handle}` }));
   }
   return await administer(account, context);
-}
+});
 
 /** The `/admin` definition. */
 export const command: CommandDefinition = {
@@ -92,4 +98,5 @@ export const command: CommandDefinition = {
   },
   requires: 'connectedSettings',
   run,
+  flags: [IN_FLAG],
 };

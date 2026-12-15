@@ -74,6 +74,7 @@
     "logged_in_as": "Logged in as @{handle}",
     "logged_in_as_active": "Logged in as @{handle} (active)",
     "logged_in_to": "Logged in to {origin} as @{handle}",
+    "menu_admin": "Admin",
     "menu_bookmarks": "Bookmarks",
     "menu_composer": "Composer",
     "menu_connected": "Connected",
@@ -224,9 +225,8 @@
         "authorizing": "Signing in again on {origin} to ask for admin access…",
         "check_failed": "Couldn't check whether you are an admin: {error}",
         "not_admin": "{handle} isn't an admin on this server.",
-        "ready": "You have admin access on this server.",
         "summary": "Administer Connected on this server (admins only)",
-        "usage": "/admin"
+        "usage": "/admin [--in '<placement>']"
       },
       "as": {
         "posted": "posted as @{handle}",
@@ -1493,6 +1493,27 @@
     "view_win_number": "win takes a window number"
   },
   "features": {
+    "admin": {
+      "image_embeddings": "Image embeddings",
+      "image_embeddings_help": "Needs an image model on the server",
+      "learned_ranking": "Learned ranking",
+      "learned_ranking_help": "Rank with the model trained on learning users",
+      "loading": "Loading…",
+      "log_label": "admin",
+      "mode": "Mode",
+      "mode_crawl": "Crawl: also fetch from peers within the budgets",
+      "mode_off": "Off: nothing is ranked or crawled",
+      "mode_passive": "Passive: rank what arrives, fetch nothing extra",
+      "no_access": "This account's sign-in has no admin access any more; run /admin to sign in again.",
+      "not_allowed": "This server doesn't allow changing that setting.",
+      "refused": "The server refused that: {message}",
+      "signed_out": "Sign in to administer a server.",
+      "switches": "Switches",
+      "text_embeddings": "Text embeddings",
+      "text_embeddings_help": "Needs a text model on the server",
+      "title": "> connected admin",
+      "unsupported": "This server doesn't have Connected settings yet."
+    },
     "authorize": {
       "as_handle": "As @{handle}, this app will be able to:",
       "authorize_button": "[ authorize ]",

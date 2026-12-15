@@ -81,6 +81,7 @@ describe(concerns, () => {
     'filters',
     'engagement',
     'lists',
+    'admin',
   ] as const)('never catches a %s window up', (kind) => {
     expect(concerning(windowOf(kind, ME))).toStrictEqual([]);
   });
