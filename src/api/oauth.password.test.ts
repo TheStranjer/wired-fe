@@ -6,7 +6,7 @@
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
 
-import { OAUTH_SCOPES } from './oauth';
+import { ADMIN_SCOPES, OAUTH_SCOPES } from './oauth';
 import { requestPasswordToken } from './oauthGrants';
 import { server } from '../test/server';
 
@@ -50,6 +50,21 @@ describe(requestPasswordToken, () => {
         expires_in: 60,
       },
     });
+  });
+
+  it('asks for the scopes it is given instead of the usual ones', async () => {
+    let sent: unknown = null;
+    server.use(
+      http.post(`${ORIGIN}/oauth/token`, async ({ request }) => {
+        sent = await request.json();
+
+        return HttpResponse.json({ access_token: 'user-token' });
+      }),
+    );
+
+    await requestPasswordToken(ORIGIN, { ...PARAMS, scope: ADMIN_SCOPES });
+
+    expect(sent).toMatchObject({ scope: ADMIN_SCOPES });
   });
 
   it('returns the http error of refused credentials', async () => {

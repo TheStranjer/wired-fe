@@ -9,20 +9,18 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { JSX } from 'react';
 
-import { accountAt, loginForAuthorize, requestOrigin } from './authorizeLogin';
+import { accountAt, requestOrigin } from './authorizeLogin';
 import { navigateTo } from './navigate';
 import { isOwnRequest } from './ownRequest';
 import { appStores } from './stores';
+import { useAuthorizeLogin } from './useAuthorizeLogin';
+import { heldScopes } from '../accounts/accountRole';
 import type { StoredAccount } from '../accounts/accountStore';
 import { instanceChoices } from '../accounts/origin';
 import { clearPendingLogin } from '../accounts/pendingLogin';
-import { detectInstance } from '../capabilities/detect';
-import { refreshingDetect } from '../capabilities/profileCache';
 import { buildConfig } from '../config/config';
 import { AuthorizeBox } from '../features/authorize/AuthorizeBox';
 import { PasswordLoginForm } from '../features/authorize/PasswordLoginForm';
-import type { LoginValues } from '../features/authorize/useLoginForm';
-import { useAppDispatch } from '../state/StateContext';
 
 /** The request being authorized and what closing it means. */
 type FlowProps = {
@@ -31,18 +29,27 @@ type FlowProps = {
   readonly onClose: () => void;
 };
 
+/** What the box needs on top of the request: the account, and what to do when its scopes fall short. */
+type SignedInProps = FlowProps & {
+  readonly account: StoredAccount;
+  readonly onWiden: (intro: string) => void;
+};
+
 /** The authorization box, as the signed-in {@link account}. */
-function SignedIn(props: FlowProps & { readonly account: StoredAccount }): JSX.Element {
+function SignedIn(props: SignedInProps): JSX.Element {
   const { account } = props;
   const session = useMemo(
     () => ({ origin: account.origin, token: account.token }),
     [account.origin, account.token],
   );
+  const held = useMemo(() => heldScopes(account), [account]);
   return (
     <AuthorizeBox
       handle={account.handle}
+      heldScopes={held}
       navigate={navigateTo}
       onClose={props.onClose}
+      onWiden={props.onWiden}
       query={props.query}
       session={session}
     />
@@ -61,7 +68,7 @@ function OwnLogin(props: { readonly onClose: () => void }): null {
 }
 
 /** The consent box for another app's request; none for WiredFE's own login (WFE-177). */
-function Resolved(props: FlowProps & { readonly account: StoredAccount }): JSX.Element {
+function Resolved(props: SignedInProps): JSX.Element {
   const { apps, login } = appStores();
   const [own] = useState(() =>
     isOwnRequest(props.query, props.account.origin, {
@@ -71,40 +78,34 @@ function Resolved(props: FlowProps & { readonly account: StoredAccount }): JSX.E
       now: new Date().getTime(),
     }),
   );
-  return own ? <OwnLogin onClose={props.onClose} /> : <SignedIn {...props} />;
+  return own ? (
+    <OwnLogin onClose={props.onClose} />
+  ) : (
+    <SignedIn key={props.account.token} {...props} />
+  );
 }
 
 /** The login, then the authorization of {@link props}.query. */
 export function AuthorizeFlow(props: FlowProps): JSX.Element {
-  const dispatch = useAppDispatch();
   const [origin] = useState(() => requestOrigin(appStores().accounts, buildConfig.instances));
   const [account, setAccount] = useState(() => accountAt(appStores().accounts, origin));
+  // The sign-in again for wider scopes (WFE-518), with the line that explains it.
+  const [widening, setWidening] = useState<string | null>(null);
+  const login = useAuthorizeLogin(origin, (next) => {
+    setAccount(next);
+    setWidening(null);
+  });
 
-  if (account !== null) {
-    return <Resolved {...props} account={account} />;
+  if (account !== null && widening === null) {
+    return <Resolved {...props} account={account} onWiden={setWidening} />;
   }
-  const login = async (values: LoginValues): ReturnType<typeof loginForAuthorize> => {
-    const { accounts, apps, profiles } = appStores();
-    const outcome = await loginForAuthorize(values, {
-      dispatch,
-      accounts,
-      apps,
-      instances: buildConfig.instances,
-      origin,
-      detect: refreshingDetect(profiles, detectInstance, () => Date.now()),
-      now: () => new Date(),
-    });
-    if (outcome.kind === 'ok') {
-      setAccount(outcome.account);
-    }
-    return outcome;
-  };
   return (
     <PasswordLoginForm
       askInstance={origin === null}
       choices={instanceChoices(buildConfig.instances)}
+      {...(widening === null ? {} : { intro: widening })}
       onClose={props.onClose}
-      onSubmit={login}
+      onSubmit={async (values) => login(values, widening !== null)}
     />
   );
 }

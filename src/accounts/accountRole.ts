@@ -4,7 +4,15 @@
  */
 
 import type { StoredAccount } from './accountStore';
-import { ADMIN_SCOPES } from '../api/oauth';
+import { ADMIN_SCOPES, OAUTH_SCOPES } from '../api/oauth';
+
+/** The scopes an authorization request signs in again with when the account's fall short (WFE-518). */
+export const WIDER_LOGIN_SCOPES = ADMIN_SCOPES;
+
+/** The scopes {@link account}'s token holds; the usual ones for an account stored before they were kept. */
+export function heldScopes(account: StoredAccount): readonly string[] {
+  return account.scopes ?? OAUTH_SCOPES.split(' ');
+}
 
 /** The space-separated words of {@link text}. */
 function words(text: string): readonly string[] {

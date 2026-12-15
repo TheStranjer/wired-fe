@@ -31,6 +31,8 @@ type PasswordParams = {
   readonly username: string;
   readonly password: string;
   readonly now: number;
+  /** The scopes to ask for, when wider than the usual {@link OAUTH_SCOPES}. */
+  readonly scopes?: string;
 };
 
 /** The token the instance gives {@link params}' credentials, under its cached app. */
@@ -43,6 +45,7 @@ async function tokenFor(apps: Store, params: PasswordParams): Promise<Result<Tok
     app: app.value,
     username: params.username,
     password: params.password,
+    ...(params.scopes === undefined ? {} : { scope: params.scopes }),
   });
 }
 
