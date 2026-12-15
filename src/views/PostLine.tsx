@@ -18,12 +18,15 @@
  * A plain click on an attachment runs `/media <label> <n>` the same way
  * (WFE-264), so it opens in the media window rather than a browser tab. The
  * reader's filters wrap the whole entry (./FilteredPost). A `connected` window
- * says why each post is there and offers `/less` on it (./reasonLineFor).
+ * says why each post is there and offers `/less` on it (./reasonLineFor), and
+ * one that learns is told what is opened (./impressionOpens).
  */
-import type { JSX } from 'react';
+import { use, type JSX } from 'react';
 
 import { CardListen } from './CardListen';
 import { FilteredPost } from './FilteredPost';
+import { ImpressionContext } from './ImpressionContext';
+import { withOpens } from './impressionOpens';
 import { usePostActions, type PostActions } from './PostActionsContext';
 import {
   cardName,
@@ -104,33 +107,37 @@ function listenOf({ windowId, lineKey, status }: PostLineTarget): JSX.Element {
   return <CardListen authorId={authorId} lineKey={lineKey} windowId={windowId} />;
 }
 
-/** The post itself, its media covered when a `blur` filter says so. */
-function OpenPost(props: PostLineTarget & { readonly blur: boolean }): JSX.Element {
+/**
+ * What both renderings are handed: the post as the window sees it, the props
+ * they share with their handlers, and the actions the app lends.
+ */
+function useSharedProps(props: PostLineTarget & { readonly blur: boolean }) {
   const t = useT();
   const { windowId, status } = props;
   const state = useAppState();
+  const actions = usePostActions();
   const buffer = bufferFor(state, windowId);
   const view = postView(status, viewerFor(state, windowId), (id) => labelForStatus(buffer, id));
   const shared = {
     ...covered(sharedPostProps({ state, go: useAppDispatch() }, props, view), props.blur),
     reason: reasonLineFor(state, props, t),
   };
-  const actions = usePostActions();
+  const handled = { ...shared, ...handlersOf(actions, shared.label) };
+  return { view, actions, shared: withOpens(handled, status.id, use(ImpressionContext)) };
+}
+
+/** The post itself, its media covered when a `blur` filter says so. */
+function OpenPost(props: PostLineTarget & { readonly blur: boolean }): JSX.Element {
+  const { windowId, status } = props;
+  const state = useAppState();
+  const { view, actions, shared } = useSharedProps(props);
   const rowRef = useRowRef(shared.selected);
   const picker = usePostPicker(windowAccountKey(state, windowId), shared.label, actions.run);
   const confirm = usePostConfirm(actions, shared.label, view);
   const display = displayFor(state, windowId);
   const signedOut = isAnonKey(windowAccountKey(state, windowId));
   if (display.density === 'lines') {
-    return (
-      <PostRow
-        {...shared}
-        author={view.author}
-        boostedBy={view.boostedBy}
-        {...handlersOf(actions, shared.label)}
-        ref={rowRef}
-      />
-    );
+    return <PostRow {...shared} author={view.author} boostedBy={view.boostedBy} ref={rowRef} />;
   }
   return (
     <>
@@ -138,7 +145,6 @@ function OpenPost(props: PostLineTarget & { readonly blur: boolean }): JSX.Eleme
         {...shared}
         author={{ ...view.author, ...cardName(status) }}
         boostedBy={view.boostedBy}
-        {...handlersOf(actions, shared.label)}
         preview={previewOf(status)}
         ref={rowRef}
         actionLines={actionLinesFor(state, windowId, actions.linesFor(shared.label))}
