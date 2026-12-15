@@ -62,6 +62,8 @@ export async function requestPasswordToken(
     readonly app: AppCredentials;
     readonly username: string;
     readonly password: string;
+    /** The scopes to ask for; the usual {@link OAUTH_SCOPES} when absent. */
+    readonly scope?: string;
   },
 ): Promise<Result<Token, ApiError>> {
   return requestData({
@@ -74,7 +76,7 @@ export async function requestPasswordToken(
       password: params.password,
       client_id: params.app.client_id,
       client_secret: params.app.client_secret,
-      scope: OAUTH_SCOPES,
+      scope: params.scope ?? OAUTH_SCOPES,
     },
     schema: TokenSchema,
   });

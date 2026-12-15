@@ -12,6 +12,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AuthorizeBox } from './AuthorizeBox';
 import { INFO, ORIGIN, QUERY, mockAuthorize } from '../../test/authorizeServer';
 
+const HELD = ['read', 'write'];
 const SESSION = { origin: ORIGIN, token: 'user-token' };
 
 /** Render the box for the test request and wait for the question. */
@@ -19,8 +20,10 @@ async function open(onClose = vi.fn(), navigate = vi.fn()): Promise<void> {
   render(
     <AuthorizeBox
       handle="lain@wired.example"
+      heldScopes={HELD}
       navigate={navigate}
       onClose={onClose}
+      onWiden={vi.fn()}
       query={QUERY}
       session={SESSION}
     />,
@@ -177,8 +180,10 @@ describe('the authorization box', () => {
     render(
       <AuthorizeBox
         handle="lain@wired.example"
+        heldScopes={HELD}
         navigate={vi.fn()}
         onClose={onClose}
+        onWiden={vi.fn()}
         query={QUERY}
         session={SESSION}
       />,

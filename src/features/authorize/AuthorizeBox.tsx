@@ -10,9 +10,11 @@ import { useEffect, useRef } from 'react';
 import type { JSX } from 'react';
 
 import styles from './AuthorizeBox.module.css';
+import { Closing, TextButton } from './Buttons';
 import { CodeView } from './CodeView';
 import { describeScope } from './scopeWords';
 import { type AuthorizeSetup, type Phase, useAuthorize } from './useAuthorize';
+import { Widen } from './Widen';
 import type { AuthorizeInfo } from '../../api/endpoints/authorize';
 import { useT } from '../../i18n/I18nProvider';
 import { webUrl } from '../../lib/webUrl';
@@ -23,25 +25,9 @@ export type AuthorizeBoxProps = AuthorizeSetup & {
   readonly handle: string;
   /** Close the box. */
   readonly onClose: () => void;
+  /** Sign in again with wider scopes (WFE-518), the sign-in form opening with {@link intro}. */
+  readonly onWiden: (intro: string) => void;
 };
-
-/** A plain text button. */
-function TextButton(props: {
-  readonly label: string;
-  readonly disabled?: boolean;
-  readonly onClick: () => void;
-}): JSX.Element {
-  return (
-    <button
-      className={styles['button']}
-      disabled={props.disabled ?? false}
-      onClick={props.onClick}
-      type="button"
-    >
-      {props.label}
-    </button>
-  );
-}
 
 /** Who is asking and for what. */
 function Summary(props: { readonly info: AuthorizeInfo; readonly handle: string }): JSX.Element {
@@ -98,35 +84,13 @@ function Ask(props: {
   );
 }
 
-/** A line of text with the way out under it. */
-function Closing(props: {
-  readonly role: 'status' | 'alert';
-  readonly text: string;
-  readonly label?: string;
-  readonly onClose: () => void;
-}): JSX.Element {
-  const t = useT();
-  return (
-    <>
-      <p className={props.role === 'alert' ? styles['error'] : styles['line']} role={props.role}>
-        {props.text}
-      </p>
-      <TextButton
-        label={props.label ?? t('features.authorize.close_button')}
-        onClick={() => {
-          props.onClose();
-        }}
-      />
-    </>
-  );
-}
-
 /** What the box shows for {@link props}.phase. */
 function Body(props: {
   readonly phase: Phase;
   readonly handle: string;
   readonly decide: (approve: boolean) => Promise<void>;
   readonly onClose: () => void;
+  readonly onWiden: (intro: string) => void;
 }): JSX.Element {
   const { phase, onClose } = props;
   const t = useT();
@@ -149,6 +113,8 @@ function Body(props: {
           sending={phase.sending}
         />
       );
+    case 'widen':
+      return <Widen onClose={onClose} onWiden={props.onWiden} phase={phase} />;
     case 'code':
       return <CodeView code={phase.code} onClose={onClose} />;
     case 'finished':
@@ -171,7 +137,13 @@ export function AuthorizeBox(props: AuthorizeBoxProps): JSX.Element {
 
   return (
     <div className={styles['box']} ref={boxRef}>
-      <Body decide={decide} handle={props.handle} onClose={props.onClose} phase={phase} />
+      <Body
+        decide={decide}
+        handle={props.handle}
+        onClose={props.onClose}
+        onWiden={props.onWiden}
+        phase={phase}
+      />
     </div>
   );
 }

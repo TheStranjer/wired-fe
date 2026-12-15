@@ -12,6 +12,7 @@ import { AuthorizeBox } from './AuthorizeBox';
 import { ORIGIN, QUERY, mockAuthorize } from '../../test/authorizeServer';
 import { server } from '../../test/server';
 
+const HELD = ['read', 'write'];
 const SESSION = { origin: ORIGIN, token: 'user-token' };
 
 /** Render the box for the test request. */
@@ -19,8 +20,10 @@ function show(onClose = vi.fn(), navigate = vi.fn()): void {
   render(
     <AuthorizeBox
       handle="lain@wired.example"
+      heldScopes={HELD}
       navigate={navigate}
       onClose={onClose}
+      onWiden={vi.fn()}
       query={QUERY}
       session={SESSION}
     />,

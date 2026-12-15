@@ -27,6 +27,8 @@ export type LoginEnv = AdoptEnv & {
   /** The instance the request is for, or null when the visitor must name it. */
   readonly origin: string | null;
   readonly now: () => Date;
+  /** The scopes to log in with, when wider than the usual ones (WFE-518). */
+  readonly scopes?: string;
 };
 
 /**
@@ -71,6 +73,7 @@ export async function loginForAuthorize(
       username: values.username.trim(),
       password: values.password,
       now: env.now().getTime(),
+      ...(env.scopes === undefined ? {} : { scopes: env.scopes }),
     },
   );
   if (outcome.kind === 'ok') {

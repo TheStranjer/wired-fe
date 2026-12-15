@@ -23,6 +23,8 @@ export type PasswordLoginFormProps = {
   readonly askInstance: boolean;
   /** The instances to pick from (a `list` build with origins); absent: the instance is typed. */
   readonly choices?: Choices | null | undefined;
+  /** What the form says above its fields, in place of the usual login line. */
+  readonly intro?: string;
   /** Send the form; resolves to what came of it. */
   readonly onSubmit: (values: LoginValues) => Promise<PasswordOutcome>;
   /** Close the box, giving up the authorization. */
@@ -121,7 +123,7 @@ export function PasswordLoginForm(props: PasswordLoginFormProps): JSX.Element {
         void submit(event);
       }}
     >
-      <p className={styles['line']}>{t('features.authorize.log_in_intro')}</p>
+      <p className={styles['line']}>{props.intro ?? t('features.authorize.log_in_intro')}</p>
       {props.askInstance ? (
         <InstanceField choices={choices} onChange={set('instance')} value={values.instance} />
       ) : null}

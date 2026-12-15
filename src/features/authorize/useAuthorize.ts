@@ -8,14 +8,25 @@ import { useEffect, useState } from 'react';
 
 import { authorizeBody } from './authorizeBody';
 import { describeAuthorizeError } from './describeError';
+import { coversScopes, missingScopes } from './scopeCover';
 import { type Settled, settle } from './settle';
 import { type AuthorizeInfo, getAuthorizeInfo, postAuthorize } from '../../api/endpoints/authorize';
+import { ADMIN_SCOPES } from '../../api/oauth';
 import type { ApiSession } from '../../api/session';
 
 /** What the box is showing. */
 export type Phase =
   | { readonly kind: 'loading' }
   | { readonly kind: 'ask'; readonly info: AuthorizeInfo; readonly sending: boolean }
+  | {
+      /** The session's scopes do not cover the request (WFE-518). */
+      readonly kind: 'widen';
+      readonly info: AuthorizeInfo;
+      /** The asked scopes the session lacks. */
+      readonly missing: readonly string[];
+      /** Whether signing in again with the admin scopes would cover the request. */
+      readonly canWiden: boolean;
+    }
   | Settled;
 
 /** What the box needs: who is asking the instance, what was asked, and how to leave the page. */
@@ -24,6 +35,8 @@ export type AuthorizeSetup = {
   /** The query parameters of the authorization request. */
   readonly query: Readonly<Record<string, string>>;
   readonly navigate: (url: string) => void;
+  /** The scopes the session's token holds. */
+  readonly heldScopes: readonly string[];
 };
 
 /** The box's phase and the answer to give. */
@@ -32,9 +45,21 @@ export type AuthorizeState = {
   readonly decide: (approve: boolean) => Promise<void>;
 };
 
+/** The phase once the app info is known: ask when the session covers the request, else widen. */
+function afterInfo(info: AuthorizeInfo, heldScopes: readonly string[]): Phase {
+  return coversScopes(heldScopes, info.scopes)
+    ? { kind: 'ask', info, sending: false }
+    : {
+        kind: 'widen',
+        info,
+        missing: missingScopes(heldScopes, info.scopes),
+        canWiden: coversScopes(ADMIN_SCOPES.split(' '), info.scopes),
+      };
+}
+
 /** Fetch the app info for {@link setup} once when the box mounts, and answer decisions. */
 export function useAuthorize(setup: AuthorizeSetup): AuthorizeState {
-  const { session, query, navigate } = setup;
+  const { session, query, navigate, heldScopes } = setup;
   const [phase, setPhase] = useState<Phase>({ kind: 'loading' });
 
   useEffect(() => {
@@ -43,7 +68,7 @@ export function useAuthorize(setup: AuthorizeSetup): AuthorizeState {
       if (current) {
         setPhase(
           answer.ok
-            ? { kind: 'ask', info: answer.value, sending: false }
+            ? afterInfo(answer.value, heldScopes)
             : { kind: 'error', message: describeAuthorizeError(answer.error) },
         );
       }
@@ -51,7 +76,7 @@ export function useAuthorize(setup: AuthorizeSetup): AuthorizeState {
     return () => {
       current = false;
     };
-  }, [session, query]);
+  }, [session, query, heldScopes]);
 
   async function decide(approve: boolean): Promise<void> {
     if (phase.kind !== 'ask' || phase.sending) {

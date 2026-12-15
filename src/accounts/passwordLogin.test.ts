@@ -5,13 +5,16 @@
  * refused verification each come back as a message that does not contain the
  * password.
  */
+import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
 
 import { createAccountStore } from './accountStore';
 import { passwordLogin } from './passwordLogin';
+import { ADMIN_SCOPES, OAUTH_SCOPES } from '../api/oauth';
 import { createStore } from '../storage/store';
 import { memoryBackend } from '../test/memoryBackend';
 import { ORIGIN, mockRegistration } from '../test/registrationServer';
+import { server } from '../test/server';
 
 const PARAMS = {
   origin: ORIGIN,
@@ -48,6 +51,50 @@ describe(passwordLogin, () => {
       },
     });
     expect(stores.accounts.activeKey()).toBe(`${ORIGIN}#109`);
+  });
+
+  it('asks for the given scopes under their own app and stores them', async () => {
+    const registered: unknown[] = [];
+    const asked: unknown[] = [];
+    mockRegistration();
+    server.use(
+      http.post(`${ORIGIN}/api/v1/apps`, async ({ request }) => {
+        registered.push(await request.json());
+
+        return HttpResponse.json({ client_id: 'admin-cid', client_secret: 'admin-secret' });
+      }),
+      http.post(`${ORIGIN}/oauth/token`, async ({ request }) => {
+        asked.push(await request.json());
+
+        return HttpResponse.json({ access_token: 'wide-token' });
+      }),
+    );
+    const stores = makeStores();
+
+    const outcome = await passwordLogin(stores, { ...PARAMS, scopes: ADMIN_SCOPES });
+
+    expect(registered).toMatchObject([{ scopes: ADMIN_SCOPES }]);
+    expect(asked).toMatchObject([{ client_id: 'admin-cid', scope: ADMIN_SCOPES }]);
+    expect(outcome).toMatchObject({
+      kind: 'ok',
+      account: { token: 'wide-token', scopes: ADMIN_SCOPES.split(' ') },
+    });
+  });
+
+  it('asks for the usual scopes when none are given', async () => {
+    let asked: unknown = null;
+    mockRegistration();
+    server.use(
+      http.post(`${ORIGIN}/oauth/token`, async ({ request }) => {
+        asked = await request.json();
+
+        return HttpResponse.json({ access_token: 'user-token' });
+      }),
+    );
+
+    await passwordLogin(makeStores(), PARAMS);
+
+    expect(asked).toMatchObject({ scope: OAUTH_SCOPES });
   });
 
   it.each([
