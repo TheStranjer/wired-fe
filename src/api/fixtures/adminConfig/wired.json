@@ -1,0 +1,34 @@
+{
+  "configs": [
+    {
+      "group": ":wired",
+      "key": ":connected",
+      "value": [
+        { "tuple": [":mode", "crawl"] },
+        { "tuple": [":text_embeddings", true] },
+        { "tuple": [":image_embeddings", false] },
+        { "tuple": [":learned_ranking", false] }
+      ],
+      "db": [":mode"]
+    },
+    {
+      "group": ":wired",
+      "key": ":peer_crawl",
+      "value": [
+        { "tuple": [":hourly_budget", 600] },
+        { "tuple": [":frontier_cap", 20000] },
+        { "tuple": [":trend_fetch_top_n", 20] },
+        { "tuple": [":refresh_hourly_budget", 300] },
+        { "tuple": [":refresh_sample_ratio", 0.25] }
+      ],
+      "db": []
+    },
+    {
+      "group": ":pleroma",
+      "key": ":instance",
+      "value": [{ "tuple": [":name", "Wired"] }],
+      "db": []
+    }
+  ],
+  "need_reboot": false
+}
