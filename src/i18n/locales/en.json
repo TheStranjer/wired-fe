@@ -12,6 +12,12 @@
     "registration_failed": "Registration failed: {reason}"
   },
   "api": {
+    "admin_config": {
+      "boolean": "{subkey} must be a boolean",
+      "integer_range": "{subkey} must be an integer between 0 and {max}",
+      "mode": "{subkey} must be off, passive or crawl",
+      "number_range": "{subkey} must be a number between 0 and {max}"
+    },
     "http_error": "HTTP {status}: {message}",
     "invalid_json": "Invalid JSON",
     "media_timeout": "Media processing timed out",

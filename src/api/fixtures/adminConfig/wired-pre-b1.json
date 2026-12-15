@@ -1,0 +1,24 @@
+{
+  "configs": [
+    {
+      "group": ":wired",
+      "key": ":peer_crawl",
+      "value": [
+        { "tuple": [":enabled", true] },
+        { "tuple": [":hourly_budget", 600] },
+        { "tuple": [":frontier_cap", 20000] },
+        { "tuple": [":trend_fetch_top_n", 20] },
+        { "tuple": [":refresh_hourly_budget", 300] },
+        { "tuple": [":refresh_sample_ratio", 0.25] }
+      ],
+      "db": []
+    },
+    {
+      "group": ":pleroma",
+      "key": ":instance",
+      "value": [{ "tuple": [":name", "Wired"] }],
+      "db": []
+    }
+  ],
+  "need_reboot": false
+}
