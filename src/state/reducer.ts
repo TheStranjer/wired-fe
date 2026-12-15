@@ -18,6 +18,10 @@ import { type FreshAction, freshReducer, isFreshAction, withAttendedRead } from 
 import { bufferReducer, type BufferAction } from './bufferActions';
 import { sweptComposers } from './composerActions';
 import { type ConnectedConsentAction, connectedConsentReducer } from './connectedConsent';
+import {
+  type DefaultTimelinePendingAction,
+  defaultTimelinePendingReducer,
+} from './defaultTimelinePending';
 import { type RestoreAction, restoreReducer } from './deskRestore';
 import { type DraftAction, draftReducer, isDraftAction } from './draftActions';
 import { withoutHidden } from './filterHide';
@@ -48,6 +52,7 @@ export type AppAction =
   | ScheduledAction
   | ReactionAccountsAction
   | ConnectedAction
+  | DefaultTimelinePendingAction
   | DraftAction
   | FreshAction;
 
@@ -137,6 +142,9 @@ function routeAction(state: AppState, action: Exclude<AppAction, FreshAction>): 
   }
   if (isConnectedAction(action)) {
     return connectedReducer(state, action);
+  }
+  if (action.type === 'defaultTimelinePending') {
+    return defaultTimelinePendingReducer(state, action);
   }
   if (action.type === 'openPlaced') {
     return sweptComposers(state, placeReducer(state, action));

@@ -120,6 +120,10 @@ function routeSession(page: Page, content: InstanceContent): readonly Promise<un
     page.route('**/api/v1/pleroma/settings/wired-fe', async (route) => {
       await json(route, {});
     }),
+    // The shared settings the default timeline reads at startup (decision 28): nothing chosen.
+    page.route('**/api/v1/pleroma/settings/wired', async (route) => {
+      await json(route, {});
+    }),
     page.route(/\/api\/v1\/statuses/, statuses),
     // The streaming socket (WFE-121): accepted and left silent, so the page's
     // live connection opens without an instance behind it.

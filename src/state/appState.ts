@@ -71,6 +71,7 @@ export function initialAppState(settings: Settings = DEFAULT_SETTINGS): AppState
     report: null,
     postLanguage: NO_POST_LANGUAGES,
     connectedConsent: new Map<string, ConnectedConsent | null>(),
+    defaultTimelinePending: false,
     placeRequest: null,
     recipientList: null,
     ...initialLists(),

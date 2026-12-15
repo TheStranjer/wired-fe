@@ -80,4 +80,6 @@ export type AppState = DraftSlices &
     readonly postLanguage: PostLanguages;
     /** Each account's Connected consent, in memory (./connectedConsent). */
     readonly connectedConsent: ConnectedConsentState;
+    /** Whether the default timeline is still to be opened (./defaultTimelinePending). */
+    readonly defaultTimelinePending: boolean;
   };

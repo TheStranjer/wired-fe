@@ -74,4 +74,7 @@ export function openDefaultWindows(deps: StreamDeps, facts: SessionFacts): void 
   for (const action of actions) {
     deps.dispatch({ type: 'windows', action });
   }
+  if (stream.open === null && activeKey !== null) {
+    deps.dispatch({ type: 'defaultTimelinePending', pending: true });
+  }
 }
