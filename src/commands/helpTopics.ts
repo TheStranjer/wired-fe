@@ -78,6 +78,7 @@ const FEEDS: HelpTopic = {
         literals('density', 'lines', 'avatars', 'images', 'off', 'reset'),
       ),
       t('commands.help_topics.feeds.labels'),
+      t('commands.help_topics.feeds.consent', literals('consent', 'off', 'connected', 'learning')),
     ];
   },
   commands: [

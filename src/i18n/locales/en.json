@@ -53,6 +53,19 @@
     "connect_hint_log_in": "Not connected. Type /connect to log in.",
     "connect_hint_open": "Not connected. Type /connect '<'instance'>', e.g. /connect wired.example",
     "connected_to": "Connected to {title} ({backend}) at {origin}",
+    "consent": {
+      "connected": "Connected",
+      "connected_help": "Ranked from who you follow, what they share and posts like the ones you like. Nothing about your reading is logged.",
+      "failed": "Couldn't save your choice: {error}",
+      "later": "Later",
+      "learning": "Connected and learning",
+      "learning_help": "Also records which Connected posts you looked at and for how long, to learn your ranking. Kept 30 days and deleted when you switch away.",
+      "legend": "Connected for {handle}",
+      "off": "Off",
+      "off_help": "Connected is hidden and nothing about what you read is used for it.",
+      "save": "Save",
+      "title": "How should Connected work for you?"
+    },
     "could_not_reach": "Could not reach {origin}: {reason}",
     "desktop_label": "Desktop {number}",
     "display_avatars": "Avatars",
@@ -1313,6 +1326,7 @@
     "follow_requested": "follow requested",
     "help_topics": {
       "feeds": {
+        "consent": "On Wired, /discover {consent} {off}|{connected}|{learning} changes how far you opt in to Connected.",
         "display": "Posts show as cards by default; /display {density} {lines} switches this window to IRC lines, /display {avatars} {off} and /display {images} {off} hide those, /display {reset} clears the overrides, and /set {density}, /set {avatars} and /set {images} change the default for every window.",
         "editor": "Your first run makes one called stream (home, mentions, DMs and notifications of every account); /feed {edit} {name}, /feed {new} or the ✎ button in a feed pane opens the editor.",
         "labels": "Every post has a short label like [a3]: /fav a3, /reply a3, /pop a3 act on it, as the account that fetched it.",
