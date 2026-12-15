@@ -15,6 +15,7 @@
  * 403 (the token lacks the `read`/`write` scope) is `forbidden`, and 404 or
  * 501 is `unsupported`, after which the caller drops the `settingsStore`
  * capability (decision 5; see `forgetIfUnsupported` in src/capabilities).
+ * The shared `wired` store (./sharedSettings) reuses this typing.
  */
 import { type Result, err } from '../../lib/result';
 import type { ApiError } from '../errors';
@@ -37,7 +38,7 @@ function isTooLarge(message: string): boolean {
 }
 
 /** {@link error} with the settings store's typed refusals told apart; others unchanged. */
-function classify(error: ApiError): SettingsStoreError {
+export function classifySettingsError(error: ApiError): SettingsStoreError {
   if (error.kind !== 'http') {
     return error;
   }
@@ -50,11 +51,11 @@ function classify(error: ApiError): SettingsStoreError {
   return error.status === 422 && isTooLarge(error.message) ? { kind: 'tooLarge' } : error;
 }
 
-/** {@link result} with a failure run through {@link classify}. */
+/** {@link result} with a failure run through {@link classifySettingsError}. */
 function classified(
   result: Result<SettingsStore, ApiError>,
 ): Result<SettingsStore, SettingsStoreError> {
-  return result.ok ? result : err(classify(result.error));
+  return result.ok ? result : err(classifySettingsError(result.error));
 }
 
 /** Reads the stored object of {@link session}'s account: `{}` when nothing was saved. */
